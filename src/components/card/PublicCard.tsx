@@ -448,10 +448,10 @@ export const PublicCard: React.FC<PublicCardProps> = ({
             </button>
           </div>
 
-          {/* Labeled Quick Contact Channels */}
+          {/* Labeled Quick Contact Channels (Filtered by Channel Visibility) */}
           <div className="flex items-center justify-around gap-1.5 px-1 py-0.5">
             {/* Call */}
-            {employee.phone && (
+            {employee.phone && employee.channel_visibility?.phone !== false && (
               <a
                 href={`tel:${employee.phone.replace(/\s+/g, '')}`}
                 onClick={() => handleContactClick('phone')}
@@ -468,7 +468,7 @@ export const PublicCard: React.FC<PublicCardProps> = ({
             )}
 
             {/* Email */}
-            {employee.email && (
+            {employee.email && employee.channel_visibility?.email !== false && (
               <a
                 href={`mailto:${employee.email}`}
                 onClick={() => handleContactClick('email')}
@@ -485,7 +485,7 @@ export const PublicCard: React.FC<PublicCardProps> = ({
             )}
 
             {/* LinkedIn */}
-            {employee.linkedin_url && (
+            {employee.linkedin_url && employee.channel_visibility?.linkedin !== false && (
               <a
                 href={employee.linkedin_url}
                 target="_blank"
@@ -506,7 +506,7 @@ export const PublicCard: React.FC<PublicCardProps> = ({
             )}
 
             {/* WhatsApp */}
-            {employee.whatsapp_number && (
+            {employee.whatsapp_number && employee.channel_visibility?.whatsapp !== false && (
               <a
                 href={`https://wa.me/${employee.whatsapp_number.replace(/[^0-9]/g, '')}`}
                 target="_blank"
@@ -524,7 +524,7 @@ export const PublicCard: React.FC<PublicCardProps> = ({
             )}
 
             {/* Calendar */}
-            {employee.calendar_url && (
+            {employee.calendar_url && employee.channel_visibility?.calendar !== false && (
               <a
                 href={employee.calendar_url}
                 target="_blank"

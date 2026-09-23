@@ -29,23 +29,25 @@ export function generateVCardString(employee: Employee, company: CompanySettings
     `TITLE:${escapeVCard(employee.job_title)}`,
   ];
 
+  const vis = employee.channel_visibility || {};
+
   if (employee.department_name) {
     lines.push(`ROLE:${escapeVCard(employee.department_name)}`);
   }
 
-  if (employee.email) {
+  if (employee.email && vis.email !== false) {
     lines.push(`EMAIL;type=INTERNET;type=WORK:${escapeVCard(employee.email)}`);
   }
 
-  if (employee.phone) {
+  if (employee.phone && vis.phone !== false) {
     lines.push(`TEL;type=CELL;type=VOICE:${escapeVCard(employee.phone)}`);
   }
 
-  if (employee.website_url) {
+  if (employee.website_url && vis.website !== false) {
     lines.push(`URL;type=WORK:${escapeVCard(employee.website_url)}`);
   }
 
-  if (employee.linkedin_url) {
+  if (employee.linkedin_url && vis.linkedin !== false) {
     lines.push(`X-SOCIALPROFILE;type=linkedin:${escapeVCard(employee.linkedin_url)}`);
   }
 

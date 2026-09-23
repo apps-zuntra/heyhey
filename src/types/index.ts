@@ -31,6 +31,15 @@ export interface Department {
 
 export type CardTheme = 'ivory' | 'obsidian' | 'emerald' | 'indigo' | 'sunset' | 'frost' | 'light' | 'dark';
 
+export interface ChannelVisibility {
+  email?: boolean;
+  phone?: boolean;
+  linkedin?: boolean;
+  whatsapp?: boolean;
+  calendar?: boolean;
+  website?: boolean;
+}
+
 export interface Employee {
   id: string;
   employee_id: string;
@@ -48,6 +57,7 @@ export interface Employee {
   whatsapp_number: string;
   calendar_url?: string;
   theme_preference?: CardTheme;
+  channel_visibility?: ChannelVisibility;
   location: string;
   is_active: boolean;
   created_at: string;

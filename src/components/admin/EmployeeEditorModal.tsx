@@ -41,6 +41,14 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
   const [location, setLocation] = useState('');
   const [isActive, setIsActive] = useState(true);
 
+  // Channel sharing permissions / privacy toggles
+  const [shareEmail, setShareEmail] = useState(true);
+  const [sharePhone, setSharePhone] = useState(true);
+  const [shareLinkedin, setShareLinkedin] = useState(true);
+  const [shareWhatsapp, setShareWhatsapp] = useState(true);
+  const [shareCalendar, setShareCalendar] = useState(true);
+  const [shareWebsite, setShareWebsite] = useState(true);
+
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
@@ -65,6 +73,14 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
       setLocation(employee.location || '');
       setIsActive(employee.is_active ?? true);
       setSlugManuallyEdited(true);
+
+      const vis = employee.channel_visibility || {};
+      setShareEmail(vis.email !== false);
+      setSharePhone(vis.phone !== false);
+      setShareLinkedin(vis.linkedin !== false);
+      setShareWhatsapp(vis.whatsapp !== false);
+      setShareCalendar(vis.calendar !== false);
+      setShareWebsite(vis.website !== false);
     } else {
       setFullName('');
       setEmployeeId(`ZD-${Math.floor(1000 + Math.random() * 9000)}`);
@@ -83,6 +99,13 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
       setLocation('San Francisco, CA');
       setIsActive(true);
       setSlugManuallyEdited(false);
+
+      setShareEmail(true);
+      setSharePhone(true);
+      setShareLinkedin(true);
+      setShareWhatsapp(true);
+      setShareCalendar(true);
+      setShareWebsite(true);
     }
     setError(null);
   }, [employee, isOpen, departments, company]);
@@ -148,6 +171,14 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
         whatsapp_number: whatsappNumber.trim(),
         calendar_url: calendarUrl.trim(),
         theme_preference: themePreference,
+        channel_visibility: {
+          email: shareEmail,
+          phone: sharePhone,
+          linkedin: shareLinkedin,
+          whatsapp: shareWhatsapp,
+          calendar: shareCalendar,
+          website: shareWebsite,
+        },
         location: location.trim(),
         is_active: isActive,
       });
@@ -179,6 +210,14 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
     whatsapp_number: whatsappNumber,
     calendar_url: calendarUrl,
     theme_preference: themePreference,
+    channel_visibility: {
+      email: shareEmail,
+      phone: sharePhone,
+      linkedin: shareLinkedin,
+      whatsapp: shareWhatsapp,
+      calendar: shareCalendar,
+      website: shareWebsite,
+    },
     location: location || 'Headquarters',
     is_active: isActive,
     created_at: new Date().toISOString(),
@@ -337,16 +376,34 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
               </div>
             </div>
 
-            {/* Contact Details */}
+            {/* Contact Details & Channel Visibility */}
             <div className="pt-2 border-t border-[#E6DFD8]">
-              <h3 className="text-xs font-mono uppercase tracking-wider text-[#8E8B82] mb-3">
-                3. Contact Information
-              </h3>
+              <div className="flex items-center justify-between mb-1">
+                <h3 className="text-xs font-mono uppercase tracking-wider text-[#8E8B82]">
+                  3. Contact Information & Privacy Controls
+                </h3>
+              </div>
+              <p className="text-[11px] text-[#6C6A64] mb-3">
+                Toggle &quot;Visible on card&quot; on each field to control what gets shared publicly. You can uncheck Phone and WhatsApp to only share LinkedIn and Email on your card.
+              </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#3D3D3A] mb-1.5">
-                    Email *
-                  </label>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="text-xs font-medium text-[#3D3D3A]">
+                      Email Address *
+                    </label>
+                    <label className="flex items-center gap-1.5 cursor-pointer text-[11px]">
+                      <input
+                        type="checkbox"
+                        checked={shareEmail}
+                        onChange={(e) => setShareEmail(e.target.checked)}
+                        className="rounded border-[#D5CEC5] text-[#CC785C] focus:ring-[#CC785C]"
+                      />
+                      <span className={shareEmail ? 'text-[#065F46] font-medium' : 'text-[#8E8B82]'}>
+                        {shareEmail ? '✓ Visible' : 'Hidden'}
+                      </span>
+                    </label>
+                  </div>
                   <input
                     type="email"
                     required
@@ -358,9 +415,22 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#3D3D3A] mb-1.5">
-                    Phone Number
-                  </label>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="text-xs font-medium text-[#3D3D3A]">
+                      Phone Number
+                    </label>
+                    <label className="flex items-center gap-1.5 cursor-pointer text-[11px]">
+                      <input
+                        type="checkbox"
+                        checked={sharePhone}
+                        onChange={(e) => setSharePhone(e.target.checked)}
+                        className="rounded border-[#D5CEC5] text-[#CC785C] focus:ring-[#CC785C]"
+                      />
+                      <span className={sharePhone ? 'text-[#065F46] font-medium' : 'text-[#8E8B82]'}>
+                        {sharePhone ? '✓ Visible' : 'Hidden'}
+                      </span>
+                    </label>
+                  </div>
                   <input
                     type="tel"
                     value={phone}
@@ -371,9 +441,22 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#3D3D3A] mb-1.5">
-                    LinkedIn Profile URL
-                  </label>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="text-xs font-medium text-[#3D3D3A]">
+                      LinkedIn Profile URL
+                    </label>
+                    <label className="flex items-center gap-1.5 cursor-pointer text-[11px]">
+                      <input
+                        type="checkbox"
+                        checked={shareLinkedin}
+                        onChange={(e) => setShareLinkedin(e.target.checked)}
+                        className="rounded border-[#D5CEC5] text-[#CC785C] focus:ring-[#CC785C]"
+                      />
+                      <span className={shareLinkedin ? 'text-[#065F46] font-medium' : 'text-[#8E8B82]'}>
+                        {shareLinkedin ? '✓ Visible' : 'Hidden'}
+                      </span>
+                    </label>
+                  </div>
                   <input
                     type="url"
                     value={linkedinUrl}
@@ -384,9 +467,22 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#3D3D3A] mb-1.5">
-                    WhatsApp Number
-                  </label>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="text-xs font-medium text-[#3D3D3A]">
+                      WhatsApp Number
+                    </label>
+                    <label className="flex items-center gap-1.5 cursor-pointer text-[11px]">
+                      <input
+                        type="checkbox"
+                        checked={shareWhatsapp}
+                        onChange={(e) => setShareWhatsapp(e.target.checked)}
+                        className="rounded border-[#D5CEC5] text-[#CC785C] focus:ring-[#CC785C]"
+                      />
+                      <span className={shareWhatsapp ? 'text-[#065F46] font-medium' : 'text-[#8E8B82]'}>
+                        {shareWhatsapp ? '✓ Visible' : 'Hidden'}
+                      </span>
+                    </label>
+                  </div>
                   <input
                     type="tel"
                     value={whatsappNumber}
@@ -397,9 +493,22 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#3D3D3A] mb-1.5">
-                    Personal / Project Website
-                  </label>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="text-xs font-medium text-[#3D3D3A]">
+                      Personal / Project Website
+                    </label>
+                    <label className="flex items-center gap-1.5 cursor-pointer text-[11px]">
+                      <input
+                        type="checkbox"
+                        checked={shareWebsite}
+                        onChange={(e) => setShareWebsite(e.target.checked)}
+                        className="rounded border-[#D5CEC5] text-[#CC785C] focus:ring-[#CC785C]"
+                      />
+                      <span className={shareWebsite ? 'text-[#065F46] font-medium' : 'text-[#8E8B82]'}>
+                        {shareWebsite ? '✓ Visible' : 'Hidden'}
+                      </span>
+                    </label>
+                  </div>
                   <input
                     type="url"
                     value={websiteUrl}
@@ -431,9 +540,22 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#3D3D3A] mb-1.5">
-                    Meeting Scheduler URL (Cal.com / Calendly)
-                  </label>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="text-xs font-medium text-[#3D3D3A]">
+                      Meeting Scheduler URL (Cal.com / Calendly)
+                    </label>
+                    <label className="flex items-center gap-1.5 cursor-pointer text-[11px]">
+                      <input
+                        type="checkbox"
+                        checked={shareCalendar}
+                        onChange={(e) => setShareCalendar(e.target.checked)}
+                        className="rounded border-[#D5CEC5] text-[#CC785C] focus:ring-[#CC785C]"
+                      />
+                      <span className={shareCalendar ? 'text-[#065F46] font-medium' : 'text-[#8E8B82]'}>
+                        {shareCalendar ? '✓ Visible' : 'Hidden'}
+                      </span>
+                    </label>
+                  </div>
                   <input
                     type="url"
                     value={calendarUrl}
