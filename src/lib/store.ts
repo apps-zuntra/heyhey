@@ -1,4 +1,4 @@
-import { Employee, Department, CardEvent, CompanySettings, CardEventType, AnalyticsSummary, LeadContact } from '../types';
+import { Employee, Department, CardEvent, CompanySettings, CardEventType, AnalyticsSummary, LeadContact, ChannelVisibility } from '../types';
 import { supabase, isSupabaseConfigured } from './supabase';
 
 const STORAGE_KEYS = {
@@ -6,6 +6,7 @@ const STORAGE_KEYS = {
   DEPARTMENTS: 'zuntra_departments',
   EMPLOYEES: 'zuntra_employees',
   EVENTS: 'zuntra_card_events',
+  VISIBILITY: 'zuntra_channel_visibilities',
 };
 
 export const INITIAL_COMPANY_SETTINGS: CompanySettings = {
@@ -358,9 +359,11 @@ export const dataStore = {
       depts = getLocal<Department[]>(STORAGE_KEYS.DEPARTMENTS, INITIAL_DEPARTMENTS);
     }
     const deptMap = new Map(depts.map(d => [d.id, d.name]));
+    const visMap = getLocal<Record<string, ChannelVisibility>>(STORAGE_KEYS.VISIBILITY, {});
 
     return list.map(emp => ({
       ...emp,
+      channel_visibility: emp.channel_visibility || visMap[emp.id] || visMap[emp.slug] || undefined,
       department_name: deptMap.get(emp.department_id) || 'General'
     }));
   },
@@ -392,7 +395,13 @@ export const dataStore = {
       depts = getLocal<Department[]>(STORAGE_KEYS.DEPARTMENTS, INITIAL_DEPARTMENTS);
     }
     const dept = depts.find(d => d.id === emp.department_id);
-    return { ...emp, department_name: dept?.name || 'General' };
+    const visMap = getLocal<Record<string, ChannelVisibility>>(STORAGE_KEYS.VISIBILITY, {});
+    const resolvedVis = emp.channel_visibility || visMap[emp.id] || visMap[emp.slug] || undefined;
+    return { 
+      ...emp, 
+      channel_visibility: resolvedVis,
+      department_name: dept?.name || 'General' 
+    };
   },
 
   async createEmployee(employeeData: Omit<Employee, 'id' | 'created_at' | 'updated_at'>): Promise<Employee> {
@@ -403,16 +412,52 @@ export const dataStore = {
     }
 
     if (isSupabaseConfigured && supabase) {
-      const { data, error } = await supabase
+      const insertPayload = {
+        ...employeeData,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      };
+
+      let { data, error } = await supabase
         .from('employees')
-        .insert([{
-          ...employeeData,
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString()
-        }])
+        .insert([insertPayload])
         .select()
         .single();
-      if (!error && data) return data;
+
+      // Gracefully handle if channel_visibility column is not yet in Supabase schema cache
+      if (error && error.message.includes('channel_visibility')) {
+        console.warn('Supabase employees table missing channel_visibility column, saving with fallback storage...');
+        const { channel_visibility, ...payloadWithoutCol } = insertPayload;
+        const retryResult = await supabase
+          .from('employees')
+          .insert([payloadWithoutCol])
+          .select()
+          .single();
+
+        if (!retryResult.error && retryResult.data) {
+          if (employeeData.channel_visibility) {
+            const visMap = getLocal<Record<string, ChannelVisibility>>(STORAGE_KEYS.VISIBILITY, {});
+            visMap[retryResult.data.id] = employeeData.channel_visibility;
+            visMap[retryResult.data.slug] = employeeData.channel_visibility;
+            setLocal(STORAGE_KEYS.VISIBILITY, visMap);
+          }
+          return {
+            ...retryResult.data,
+            channel_visibility: employeeData.channel_visibility
+          };
+        }
+        error = retryResult.error;
+      }
+
+      if (!error && data) {
+        if (employeeData.channel_visibility) {
+          const visMap = getLocal<Record<string, ChannelVisibility>>(STORAGE_KEYS.VISIBILITY, {});
+          visMap[data.id] = employeeData.channel_visibility;
+          visMap[data.slug] = employeeData.channel_visibility;
+          setLocal(STORAGE_KEYS.VISIBILITY, visMap);
+        }
+        return data;
+      }
       if (error) throw new Error(error.message);
     }
 
@@ -425,6 +470,12 @@ export const dataStore = {
     };
     list.unshift(newEmp);
     setLocal(STORAGE_KEYS.EMPLOYEES, list);
+    if (employeeData.channel_visibility) {
+      const visMap = getLocal<Record<string, ChannelVisibility>>(STORAGE_KEYS.VISIBILITY, {});
+      visMap[newEmp.id] = employeeData.channel_visibility;
+      visMap[newEmp.slug] = employeeData.channel_visibility;
+      setLocal(STORAGE_KEYS.VISIBILITY, visMap);
+    }
     return newEmp;
   },
 
@@ -437,16 +488,53 @@ export const dataStore = {
     }
 
     if (isSupabaseConfigured && supabase) {
-      const { data, error } = await supabase
+      const updatePayload = {
+        ...updates,
+        updated_at: new Date().toISOString()
+      };
+
+      let { data, error } = await supabase
         .from('employees')
-        .update({
-          ...updates,
-          updated_at: new Date().toISOString()
-        })
+        .update(updatePayload)
         .eq('id', id)
         .select()
         .single();
-      if (!error && data) return data;
+
+      // Gracefully handle if channel_visibility column is not yet in Supabase schema cache
+      if (error && error.message.includes('channel_visibility')) {
+        console.warn('Supabase employees table missing channel_visibility column, updating with fallback storage...');
+        const { channel_visibility, ...payloadWithoutCol } = updatePayload;
+        const retryResult = await supabase
+          .from('employees')
+          .update(payloadWithoutCol)
+          .eq('id', id)
+          .select()
+          .single();
+
+        if (!retryResult.error && retryResult.data) {
+          if (updates.channel_visibility) {
+            const visMap = getLocal<Record<string, ChannelVisibility>>(STORAGE_KEYS.VISIBILITY, {});
+            visMap[id] = updates.channel_visibility;
+            visMap[retryResult.data.slug] = updates.channel_visibility;
+            setLocal(STORAGE_KEYS.VISIBILITY, visMap);
+          }
+          return {
+            ...retryResult.data,
+            channel_visibility: updates.channel_visibility
+          };
+        }
+        error = retryResult.error;
+      }
+
+      if (!error && data) {
+        if (updates.channel_visibility) {
+          const visMap = getLocal<Record<string, ChannelVisibility>>(STORAGE_KEYS.VISIBILITY, {});
+          visMap[id] = updates.channel_visibility;
+          visMap[data.slug] = updates.channel_visibility;
+          setLocal(STORAGE_KEYS.VISIBILITY, visMap);
+        }
+        return data;
+      }
       if (error) throw new Error(error.message);
     }
 
@@ -460,6 +548,12 @@ export const dataStore = {
     };
     list[index] = updated;
     setLocal(STORAGE_KEYS.EMPLOYEES, list);
+    if (updates.channel_visibility) {
+      const visMap = getLocal<Record<string, ChannelVisibility>>(STORAGE_KEYS.VISIBILITY, {});
+      visMap[id] = updates.channel_visibility;
+      visMap[updated.slug] = updates.channel_visibility;
+      setLocal(STORAGE_KEYS.VISIBILITY, visMap);
+    }
     return updated;
   },
 
@@ -469,6 +563,9 @@ export const dataStore = {
     }
     const list = getLocal<Employee[]>(STORAGE_KEYS.EMPLOYEES, []);
     setLocal(STORAGE_KEYS.EMPLOYEES, list.filter(e => e.id !== id));
+    const visMap = getLocal<Record<string, ChannelVisibility>>(STORAGE_KEYS.VISIBILITY, {});
+    delete visMap[id];
+    setLocal(STORAGE_KEYS.VISIBILITY, visMap);
   },
 
   // --- Card Events & Analytics ---
