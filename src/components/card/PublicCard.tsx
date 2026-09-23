@@ -307,7 +307,9 @@ export const PublicCard: React.FC<PublicCardProps> = ({
                       setIsWideLogo(img.naturalWidth / img.naturalHeight > 1.3);
                     }
                   }}
-                  className="h-6 sm:h-7 w-auto max-w-[150px] object-contain dark:brightness-0 dark:invert transition-all"
+                  className={`h-6 sm:h-7 w-auto max-w-[150px] object-contain transition-all ${
+                    isDark ? 'brightness-100' : 'brightness-0'
+                  }`}
                 />
               ) : (
                 <>
@@ -320,7 +322,9 @@ export const PublicCard: React.FC<PublicCardProps> = ({
                         setIsWideLogo(img.naturalWidth / img.naturalHeight > 1.3);
                       }
                     }}
-                    className="h-6 w-6 object-contain rounded-sm shrink-0"
+                    className={`h-6 w-6 object-contain rounded-sm shrink-0 transition-all ${
+                      isDark ? 'brightness-100' : 'brightness-0'
+                    }`}
                   />
                   <span className={`font-sans font-semibold text-[11px] tracking-wider uppercase truncate ${textPrimary}`}>
                     {company?.company_name || 'Zuntra Digital'}
