@@ -29,6 +29,8 @@ export interface Department {
   employee_count?: number;
 }
 
+export type CardTheme = 'ivory' | 'obsidian' | 'emerald' | 'indigo' | 'sunset' | 'frost' | 'light' | 'dark';
+
 export interface Employee {
   id: string;
   employee_id: string;
@@ -45,7 +47,7 @@ export interface Employee {
   website_url: string;
   whatsapp_number: string;
   calendar_url?: string;
-  theme_preference?: 'light' | 'dark';
+  theme_preference?: CardTheme;
   location: string;
   is_active: boolean;
   created_at: string;

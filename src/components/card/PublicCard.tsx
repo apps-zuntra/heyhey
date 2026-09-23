@@ -8,10 +8,9 @@ import {
   MessageSquare,
   AlertCircle,
   Calendar,
-  Sun,
-  Moon,
   Radio,
   CreditCard,
+  Palette,
   X
 } from 'lucide-react';
 import { Employee, CompanySettings } from '../../types';
@@ -20,6 +19,7 @@ import { downloadVCard } from '../../utils/vcard';
 import { generateQrDataUrl, downloadQrCode } from '../../utils/qr';
 import { updateCardSEO } from '../../utils/seo';
 import { AuroraBackground } from './AuroraBackground';
+import { resolveTheme, THEMES } from '../../utils/themes';
 
 interface PublicCardProps {
   slug: string;
@@ -40,11 +40,12 @@ export const PublicCard: React.FC<PublicCardProps> = ({
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [theme, setTheme] = useState<string>(previewEmployee?.theme_preference || 'ivory');
 
-  // Modals for NFC and QR
+  // Modals for NFC, QR, and Theme Selection
   const [showNfcModal, setShowNfcModal] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
+  const [showThemeModal, setShowThemeModal] = useState(false);
 
   // Sync if preview props change
   useEffect(() => {
@@ -195,11 +196,6 @@ export const PublicCard: React.FC<PublicCardProps> = ({
     dataStore.logEvent(employee.id, eventTypeMap[type]);
   };
 
-  const toggleTheme = () => {
-    setTheme(prev => prev === 'light' ? 'dark' : 'light');
-    showToast(`Switched to ${theme === 'light' ? 'Obsidian Dark' : 'Warm Ivory'} theme`);
-  };
-
   if (loading) {
     return (
       <div className={`h-[100dvh] w-full flex items-center justify-center relative overflow-hidden ${theme === 'dark' ? 'bg-[#0C0B0A] text-[#A09D96]' : 'bg-[#FAF9F5] text-[#6C6A64]'}`}>
@@ -260,15 +256,14 @@ export const PublicCard: React.FC<PublicCardProps> = ({
     .toUpperCase();
 
   // Dynamic Theme Colors
-  const isDark = theme === 'dark';
-  const bgCanvas = isDark ? 'bg-[#0C0B0A]' : 'bg-[#FAF9F5]';
-  const bgCard = isDark 
-    ? 'bg-[#141413]/80 border-[#2D2B28] backdrop-blur-md' 
-    : 'bg-[#FAF9F5]/85 border-[#E6DFD8] backdrop-blur-md';
-  const textPrimary = isDark ? 'text-[#FAF9F5]' : 'text-[#141413]';
-  const textMuted = isDark ? 'text-[#8E8B82]' : 'text-[#8E8B82]';
-  const accentColor = isDark ? 'text-[#E08569]' : 'text-[#CC785C]';
-  const ctaBtn = isDark ? 'bg-[#FAF9F5] text-[#141413] hover:bg-[#EAE7E0]' : 'bg-[#141413] text-[#FAF9F5] hover:bg-[#252320]';
+  const currentTheme = resolveTheme(theme);
+  const isDark = currentTheme.isDark;
+  const bgCanvas = currentTheme.bgBase;
+  const bgCard = `${currentTheme.cardBg} backdrop-blur-md`;
+  const textPrimary = currentTheme.textPrimary;
+  const textMuted = currentTheme.textMuted;
+  const accentColor = currentTheme.accent;
+  const ctaBtn = `${currentTheme.buttonBg} ${currentTheme.buttonText} shadow-xs transition-all`;
 
   const cardWrapperClass = isPreview
     ? `w-full max-w-[390px] h-full min-h-[660px] max-h-[760px] mx-auto ${bgCard} border rounded-2xl p-5 flex flex-col justify-between overflow-hidden select-none relative shadow-sm`
@@ -320,16 +315,16 @@ export const PublicCard: React.FC<PublicCardProps> = ({
               className={`w-7 h-7 rounded-full flex items-center justify-center ${textMuted} hover:${textPrimary} hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer`}
               title="NFC Tap Enabled"
             >
-              <Radio size={14} className={accentColor} />
+              <Radio size={14} style={{ color: currentTheme.accent }} />
             </button>
 
-            {/* Theme Toggle (Warm Ivory vs Obsidian) */}
+            {/* Background Theme Selector */}
             <button
-              onClick={toggleTheme}
+              onClick={() => setShowThemeModal(true)}
               className={`w-7 h-7 rounded-full flex items-center justify-center ${textMuted} hover:${textPrimary} hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer`}
-              title={`Switch to ${isDark ? 'Warm Ivory' : 'Obsidian Dark'}`}
+              title="Choose background theme"
             >
-              {isDark ? <Sun size={14} className="text-[#D97706]" /> : <Moon size={14} />}
+              <Palette size={14} style={{ color: currentTheme.accent }} />
             </button>
 
             {/* Native Share */}
@@ -588,6 +583,73 @@ export const PublicCard: React.FC<PublicCardProps> = ({
             >
               Copy NFC Target URL
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Multi-Theme Selector Modal */}
+      {showThemeModal && (
+        <div className="fixed inset-0 z-50 bg-[#141413]/70 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
+          <div className={`${isDark ? 'bg-[#181715] border-[#2E2C28]' : 'bg-[#FFFFFF] border-[#E6DFD8]'} border rounded-2xl w-full max-w-sm p-5 shadow-2xl relative`}>
+            <div className="flex items-center justify-between pb-3 mb-4 border-b border-black/10 dark:border-white/10">
+              <div className="flex items-center gap-2">
+                <Palette size={16} style={{ color: currentTheme.accent }} />
+                <h3 className={`font-serif text-base ${currentTheme.textPrimary}`}>
+                  Background Themes
+                </h3>
+              </div>
+              <button
+                onClick={() => setShowThemeModal(false)}
+                className={`p-1 rounded-lg ${textMuted} hover:${textPrimary} cursor-pointer`}
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <p className={`text-xs ${textMuted} mb-3.5`}>
+              Choose from 6 ambient atmospheric background themes:
+            </p>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              {Object.values(THEMES).map((t) => (
+                <button
+                  key={t.id}
+                  onClick={() => {
+                    setTheme(t.id);
+                    showToast(`Applied ${t.name}`);
+                    setShowThemeModal(false);
+                  }}
+                  className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between h-20 relative overflow-hidden ${
+                    currentTheme.id === t.id
+                      ? 'border-2 shadow-md ring-2 ring-offset-1'
+                      : isDark
+                      ? 'border-[#2E2C28] hover:border-[#4A4742]'
+                      : 'border-[#E6DFD8] hover:border-[#141413]'
+                  } ${t.bgBase}`}
+                  style={{
+                    borderColor: currentTheme.id === t.id ? t.accent : undefined,
+                  }}
+                >
+                  <div className="flex items-center justify-between w-full">
+                    <div
+                      className="w-4 h-4 rounded-full border border-white/20 shadow-2xs"
+                      style={{ backgroundColor: t.accent }}
+                    />
+                    {currentTheme.id === t.id && (
+                      <Check size={14} className={t.isDark ? 'text-white' : 'text-black'} />
+                    )}
+                  </div>
+                  <div>
+                    <div className={`text-xs font-medium leading-none ${t.textPrimary}`}>
+                      {t.name}
+                    </div>
+                    <div className={`text-[10px] truncate mt-1 ${t.textMuted}`}>
+                      {t.subtitle}
+                    </div>
+                  </div>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       )}

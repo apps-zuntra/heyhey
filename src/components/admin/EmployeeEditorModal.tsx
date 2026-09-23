@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { X, Sparkles, AlertCircle } from 'lucide-react';
-import { Employee, Department, CompanySettings } from '../../types';
+import { Employee, Department, CompanySettings, CardTheme } from '../../types';
 import { PublicCard } from '../card/PublicCard';
 import { ImageUpload } from '../common/ImageUpload';
+import { THEMES } from '../../utils/themes';
 
 interface EmployeeEditorModalProps {
   isOpen: boolean;
@@ -36,7 +37,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
   const [websiteUrl, setWebsiteUrl] = useState('');
   const [whatsappNumber, setWhatsappNumber] = useState('');
   const [calendarUrl, setCalendarUrl] = useState('');
-  const [themePreference, setThemePreference] = useState<'light' | 'dark'>('light');
+  const [themePreference, setThemePreference] = useState<CardTheme>('ivory');
   const [location, setLocation] = useState('');
   const [isActive, setIsActive] = useState(true);
 
@@ -60,7 +61,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
       setWebsiteUrl(employee.website_url || '');
       setWhatsappNumber(employee.whatsapp_number || '');
       setCalendarUrl(employee.calendar_url || '');
-      setThemePreference(employee.theme_preference || 'light');
+      setThemePreference((employee.theme_preference as CardTheme) || 'ivory');
       setLocation(employee.location || '');
       setIsActive(employee.is_active ?? true);
       setSlugManuallyEdited(true);
@@ -78,7 +79,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
       setWebsiteUrl(company.website || '');
       setWhatsappNumber('');
       setCalendarUrl('');
-      setThemePreference('light');
+      setThemePreference('ivory');
       setLocation('San Francisco, CA');
       setIsActive(true);
       setSlugManuallyEdited(false);
@@ -445,38 +446,35 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                   </p>
                 </div>
 
-                <div>
+                <div className="sm:col-span-2">
                   <label className="block text-xs font-medium text-[#3D3D3A] mb-1.5">
-                    Default Card Theme
+                    Default Card Background Theme
                   </label>
-                  <div className="grid grid-cols-2 gap-2 h-10">
-                    <button
-                      type="button"
-                      onClick={() => setThemePreference('light')}
-                      className={`px-3 py-2 rounded-lg border text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
-                        themePreference === 'light'
-                          ? 'bg-[#FAF9F5] border-[#141413] text-[#141413] shadow-xs'
-                          : 'bg-[#FFFFFF] border-[#E6DFD8] text-[#6C6A64] hover:bg-[#FAF9F5]'
-                      }`}
-                    >
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#FAF9F5] border border-[#D5CEC5]"></span>
-                      <span>Warm Ivory</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setThemePreference('dark')}
-                      className={`px-3 py-2 rounded-lg border text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
-                        themePreference === 'dark'
-                          ? 'bg-[#171614] border-[#141413] text-[#FAF9F5] shadow-xs'
-                          : 'bg-[#FFFFFF] border-[#E6DFD8] text-[#6C6A64] hover:bg-[#FAF9F5]'
-                      }`}
-                    >
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#171614]"></span>
-                      <span>Obsidian Dark</span>
-                    </button>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    {Object.values(THEMES).map((t) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => setThemePreference(t.id)}
+                        className={`p-2.5 rounded-lg border text-left cursor-pointer transition-all flex items-center gap-2.5 ${
+                          themePreference === t.id
+                            ? 'border-[#141413] bg-[#FAF9F5] ring-2 ring-[#CC785C]/30 shadow-xs'
+                            : 'border-[#E6DFD8] bg-white hover:bg-[#FAF9F5]'
+                        }`}
+                      >
+                        <span
+                          className="w-3.5 h-3.5 rounded-full border border-black/10 shrink-0"
+                          style={{ backgroundColor: t.accent }}
+                        />
+                        <div className="min-w-0">
+                          <p className="text-xs font-medium text-[#141413] truncate">{t.name}</p>
+                          <p className="text-[10px] text-[#8E8B82] truncate">{t.subtitle}</p>
+                        </div>
+                      </button>
+                    ))}
                   </div>
-                  <p className="text-[11px] text-[#8E8B82] mt-1">
-                    Recipients can also toggle themes using the header switch.
+                  <p className="text-[11px] text-[#8E8B82] mt-1.5">
+                    Recipients can also switch between any of these 6 themes on their mobile screen using the palette icon.
                   </p>
                 </div>
               </div>
