@@ -444,7 +444,7 @@ export const PublicCard: React.FC<PublicCardProps> = ({
               }`}
             >
               <UserPlus size={13} style={{ color: currentTheme.accent }} />
-              <span className="truncate">Exchange</span>
+              <span className="truncate">Connect</span>
             </button>
           </div>
 
@@ -679,10 +679,10 @@ export const PublicCard: React.FC<PublicCardProps> = ({
                 </div>
                 <div>
                   <h3 className={`font-serif text-base leading-tight ${textPrimary}`}>
-                    Exchange Contact
+                    Connect
                   </h3>
                   <p className={`text-[10px] ${textMuted}`}>
-                    Share your info with {employee?.full_name}
+                    Share your contact info with {employee?.full_name}
                   </p>
                 </div>
               </div>
