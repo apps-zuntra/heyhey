@@ -70,6 +70,7 @@ export interface CompanySettings {
   primary_color: string;
   secondary_color: string;
   default_bio: string;
+  default_theme?: CardTheme;
 }
 
 export interface AnalyticsSummary {

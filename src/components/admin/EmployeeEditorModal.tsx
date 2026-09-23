@@ -79,7 +79,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
       setWebsiteUrl(company.website || '');
       setWhatsappNumber('');
       setCalendarUrl('');
-      setThemePreference('ivory');
+      setThemePreference(company.default_theme || 'ivory');
       setLocation('San Francisco, CA');
       setIsActive(true);
       setSlugManuallyEdited(false);
@@ -474,7 +474,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                     ))}
                   </div>
                   <p className="text-[11px] text-[#8E8B82] mt-1.5">
-                    Recipients can also switch between any of these 6 themes on their mobile screen using the palette icon.
+                    This theme is applied directly to this employee&apos;s live card. Themes are set and locked by administrators.
                   </p>
                 </div>
               </div>

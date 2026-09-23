@@ -16,6 +16,7 @@ export const INITIAL_COMPANY_SETTINGS: CompanySettings = {
   primary_color: '#CC785C',
   secondary_color: '#D97706',
   default_bio: 'Engineering high-impact AI systems, resilient cloud platforms, and modern enterprise software.',
+  default_theme: 'ivory',
 };
 
 export const INITIAL_ANALYTICS: AnalyticsSummary = {

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Save, Check, Building2, Palette, FileText } from 'lucide-react';
-import { CompanySettings } from '../../types';
+import { Save, Check, Building2, Palette, FileText, Sparkles } from 'lucide-react';
+import { CompanySettings, CardTheme } from '../../types';
+import { THEMES } from '../../utils/themes';
 
 interface CompanySettingsViewProps {
   settings: CompanySettings;
@@ -17,6 +18,7 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
   const [primaryColor, setPrimaryColor] = useState(settings.primary_color || '#CC785C');
   const [secondaryColor, setSecondaryColor] = useState(settings.secondary_color || '#D97706');
   const [defaultBio, setDefaultBio] = useState(settings.default_bio || '');
+  const [defaultTheme, setDefaultTheme] = useState<CardTheme>(settings.default_theme || 'ivory');
 
   const [saving, setSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
@@ -33,6 +35,7 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
         primary_color: primaryColor.trim(),
         secondary_color: secondaryColor.trim(),
         default_bio: defaultBio.trim(),
+        default_theme: defaultTheme,
       });
       setSavedSuccess(true);
       setTimeout(() => setSavedSuccess(false), 3000);
@@ -176,6 +179,42 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
                 Used for highlights and badges. Default: #D97706 (subtle amber).
               </p>
             </div>
+          </div>
+        </div>
+
+        {/* Organization Default Background Theme */}
+        <div className="bg-[#FFFFFF] p-6 rounded-xl border border-[#E6DFD8] shadow-2xs space-y-4">
+          <div className="flex items-center gap-2 pb-3 border-b border-[#E6DFD8] text-xs font-mono uppercase tracking-wider text-[#8E8B82]">
+            <Sparkles size={14} />
+            <span>Organization Default Background Theme</span>
+          </div>
+
+          <p className="text-xs text-[#6C6A64]">
+            Select the organization-wide default card background theme. Themes are set and controlled exclusively in this admin portal.
+          </p>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            {Object.values(THEMES).map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setDefaultTheme(t.id)}
+                className={`p-3 rounded-lg border text-left cursor-pointer transition-all flex items-center gap-2.5 ${
+                  defaultTheme === t.id
+                    ? 'border-[#141413] bg-[#FAF9F5] ring-2 ring-[#CC785C]/30 shadow-xs'
+                    : 'border-[#E6DFD8] bg-white hover:bg-[#FAF9F5]'
+                }`}
+              >
+                <span
+                  className="w-3.5 h-3.5 rounded-full border border-black/10 shrink-0"
+                  style={{ backgroundColor: t.accent }}
+                />
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-[#141413] truncate">{t.name}</p>
+                  <p className="text-[10px] text-[#8E8B82] truncate">{t.subtitle}</p>
+                </div>
+              </button>
+            ))}
           </div>
         </div>
 

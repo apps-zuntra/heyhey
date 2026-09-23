@@ -10,7 +10,6 @@ import {
   Calendar,
   Radio,
   CreditCard,
-  Palette,
   X
 } from 'lucide-react';
 import { Employee, CompanySettings } from '../../types';
@@ -19,7 +18,7 @@ import { downloadVCard } from '../../utils/vcard';
 import { generateQrDataUrl, downloadQrCode } from '../../utils/qr';
 import { updateCardSEO } from '../../utils/seo';
 import { AuroraBackground } from './AuroraBackground';
-import { resolveTheme, THEMES } from '../../utils/themes';
+import { resolveTheme } from '../../utils/themes';
 
 interface PublicCardProps {
   slug: string;
@@ -42,10 +41,9 @@ export const PublicCard: React.FC<PublicCardProps> = ({
   const [copiedLink, setCopiedLink] = useState(false);
   const [theme, setTheme] = useState<string>(previewEmployee?.theme_preference || 'ivory');
 
-  // Modals for NFC, QR, and Theme Selection
+  // Modals for NFC and QR
   const [showNfcModal, setShowNfcModal] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
-  const [showThemeModal, setShowThemeModal] = useState(false);
 
   // Sync if preview props change
   useEffect(() => {
@@ -80,6 +78,8 @@ export const PublicCard: React.FC<PublicCardProps> = ({
           setCompany(comp);
           if (emp?.theme_preference) {
             setTheme(emp.theme_preference);
+          } else if (comp?.default_theme) {
+            setTheme(comp.default_theme);
           }
           if (emp && emp.is_active) {
             updateCardSEO(emp, comp);
@@ -316,15 +316,6 @@ export const PublicCard: React.FC<PublicCardProps> = ({
               title="NFC Tap Enabled"
             >
               <Radio size={14} style={{ color: currentTheme.accent }} />
-            </button>
-
-            {/* Background Theme Selector */}
-            <button
-              onClick={() => setShowThemeModal(true)}
-              className={`w-7 h-7 rounded-full flex items-center justify-center ${textMuted} hover:${textPrimary} hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer`}
-              title="Choose background theme"
-            >
-              <Palette size={14} style={{ color: currentTheme.accent }} />
             </button>
 
             {/* Native Share */}
@@ -587,72 +578,7 @@ export const PublicCard: React.FC<PublicCardProps> = ({
         </div>
       )}
 
-      {/* Multi-Theme Selector Modal */}
-      {showThemeModal && (
-        <div className="fixed inset-0 z-50 bg-[#141413]/70 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
-          <div className={`${isDark ? 'bg-[#181715] border-[#2E2C28]' : 'bg-[#FFFFFF] border-[#E6DFD8]'} border rounded-2xl w-full max-w-sm p-5 shadow-2xl relative`}>
-            <div className="flex items-center justify-between pb-3 mb-4 border-b border-black/10 dark:border-white/10">
-              <div className="flex items-center gap-2">
-                <Palette size={16} style={{ color: currentTheme.accent }} />
-                <h3 className={`font-serif text-base ${currentTheme.textPrimary}`}>
-                  Background Themes
-                </h3>
-              </div>
-              <button
-                onClick={() => setShowThemeModal(false)}
-                className={`p-1 rounded-lg ${textMuted} hover:${textPrimary} cursor-pointer`}
-              >
-                <X size={16} />
-              </button>
-            </div>
-
-            <p className={`text-xs ${textMuted} mb-3.5`}>
-              Choose from 6 ambient atmospheric background themes:
-            </p>
-
-            <div className="grid grid-cols-2 gap-2.5">
-              {Object.values(THEMES).map((t) => (
-                <button
-                  key={t.id}
-                  onClick={() => {
-                    setTheme(t.id);
-                    showToast(`Applied ${t.name}`);
-                    setShowThemeModal(false);
-                  }}
-                  className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between h-20 relative overflow-hidden ${
-                    currentTheme.id === t.id
-                      ? 'border-2 shadow-md ring-2 ring-offset-1'
-                      : isDark
-                      ? 'border-[#2E2C28] hover:border-[#4A4742]'
-                      : 'border-[#E6DFD8] hover:border-[#141413]'
-                  } ${t.bgBase}`}
-                  style={{
-                    borderColor: currentTheme.id === t.id ? t.accent : undefined,
-                  }}
-                >
-                  <div className="flex items-center justify-between w-full">
-                    <div
-                      className="w-4 h-4 rounded-full border border-white/20 shadow-2xs"
-                      style={{ backgroundColor: t.accent }}
-                    />
-                    {currentTheme.id === t.id && (
-                      <Check size={14} className={t.isDark ? 'text-white' : 'text-black'} />
-                    )}
-                  </div>
-                  <div>
-                    <div className={`text-xs font-medium leading-none ${t.textPrimary}`}>
-                      {t.name}
-                    </div>
-                    <div className={`text-[10px] truncate mt-1 ${t.textMuted}`}>
-                      {t.subtitle}
-                    </div>
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
+      {/* End Modals */}
     </div>
   );
 };
