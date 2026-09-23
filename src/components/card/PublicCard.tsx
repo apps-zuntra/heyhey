@@ -45,6 +45,7 @@ export const PublicCard: React.FC<PublicCardProps> = ({
   // Modals for NFC and QR
   const [showNfcModal, setShowNfcModal] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
+  const [isWideLogo, setIsWideLogo] = useState(true);
 
   // Sync if preview props change
   useEffect(() => {
@@ -294,21 +295,48 @@ export const PublicCard: React.FC<PublicCardProps> = ({
 
         {/* Top: Logo + Theme Toggle + NFC + Share */}
         <div className="flex items-center justify-between shrink-0 pb-1 relative z-10">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 max-w-[65%]">
             {company?.logo_url ? (
-              <img
-                src={company.logo_url}
-                alt={company.company_name}
-                className="w-5 h-5 rounded object-cover"
-              />
+              isWideLogo ? (
+                <img
+                  src={company.logo_url}
+                  alt={company.company_name}
+                  onLoad={(e) => {
+                    const img = e.currentTarget;
+                    if (img.naturalWidth && img.naturalHeight) {
+                      setIsWideLogo(img.naturalWidth / img.naturalHeight > 1.3);
+                    }
+                  }}
+                  className="h-6 sm:h-7 w-auto max-w-[150px] object-contain dark:brightness-0 dark:invert transition-all"
+                />
+              ) : (
+                <>
+                  <img
+                    src={company.logo_url}
+                    alt={company.company_name}
+                    onLoad={(e) => {
+                      const img = e.currentTarget;
+                      if (img.naturalWidth && img.naturalHeight) {
+                        setIsWideLogo(img.naturalWidth / img.naturalHeight > 1.3);
+                      }
+                    }}
+                    className="h-6 w-6 object-contain rounded-sm shrink-0"
+                  />
+                  <span className={`font-sans font-semibold text-[11px] tracking-wider uppercase truncate ${textPrimary}`}>
+                    {company?.company_name || 'Zuntra Digital'}
+                  </span>
+                </>
+              )
             ) : (
-              <div className="w-5 h-5 rounded bg-[#141413] text-[#FAF9F5] flex items-center justify-center font-serif text-[10px] font-bold">
-                Z
-              </div>
+              <>
+                <div className="w-5 h-5 rounded bg-[#141413] dark:bg-[#FAF9F5] text-[#FAF9F5] dark:text-[#141413] flex items-center justify-center font-serif text-[10px] font-bold shrink-0">
+                  {company?.company_name ? company.company_name.charAt(0) : 'Z'}
+                </div>
+                <span className={`font-sans font-semibold text-[11px] tracking-wider uppercase truncate ${textPrimary}`}>
+                  {company?.company_name || 'Zuntra Digital'}
+                </span>
+              </>
             )}
-            <span className={`font-sans font-semibold text-[11px] tracking-wider uppercase ${textPrimary}`}>
-              {company?.company_name || 'Zuntra Digital'}
-            </span>
           </div>
 
           <div className="flex items-center gap-1">

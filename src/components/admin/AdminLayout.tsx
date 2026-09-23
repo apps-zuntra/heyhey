@@ -157,11 +157,19 @@ export const AdminLayout: React.FC = () => {
       {/* Mobile Top Header */}
       <div className="md:hidden bg-[#FFFFFF] border-b border-[#E6DFD8] p-4 flex items-center justify-between sticky top-0 z-30">
         <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded bg-[#141413] text-[#FAF9F5] flex items-center justify-center font-serif text-xs font-semibold">
-            Z
-          </div>
-          <span className="font-serif text-base text-[#141413]">
-            {company.company_name} Cards
+          {company.logo_url ? (
+            <img
+              src={company.logo_url}
+              alt={company.company_name}
+              className="h-6 max-w-[130px] w-auto object-contain"
+            />
+          ) : (
+            <div className="w-7 h-7 rounded bg-[#141413] text-[#FAF9F5] flex items-center justify-center font-serif text-xs font-semibold">
+              {company.company_name ? company.company_name.charAt(0) : 'Z'}
+            </div>
+          )}
+          <span className="font-serif text-sm text-[#141413]">
+            Cards
           </span>
         </div>
         <button
@@ -182,21 +190,23 @@ export const AdminLayout: React.FC = () => {
           {/* Brand Header */}
           <div className="hidden md:flex items-center gap-3 pb-6 mb-6 border-b border-[#E6DFD8]">
             {company.logo_url ? (
-              <img
-                src={company.logo_url}
-                alt={company.company_name}
-                className="w-8 h-8 rounded object-cover border border-[#E6DFD8]"
-              />
+              <div className="h-8 max-w-[140px] flex items-center">
+                <img
+                  src={company.logo_url}
+                  alt={company.company_name}
+                  className="max-h-8 max-w-[130px] w-auto object-contain"
+                />
+              </div>
             ) : (
-              <div className="w-8 h-8 rounded bg-[#141413] text-[#FAF9F5] flex items-center justify-center font-serif text-sm font-semibold">
-                Z
+              <div className="w-8 h-8 rounded-lg bg-[#141413] text-[#FAF9F5] flex items-center justify-center font-serif text-sm font-semibold shadow-2xs">
+                {company.company_name ? company.company_name.charAt(0) : 'Z'}
               </div>
             )}
-            <div>
-              <div className="font-serif text-base text-[#141413] leading-none">
+            <div className="min-w-0">
+              <div className="font-serif text-sm text-[#141413] leading-tight truncate">
                 {company.company_name}
               </div>
-              <span className="text-[10px] font-mono tracking-widest uppercase text-[#8E8B82]">
+              <span className="text-[10px] font-mono tracking-widest uppercase text-[#8E8B82] block">
                 Admin Console
               </span>
             </div>

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Save, Check, Building2, Palette, FileText } from 'lucide-react';
 import { CompanySettings } from '../../types';
+import { ImageUpload } from '../common/ImageUpload';
 
 interface CompanySettingsViewProps {
   settings: CompanySettings;
@@ -95,27 +96,15 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-[#3D3D3A] mb-1.5">
-                Company Logo URL
-              </label>
-              <div className="flex items-center gap-3">
-                <input
-                  type="url"
-                  value={logoUrl}
-                  onChange={(e) => setLogoUrl(e.target.value)}
-                  placeholder="https://images.unsplash.com/..."
-                  className="flex-1 h-10 px-3.5 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
-                />
-                {logoUrl && (
-                  <div className="w-10 h-10 rounded border border-[#E6DFD8] overflow-hidden bg-[#FAF9F5] shrink-0">
-                    <img
-                      src={logoUrl}
-                      alt="Logo preview"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                )}
-              </div>
+              <ImageUpload
+                value={logoUrl}
+                onChange={(val) => setLogoUrl(val)}
+                label="Company Brand Logo"
+                description="Upload an official SVG, PNG, or JPG company logo. Transparent backgrounds supported."
+                shape="wide"
+                placeholderText="Upload company logo"
+                isLogo={true}
+              />
             </div>
           </div>
         </div>

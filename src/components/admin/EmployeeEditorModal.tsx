@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Sparkles, AlertCircle } from 'lucide-react';
 import { Employee, Department, CompanySettings } from '../../types';
 import { PublicCard } from '../card/PublicCard';
+import { ImageUpload } from '../common/ImageUpload';
 
 interface EmployeeEditorModalProps {
   isOpen: boolean;
@@ -287,21 +288,14 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                 2. Visuals & Card Slug
               </h3>
               <div className="space-y-4">
-                <div>
-                  <label className="block text-xs font-medium text-[#3D3D3A] mb-1.5">
-                    Profile Photo URL
-                  </label>
-                  <input
-                    type="url"
-                    value={profilePhotoUrl}
-                    onChange={(e) => setProfilePhotoUrl(e.target.value)}
-                    placeholder="https://example.com/photo.jpg"
-                    className="w-full h-10 px-3.5 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
-                  />
-                  <p className="text-[11px] text-[#8E8B82] mt-1">
-                    Direct link to a square professional headshot (JPG/PNG).
-                  </p>
-                </div>
+                <ImageUpload
+                  value={profilePhotoUrl}
+                  onChange={(val) => setProfilePhotoUrl(val)}
+                  label="Candidate Profile Photo"
+                  description="Upload a photo from your computer or phone. We will automatically crop and optimize it into a square headshot."
+                  shape="circle"
+                  placeholderText="Upload employee photo"
+                />
 
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
