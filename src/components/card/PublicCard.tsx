@@ -337,10 +337,10 @@ export const PublicCard: React.FC<PublicCardProps> = ({
           </div>
         </div>
 
-        {/* Profile Section: Headshot, Name, Title, Org (Tightened & Flowing) */}
-        <div className="flex flex-col items-center text-center pt-2 sm:pt-3 pb-1 relative z-10 shrink-0">
-          {/* Circular Headshot */}
-          <div className={`w-[76px] h-[76px] sm:w-[84px] sm:h-[84px] rounded-full overflow-hidden border ${isDark ? 'border-[#2D2B28] bg-[#201F1C]' : 'border-[#E6DFD8] bg-[#FAF9F5]'} p-0.5 shadow-xs mb-2 shrink-0`}>
+        {/* Profile Section: Headshot, Name, Title, Org (Prominent & Balanced) */}
+        <div className="flex flex-col items-center text-center pt-2 pb-1 relative z-10 shrink-0">
+          {/* Circular Headshot (~96-104px prominent avatar) */}
+          <div className={`w-[96px] h-[96px] sm:w-[104px] sm:h-[104px] rounded-full overflow-hidden border-2 ${isDark ? 'border-[#2D2B28] bg-[#201F1C]' : 'border-[#E6DFD8] bg-[#FAF9F5]'} p-0.5 shadow-sm mb-2.5 shrink-0 transition-transform hover:scale-[1.02]`}>
             {employee.profile_photo_url ? (
               <img
                 src={employee.profile_photo_url}
@@ -348,14 +348,14 @@ export const PublicCard: React.FC<PublicCardProps> = ({
                 className="w-full h-full object-cover rounded-full"
               />
             ) : (
-              <div className={`w-full h-full flex items-center justify-center ${isDark ? 'bg-[#252320] text-[#FAF9F5]' : 'bg-[#F5F0E8] text-[#141413]'} font-serif text-lg font-medium rounded-full`}>
+              <div className={`w-full h-full flex items-center justify-center ${isDark ? 'bg-[#252320] text-[#FAF9F5]' : 'bg-[#F5F0E8] text-[#141413]'} font-serif text-2xl font-medium rounded-full`}>
                 {initials}
               </div>
             )}
           </div>
 
           {/* Full Name */}
-          <h1 className={`font-serif text-[21px] sm:text-[23px] ${textPrimary} font-normal tracking-tight leading-snug mb-0.5`}>
+          <h1 className={`font-serif text-[23px] sm:text-[25px] ${textPrimary} font-normal tracking-tight leading-snug mb-0.5`}>
             {employee.full_name}
           </h1>
 
@@ -365,13 +365,13 @@ export const PublicCard: React.FC<PublicCardProps> = ({
           </p>
 
           {/* Company & Department */}
-          <p className={`font-sans text-[10px] ${textMuted} uppercase tracking-wider`}>
+          <p className={`font-sans text-[10px] ${textMuted} uppercase tracking-wider font-semibold`}>
             {company?.company_name || 'Zuntra Digital'} {employee.department_name ? `• ${employee.department_name}` : ''}
           </p>
 
           {/* Bio snippet if present */}
           {employee.bio && (
-            <p className={`text-[11px] ${textMuted} max-w-[280px] leading-relaxed mt-1 line-clamp-2`}>
+            <p className={`text-[11px] ${textMuted} max-w-[290px] leading-relaxed mt-1 line-clamp-2`}>
               {employee.bio}
             </p>
           )}
@@ -382,14 +382,14 @@ export const PublicCard: React.FC<PublicCardProps> = ({
           {/* Primary CTA: Wide Pill "SAVE CONTACT" Button */}
           <button
             onClick={handleSaveContact}
-            className={`w-full flex items-center justify-center gap-2 py-2.5 px-6 rounded-full ${ctaBtn} active:scale-[0.99] transition-all text-xs font-semibold tracking-wider uppercase cursor-pointer shadow-xs`}
+            className={`w-full flex items-center justify-center gap-2 py-3 px-6 rounded-full ${ctaBtn} active:scale-[0.99] transition-all text-xs font-semibold tracking-wider uppercase cursor-pointer shadow-xs`}
           >
             <Download size={14} />
             <span>SAVE CONTACT</span>
           </button>
 
           {/* Labeled Quick Contact Channels */}
-          <div className="flex items-center justify-around gap-1.5 px-1 py-1">
+          <div className="flex items-center justify-around gap-1.5 px-1 py-0.5">
             {/* Call */}
             {employee.phone && (
               <a
@@ -398,7 +398,7 @@ export const PublicCard: React.FC<PublicCardProps> = ({
                 className="flex flex-col items-center gap-1 group cursor-pointer"
                 title={`Call: ${employee.phone}`}
               >
-                <div className={`w-10 h-10 rounded-full border ${isDark ? 'border-[#2E2C28] bg-[#201F1C]/80 text-[#FAF9F5] group-hover:border-[#CC785C]' : 'border-[#EAE4DC] bg-[#FAF9F5]/90 text-[#141413] group-hover:border-[#CC785C] group-hover:bg-[#F5F0E8]'} backdrop-blur-xs flex items-center justify-center transition-all shadow-2xs group-hover:scale-105 active:scale-95`}>
+                <div className={`w-11 h-11 rounded-full border ${isDark ? 'border-[#2E2C28] bg-[#201F1C]/80 text-[#FAF9F5] group-hover:border-[#CC785C]' : 'border-[#EAE4DC] bg-[#FAF9F5]/90 text-[#141413] group-hover:border-[#CC785C] group-hover:bg-[#F5F0E8]'} backdrop-blur-xs flex items-center justify-center transition-all shadow-2xs group-hover:scale-105 active:scale-95`}>
                   <Phone size={15} />
                 </div>
                 <span className={`text-[10px] font-medium tracking-wide ${textMuted} group-hover:${textPrimary} transition-colors`}>
@@ -415,7 +415,7 @@ export const PublicCard: React.FC<PublicCardProps> = ({
                 className="flex flex-col items-center gap-1 group cursor-pointer"
                 title={`Email: ${employee.email}`}
               >
-                <div className={`w-10 h-10 rounded-full border ${isDark ? 'border-[#2E2C28] bg-[#201F1C]/80 text-[#FAF9F5] group-hover:border-[#CC785C]' : 'border-[#EAE4DC] bg-[#FAF9F5]/90 text-[#141413] group-hover:border-[#CC785C] group-hover:bg-[#F5F0E8]'} backdrop-blur-xs flex items-center justify-center transition-all shadow-2xs group-hover:scale-105 active:scale-95`}>
+                <div className={`w-11 h-11 rounded-full border ${isDark ? 'border-[#2E2C28] bg-[#201F1C]/80 text-[#FAF9F5] group-hover:border-[#CC785C]' : 'border-[#EAE4DC] bg-[#FAF9F5]/90 text-[#141413] group-hover:border-[#CC785C] group-hover:bg-[#F5F0E8]'} backdrop-blur-xs flex items-center justify-center transition-all shadow-2xs group-hover:scale-105 active:scale-95`}>
                   <Mail size={15} />
                 </div>
                 <span className={`text-[10px] font-medium tracking-wide ${textMuted} group-hover:${textPrimary} transition-colors`}>
@@ -434,7 +434,7 @@ export const PublicCard: React.FC<PublicCardProps> = ({
                 className="flex flex-col items-center gap-1 group cursor-pointer"
                 title="LinkedIn Profile"
               >
-                <div className={`w-10 h-10 rounded-full border ${isDark ? 'border-[#2E2C28] bg-[#201F1C]/80 text-[#FAF9F5] group-hover:border-[#CC785C]' : 'border-[#EAE4DC] bg-[#FAF9F5]/90 text-[#141413] group-hover:border-[#CC785C] group-hover:bg-[#F5F0E8]'} backdrop-blur-xs flex items-center justify-center transition-all shadow-2xs group-hover:scale-105 active:scale-95`}>
+                <div className={`w-11 h-11 rounded-full border ${isDark ? 'border-[#2E2C28] bg-[#201F1C]/80 text-[#FAF9F5] group-hover:border-[#CC785C]' : 'border-[#EAE4DC] bg-[#FAF9F5]/90 text-[#141413] group-hover:border-[#CC785C] group-hover:bg-[#F5F0E8]'} backdrop-blur-xs flex items-center justify-center transition-all shadow-2xs group-hover:scale-105 active:scale-95`}>
                   <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
                     <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
                   </svg>
@@ -454,7 +454,7 @@ export const PublicCard: React.FC<PublicCardProps> = ({
                 className="flex flex-col items-center gap-1 group cursor-pointer"
                 title={`WhatsApp: ${employee.whatsapp_number}`}
               >
-                <div className={`w-10 h-10 rounded-full border ${isDark ? 'border-[#2E2C28] bg-[#201F1C]/80 text-[#FAF9F5] group-hover:border-[#CC785C]' : 'border-[#EAE4DC] bg-[#FAF9F5]/90 text-[#141413] group-hover:border-[#CC785C] group-hover:bg-[#F5F0E8]'} backdrop-blur-xs flex items-center justify-center transition-all shadow-2xs group-hover:scale-105 active:scale-95`}>
+                <div className={`w-11 h-11 rounded-full border ${isDark ? 'border-[#2E2C28] bg-[#201F1C]/80 text-[#FAF9F5] group-hover:border-[#CC785C]' : 'border-[#EAE4DC] bg-[#FAF9F5]/90 text-[#141413] group-hover:border-[#CC785C] group-hover:bg-[#F5F0E8]'} backdrop-blur-xs flex items-center justify-center transition-all shadow-2xs group-hover:scale-105 active:scale-95`}>
                   <MessageSquare size={15} />
                 </div>
                 <span className={`text-[10px] font-medium tracking-wide ${textMuted} group-hover:${textPrimary} transition-colors`}>
@@ -473,7 +473,7 @@ export const PublicCard: React.FC<PublicCardProps> = ({
                 className="flex flex-col items-center gap-1 group cursor-pointer"
                 title="Book Meeting"
               >
-                <div className={`w-10 h-10 rounded-full border ${isDark ? 'border-[#2E2C28] bg-[#201F1C]/80 text-[#FAF9F5] group-hover:border-[#CC785C]' : 'border-[#EAE4DC] bg-[#FAF9F5]/90 text-[#141413] group-hover:border-[#CC785C] group-hover:bg-[#F5F0E8]'} backdrop-blur-xs flex items-center justify-center transition-all shadow-2xs group-hover:scale-105 active:scale-95`}>
+                <div className={`w-11 h-11 rounded-full border ${isDark ? 'border-[#2E2C28] bg-[#201F1C]/80 text-[#FAF9F5] group-hover:border-[#CC785C]' : 'border-[#EAE4DC] bg-[#FAF9F5]/90 text-[#141413] group-hover:border-[#CC785C] group-hover:bg-[#F5F0E8]'} backdrop-blur-xs flex items-center justify-center transition-all shadow-2xs group-hover:scale-105 active:scale-95`}>
                   <Calendar size={15} />
                 </div>
                 <span className={`text-[10px] font-medium tracking-wide ${textMuted} group-hover:${textPrimary} transition-colors`}>
@@ -484,38 +484,28 @@ export const PublicCard: React.FC<PublicCardProps> = ({
           </div>
         </div>
 
-        {/* Refined, Integrated QR Module (Replaces oversized detached block) */}
-        <div 
-          onClick={() => setShowQrModal(true)}
-          title="Tap to enlarge QR Code"
-          className={`w-full p-2.5 rounded-xl border ${
-            isDark ? 'bg-black/25 border-[#2E2C28]' : 'bg-white/70 border-[#EAE4DC]'
-          } backdrop-blur-xs cursor-pointer hover:border-[#CC785C] transition-all flex items-center justify-between gap-3 shadow-2xs group relative z-10 shrink-0`}
-        >
-          <div className="flex items-center gap-3">
-            <div className={`p-1 rounded-md border ${isDark ? 'bg-white border-white/20' : 'bg-white border-[#E6DFD8]'} shrink-0 shadow-2xs`}>
-              {qrDataUrl ? (
-                <img
-                  src={qrDataUrl}
-                  alt={`QR code for ${employee.full_name}`}
-                  className="w-11 h-11 object-contain"
-                />
-              ) : (
-                <div className="w-11 h-11 bg-[#FAF9F5] animate-pulse rounded" />
-              )}
-            </div>
-            <div className="text-left">
-              <p className={`text-[11px] font-mono tracking-wider uppercase font-semibold ${textPrimary}`}>
-                Scan to Connect
-              </p>
-              <p className={`text-[10px] ${textMuted}`}>
-                Tap to expand QR code
-              </p>
-            </div>
+        {/* Direct Scannable QR Code (Prominent, Centered, Instant Scan) */}
+        <div className="flex flex-col items-center justify-center shrink-0 relative z-10">
+          <div 
+            onClick={() => setShowQrModal(true)}
+            title="Tap for full-screen view"
+            className={`p-2.5 rounded-2xl border ${
+              isDark ? 'bg-white border-white/20' : 'bg-white border-[#E6DFD8]'
+            } shadow-sm transition-all hover:scale-[1.02] cursor-pointer group`}
+          >
+            {qrDataUrl ? (
+              <img
+                src={qrDataUrl}
+                alt={`QR code for ${employee.full_name}`}
+                className="w-22 h-22 sm:w-24 sm:h-24 object-contain rounded-lg"
+              />
+            ) : (
+              <div className="w-22 h-22 sm:w-24 sm:h-24 bg-[#FAF9F5] animate-pulse rounded-lg" />
+            )}
           </div>
-          <span className={`text-[10px] font-mono tracking-widest uppercase px-2 py-1 rounded-full border border-black/5 dark:border-white/10 ${textMuted} group-hover:text-[#CC785C] group-hover:border-[#CC785C]/30 transition-all shrink-0`}>
-            ENLARGE ↗
-          </span>
+          <p className="text-[10px] font-mono tracking-[0.25em] text-[#8E8B82] uppercase mt-1.5 font-medium select-none">
+            SCAN TO CONNECT
+          </p>
         </div>
 
         {/* Bottom: Subtle Brand Footprint */}
