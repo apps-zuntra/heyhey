@@ -9,6 +9,8 @@ import {
   AlertCircle,
   Calendar,
   Radio,
+  UserPlus,
+  Send,
   X
 } from 'lucide-react';
 import { Employee, CompanySettings } from '../../types';
@@ -40,9 +42,19 @@ export const PublicCard: React.FC<PublicCardProps> = ({
   const [copiedLink, setCopiedLink] = useState(false);
   const [theme, setTheme] = useState<string>(previewEmployee?.theme_preference || 'ivory');
 
-  // Modals for NFC and QR
+  // Modals for NFC, QR, and Lead Exchange
   const [showNfcModal, setShowNfcModal] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
+  const [showExchangeModal, setShowExchangeModal] = useState(false);
+
+  // Lead capture form state
+  const [leadName, setLeadName] = useState('');
+  const [leadEmail, setLeadEmail] = useState('');
+  const [leadPhone, setLeadPhone] = useState('');
+  const [leadCompany, setLeadCompany] = useState('');
+  const [leadNote, setLeadNote] = useState('');
+  const [sendingLead, setSendingLead] = useState(false);
+  const [leadSubmitted, setLeadSubmitted] = useState(false);
 
   // Sync if preview props change
   useEffect(() => {
@@ -193,6 +205,40 @@ export const PublicCard: React.FC<PublicCardProps> = ({
       calendar: 'calendar_click' as const,
     };
     dataStore.logEvent(employee.id, eventTypeMap[type]);
+  };
+
+  const handleExchangeSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!employee || !leadName.trim() || !leadEmail.trim()) return;
+
+    setSendingLead(true);
+    try {
+      await dataStore.exchangeContact(employee.id, {
+        employee_id: employee.id,
+        name: leadName.trim(),
+        email: leadEmail.trim(),
+        phone: leadPhone.trim(),
+        company: leadCompany.trim(),
+        note: leadNote.trim(),
+      });
+
+      setLeadSubmitted(true);
+      showToast(`Shared info with ${employee.full_name}!`);
+      setTimeout(() => {
+        setShowExchangeModal(false);
+        setLeadSubmitted(false);
+        setLeadName('');
+        setLeadEmail('');
+        setLeadPhone('');
+        setLeadCompany('');
+        setLeadNote('');
+      }, 1500);
+    } catch (err) {
+      console.error('Failed to submit lead:', err);
+      showToast('Failed to send contact info');
+    } finally {
+      setSendingLead(false);
+    }
   };
 
   if (loading) {
@@ -379,14 +425,28 @@ export const PublicCard: React.FC<PublicCardProps> = ({
 
         {/* Unified Action Hierarchy: Primary CTA + Labeled Channels */}
         <div className="w-full space-y-2.5 relative z-10 shrink-0">
-          {/* Primary CTA: Wide Pill "SAVE CONTACT" Button */}
-          <button
-            onClick={handleSaveContact}
-            className={`w-full flex items-center justify-center gap-2 py-3 px-6 rounded-full ${ctaBtn} active:scale-[0.99] transition-all text-xs font-semibold tracking-wider uppercase cursor-pointer shadow-xs`}
-          >
-            <Download size={14} />
-            <span>SAVE CONTACT</span>
-          </button>
+          {/* Dual Action Buttons: Save Contact + Exchange Info */}
+          <div className="grid grid-cols-2 gap-2 w-full">
+            <button
+              onClick={handleSaveContact}
+              className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full ${ctaBtn} active:scale-[0.98] transition-all text-[11px] font-semibold tracking-wider uppercase cursor-pointer shadow-xs`}
+            >
+              <Download size={13} />
+              <span className="truncate">Save Contact</span>
+            </button>
+
+            <button
+              onClick={() => setShowExchangeModal(true)}
+              className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full border text-[11px] font-semibold tracking-wider uppercase cursor-pointer transition-all active:scale-[0.98] shadow-xs ${
+                isDark
+                  ? 'bg-[#1C1B18]/85 border-[#2E2C28] text-[#FAF9F5] hover:border-[#CC785C]'
+                  : 'bg-white/90 border-[#E6DFD8] text-[#141413] hover:border-[#CC785C]'
+              }`}
+            >
+              <UserPlus size={13} style={{ color: currentTheme.accent }} />
+              <span className="truncate">Exchange</span>
+            </button>
+          </div>
 
           {/* Labeled Quick Contact Channels */}
           <div className="flex items-center justify-around gap-1.5 px-1 py-0.5">
@@ -601,6 +661,155 @@ export const PublicCard: React.FC<PublicCardProps> = ({
             >
               Copy NFC Target URL
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Exchange Contact / Lead Capture Modal */}
+      {showExchangeModal && (
+        <div className="fixed inset-0 z-50 bg-[#141413]/70 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
+          <div className={`${isDark ? 'bg-[#181715] border-[#2E2C28]' : 'bg-[#FFFFFF] border-[#E6DFD8]'} border rounded-2xl w-full max-w-sm p-5 shadow-2xl relative`}>
+            <div className="flex items-center justify-between pb-3 mb-3 border-b border-black/10 dark:border-white/10">
+              <div className="flex items-center gap-2.5">
+                <div
+                  className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
+                  style={{ backgroundColor: `${currentTheme.accent}20` }}
+                >
+                  <UserPlus size={15} style={{ color: currentTheme.accent }} />
+                </div>
+                <div>
+                  <h3 className={`font-serif text-base leading-tight ${textPrimary}`}>
+                    Exchange Contact
+                  </h3>
+                  <p className={`text-[10px] ${textMuted}`}>
+                    Share your info with {employee?.full_name}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setShowExchangeModal(false)}
+                className={`p-1 rounded-lg ${textMuted} hover:${textPrimary} cursor-pointer transition-colors`}
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            {leadSubmitted ? (
+              <div className="py-6 text-center space-y-2 animate-fade-in">
+                <div
+                  className="w-12 h-12 rounded-full mx-auto flex items-center justify-center"
+                  style={{ backgroundColor: `${currentTheme.accent}20` }}
+                >
+                  <Check size={22} style={{ color: currentTheme.accent }} />
+                </div>
+                <h4 className={`font-serif text-base ${textPrimary}`}>
+                  Contact Details Sent!
+                </h4>
+                <p className={`text-xs ${textMuted}`}>
+                  {employee?.full_name} will be in touch with you shortly.
+                </p>
+              </div>
+            ) : (
+              <form onSubmit={handleExchangeSubmit} className="space-y-3">
+                <div>
+                  <label className={`block text-[11px] font-medium mb-1 ${textPrimary}`}>
+                    Your Full Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={leadName}
+                    onChange={(e) => setLeadName(e.target.value)}
+                    placeholder="Jane Doe"
+                    className={`w-full h-9 px-3 text-xs rounded-lg border ${
+                      isDark 
+                        ? 'bg-[#1F1E1B] border-[#2E2C28] text-[#FAF9F5]' 
+                        : 'bg-[#FAF9F5] border-[#E6DFD8] text-[#141413]'
+                    } focus:outline-hidden focus:border-[#CC785C]`}
+                  />
+                </div>
+
+                <div>
+                  <label className={`block text-[11px] font-medium mb-1 ${textPrimary}`}>
+                    Your Email Address *
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={leadEmail}
+                    onChange={(e) => setLeadEmail(e.target.value)}
+                    placeholder="jane@company.com"
+                    className={`w-full h-9 px-3 text-xs rounded-lg border ${
+                      isDark 
+                        ? 'bg-[#1F1E1B] border-[#2E2C28] text-[#FAF9F5]' 
+                        : 'bg-[#FAF9F5] border-[#E6DFD8] text-[#141413]'
+                    } focus:outline-hidden focus:border-[#CC785C]`}
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className={`block text-[11px] font-medium mb-1 ${textPrimary}`}>
+                      Phone Number
+                    </label>
+                    <input
+                      type="tel"
+                      value={leadPhone}
+                      onChange={(e) => setLeadPhone(e.target.value)}
+                      placeholder="+1 (555) 000-0000"
+                      className={`w-full h-9 px-3 text-xs rounded-lg border ${
+                        isDark 
+                          ? 'bg-[#1F1E1B] border-[#2E2C28] text-[#FAF9F5]' 
+                          : 'bg-[#FAF9F5] border-[#E6DFD8] text-[#141413]'
+                      } focus:outline-hidden focus:border-[#CC785C]`}
+                    />
+                  </div>
+
+                  <div>
+                    <label className={`block text-[11px] font-medium mb-1 ${textPrimary}`}>
+                      Company / Role
+                    </label>
+                    <input
+                      type="text"
+                      value={leadCompany}
+                      onChange={(e) => setLeadCompany(e.target.value)}
+                      placeholder="Acme Corp"
+                      className={`w-full h-9 px-3 text-xs rounded-lg border ${
+                        isDark 
+                          ? 'bg-[#1F1E1B] border-[#2E2C28] text-[#FAF9F5]' 
+                          : 'bg-[#FAF9F5] border-[#E6DFD8] text-[#141413]'
+                      } focus:outline-hidden focus:border-[#CC785C]`}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className={`block text-[11px] font-medium mb-1 ${textPrimary}`}>
+                    Note / Context
+                  </label>
+                  <input
+                    type="text"
+                    value={leadNote}
+                    onChange={(e) => setLeadNote(e.target.value)}
+                    placeholder="Met at conference / Interested in partnership"
+                    className={`w-full h-9 px-3 text-xs rounded-lg border ${
+                      isDark 
+                        ? 'bg-[#1F1E1B] border-[#2E2C28] text-[#FAF9F5]' 
+                        : 'bg-[#FAF9F5] border-[#E6DFD8] text-[#141413]'
+                    } focus:outline-hidden focus:border-[#CC785C]`}
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={sendingLead}
+                  className={`w-full py-2.5 rounded-full ${ctaBtn} text-xs font-semibold uppercase tracking-wider cursor-pointer transition-all flex items-center justify-center gap-1.5 mt-2 disabled:opacity-50`}
+                >
+                  <Send size={13} />
+                  <span>{sendingLead ? 'Sending...' : 'Send My Info'}</span>
+                </button>
+              </form>
+            )}
           </div>
         </div>
       )}
