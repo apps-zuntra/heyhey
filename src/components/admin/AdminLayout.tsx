@@ -13,7 +13,7 @@ import {
   UserPlus
 } from 'lucide-react';
 import { Employee, Department, CompanySettings, AnalyticsSummary, LeadContact } from '../../types';
-import { dataStore } from '../../lib/store';
+import { dataStore, INITIAL_COMPANY_SETTINGS, INITIAL_ANALYTICS } from '../../lib/store';
 import { OverviewView } from './OverviewView';
 import { EmployeesView } from './EmployeesView';
 import { DepartmentsView } from './DepartmentsView';
@@ -30,8 +30,8 @@ export const AdminLayout: React.FC = () => {
   // Core Data
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
-  const [company, setCompany] = useState<CompanySettings | null>(null);
-  const [analytics, setAnalytics] = useState<AnalyticsSummary | null>(null);
+  const [company, setCompany] = useState<CompanySettings>(INITIAL_COMPANY_SETTINGS);
+  const [analytics, setAnalytics] = useState<AnalyticsSummary>(INITIAL_ANALYTICS);
   const [leads, setLeads] = useState<LeadContact[]>([]);
   const [eventCounts, setEventCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
@@ -52,15 +52,15 @@ export const AdminLayout: React.FC = () => {
         dataStore.getLeads(),
       ]);
 
-      setEmployees(empList);
-      setDepartments(deptList);
-      setCompany(compSettings);
+      setEmployees(empList || []);
+      setDepartments(deptList || []);
+      setCompany(compSettings || INITIAL_COMPANY_SETTINGS);
       setAnalytics(analyticsData);
-      setLeads(leadsList);
+      setLeads(leadsList || []);
 
       // Calculate view counts per employee
       const counts: Record<string, number> = {};
-      events.forEach((e) => {
+      (events || []).forEach((e) => {
         if (e.event_type === 'view') {
           counts[e.employee_id] = (counts[e.employee_id] || 0) + 1;
         }
@@ -68,6 +68,10 @@ export const AdminLayout: React.FC = () => {
       setEventCounts(counts);
     } catch (err) {
       console.error('Failed to load admin data:', err);
+      const fallbackCompany = await dataStore.getCompanySettings().catch(() => INITIAL_COMPANY_SETTINGS);
+      const fallbackAnalytics = await dataStore.getAnalytics('30d').catch(() => null);
+      setCompany(fallbackCompany || INITIAL_COMPANY_SETTINGS);
+      if (fallbackAnalytics) setAnalytics(fallbackAnalytics);
     } finally {
       setLoading(false);
     }
@@ -137,7 +141,7 @@ export const AdminLayout: React.FC = () => {
     { id: 'company-settings', label: 'Company Settings', icon: Settings },
   ];
 
-  if (loading || !company || !analytics) {
+  if (loading) {
     return (
       <div className="min-h-screen bg-[#FAF9F5] flex items-center justify-center p-6 text-[#6C6A64]">
         <div className="flex flex-col items-center gap-3">

@@ -8,7 +8,7 @@ const STORAGE_KEYS = {
   EVENTS: 'zuntra_card_events',
 };
 
-const INITIAL_COMPANY_SETTINGS: CompanySettings = {
+export const INITIAL_COMPANY_SETTINGS: CompanySettings = {
   id: 'a0000000-0000-0000-0000-000000000001',
   company_name: 'Zuntra Digital',
   logo_url: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=200&auto=format&fit=crop',
@@ -16,6 +16,27 @@ const INITIAL_COMPANY_SETTINGS: CompanySettings = {
   primary_color: '#CC785C',
   secondary_color: '#D97706',
   default_bio: 'Engineering high-impact AI systems, resilient cloud platforms, and modern enterprise software.',
+};
+
+export const INITIAL_ANALYTICS: AnalyticsSummary = {
+  totalViews: 0,
+  totalQrScans: 0,
+  totalContactSaves: 0,
+  totalShares: 0,
+  totalLinkClicks: 0,
+  eventsByDate: [],
+  eventsByType: {
+    view: 0,
+    qr_scan: 0,
+    save_contact: 0,
+    exchange_contact: 0,
+    share: 0,
+    email_click: 0,
+    phone_click: 0,
+    linkedin_click: 0,
+    website_click: 0,
+    calendar_click: 0,
+  },
 };
 
 const INITIAL_DEPARTMENTS: Department[] = [
@@ -249,21 +270,32 @@ export const dataStore = {
 
   // --- Departments ---
   async getDepartments(): Promise<Department[]> {
+    let depts: Department[] = [];
     if (isSupabaseConfigured && supabase) {
       const { data, error } = await supabase.from('departments').select('*').order('name');
       if (!error && data) {
-        const employees = await this.getEmployees();
-        return data.map((d: Department) => ({
-          ...d,
-          employee_count: employees.filter(e => e.department_id === d.id).length
-        }));
+        depts = data;
       }
     }
-    const depts = getLocal<Department[]>(STORAGE_KEYS.DEPARTMENTS, INITIAL_DEPARTMENTS);
-    const employees = getLocal<Employee[]>(STORAGE_KEYS.EMPLOYEES, INITIAL_EMPLOYEES);
-    return depts.map(d => ({
+    if (depts.length === 0 && (!isSupabaseConfigured || !supabase)) {
+      depts = getLocal<Department[]>(STORAGE_KEYS.DEPARTMENTS, INITIAL_DEPARTMENTS);
+    }
+
+    // Determine employee counts per department without recursively calling getEmployees()
+    let empDeptIds: string[] = [];
+    if (isSupabaseConfigured && supabase) {
+      const { data, error } = await supabase.from('employees').select('department_id');
+      if (!error && data) {
+        empDeptIds = (data as { department_id: string }[]).map(e => e.department_id);
+      }
+    } else {
+      const localEmps = getLocal<Employee[]>(STORAGE_KEYS.EMPLOYEES, []);
+      empDeptIds = localEmps.map(e => e.department_id);
+    }
+
+    return depts.map((d: Department) => ({
       ...d,
-      employee_count: employees.filter(e => e.department_id === d.id).length
+      employee_count: empDeptIds.filter(id => id === d.id).length
     }));
   },
 
@@ -310,18 +342,22 @@ export const dataStore = {
     if (isSupabaseConfigured && supabase) {
       const { data, error } = await supabase.from('employees').select('*').order('created_at', { ascending: false });
       if (!error && data) {
-        const depts = await this.getDepartments();
-        const deptMap = new Map(depts.map(d => [d.id, d.name]));
-        return data.map(emp => ({
-          ...emp,
-          department_name: deptMap.get(emp.department_id) || 'General'
-        }));
+        list = data;
       }
     } else {
       list = getLocal<Employee[]>(STORAGE_KEYS.EMPLOYEES, []);
     }
-    const depts = await this.getDepartments();
+
+    // Resolve department names without circular getDepartments()
+    let depts: { id: string; name: string }[] = [];
+    if (isSupabaseConfigured && supabase) {
+      const { data } = await supabase.from('departments').select('id, name');
+      if (data) depts = data;
+    } else {
+      depts = getLocal<Department[]>(STORAGE_KEYS.DEPARTMENTS, INITIAL_DEPARTMENTS);
+    }
     const deptMap = new Map(depts.map(d => [d.id, d.name]));
+
     return list.map(emp => ({
       ...emp,
       department_name: deptMap.get(emp.department_id) || 'General'
@@ -330,6 +366,7 @@ export const dataStore = {
 
   async getEmployeeBySlug(slug: string): Promise<Employee | null> {
     const normalized = slug.trim().toLowerCase();
+    let emp: Employee | null = null;
     if (isSupabaseConfigured && supabase) {
       const { data, error } = await supabase
         .from('employees')
@@ -337,18 +374,22 @@ export const dataStore = {
         .eq('slug', normalized)
         .maybeSingle();
       if (!error && data) {
-        const depts = await this.getDepartments();
-        const dept = depts.find(d => d.id === data.department_id);
-        return { ...data, department_name: dept?.name || 'General' };
+        emp = data;
       }
-      if (!error && !data) {
-        return null;
-      }
+    } else {
+      const list = getLocal<Employee[]>(STORAGE_KEYS.EMPLOYEES, []);
+      emp = list.find(e => e.slug.toLowerCase() === normalized) || null;
     }
-    const list = getLocal<Employee[]>(STORAGE_KEYS.EMPLOYEES, []);
-    const emp = list.find(e => e.slug.toLowerCase() === normalized);
+
     if (!emp) return null;
-    const depts = getLocal<Department[]>(STORAGE_KEYS.DEPARTMENTS, INITIAL_DEPARTMENTS);
+
+    let depts: { id: string; name: string }[] = [];
+    if (isSupabaseConfigured && supabase) {
+      const { data } = await supabase.from('departments').select('id, name');
+      if (data) depts = data;
+    } else {
+      depts = getLocal<Department[]>(STORAGE_KEYS.DEPARTMENTS, INITIAL_DEPARTMENTS);
+    }
     const dept = depts.find(d => d.id === emp.department_id);
     return { ...emp, department_name: dept?.name || 'General' };
   },
@@ -472,6 +513,17 @@ export const dataStore = {
     };
 
     if (isSupabaseConfigured && supabase) {
+      // Insert to leads table
+      supabase.from('leads').insert([{
+        employee_id: employeeId,
+        full_name: leadData.name,
+        email: leadData.email,
+        phone: leadData.phone || '',
+        company: leadData.company || '',
+        note: leadData.note || ''
+      }]).then();
+
+      // Also log event
       supabase.from('card_events').insert([{
         employee_id: employeeId,
         event_type: 'exchange_contact',
@@ -485,9 +537,34 @@ export const dataStore = {
   },
 
   async getLeads(): Promise<LeadContact[]> {
+    if (isSupabaseConfigured && supabase) {
+      const { data, error } = await supabase.from('leads').select('*').order('created_at', { ascending: false });
+      if (!error && data && data.length > 0) {
+        const { data: emps } = await supabase.from('employees').select('id, full_name');
+        const empMap = new Map((emps || []).map((e: { id: string; full_name: string }) => [e.id, e.full_name]));
+        return data.map((l: any) => ({
+          id: l.id,
+          employee_id: l.employee_id,
+          employee_name: empMap.get(l.employee_id) || 'Employee',
+          name: l.full_name || l.name || 'Anonymous Contact',
+          email: l.email || '',
+          phone: l.phone || '',
+          company: l.company || '',
+          note: l.note || '',
+          created_at: l.created_at,
+        }));
+      }
+    }
+
     const events = await this.getEvents();
-    const employees = await this.getEmployees();
-    const empMap = new Map(employees.map(e => [e.id, e.full_name]));
+    let empList: { id: string; full_name: string }[] = [];
+    if (isSupabaseConfigured && supabase) {
+      const { data } = await supabase.from('employees').select('id, full_name');
+      if (data) empList = data;
+    } else {
+      empList = getLocal<Employee[]>(STORAGE_KEYS.EMPLOYEES, []);
+    }
+    const empMap = new Map(empList.map(e => [e.id, e.full_name]));
 
     const leadEvents = events.filter(e => e.event_type === 'exchange_contact' && e.metadata);
 
