@@ -1,0 +1,85 @@
+import { Employee, CompanySettings } from '../types';
+
+/**
+ * Escapes characters according to vCard 3.0 specification (RFC 2426 / RFC 6350)
+ */
+function escapeVCard(text: string): string {
+  if (!text) return '';
+  return text
+    .replace(/\\/g, '\\\\')
+    .replace(/,/g, '\\,')
+    .replace(/;/g, '\\;')
+    .replace(/\n/g, '\\n');
+}
+
+/**
+ * Generates an RFC 3.0 compliant vCard (.vcf) formatted string
+ */
+export function generateVCardString(employee: Employee, company: CompanySettings): string {
+  const nameParts = employee.full_name.trim().split(/\s+/);
+  const firstName = nameParts[0] || '';
+  const lastName = nameParts.length > 1 ? nameParts.slice(1).join(' ') : '';
+
+  const lines: string[] = [
+    'BEGIN:VCARD',
+    'VERSION:3.0',
+    `N:${escapeVCard(lastName)};${escapeVCard(firstName)};;;`,
+    `FN:${escapeVCard(employee.full_name)}`,
+    `ORG:${escapeVCard(company.company_name)}`,
+    `TITLE:${escapeVCard(employee.job_title)}`,
+  ];
+
+  if (employee.department_name) {
+    lines.push(`ROLE:${escapeVCard(employee.department_name)}`);
+  }
+
+  if (employee.email) {
+    lines.push(`EMAIL;type=INTERNET;type=WORK:${escapeVCard(employee.email)}`);
+  }
+
+  if (employee.phone) {
+    lines.push(`TEL;type=CELL;type=VOICE:${escapeVCard(employee.phone)}`);
+  }
+
+  if (employee.website_url) {
+    lines.push(`URL;type=WORK:${escapeVCard(employee.website_url)}`);
+  }
+
+  if (employee.linkedin_url) {
+    lines.push(`X-SOCIALPROFILE;type=linkedin:${escapeVCard(employee.linkedin_url)}`);
+  }
+
+  if (employee.location) {
+    lines.push(`ADR;type=WORK:;;;${escapeVCard(employee.location)};;;`);
+  }
+
+  if (employee.bio) {
+    lines.push(`NOTE:${escapeVCard(employee.bio)}`);
+  }
+
+  // Include card URL as a reference note
+  const cardUrl = `${window.location.origin}/card/${employee.slug}`;
+  lines.push(`URL;type=CARD:${cardUrl}`);
+
+  lines.push('REV:' + new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z');
+  lines.push('END:VCARD');
+
+  return lines.join('\r\n');
+}
+
+/**
+ * Triggers native browser download of a .vcf file for import into Apple Contacts,
+ * Google Contacts, Outlook, and Android.
+ */
+export function downloadVCard(employee: Employee, company: CompanySettings): void {
+  const vcardText = generateVCardString(employee, company);
+  const blob = new Blob([vcardText], { type: 'text/vcard;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.setAttribute('download', `${employee.slug || 'contact'}.vcf`);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}

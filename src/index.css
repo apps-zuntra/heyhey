@@ -1,0 +1,161 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-canvas: #faf9f5;
+  --color-surface: #f5f0e8;
+  --color-card: #efe9de;
+  --color-card-white: #ffffff;
+  --color-hairline: #e6dfd8;
+  --color-hairline-soft: #ebe6df;
+  --color-ink: #141413;
+  --color-body: #3d3d3a;
+  --color-muted: #6c6a64;
+  --color-muted-soft: #8e8b82;
+  --color-coral: #cc785c;
+  --color-coral-dark: #a9583e;
+  --color-amber-accent: #d97706;
+  --color-surface-dark: #181715;
+  --color-surface-dark-elevated: #252320;
+}
+
+@layer base {
+  body {
+    background-color: #faf9f5;
+    color: #141413;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, .font-editorial {
+    font-family: var(--font-serif);
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Custom scrollbars for clean minimal chrome */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #e6dfd8;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #8e8b82;
+}
+
+/* ----------------------------------------------------
+ * Aurora Ambient Background Keyframes & Optimization
+ * 21st.dev inspired ultra-smooth, slow atmospheric flow
+ * ---------------------------------------------------- */
+@keyframes aurora-float-1 {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(32px, 24px, 0) scale(1.06);
+  }
+  100% {
+    transform: translate3d(-18px, 14px, 0) scale(0.96);
+  }
+}
+
+@keyframes aurora-float-2 {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1.04);
+  }
+  50% {
+    transform: translate3d(-28px, -20px, 0) scale(0.94);
+  }
+  100% {
+    transform: translate3d(22px, -12px, 0) scale(1.05);
+  }
+}
+
+@keyframes aurora-float-3 {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(36px, -26px, 0) scale(1.08);
+  }
+  100% {
+    transform: translate3d(-15px, 20px, 0) scale(0.95);
+  }
+}
+
+@keyframes aurora-path-drift-1 {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(18px, -10px, 0);
+  }
+  100% {
+    transform: translate3d(-12px, 8px, 0);
+  }
+}
+
+@keyframes aurora-path-drift-2 {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-20px, 14px, 0);
+  }
+  100% {
+    transform: translate3d(14px, -8px, 0);
+  }
+}
+
+.aurora-orb-1 {
+  animation: aurora-float-1 26s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate;
+}
+
+.aurora-orb-2 {
+  animation: aurora-float-2 34s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate;
+}
+
+.aurora-orb-3 {
+  animation: aurora-float-3 42s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate;
+}
+
+.aurora-orb-4 {
+  animation: aurora-float-1 30s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate-reverse;
+}
+
+.aurora-path-1 {
+  animation: aurora-path-drift-1 36s ease-in-out infinite alternate;
+}
+
+.aurora-path-2 {
+  animation: aurora-path-drift-2 44s ease-in-out infinite alternate;
+}
+
+.aurora-path-3 {
+  animation: aurora-path-drift-1 40s ease-in-out infinite alternate-reverse;
+}
+
+/* Accessibility: strictly disable all ambient animation if user prefers reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .aurora-orb-1,
+  .aurora-orb-2,
+  .aurora-orb-3,
+  .aurora-orb-4,
+  .aurora-path-1,
+  .aurora-path-2,
+  .aurora-path-3 {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
