@@ -9,7 +9,6 @@ import {
   AlertCircle,
   Calendar,
   Radio,
-  CreditCard,
   X
 } from 'lucide-react';
 import { Employee, CompanySettings } from '../../types';
@@ -266,8 +265,8 @@ export const PublicCard: React.FC<PublicCardProps> = ({
   const ctaBtn = `${currentTheme.buttonBg} ${currentTheme.buttonText} shadow-xs transition-all`;
 
   const cardWrapperClass = isPreview
-    ? `w-full max-w-[390px] h-full min-h-[660px] max-h-[760px] mx-auto ${bgCard} border rounded-2xl p-5 flex flex-col justify-between overflow-hidden select-none relative shadow-sm`
-    : `w-full sm:max-w-[400px] h-[100dvh] sm:h-auto sm:min-h-[720px] sm:max-h-[840px] mx-auto ${bgCard} border sm:rounded-[28px] sm:shadow-xl p-4 sm:p-6 flex flex-col justify-between overflow-hidden relative`;
+    ? `w-full max-w-[390px] h-full min-h-[600px] max-h-[720px] mx-auto ${bgCard} border rounded-2xl p-4 sm:p-5 flex flex-col justify-between overflow-hidden select-none relative shadow-sm`
+    : `w-full sm:max-w-[400px] h-[100dvh] sm:h-auto sm:min-h-[660px] sm:max-h-[760px] mx-auto ${bgCard} border sm:rounded-[28px] sm:shadow-xl p-4 sm:p-5 flex flex-col justify-between overflow-hidden relative`;
 
   return (
     <div className={isPreview ? "w-full relative" : `h-[100dvh] w-full ${bgCanvas} flex items-center justify-center sm:p-4 overflow-hidden transition-colors duration-500 relative`}>
@@ -287,14 +286,14 @@ export const PublicCard: React.FC<PublicCardProps> = ({
         {/* In-Card Ambient Aurora Layer */}
         <AuroraBackground theme={theme} inCard={true} />
 
-        {/* Top: Logo + Theme Toggle + NFC + Share */}
-        <div className="flex items-center justify-between shrink-0 pb-1 relative z-10">
+        {/* Top: Logo + Harmonized Controls */}
+        <div className="flex items-center justify-between shrink-0 pb-2 relative z-10 border-b border-black/[0.04] dark:border-white/[0.04]">
           <div className="flex items-center gap-2 max-w-[65%]">
             {company?.logo_url ? (
               <img
                 src={company.logo_url}
                 alt={company.company_name || 'Logo'}
-                className="h-7 max-h-8 w-auto max-w-[150px] object-contain"
+                className="h-6 max-h-7 w-auto max-w-[140px] object-contain"
               />
             ) : (
               <div className="flex items-center gap-2">
@@ -308,31 +307,40 @@ export const PublicCard: React.FC<PublicCardProps> = ({
             )}
           </div>
 
-          <div className="flex items-center gap-1">
-            {/* NFC Tap Shortcut */}
+          <div className="flex items-center gap-1.5">
+            {/* NFC Tap Shortcut - Harmonized Pill */}
             <button
               onClick={() => setShowNfcModal(true)}
-              className={`w-7 h-7 rounded-full flex items-center justify-center ${textMuted} hover:${textPrimary} hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer`}
+              className={`h-7 px-2.5 rounded-full border text-[10px] font-medium flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer ${
+                isDark 
+                  ? 'bg-[#1C1B18]/70 border-[#2E2C28] text-[#D5CEC5] hover:text-[#FAF9F5] hover:border-[#CC785C]' 
+                  : 'bg-[#FFFFFF]/80 border-[#E6DFD8] text-[#6C6A64] hover:text-[#141413] hover:border-[#CC785C]'
+              }`}
               title="NFC Tap Enabled"
             >
-              <Radio size={14} style={{ color: currentTheme.accent }} />
+              <Radio size={12} style={{ color: currentTheme.accent }} />
+              <span className="font-mono tracking-wider">NFC</span>
             </button>
 
-            {/* Native Share */}
+            {/* Native Share - Harmonized Rounded Button */}
             <button
               onClick={handleShareCard}
-              className={`w-7 h-7 rounded-full flex items-center justify-center ${textMuted} hover:${textPrimary} hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer`}
+              className={`h-7 w-7 rounded-full border flex items-center justify-center transition-all shadow-2xs cursor-pointer ${
+                isDark 
+                  ? 'bg-[#1C1B18]/70 border-[#2E2C28] text-[#D5CEC5] hover:text-[#FAF9F5] hover:border-[#CC785C]' 
+                  : 'bg-[#FFFFFF]/80 border-[#E6DFD8] text-[#6C6A64] hover:text-[#141413] hover:border-[#CC785C]'
+              }`}
               title="Share card"
             >
-              {copiedLink ? <Check size={14} className={accentColor} /> : <Share2 size={14} />}
+              {copiedLink ? <Check size={12} className={accentColor} /> : <Share2 size={12} />}
             </button>
           </div>
         </div>
 
-        {/* Center Profile: Headshot, Name, Title, Company */}
-        <div className="flex flex-col items-center text-center my-auto py-1 relative z-10">
-          {/* Circular Headshot (~84-90px) */}
-          <div className={`w-[84px] h-[84px] sm:w-[90px] sm:h-[90px] rounded-full overflow-hidden border ${isDark ? 'border-[#2D2B28] bg-[#201F1C]' : 'border-[#E6DFD8] bg-[#FAF9F5]'} p-1 shadow-2xs mb-2.5 shrink-0`}>
+        {/* Profile Section: Headshot, Name, Title, Org (Tightened & Flowing) */}
+        <div className="flex flex-col items-center text-center pt-2 sm:pt-3 pb-1 relative z-10 shrink-0">
+          {/* Circular Headshot */}
+          <div className={`w-[76px] h-[76px] sm:w-[84px] sm:h-[84px] rounded-full overflow-hidden border ${isDark ? 'border-[#2D2B28] bg-[#201F1C]' : 'border-[#E6DFD8] bg-[#FAF9F5]'} p-0.5 shadow-xs mb-2 shrink-0`}>
             {employee.profile_photo_url ? (
               <img
                 src={employee.profile_photo_url}
@@ -340,149 +348,178 @@ export const PublicCard: React.FC<PublicCardProps> = ({
                 className="w-full h-full object-cover rounded-full"
               />
             ) : (
-              <div className={`w-full h-full flex items-center justify-center ${isDark ? 'bg-[#252320] text-[#FAF9F5]' : 'bg-[#F5F0E8] text-[#141413]'} font-serif text-xl font-medium rounded-full`}>
+              <div className={`w-full h-full flex items-center justify-center ${isDark ? 'bg-[#252320] text-[#FAF9F5]' : 'bg-[#F5F0E8] text-[#141413]'} font-serif text-lg font-medium rounded-full`}>
                 {initials}
               </div>
             )}
           </div>
 
           {/* Full Name */}
-          <h1 className={`font-serif text-[22px] sm:text-[25px] ${textPrimary} font-normal tracking-tight leading-tight mb-0.5`}>
+          <h1 className={`font-serif text-[21px] sm:text-[23px] ${textPrimary} font-normal tracking-tight leading-snug mb-0.5`}>
             {employee.full_name}
           </h1>
 
           {/* Job Title */}
-          <p className={`font-sans text-xs sm:text-[13px] font-medium ${accentColor} mb-0.5`}>
+          <p className={`font-sans text-xs sm:text-[13px] font-medium ${accentColor} leading-tight mb-0.5`}>
             {employee.job_title}
           </p>
 
-          {/* Company Name */}
+          {/* Company & Department */}
           <p className={`font-sans text-[10px] ${textMuted} uppercase tracking-wider`}>
-            {company?.company_name || 'Zuntra Digital'}
+            {company?.company_name || 'Zuntra Digital'} {employee.department_name ? `• ${employee.department_name}` : ''}
           </p>
+
+          {/* Bio snippet if present */}
+          {employee.bio && (
+            <p className={`text-[11px] ${textMuted} max-w-[280px] leading-relaxed mt-1 line-clamp-2`}>
+              {employee.bio}
+            </p>
+          )}
         </div>
 
-        {/* Primary CTA: Wide Pill "SAVE CONTACT" Button (matching screenshot) */}
-        <div className="shrink-0 mb-3 px-1 relative z-10">
+        {/* Unified Action Hierarchy: Primary CTA + Labeled Channels */}
+        <div className="w-full space-y-2.5 relative z-10 shrink-0">
+          {/* Primary CTA: Wide Pill "SAVE CONTACT" Button */}
           <button
             onClick={handleSaveContact}
-            className={`w-full flex items-center justify-center gap-2 py-3 px-6 rounded-full ${ctaBtn} active:scale-[0.99] transition-all text-xs font-semibold tracking-wider uppercase cursor-pointer shadow-sm`}
+            className={`w-full flex items-center justify-center gap-2 py-2.5 px-6 rounded-full ${ctaBtn} active:scale-[0.99] transition-all text-xs font-semibold tracking-wider uppercase cursor-pointer shadow-xs`}
           >
-            <Download size={15} />
+            <Download size={14} />
             <span>SAVE CONTACT</span>
           </button>
-        </div>
 
-        {/* Circular Action Icons Row (Call, Email, LinkedIn, WhatsApp, Calendar) */}
-        <div className="flex items-center justify-center gap-3.5 shrink-0 mb-3.5 relative z-10">
-          {/* Call direct */}
-          {employee.phone && (
-            <a
-              href={`tel:${employee.phone.replace(/\s+/g, '')}`}
-              onClick={() => handleContactClick('phone')}
-              className={`w-11 h-11 rounded-full border ${isDark ? 'border-[#2E2C28] bg-[#201F1C]/80 text-[#FAF9F5] hover:border-[#CC785C]' : 'border-[#EAE4DC] bg-[#FAF9F5]/90 text-[#141413] hover:border-[#CC785C] hover:bg-[#F5F0E8]'} backdrop-blur-xs flex items-center justify-center transition-all shadow-2xs hover:scale-105 active:scale-95`}
-              title={`Call: ${employee.phone}`}
-              aria-label="Call direct"
-            >
-              <Phone size={16} />
-            </a>
-          )}
+          {/* Labeled Quick Contact Channels */}
+          <div className="flex items-center justify-around gap-1.5 px-1 py-1">
+            {/* Call */}
+            {employee.phone && (
+              <a
+                href={`tel:${employee.phone.replace(/\s+/g, '')}`}
+                onClick={() => handleContactClick('phone')}
+                className="flex flex-col items-center gap-1 group cursor-pointer"
+                title={`Call: ${employee.phone}`}
+              >
+                <div className={`w-10 h-10 rounded-full border ${isDark ? 'border-[#2E2C28] bg-[#201F1C]/80 text-[#FAF9F5] group-hover:border-[#CC785C]' : 'border-[#EAE4DC] bg-[#FAF9F5]/90 text-[#141413] group-hover:border-[#CC785C] group-hover:bg-[#F5F0E8]'} backdrop-blur-xs flex items-center justify-center transition-all shadow-2xs group-hover:scale-105 active:scale-95`}>
+                  <Phone size={15} />
+                </div>
+                <span className={`text-[10px] font-medium tracking-wide ${textMuted} group-hover:${textPrimary} transition-colors`}>
+                  Call
+                </span>
+              </a>
+            )}
 
-          {/* Email me */}
-          {employee.email && (
-            <a
-              href={`mailto:${employee.email}`}
-              onClick={() => handleContactClick('email')}
-              className={`w-11 h-11 rounded-full border ${isDark ? 'border-[#2E2C28] bg-[#201F1C]/80 text-[#FAF9F5] hover:border-[#CC785C]' : 'border-[#EAE4DC] bg-[#FAF9F5]/90 text-[#141413] hover:border-[#CC785C] hover:bg-[#F5F0E8]'} backdrop-blur-xs flex items-center justify-center transition-all shadow-2xs hover:scale-105 active:scale-95`}
-              title={`Email: ${employee.email}`}
-              aria-label="Send email"
-            >
-              <Mail size={16} />
-            </a>
-          )}
+            {/* Email */}
+            {employee.email && (
+              <a
+                href={`mailto:${employee.email}`}
+                onClick={() => handleContactClick('email')}
+                className="flex flex-col items-center gap-1 group cursor-pointer"
+                title={`Email: ${employee.email}`}
+              >
+                <div className={`w-10 h-10 rounded-full border ${isDark ? 'border-[#2E2C28] bg-[#201F1C]/80 text-[#FAF9F5] group-hover:border-[#CC785C]' : 'border-[#EAE4DC] bg-[#FAF9F5]/90 text-[#141413] group-hover:border-[#CC785C] group-hover:bg-[#F5F0E8]'} backdrop-blur-xs flex items-center justify-center transition-all shadow-2xs group-hover:scale-105 active:scale-95`}>
+                  <Mail size={15} />
+                </div>
+                <span className={`text-[10px] font-medium tracking-wide ${textMuted} group-hover:${textPrimary} transition-colors`}>
+                  Email
+                </span>
+              </a>
+            )}
 
-          {/* LinkedIn profile */}
-          {employee.linkedin_url && (
-            <a
-              href={employee.linkedin_url}
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => handleContactClick('linkedin')}
-              className={`w-11 h-11 rounded-full border ${isDark ? 'border-[#2E2C28] bg-[#201F1C]/80 text-[#FAF9F5] hover:border-[#CC785C]' : 'border-[#EAE4DC] bg-[#FAF9F5]/90 text-[#141413] hover:border-[#CC785C] hover:bg-[#F5F0E8]'} backdrop-blur-xs flex items-center justify-center transition-all shadow-2xs hover:scale-105 active:scale-95`}
-              title="LinkedIn profile"
-              aria-label="Connect on LinkedIn"
-            >
-              <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
-              </svg>
-            </a>
-          )}
+            {/* LinkedIn */}
+            {employee.linkedin_url && (
+              <a
+                href={employee.linkedin_url}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => handleContactClick('linkedin')}
+                className="flex flex-col items-center gap-1 group cursor-pointer"
+                title="LinkedIn Profile"
+              >
+                <div className={`w-10 h-10 rounded-full border ${isDark ? 'border-[#2E2C28] bg-[#201F1C]/80 text-[#FAF9F5] group-hover:border-[#CC785C]' : 'border-[#EAE4DC] bg-[#FAF9F5]/90 text-[#141413] group-hover:border-[#CC785C] group-hover:bg-[#F5F0E8]'} backdrop-blur-xs flex items-center justify-center transition-all shadow-2xs group-hover:scale-105 active:scale-95`}>
+                  <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                    <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
+                  </svg>
+                </div>
+                <span className={`text-[10px] font-medium tracking-wide ${textMuted} group-hover:${textPrimary} transition-colors`}>
+                  LinkedIn
+                </span>
+              </a>
+            )}
 
-          {/* WhatsApp / Message */}
-          {employee.whatsapp_number && (
-            <a
-              href={`https://wa.me/${employee.whatsapp_number.replace(/[^0-9]/g, '')}`}
-              target="_blank"
-              rel="noreferrer"
-              className={`w-11 h-11 rounded-full border ${isDark ? 'border-[#2E2C28] bg-[#201F1C]/80 text-[#FAF9F5] hover:border-[#CC785C]' : 'border-[#EAE4DC] bg-[#FAF9F5]/90 text-[#141413] hover:border-[#CC785C] hover:bg-[#F5F0E8]'} backdrop-blur-xs flex items-center justify-center transition-all shadow-2xs hover:scale-105 active:scale-95`}
-              title={`WhatsApp: ${employee.whatsapp_number}`}
-              aria-label="Message on WhatsApp"
-            >
-              <MessageSquare size={16} />
-            </a>
-          )}
+            {/* WhatsApp */}
+            {employee.whatsapp_number && (
+              <a
+                href={`https://wa.me/${employee.whatsapp_number.replace(/[^0-9]/g, '')}`}
+                target="_blank"
+                rel="noreferrer"
+                className="flex flex-col items-center gap-1 group cursor-pointer"
+                title={`WhatsApp: ${employee.whatsapp_number}`}
+              >
+                <div className={`w-10 h-10 rounded-full border ${isDark ? 'border-[#2E2C28] bg-[#201F1C]/80 text-[#FAF9F5] group-hover:border-[#CC785C]' : 'border-[#EAE4DC] bg-[#FAF9F5]/90 text-[#141413] group-hover:border-[#CC785C] group-hover:bg-[#F5F0E8]'} backdrop-blur-xs flex items-center justify-center transition-all shadow-2xs group-hover:scale-105 active:scale-95`}>
+                  <MessageSquare size={15} />
+                </div>
+                <span className={`text-[10px] font-medium tracking-wide ${textMuted} group-hover:${textPrimary} transition-colors`}>
+                  Message
+                </span>
+              </a>
+            )}
 
-          {/* Schedule Meeting action */}
-          {employee.calendar_url && (
-            <a
-              href={employee.calendar_url}
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => handleContactClick('calendar')}
-              className={`w-11 h-11 rounded-full border ${isDark ? 'border-[#2E2C28] bg-[#201F1C]/80 text-[#FAF9F5] hover:border-[#CC785C]' : 'border-[#EAE4DC] bg-[#FAF9F5]/90 text-[#141413] hover:border-[#CC785C] hover:bg-[#F5F0E8]'} backdrop-blur-xs flex items-center justify-center transition-all shadow-2xs hover:scale-105 active:scale-95`}
-              title="Schedule Intro Call"
-              aria-label="Schedule Meeting"
-            >
-              <Calendar size={16} />
-            </a>
-          )}
-        </div>
-
-        {/* Embedded QR Code Card + SCAN TO CONNECT (matching screenshot) */}
-        <div className="flex flex-col items-center justify-center shrink-0 mb-3 relative z-10">
-          <div 
-            onClick={() => setShowQrModal(true)}
-            title="Click to enlarge QR Code"
-            className={`p-3 rounded-2xl border ${isDark ? 'bg-[#141413]/90 border-[#2E2C28]' : 'bg-[#FFFFFF]/90 border-[#EAE4DC]'} backdrop-blur-xs shadow-2xs cursor-pointer hover:border-[#CC785C] transition-all`}
-          >
-            {qrDataUrl ? (
-              <img
-                src={qrDataUrl}
-                alt={`QR code for ${employee.full_name}`}
-                className="w-28 h-28 sm:w-32 sm:h-32 object-contain rounded-lg"
-              />
-            ) : (
-              <div className="w-28 h-28 sm:w-32 sm:h-32 bg-[#FAF9F5] animate-pulse rounded-lg" />
+            {/* Calendar */}
+            {employee.calendar_url && (
+              <a
+                href={employee.calendar_url}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => handleContactClick('calendar')}
+                className="flex flex-col items-center gap-1 group cursor-pointer"
+                title="Book Meeting"
+              >
+                <div className={`w-10 h-10 rounded-full border ${isDark ? 'border-[#2E2C28] bg-[#201F1C]/80 text-[#FAF9F5] group-hover:border-[#CC785C]' : 'border-[#EAE4DC] bg-[#FAF9F5]/90 text-[#141413] group-hover:border-[#CC785C] group-hover:bg-[#F5F0E8]'} backdrop-blur-xs flex items-center justify-center transition-all shadow-2xs group-hover:scale-105 active:scale-95`}>
+                  <Calendar size={15} />
+                </div>
+                <span className={`text-[10px] font-medium tracking-wide ${textMuted} group-hover:${textPrimary} transition-colors`}>
+                  Book
+                </span>
+              </a>
             )}
           </div>
-          <p className="text-[10px] font-mono tracking-[0.25em] text-[#8E8B82] uppercase mt-2 select-none font-medium">
-            SCAN TO CONNECT
-          </p>
         </div>
 
-        {/* Quick Utility Strip: Offline Wallet Pass */}
-        <div className="flex items-center justify-center gap-3 shrink-0 py-1 border-t border-black/5 dark:border-white/5 relative z-10">
-          <button
-            onClick={handleDownloadWalletPass}
-            className={`text-[11px] font-medium ${accentColor} hover:underline transition-colors cursor-pointer flex items-center gap-1.5`}
-          >
-            <CreditCard size={12} />
-            <span>Save Offline Pass</span>
-          </button>
+        {/* Refined, Integrated QR Module (Replaces oversized detached block) */}
+        <div 
+          onClick={() => setShowQrModal(true)}
+          title="Tap to enlarge QR Code"
+          className={`w-full p-2.5 rounded-xl border ${
+            isDark ? 'bg-black/25 border-[#2E2C28]' : 'bg-white/70 border-[#EAE4DC]'
+          } backdrop-blur-xs cursor-pointer hover:border-[#CC785C] transition-all flex items-center justify-between gap-3 shadow-2xs group relative z-10 shrink-0`}
+        >
+          <div className="flex items-center gap-3">
+            <div className={`p-1 rounded-md border ${isDark ? 'bg-white border-white/20' : 'bg-white border-[#E6DFD8]'} shrink-0 shadow-2xs`}>
+              {qrDataUrl ? (
+                <img
+                  src={qrDataUrl}
+                  alt={`QR code for ${employee.full_name}`}
+                  className="w-11 h-11 object-contain"
+                />
+              ) : (
+                <div className="w-11 h-11 bg-[#FAF9F5] animate-pulse rounded" />
+              )}
+            </div>
+            <div className="text-left">
+              <p className={`text-[11px] font-mono tracking-wider uppercase font-semibold ${textPrimary}`}>
+                Scan to Connect
+              </p>
+              <p className={`text-[10px] ${textMuted}`}>
+                Tap to expand QR code
+              </p>
+            </div>
+          </div>
+          <span className={`text-[10px] font-mono tracking-widest uppercase px-2 py-1 rounded-full border border-black/5 dark:border-white/10 ${textMuted} group-hover:text-[#CC785C] group-hover:border-[#CC785C]/30 transition-all shrink-0`}>
+            ENLARGE ↗
+          </span>
         </div>
 
         {/* Bottom: Subtle Brand Footprint */}
-        <div className="pt-1.5 text-center shrink-0 relative z-10">
+        <div className="text-center shrink-0 relative z-10 pt-1">
           <p className="text-[10px] font-sans text-[#8E8B82] tracking-wider uppercase">
             {company?.company_name || 'Zuntra Digital'} Cards
           </p>

@@ -45,9 +45,9 @@ export const AuroraBackground: React.FC<AuroraBackgroundProps> = ({
           style={{ willChange: 'transform' }}
         />
 
-        {/* Orb 4 - Center/Top Ambient */}
+        {/* Orb 4 - High Ambient Glow (above headshot) */}
         <div
-          className={`aurora-orb-4 absolute top-[10%] left-[25%] w-[65vw] h-[65vw] max-w-[320px] max-h-[320px] rounded-full filter blur-[50px] sm:blur-[65px] transition-colors duration-700 ${orbs.color4}`}
+          className={`aurora-orb-4 absolute -top-[5%] left-[20%] w-[65vw] h-[65vw] max-w-[320px] max-h-[320px] rounded-full filter blur-[50px] sm:blur-[65px] transition-colors duration-700 ${orbs.color4}`}
           style={{ willChange: 'transform' }}
         />
       </div>
@@ -79,30 +79,30 @@ export const AuroraBackground: React.FC<AuroraBackgroundProps> = ({
           </linearGradient>
         </defs>
 
-        {/* Primary Flowing Contour Wave */}
+        {/* Upper Contour Wave (flows gracefully above headshot) */}
         <path
-          d="M-50,180 C200,310 400,90 700,210 C920,300 1020,160 1150,220"
+          d="M-50,65 C220,115 420,25 680,80 C920,125 1020,45 1150,70"
           fill="none"
           stroke="url(#aurora-curve-1)"
-          strokeWidth="1.5"
+          strokeWidth="1.25"
           className="aurora-path-1"
         />
 
-        {/* Harmonic Counter-Wave */}
+        {/* Mid-Lower Contour Wave (flows below profile text and actions) */}
         <path
-          d="M-60,520 C180,410 480,620 740,470 C960,340 1040,540 1160,480"
+          d="M-60,560 C180,470 480,630 740,500 C960,420 1040,580 1160,520"
           fill="none"
           stroke="url(#aurora-curve-2)"
           strokeWidth="1.35"
           className="aurora-path-2"
         />
 
-        {/* Subtle Lower Wave contour */}
+        {/* Base Ambient Wave Contour */}
         <path
-          d="M-40,820 C260,720 540,890 820,770 C980,710 1050,830 1140,790"
+          d="M-40,840 C260,780 540,910 820,810 C980,750 1050,860 1140,820"
           fill="none"
           stroke="url(#aurora-curve-3)"
-          strokeWidth="1.4"
+          strokeWidth="1.2"
           className="aurora-path-3"
         />
       </svg>
