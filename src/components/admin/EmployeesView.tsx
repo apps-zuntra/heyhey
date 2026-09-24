@@ -11,7 +11,8 @@ import {
   Power,
   UserCheck,
   UserX,
-  Mail
+  Mail,
+  CreditCard
 } from 'lucide-react';
 import { Employee, Department, CompanySettings } from '../../types';
 import { downloadQrCode } from '../../utils/qr';
@@ -97,71 +98,95 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
       </div>
 
       {/* Filter / Search Bar */}
-      <div className="flex flex-col sm:flex-row gap-3 bg-[#FFFFFF] p-3.5 rounded-xl border border-[#E6DFD8] shadow-2xs">
-        <div className="relative flex-1">
-          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E8B82]" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by name, role, email, employee ID..."
-            className="w-full pl-9 pr-4 py-2 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
-          />
-        </div>
+      {employees.length > 0 && (
+        <div className="flex flex-col sm:flex-row gap-3 bg-[#FFFFFF] p-3.5 rounded-xl border border-[#E6DFD8] shadow-2xs">
+          <div className="relative flex-1">
+            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E8B82]" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search by name, role, email, employee ID..."
+              className="w-full pl-9 pr-4 py-2 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
+            />
+          </div>
 
-        <div className="sm:w-52">
-          <select
-            value={selectedDept}
-            onChange={(e) => setSelectedDept(e.target.value)}
-            className="w-full py-2 px-3 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
+          <div className="sm:w-52">
+            <select
+              value={selectedDept}
+              onChange={(e) => setSelectedDept(e.target.value)}
+              className="w-full py-2 px-3 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
+            >
+              <option value="all">All Categories ({employees.length})</option>
+              {departments.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="sm:w-48">
+            <select
+              value={selectedType}
+              onChange={(e) => setSelectedType(e.target.value)}
+              className="w-full py-2 px-3 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
+            >
+              <option value="all">All Card Archetypes</option>
+              <option value="business">💼 Business Cards</option>
+              <option value="event_pass">🎫 Event Passes</option>
+              <option value="product_showcase">🛍️ Products / Assets</option>
+              <option value="creator">🎨 Creator Cards</option>
+            </select>
+          </div>
+        </div>
+      )}
+
+      {employees.length === 0 ? (
+        <div className="bg-white border border-[#E6DFD8] rounded-3xl p-12 text-center shadow-2xs space-y-4 animate-fade-in">
+          <div className="w-16 h-16 rounded-2xl bg-[#FAF9F5] border border-[#E6DFD8] flex items-center justify-center text-[#CC785C] mx-auto shadow-xs">
+            <CreditCard size={30} />
+          </div>
+          <div className="max-w-md mx-auto space-y-1">
+            <h3 className="font-serif text-lg font-medium text-[#141413]">
+              No digital cards in this workspace yet
+            </h3>
+            <p className="text-xs text-[#6C6A64] leading-relaxed">
+              Create employee business cards, conference speaker passes, real estate showcase listings, or creator links.
+            </p>
+          </div>
+          <button
+            onClick={onAddEmployee}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#141413] hover:bg-[#252320] text-[#FAF9F5] text-xs font-semibold uppercase tracking-wider transition-all shadow-xs cursor-pointer"
           >
-            <option value="all">All Categories ({employees.length})</option>
-            {departments.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name}
-              </option>
-            ))}
-          </select>
+            <Plus size={15} />
+            <span>Create Your First Card</span>
+          </button>
         </div>
-
-        <div className="sm:w-48">
-          <select
-            value={selectedType}
-            onChange={(e) => setSelectedType(e.target.value)}
-            className="w-full py-2 px-3 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
-          >
-            <option value="all">All Card Archetypes</option>
-            <option value="business">💼 Business Cards</option>
-            <option value="event_pass">🎫 Event Passes</option>
-            <option value="product_showcase">🛍️ Products / Assets</option>
-            <option value="creator">🎨 Creator Cards</option>
-          </select>
-        </div>
-      </div>
-
-      {/* Employee Management Table */}
-      <div className="bg-[#FFFFFF] border border-[#E6DFD8] rounded-xl shadow-2xs overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="bg-[#FAF9F5] border-b border-[#E6DFD8] text-[11px] font-mono uppercase tracking-wider text-[#6C6A64]">
-                <th className="py-3 px-4 font-medium">Employee</th>
-                <th className="py-3 px-4 font-medium hidden sm:table-cell">Designation</th>
-                <th className="py-3 px-4 font-medium hidden md:table-cell">Department</th>
-                <th className="py-3 px-4 font-medium hidden lg:table-cell">Card URL</th>
-                <th className="py-3 px-4 font-medium text-center">Status</th>
-                <th className="py-3 px-4 font-medium text-right hidden sm:table-cell">Views</th>
-                <th className="py-3 px-4 font-medium text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E6DFD8] text-xs sm:text-sm text-[#141413]">
-              {filteredEmployees.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="py-12 text-center text-[#8E8B82]">
-                    No employees matched your criteria.
-                  </td>
+      ) : (
+        /* Employee Management Table */
+        <div className="bg-[#FFFFFF] border border-[#E6DFD8] rounded-xl shadow-2xs overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-[#FAF9F5] border-b border-[#E6DFD8] text-[11px] font-mono uppercase tracking-wider text-[#6C6A64]">
+                  <th className="py-3 px-4 font-medium">Employee</th>
+                  <th className="py-3 px-4 font-medium hidden sm:table-cell">Designation</th>
+                  <th className="py-3 px-4 font-medium hidden md:table-cell">Department</th>
+                  <th className="py-3 px-4 font-medium hidden lg:table-cell">Card URL</th>
+                  <th className="py-3 px-4 font-medium text-center">Status</th>
+                  <th className="py-3 px-4 font-medium text-right hidden sm:table-cell">Views</th>
+                  <th className="py-3 px-4 font-medium text-right">Actions</th>
                 </tr>
-              ) : (
+              </thead>
+              <tbody className="divide-y divide-[#E6DFD8] text-xs sm:text-sm text-[#141413]">
+                {filteredEmployees.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="py-12 text-center text-[#8E8B82]">
+                      No cards matched your search criteria.
+                    </td>
+                  </tr>
+                ) : (
                 filteredEmployees.map((emp) => {
                   const views = eventCounts[emp.id] || 0;
                   return (
@@ -329,6 +354,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
           </table>
         </div>
       </div>
+      )}
 
       {/* Corporate Email Signature Modal */}
       <EmailSignatureModal

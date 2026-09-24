@@ -14,7 +14,8 @@ import {
   Users, 
   ChevronDown, 
   Check, 
-  LogIn 
+  LogIn,
+  Receipt
 } from 'lucide-react';
 import { 
   Employee, 
@@ -44,6 +45,7 @@ import { EmployeeEditorModal } from './EmployeeEditorModal';
 import { LeadsView } from './LeadsView';
 import { WorkspaceSwitcher } from './WorkspaceSwitcher';
 import { TeamMembersView } from './TeamMembersView';
+import { BillingView } from './BillingView';
 
 export const AdminLayout: React.FC = () => {
   const [activeTab, setActiveTab] = useState<string>('overview');
@@ -240,6 +242,7 @@ export const AdminLayout: React.FC = () => {
     { id: 'departments', label: 'Categories / Teams', icon: Building2, badge: departments.length },
     { id: 'card-settings', label: 'Card Themes & Styling', icon: Sparkles },
     { id: 'analytics', label: 'Analytics & Insights', icon: BarChart3 },
+    { id: 'billing', label: 'Billing & Plans', icon: Receipt },
     { id: 'company-settings', label: 'Workspace Branding', icon: Settings },
   ];
 
@@ -539,6 +542,14 @@ export const AdminLayout: React.FC = () => {
         {activeTab === 'card-settings' && <CardSettingsView />}
 
         {activeTab === 'analytics' && <AnalyticsView employees={employees} />}
+
+        {activeTab === 'billing' && (
+          <BillingView
+            currentOrg={currentOrg}
+            employeeCount={employees.length}
+            onRefresh={refreshData}
+          />
+        )}
 
         {activeTab === 'company-settings' && (
           <CompanySettingsView
