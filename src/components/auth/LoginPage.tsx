@@ -60,12 +60,17 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
     }
 
     if (mode === 'forgot') {
+      if (!password || password.length < 6) {
+        setError('Please provide a new password (at least 6 characters).');
+        return;
+      }
       setSubmitting(true);
       try {
-        await resetPassword(cleanEmail);
-        setSuccessInfo(`Password reset link sent to ${cleanEmail}. Check your inbox!`);
+        await resetPassword(cleanEmail, password);
+        setSuccessInfo(`Password successfully updated for ${cleanEmail}! Please sign in with your new password.`);
+        setMode('signin');
       } catch (err: unknown) {
-        setError((err as Error)?.message || 'Failed to send reset link.');
+        setError((err as Error)?.message || 'Failed to update password.');
       } finally {
         setSubmitting(false);
       }
@@ -104,7 +109,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
 
         if (result.requiresVerification) {
           setSuccessInfo(
-            `Account created! A confirmation link has been sent to ${cleanEmail}. Please check your email inbox to verify your account, then sign in.`
+            `Account created! A confirmation link has been sent to ${cleanEmail}.`
           );
           setMode('signin');
         } else {
@@ -117,10 +122,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
       }
     } catch (err: unknown) {
       const msg = (err as Error)?.message || 'Authentication failed. Please verify your credentials.';
-      // User-friendly error mapping
       if (msg.includes('Invalid login credentials')) {
-        setError('Incorrect email or password. Please try again or create a new account.');
-      } else if (msg.includes('User already registered')) {
+        setError('Incorrect email or password. Please try again.');
+      } else if (msg.includes('already exists')) {
         setError('An account with this email already exists. Please sign in instead.');
         setMode('signin');
       } else {
@@ -154,7 +158,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
 
         <div className="text-[11px] font-mono text-[#5f5f5f] uppercase tracking-wider hidden sm:flex items-center gap-1.5">
           <ShieldCheck size={13} className="text-[#1ba673]" />
-          <span>Supabase Auth</span>
+          <span>Database Auth</span>
         </div>
       </header>
 
@@ -174,7 +178,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
             <p className="text-xs text-[#45515e] max-w-xs mx-auto leading-relaxed">
               {mode === 'signin' && 'Access your digital smart cards, analytics, leads, and workspaces.'}
               {mode === 'signup' && 'Sign up once to launch unlimited workspaces for team cards, passes, or showcases.'}
-              {mode === 'forgot' && 'Enter your email address and we will send you a secure password reset link.'}
+              {mode === 'forgot' && 'Enter your email and your desired new password to update your credentials immediately.'}
             </p>
           </div>
 
@@ -227,7 +231,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
             {/* Full Name (Sign Up only) */}
             {mode === 'signup' && (
               <div>
-                <label className="block text-xs font-medium text-[#3D3D3A] mb-1">
+                <label className="block text-xs font-semibold text-[#0a0a0a] mb-1">
                   Full Name *
                 </label>
                 <div className="relative">
@@ -237,16 +241,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="e.g. Alex Morgan"
-                    className="w-full h-10 pl-9 pr-3 text-xs bg-[#FAF9F5] border border-[#E6DFD8] rounded-xl focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
+                    className="w-full h-11 pl-9 pr-3 text-xs bg-white border border-[#e5e7eb] rounded-xl focus:outline-hidden focus:border-[#0a0a0a] text-[#0a0a0a]"
                   />
-                  <User size={14} className="absolute left-3 top-3 text-[#8E8B82]" />
+                  <User size={14} className="absolute left-3 top-3.5 text-[#8e8e93]" />
                 </div>
               </div>
             )}
 
             {/* Email Address */}
             <div>
-              <label className="block text-xs font-medium text-[#3D3D3A] mb-1">
+              <label className="block text-xs font-semibold text-[#0a0a0a] mb-1">
                 Email Address *
               </label>
               <div className="relative">
@@ -256,50 +260,48 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@company.com"
-                  className="w-full h-10 pl-9 pr-3 text-xs bg-[#FAF9F5] border border-[#E6DFD8] rounded-xl focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
+                  className="w-full h-11 pl-9 pr-3 text-xs bg-white border border-[#e5e7eb] rounded-xl focus:outline-hidden focus:border-[#0a0a0a] text-[#0a0a0a]"
                 />
-                <Mail size={14} className="absolute left-3 top-3 text-[#8E8B82]" />
+                <Mail size={14} className="absolute left-3 top-3.5 text-[#8e8e93]" />
               </div>
             </div>
 
-            {/* Password (for Sign In & Sign Up) */}
-            {mode !== 'forgot' && (
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="text-xs font-medium text-[#3D3D3A]">
-                    Password *
-                  </label>
-                  {mode === 'signin' && (
-                    <button
-                      type="button"
-                      onClick={() => { setMode('forgot'); setError(null); setSuccessInfo(null); }}
-                      className="text-[11px] text-[#8E8B82] hover:text-[#CC785C] transition-colors cursor-pointer"
-                    >
-                      Forgot password?
-                    </button>
-                  )}
-                </div>
-                <div className="relative">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    minLength={6}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder={mode === 'signup' ? 'Min 6 characters' : 'Enter your password'}
-                    className="w-full h-10 pl-9 pr-10 text-xs bg-[#FAF9F5] border border-[#E6DFD8] rounded-xl focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
-                  />
-                  <Lock size={14} className="absolute left-3 top-3 text-[#8E8B82]" />
+            {/* Password Field (for Sign In, Sign Up, & Forgot) */}
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-xs font-semibold text-[#0a0a0a]">
+                  {mode === 'forgot' ? 'New Password *' : 'Password *'}
+                </label>
+                {mode === 'signin' && (
                   <button
                     type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-2.5 text-[#8E8B82] hover:text-[#141413] transition-colors"
+                    onClick={() => { setMode('forgot'); setError(null); setSuccessInfo(null); }}
+                    className="text-[11px] text-[#5f5f5f] hover:text-[#ff5530] transition-colors cursor-pointer"
                   >
-                    {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                    Forgot password?
                   </button>
-                </div>
+                )}
               </div>
-            )}
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  minLength={6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={mode === 'forgot' ? 'Enter new password (min 6 chars)' : mode === 'signup' ? 'Min 6 characters' : 'Enter your password'}
+                  className="w-full h-11 pl-9 pr-10 text-xs bg-white border border-[#e5e7eb] rounded-xl focus:outline-hidden focus:border-[#0a0a0a] text-[#0a0a0a]"
+                />
+                <Lock size={14} className="absolute left-3 top-3.5 text-[#8e8e93]" />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-3 text-[#8e8e93] hover:text-[#0a0a0a] transition-colors"
+                >
+                  {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                </button>
+              </div>
+            </div>
 
             {/* Workspace Setup (Sign Up only) */}
             {mode === 'signup' && (

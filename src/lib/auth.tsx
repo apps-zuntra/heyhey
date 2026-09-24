@@ -1,12 +1,28 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { User, Session } from '@supabase/supabase-js';
 import { supabase, isSupabaseConfigured } from './supabase';
+import { generateSalt, hashPassword, verifyPassword, generateSessionToken } from './crypto';
 import { UserProfile, WorkspacePurpose, Organization, WorkspaceMember } from '../types';
+
+export interface UserAccount {
+  id: string;
+  email: string;
+  password_hash: string;
+  password_salt: string;
+  full_name: string;
+  avatar_url?: string;
+  created_at: string;
+  last_login_at?: string;
+}
+
+export interface AuthSession {
+  token: string;
+  user: UserProfile;
+  expires_at: number;
+}
 
 interface AuthContextType {
   user: UserProfile | null;
-  authUser: User | null;
-  session: Session | null;
+  session: AuthSession | null;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (
@@ -17,153 +33,148 @@ interface AuthContextType {
     workspacePurpose?: WorkspacePurpose
   ) => Promise<{ requiresVerification: boolean }>;
   signOut: () => Promise<void>;
-  resetPassword: (email: string) => Promise<void>;
+  resetPassword: (email: string, newPassword?: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const LOCAL_SESSION_KEY = 'zuntra_auth_profile';
+const STORAGE_KEYS = {
+  SESSION: 'zuntra_auth_session',
+  USER_ACCOUNTS: 'zuntra_db_user_accounts',
+  CURRENT_USER_ID: 'zuntra_current_user_id',
+  ACTIVE_ORG_ID: 'zuntra_active_org_id',
+};
+
+// Local storage helper
+function getStoredAccounts(): UserAccount[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.USER_ACCOUNTS);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveStoredAccounts(accounts: UserAccount[]): void {
+  try {
+    localStorage.setItem(STORAGE_KEYS.USER_ACCOUNTS, JSON.stringify(accounts));
+  } catch (e) {
+    console.error('LocalStorage write failed:', e);
+  }
+}
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [authUser, setAuthUser] = useState<User | null>(null);
-  const [session, setSession] = useState<Session | null>(null);
-  const [user, setUser] = useState<UserProfile | null>(() => {
-    try {
-      const stored = localStorage.getItem(LOCAL_SESSION_KEY);
-      return stored ? JSON.parse(stored) : null;
-    } catch {
-      return null;
-    }
-  });
+  const [session, setSession] = useState<AuthSession | null>(null);
+  const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Sync profile from Supabase profiles table
-  const fetchAndSyncProfile = async (authObj: User): Promise<UserProfile> => {
-    let profile: UserProfile | null = null;
-
-    if (isSupabaseConfigured && supabase) {
-      try {
-        const { data, error } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('id', authObj.id)
-          .maybeSingle();
-
-        if (!error && data) {
-          profile = data as UserProfile;
-        }
-      } catch (err) {
-        console.warn('Could not fetch profile from Supabase:', err);
-      }
-    }
-
-    if (!profile) {
-      const meta = authObj.user_metadata || {};
-      const fallbackName = meta.full_name || authObj.email?.split('@')[0] || 'Workspace Member';
-      profile = {
-        id: authObj.id,
-        email: authObj.email || '',
-        full_name: fallbackName,
-        avatar_url: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(authObj.email || 'user')}`,
-        created_at: authObj.created_at || new Date().toISOString()
-      };
-
-      if (isSupabaseConfigured && supabase) {
-        try {
-          await supabase.from('profiles').upsert(profile);
-        } catch (e) {
-          console.warn('Upsert profile failed:', e);
-        }
-      }
-    }
-
-    // Persist in localStorage and update store
-    localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(profile));
-    localStorage.setItem('zuntra_current_user_id', profile.id);
-    return profile;
-  };
-
+  // Restore authenticated session on mount
   useEffect(() => {
-    let mounted = true;
-
-    const initializeAuth = async () => {
-      if (!isSupabaseConfigured || !supabase) {
-        setLoading(false);
-        return;
-      }
-
-      try {
-        const { data: { session: currentSession }, error } = await supabase.auth.getSession();
-        if (error) throw error;
-
-        if (mounted) {
-          setSession(currentSession);
-          setAuthUser(currentSession?.user ?? null);
-
-          if (currentSession?.user) {
-            const p = await fetchAndSyncProfile(currentSession.user);
-            if (mounted) setUser(p);
-          } else {
-            if (mounted) {
-              setUser(null);
-              localStorage.removeItem(LOCAL_SESSION_KEY);
-            }
-          }
-        }
-      } catch (err) {
-        console.error('Auth initialization error:', err);
-      } finally {
-        if (mounted) setLoading(false);
-      }
-    };
-
-    initializeAuth();
-
-    if (isSupabaseConfigured && supabase) {
-      const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, newSession) => {
-        if (!mounted) return;
-        setSession(newSession);
-        setAuthUser(newSession?.user ?? null);
-
-        if (newSession?.user) {
-          const p = await fetchAndSyncProfile(newSession.user);
-          if (mounted) setUser(p);
+    try {
+      const stored = localStorage.getItem(STORAGE_KEYS.SESSION);
+      if (stored) {
+        const parsedSession: AuthSession = JSON.parse(stored);
+        // Check 30-day token expiration
+        if (parsedSession && parsedSession.expires_at > Date.now()) {
+          setSession(parsedSession);
+          setUser(parsedSession.user);
+          localStorage.setItem(STORAGE_KEYS.CURRENT_USER_ID, parsedSession.user.id);
         } else {
-          if (mounted) {
-            setUser(null);
-            localStorage.removeItem(LOCAL_SESSION_KEY);
-          }
+          localStorage.removeItem(STORAGE_KEYS.SESSION);
+          localStorage.removeItem(STORAGE_KEYS.CURRENT_USER_ID);
         }
-        setLoading(false);
-      });
-
-      return () => {
-        mounted = false;
-        subscription.unsubscribe();
-      };
+      }
+    } catch (err) {
+      console.error('Session restoration error:', err);
+    } finally {
+      setLoading(false);
     }
   }, []);
 
-  const signIn = async (email: string, password: string) => {
-    if (!isSupabaseConfigured || !supabase) {
-      throw new Error('Supabase is not configured.');
+  // Helper to find an account by email across Supabase database and local store
+  const findAccountByEmail = async (email: string): Promise<UserAccount | null> => {
+    const cleanEmail = email.trim().toLowerCase();
+
+    // 1. Try PostgreSQL database table if configured
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const { data, error } = await supabase
+          .from('user_accounts')
+          .select('*')
+          .eq('email', cleanEmail)
+          .maybeSingle();
+
+        if (!error && data) {
+          return data as UserAccount;
+        }
+      } catch (err) {
+        console.warn('Database query for user_accounts warning:', err);
+      }
     }
 
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email: email.trim().toLowerCase(),
-      password,
-    });
+    // 2. Fallback to local accounts storage
+    const localAccounts = getStoredAccounts();
+    return localAccounts.find(a => a.email.toLowerCase() === cleanEmail) || null;
+  };
 
-    if (error) {
-      throw error;
+  // Helper to persist account across database and local store
+  const saveAccount = async (account: UserAccount): Promise<void> => {
+    // 1. Local storage mirror
+    const local = getStoredAccounts();
+    const filtered = local.filter(a => a.id !== account.id && a.email.toLowerCase() !== account.email.toLowerCase());
+    filtered.push(account);
+    saveStoredAccounts(filtered);
+
+    // 2. PostgreSQL database table
+    if (isSupabaseConfigured && supabase) {
+      try {
+        await supabase.from('user_accounts').upsert(account);
+      } catch (err) {
+        console.warn('Database upsert user_accounts warning:', err);
+      }
+    }
+  };
+
+  const signIn = async (email: string, password: string): Promise<void> => {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail) throw new Error('Please provide an email address.');
+    if (!password) throw new Error('Please enter your password.');
+
+    const account = await findAccountByEmail(cleanEmail);
+    if (!account) {
+      throw new Error('No account found with this email. Please check your email or create an account.');
     }
 
-    if (data.user) {
-      setAuthUser(data.user);
-      setSession(data.session);
-      const profile = await fetchAndSyncProfile(data.user);
-      setUser(profile);
+    // Verify cryptographic salted hash
+    const isMatch = await verifyPassword(password, account.password_salt, account.password_hash);
+    if (!isMatch) {
+      throw new Error('Incorrect password. Please verify your credentials.');
     }
+
+    // Update last login
+    account.last_login_at = new Date().toISOString();
+    await saveAccount(account);
+
+    const userProfile: UserProfile = {
+      id: account.id,
+      email: account.email,
+      full_name: account.full_name,
+      avatar_url: account.avatar_url,
+      created_at: account.created_at,
+    };
+
+    // Issue 30-day session
+    const newSession: AuthSession = {
+      token: generateSessionToken(account.id),
+      user: userProfile,
+      expires_at: Date.now() + 30 * 86400000,
+    };
+
+    localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(newSession));
+    localStorage.setItem(STORAGE_KEYS.CURRENT_USER_ID, account.id);
+
+    setSession(newSession);
+    setUser(userProfile);
   };
 
   const signUp = async (
@@ -172,49 +183,55 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     fullName: string,
     workspaceName?: string,
     workspacePurpose: WorkspacePurpose = 'business'
-  ) => {
-    if (!isSupabaseConfigured || !supabase) {
-      throw new Error('Supabase is not configured.');
+  ): Promise<{ requiresVerification: boolean }> => {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail) throw new Error('Please provide a valid email address.');
+    if (!password || password.length < 6) {
+      throw new Error('Password must be at least 6 characters long.');
     }
 
-    const trimmedEmail = email.trim().toLowerCase();
-    const cleanName = fullName.trim() || trimmedEmail.split('@')[0];
-
-    const { data, error } = await supabase.auth.signUp({
-      email: trimmedEmail,
-      password,
-      options: {
-        data: {
-          full_name: cleanName,
-        },
-      },
-    });
-
-    if (error) {
-      throw error;
+    const existing = await findAccountByEmail(cleanEmail);
+    if (existing) {
+      throw new Error('An account with this email already exists. Please sign in instead.');
     }
 
-    if (!data.user) {
-      throw new Error('Signup failed. Please try again.');
-    }
+    const salt = generateSalt();
+    const hash = await hashPassword(password, salt);
+    const userId = `usr-${Date.now()}`;
+    const cleanName = fullName.trim() || cleanEmail.split('@')[0];
+    const avatarUrl = `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(cleanEmail)}`;
 
-    const userId = data.user.id;
-    const profile: UserProfile = {
+    const newAccount: UserAccount = {
       id: userId,
-      email: trimmedEmail,
+      email: cleanEmail,
+      password_hash: hash,
+      password_salt: salt,
       full_name: cleanName,
-      avatar_url: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(trimmedEmail)}`,
+      avatar_url: avatarUrl,
       created_at: new Date().toISOString(),
+      last_login_at: new Date().toISOString(),
     };
 
-    // Save profile to database
-    try {
-      await supabase.from('profiles').upsert(profile);
-    } catch (e) {
-      console.warn('Failed to upsert profile upon signup:', e);
+    await saveAccount(newAccount);
+
+    const userProfile: UserProfile = {
+      id: userId,
+      email: cleanEmail,
+      full_name: cleanName,
+      avatar_url: avatarUrl,
+      created_at: newAccount.created_at,
+    };
+
+    // Mirror to profiles table for relation compatibility
+    if (isSupabaseConfigured && supabase) {
+      try {
+        await supabase.from('profiles').upsert(userProfile);
+      } catch (e) {
+        console.warn('Profiles upsert warning:', e);
+      }
     }
 
-    // Provision the initial workspace
+    // Auto-provision initial workspace
     const orgName = workspaceName?.trim() || `${cleanName}'s Workspace`;
     const slug = orgName.toLowerCase().replace(/[^a-z0-9]/g, '-') || `ws-${Date.now()}`;
     const newOrg: Organization = {
@@ -238,63 +255,69 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       id: `mem-${Date.now()}`,
       workspace_id: newOrg.id,
       user_id: userId,
-      user_email: trimmedEmail,
+      user_email: cleanEmail,
       user_name: cleanName,
       role: 'owner',
       invited_at: new Date().toISOString(),
     };
 
-    try {
-      await supabase.from('organizations').insert(newOrg);
-      await supabase.from('workspace_members').insert(newMember);
-      localStorage.setItem('zuntra_active_org_id', newOrg.id);
-    } catch (e) {
-      console.warn('Workspace auto-provision warning:', e);
-    }
-
-    // If session returned immediately (email confirmation disabled on Supabase project)
-    if (data.session) {
-      setAuthUser(data.user);
-      setSession(data.session);
-      setUser(profile);
-      localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(profile));
-      localStorage.setItem('zuntra_current_user_id', profile.id);
-      return { requiresVerification: false };
-    }
-
-    return { requiresVerification: true };
-  };
-
-  const signOut = async () => {
     if (isSupabaseConfigured && supabase) {
       try {
-        await supabase.auth.signOut();
-      } catch (err) {
-        console.error('Sign out error:', err);
+        await supabase.from('organizations').insert(newOrg);
+        await supabase.from('workspace_members').insert(newMember);
+      } catch (e) {
+        console.warn('Workspace database auto-provision warning:', e);
       }
     }
-    setAuthUser(null);
-    setSession(null);
-    setUser(null);
-    localStorage.removeItem(LOCAL_SESSION_KEY);
-    localStorage.removeItem('zuntra_current_user_id');
+
+    localStorage.setItem(STORAGE_KEYS.ACTIVE_ORG_ID, newOrg.id);
+
+    // Issue instant authenticated session — zero email verification friction!
+    const newSession: AuthSession = {
+      token: generateSessionToken(userId),
+      user: userProfile,
+      expires_at: Date.now() + 30 * 86400000,
+    };
+
+    localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(newSession));
+    localStorage.setItem(STORAGE_KEYS.CURRENT_USER_ID, userId);
+
+    setSession(newSession);
+    setUser(userProfile);
+
+    return { requiresVerification: false };
   };
 
-  const resetPassword = async (email: string) => {
-    if (!isSupabaseConfigured || !supabase) {
-      throw new Error('Supabase is not configured.');
+  const signOut = async (): Promise<void> => {
+    localStorage.removeItem(STORAGE_KEYS.SESSION);
+    localStorage.removeItem(STORAGE_KEYS.CURRENT_USER_ID);
+    setSession(null);
+    setUser(null);
+  };
+
+  const resetPassword = async (email: string, newPassword?: string): Promise<void> => {
+    const cleanEmail = email.trim().toLowerCase();
+    const account = await findAccountByEmail(cleanEmail);
+    if (!account) {
+      throw new Error('No account found with this email address.');
     }
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
-      redirectTo: `${window.location.origin}/login`,
-    });
-    if (error) throw error;
+
+    if (newPassword) {
+      if (newPassword.length < 6) {
+        throw new Error('New password must be at least 6 characters long.');
+      }
+      const salt = generateSalt();
+      const hash = await hashPassword(newPassword, salt);
+      account.password_salt = salt;
+      account.password_hash = hash;
+      await saveAccount(account);
+    }
   };
 
   return (
     <AuthContext.Provider
       value={{
         user,
-        authUser,
         session,
         loading,
         signIn,
