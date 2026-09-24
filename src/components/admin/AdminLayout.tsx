@@ -462,7 +462,7 @@ export const AdminLayout: React.FC = () => {
                   </div>
 
                   {/* Sign In / Register Another Account */}
-                  <div className="p-1.5 bg-[#FAF9F5]">
+                  <div className="p-1.5 bg-[#FAF9F5] space-y-1">
                     <button
                       onClick={() => {
                         setUserMenuOpen(false);
@@ -471,8 +471,18 @@ export const AdminLayout: React.FC = () => {
                       className="w-full flex items-center gap-2 p-2 rounded-xl text-xs font-medium text-[#141413] hover:bg-white transition-colors cursor-pointer"
                     >
                       <LogIn size={14} className="text-[#CC785C]" />
-                      <span>+ Sign in with another account</span>
+                      <span>+ Quick Sign In Popover</span>
                     </button>
+                    <a
+                      href="/login"
+                      className="w-full flex items-center justify-between p-2 rounded-xl text-xs font-medium text-[#141413] hover:bg-white transition-colors cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2">
+                        <LogIn size={14} className="text-[#8E8B82]" />
+                        <span>Dedicated Login Page</span>
+                      </div>
+                      <span className="text-[10px] font-mono text-[#8E8B82]">/login</span>
+                    </a>
                   </div>
                 </div>
               </>

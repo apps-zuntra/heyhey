@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { dataStore } from './lib/store';
 import { Employee, CompanySettings, Organization, CardType } from './types';
+import { LoginPage } from './components/auth/LoginPage';
 
 export const App: React.FC = () => {
   const [currentPath, setCurrentPath] = useState(window.location.pathname);
@@ -40,6 +41,18 @@ export const App: React.FC = () => {
   if (currentPath.startsWith('/card/')) {
     const slug = currentPath.replace('/card/', '').split('/')[0];
     return <PublicCard slug={slug} />;
+  }
+
+  // Account Authentication Route: /login or /signup
+  if (currentPath === '/login' || currentPath === '/signup') {
+    return (
+      <LoginPage 
+        onSuccess={() => {
+          window.history.pushState({}, '', '/admin');
+          setCurrentPath('/admin');
+        }} 
+      />
+    );
   }
 
   // Admin Portal Route: /admin
@@ -98,7 +111,13 @@ export const App: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
+            <a
+              href="/login"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#141413] hover:text-[#CC785C] bg-[#FAF9F5] border border-[#E6DFD8] hover:border-[#CC785C] rounded-xl transition-colors cursor-pointer shadow-2xs"
+            >
+              <span>Sign In</span>
+            </a>
             {sampleEmployees[0] && (
               <a
                 href={`/card/${sampleEmployees[0].slug}`}
