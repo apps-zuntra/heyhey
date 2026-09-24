@@ -77,6 +77,44 @@
   color: white;
 }
 
+/* Apply base button styles globally to native <button> elements for broad coverage */
+button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.95rem;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all .14s ease;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+button:hover { transform: translateY(-1px); }
+
+/* Primary semantic button detection: prefer classes but support data-variant */
+button[data-variant="primary"], button.primary, button[aria-variant="primary"] {
+  background: var(--color-brand-blue);
+  color: white;
+}
+button[data-variant="danger"], button.danger, button[aria-variant="danger"] {
+  background: #ef4444; color: white;
+}
+
+/* Inputs, textareas, selects */
+input, textarea, select {
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-hairline-soft);
+  background: white;
+  color: var(--color-ink);
+  font-size: 0.95rem;
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--color-brand-blue-deep); box-shadow: 0 6px 20px rgba(29,78,216,0.08); }
+
+
 /* Inputs */
 .input {
   display: inline-block;
