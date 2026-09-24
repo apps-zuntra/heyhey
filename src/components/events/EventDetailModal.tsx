@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
-import { 
-  X, 
-  Check, 
-  Download, 
-  ExternalLink, 
-  QrCode, 
-  Search, 
-  Plus, 
-  Calendar, 
+import {
+  X,
+  Check,
+  Download,
+  ExternalLink,
+  QrCode,
+  Search,
+  Plus,
+  Calendar,
   MapPin
 } from 'lucide-react';
 import { EventItem, EventRegistration } from '../../types';
@@ -91,44 +91,44 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in font-sans">
-      <div className="w-full max-w-4xl bg-white border border-[#E6DFD8] rounded-3xl shadow-2xl flex flex-col overflow-hidden max-h-[92vh]">
+      <div className="w-full max-w-4xl bg-white border border-hairline rounded-3xl shadow-2xl flex flex-col overflow-hidden max-h-[92vh]">
         {/* Header */}
-        <div className="p-6 border-b border-[#E6DFD8] flex items-center justify-between bg-[#FAF9F5]">
+        <div className="p-6 border-b border-hairline flex items-center justify-between bg-surface">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-mono tracking-widest uppercase text-[#CC785C]">
+              <span className="text-[10px] font-mono tracking-widest uppercase text-brand-blue">
                 Event Passes & Attendee Roster
               </span>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/10 text-emerald-600 font-semibold">
                 {checkedInCount} / {eventRegs.length} Checked In
               </span>
             </div>
-            <h2 className="font-serif text-2xl font-normal text-[#141413] mt-0.5">
+            <h2 className="font-sans text-2xl font-normal text-ink mt-0.5">
               {event.name}
             </h2>
-            <div className="flex items-center gap-4 text-xs font-mono text-[#8E8B82] mt-1">
+            <div className="flex items-center gap-4 text-xs font-mono text-steel mt-1">
               <span className="flex items-center gap-1.5"><Calendar size={13} /> {event.date}</span>
               <span className="flex items-center gap-1.5"><MapPin size={13} /> {event.venue}</span>
             </div>
           </div>
 
-          <Button
+          <Button variant="ghost"
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-full bg-black/5 flex items-center justify-center text-[#8E8B82] hover:text-black transition-colors"
+            className="w-9 h-9 rounded-full bg-black/5 flex items-center justify-center text-steel hover:text-black transition-colors"
           >
             <X size={17} />
           </Button>
         </div>
 
         {/* Action bar */}
-        <div className="p-4 px-6 border-b border-[#E6DFD8] flex flex-wrap items-center justify-between gap-3 bg-white">
+        <div className="p-4 px-6 border-b border-hairline flex flex-wrap items-center justify-between gap-3 bg-white">
           <div className="flex items-center gap-2">
             <a
               href={regUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E6DFD8] text-xs font-mono hover:border-black transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-hairline text-xs font-mono hover:border-black transition-colors"
             >
               <ExternalLink size={12} />
               <span>Public Registration Link</span>
@@ -137,7 +137,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
               href={checkinUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#CC785C]/30 bg-[#CC785C]/10 text-xs font-mono text-[#CC785C] hover:bg-[#CC785C]/20 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-brand-blue/30 bg-brand-blue/10 text-xs font-mono text-brand-blue hover:bg-brand-blue/20 transition-colors"
             >
               <QrCode size={12} />
               <span>Open Staff Gate Scanner</span>
@@ -148,17 +148,17 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
             <Button
               type="button"
               onClick={() => setShowWalkinForm(!showWalkinForm)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#141413] text-white text-xs font-mono cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-ink text-white text-xs font-mono cursor-pointer"
             >
               <Plus size={13} />
               <span>Register Walk-in</span>
             </Button>
 
-            <Button
+            <Button variant="ghost"
               type="button"
               onClick={handleExportCsv}
               disabled={filteredRegs.length === 0}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E6DFD8] text-xs font-mono hover:border-black transition-colors cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-hairline text-xs font-mono hover:border-black transition-colors cursor-pointer disabled:opacity-50"
             >
               <Download size={13} />
               <span>Export CSV</span>
@@ -168,9 +168,9 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
 
         {/* Walk-in Form Drawer */}
         {showWalkinForm && (
-          <form onSubmit={handleWalkinSubmit} className="p-4 px-6 bg-[#FAF9F5] border-b border-[#E6DFD8] grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+          <form onSubmit={handleWalkinSubmit} className="p-4 px-6 bg-surface border-b border-hairline grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
             <div>
-              <label className="text-[10px] font-mono uppercase text-[#8E8B82] block mb-1">Attendee Name *</label>
+              <label className="text-[10px] font-mono uppercase text-steel block mb-1">Attendee Name *</label>
               <input
                 type="text"
                 required
@@ -181,7 +181,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
               />
             </div>
             <div>
-              <label className="text-[10px] font-mono uppercase text-[#8E8B82] block mb-1">Email *</label>
+              <label className="text-[10px] font-mono uppercase text-steel block mb-1">Email *</label>
               <input
                 type="email"
                 required
@@ -192,7 +192,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
               />
             </div>
             <div>
-              <label className="text-[10px] font-mono uppercase text-[#8E8B82] block mb-1">Ticket Type</label>
+              <label className="text-[10px] font-mono uppercase text-steel block mb-1">Ticket Type</label>
               <Input as="select"
                 value={walkinType}
                 onChange={(e) => setWalkinType(e.target.value)}
@@ -205,7 +205,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
             </div>
             <Button
               type="submit"
-              className="py-2 px-3 rounded-lg bg-[#CC785C] text-white text-xs font-mono uppercase font-semibold cursor-pointer"
+              className="py-2 px-3 rounded-lg bg-brand-blue text-white text-xs font-mono uppercase font-semibold cursor-pointer"
             >
               Issue Pass
             </Button>
@@ -216,20 +216,20 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
         <div className="flex-1 overflow-y-auto p-6">
           <div className="mb-4">
             <div className="relative max-w-sm">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8E8B82]" />
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-steel" />
               <input
                 type="text"
                 placeholder="Filter attendees by name, email, pass code..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-[#E6DFD8] text-xs focus:outline-none focus:border-[#CC785C]"
+                className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-hairline text-xs focus:outline-none focus:border-brand-blue"
               />
             </div>
           </div>
 
-          <div className="border border-[#E6DFD8] rounded-2xl overflow-hidden shadow-2xs">
+          <div className="border border-hairline rounded-2xl overflow-hidden shadow-2xs">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#FAF9F5] border-b border-[#E6DFD8] font-mono text-[10px] uppercase text-[#8E8B82]">
+              <thead className="bg-surface border-b border-hairline font-mono text-[10px] uppercase text-steel">
                 <tr>
                   <th className="p-3 pl-4">Attendee</th>
                   <th className="p-3">Company</th>
@@ -239,29 +239,29 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                   <th className="p-3 text-right pr-4">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E6DFD8]">
+              <tbody className="divide-y divide-hairline">
                 {filteredRegs.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="p-8 text-center text-xs text-[#8E8B82]">
+                    <td colSpan={6} className="p-8 text-center text-xs text-steel">
                       No attendees registered yet. Share the registration link or register walk-ins above!
                     </td>
                   </tr>
                 ) : (
                   filteredRegs.map((reg) => (
-                    <tr key={reg.id} className="hover:bg-[#FAF9F5]/60 transition-colors">
-                      <td className="p-3 pl-4 font-medium text-[#141413]">
+                    <tr key={reg.id} className="hover:bg-surface/60 transition-colors">
+                      <td className="p-3 pl-4 font-medium text-ink">
                         <div>{reg.name}</div>
-                        <div className="text-[11px] text-[#8E8B82] font-mono">{reg.email}</div>
+                        <div className="text-[11px] text-steel font-mono">{reg.email}</div>
                       </td>
-                      <td className="p-3 text-[#6C6A64]">
+                      <td className="p-3 text-slate">
                         {reg.company || '—'}
                       </td>
                       <td className="p-3">
-                        <span className="inline-block px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-[#CC785C]/10 text-[#CC785C]">
+                        <span className="inline-block px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-brand-blue/10 text-brand-blue">
                           {reg.ticket_type}
                         </span>
                       </td>
-                      <td className="p-3 font-mono font-bold text-[#141413]">
+                      <td className="p-3 font-mono font-bold text-ink">
                         {reg.ticket_code}
                       </td>
                       <td className="p-3">
@@ -271,13 +271,13 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                             Checked In
                           </span>
                         ) : (
-                          <span className="text-[11px] font-mono text-[#8E8B82]">
+                          <span className="text-[11px] font-mono text-steel">
                             Not Arrived
                           </span>
                         )}
                       </td>
                       <td className="p-3 text-right pr-4">
-                        <Button
+                        <Button variant="ghost"
                           type="button"
                           onClick={() => onToggleCheckIn(reg.id)}
                           className={`px-2.5 py-1 rounded-lg text-[11px] font-mono transition-all cursor-pointer ${

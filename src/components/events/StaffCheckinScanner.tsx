@@ -59,11 +59,11 @@ export const StaffCheckinScanner: React.FC<StaffCheckinScannerProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#141413] text-[#FAF9F5] flex flex-col font-sans">
+    <div className="min-h-screen bg-ink text-surface flex flex-col font-sans">
       {/* Top Staff Navigation Header */}
       <div className="p-4 px-6 border-b border-white/10 flex items-center justify-between bg-[#1C1A17]">
         <div className="flex items-center gap-3">
-          <Button
+          <Button variant="ghost"
             type="button"
             onClick={onBackToAdmin}
             className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors cursor-pointer"
@@ -71,10 +71,10 @@ export const StaffCheckinScanner: React.FC<StaffCheckinScannerProps> = ({
             <ArrowLeft size={15} />
           </Button>
           <div>
-            <span className="text-[10px] font-mono tracking-widest uppercase text-[#CC785C] block">
+            <span className="text-[10px] font-mono tracking-widest uppercase text-brand-blue block">
               Staff Door Scanner Mode
             </span>
-            <h2 className="font-serif text-lg font-normal leading-tight">
+            <h2 className="font-sans text-lg font-normal leading-tight">
               {event.name}
             </h2>
           </div>
@@ -100,12 +100,12 @@ export const StaffCheckinScanner: React.FC<StaffCheckinScannerProps> = ({
       {/* Main Viewfinder Section */}
       <div className="flex-1 flex flex-col items-center justify-center p-6 text-center max-w-xl mx-auto w-full space-y-6">
         {/* Animated Scanner Frame (UX Flow Section 9) */}
-        <div className="w-full max-w-sm aspect-square rounded-3xl border-2 border-dashed border-[#CC785C] p-4 relative flex flex-col items-center justify-center bg-black/40 shadow-2xl overflow-hidden">
+        <div className="w-full max-w-sm aspect-square rounded-3xl border-2 border-dashed border-brand-blue p-4 relative flex flex-col items-center justify-center bg-black/40 shadow-2xl overflow-hidden">
           {/* Laser scanning line animation */}
-          <div className="absolute left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#CC785C] to-transparent animate-pulse top-1/2 -translate-y-1/2 shadow-lg" />
+          <div className="absolute left-0 right-0 h-1 bg-gradient-to-r from-transparent via-brand-blue to-transparent animate-pulse top-1/2 -translate-y-1/2 shadow-lg" />
 
-          <Camera size={48} className="text-[#8E8B82] mb-3 opacity-60" />
-          <span className="text-xs font-mono tracking-wider text-[#8E8B82] uppercase">
+          <Camera size={48} className="text-steel mb-3 opacity-60" />
+          <span className="text-xs font-mono tracking-wider text-steel uppercase">
             Point Camera at Attendee QR
           </span>
           <span className="text-[10px] font-mono text-white/40 mt-1">
@@ -146,20 +146,20 @@ export const StaffCheckinScanner: React.FC<StaffCheckinScannerProps> = ({
               placeholder="Scan barcode or enter code (e.g. PASS-9042)..."
               value={scanInput}
               onChange={(e) => setScanInput(e.target.value)}
-              className="w-full pl-9 pr-3 py-3 rounded-xl bg-[#22201D] border border-white/10 text-xs sm:text-sm text-white focus:outline-none focus:border-[#CC785C]"
+              className="w-full pl-9 pr-3 py-3 rounded-xl bg-[#22201D] border border-white/10 text-xs sm:text-sm text-white focus:outline-none focus:border-brand-blue"
             />
           </div>
 
           <Button
             type="submit"
-            className="w-full py-3 px-4 rounded-xl text-xs font-semibold uppercase tracking-wider text-white bg-[#CC785C] hover:opacity-95 shadow-md transition-all cursor-pointer"
+            className="w-full py-3 px-4 rounded-xl text-xs font-semibold uppercase tracking-wider text-white bg-brand-blue hover:opacity-95 shadow-md transition-all cursor-pointer"
           >
             Verify & Check In
           </Button>
         </form>
 
-        <div className="text-[11px] font-mono text-[#8E8B82] flex items-center justify-center gap-2">
-          <Radio size={13} className="text-[#CC785C]" />
+        <div className="text-[11px] font-mono text-steel flex items-center justify-center gap-2">
+          <Radio size={13} className="text-brand-blue" />
           <span>Offline Resilience Mode: Active (Local Queueing)</span>
         </div>
       </div>

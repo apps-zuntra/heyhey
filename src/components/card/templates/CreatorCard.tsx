@@ -71,7 +71,7 @@ export const CreatorCard: React.FC<CreatorCardProps> = ({
           {/* Top Avatar & Share Row */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div 
+              <div
                 className="w-16 h-16 rounded-2xl p-0.5 border shadow-md flex-shrink-0"
                 style={{ borderColor: t.accent }}
               >
@@ -82,25 +82,25 @@ export const CreatorCard: React.FC<CreatorCardProps> = ({
                     className="w-full h-full rounded-xl object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full rounded-xl bg-[#EFECE6] dark:bg-[#252320] flex items-center justify-center font-serif text-lg text-[#8E8B82]">
+                  <div className="w-full h-full rounded-xl bg-[#EFECE6] dark:bg-charcoal flex items-center justify-center font-sans text-lg text-steel">
                     {initials}
                   </div>
                 )}
               </div>
               <div>
-                <h3 className="font-serif text-lg font-normal text-[#141413] dark:text-[#FAF9F5] leading-tight">
+                <h3 className="font-sans text-lg font-normal text-ink dark:text-surface leading-tight">
                   {employee.full_name}
                 </h3>
-                <p className="text-xs font-mono text-[#8E8B82]">
+                <p className="text-xs font-mono text-steel">
                   {employee.job_title}
                 </p>
               </div>
             </div>
 
-            <Button
+            <Button variant="ghost"
               type="button"
               onClick={() => handleShare(showToast)}
-              className="w-9 h-9 rounded-xl border border-black/10 dark:border-white/10 flex items-center justify-center text-[#8E8B82] hover:text-black dark:hover:text-white transition-colors"
+              className="w-9 h-9 rounded-xl border border-black/10 dark:border-white/10 flex items-center justify-center text-steel hover:text-black dark:hover:text-white transition-colors"
             >
               <Share2 size={14} />
             </Button>
@@ -108,17 +108,17 @@ export const CreatorCard: React.FC<CreatorCardProps> = ({
 
           {/* Large Introduction Hook (Spec §8) */}
           <div className="space-y-2 pt-1">
-            <h1 className="font-sans text-3xl font-extrabold tracking-tight text-[#141413] dark:text-[#FAF9F5] leading-tight">
+            <h1 className="font-sans text-3xl font-extrabold tracking-tight text-ink dark:text-surface leading-tight">
               {employee.creator_details?.creator_badge || employee.job_title}
             </h1>
-            <p className="text-xs text-[#6C6A64] dark:text-[#A8A49C] leading-relaxed">
+            <p className="text-xs text-slate dark:text-[#A8A49C] leading-relaxed">
               {employee.bio}
             </p>
           </div>
 
           {/* Selected Work (Full-width 4:3 Project Tiles) */}
           <div className="space-y-4">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-[#8E8B82] block">
+            <span className="text-[10px] font-mono uppercase tracking-widest text-steel block">
               Selected Work & Experiments
             </span>
 
@@ -129,7 +129,7 @@ export const CreatorCard: React.FC<CreatorCardProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 className={`block rounded-2xl border overflow-hidden transition-all group ${
-                  t.isDark ? 'bg-[#1D1B18] border-[#33302A]' : 'bg-white border-[#E6DFD8]'
+                  t.isDark ? 'bg-[#1D1B18] border-[#33302A]' : 'bg-white border-hairline'
                 } hover:shadow-md`}
               >
                 <div className="w-full aspect-[4/3] overflow-hidden bg-black/5">
@@ -141,14 +141,14 @@ export const CreatorCard: React.FC<CreatorCardProps> = ({
                 </div>
                 <div className="p-4 flex items-center justify-between">
                   <div>
-                    <h4 className="font-sans text-sm font-semibold text-[#141413] dark:text-[#FAF9F5] group-hover:underline">
+                    <h4 className="font-sans text-sm font-semibold text-ink dark:text-surface group-hover:underline">
                       {p.title}
                     </h4>
-                    <p className="text-[11px] font-mono text-[#8E8B82] mt-0.5">
+                    <p className="text-[11px] font-mono text-steel mt-0.5">
                       {p.category}
                     </p>
                   </div>
-                  <ExternalLink size={14} className="text-[#8E8B82] group-hover:text-black dark:group-hover:text-white flex-shrink-0" />
+                  <ExternalLink size={14} className="text-steel group-hover:text-black dark:group-hover:text-white flex-shrink-0" />
                 </div>
               </a>
             ))}

@@ -64,35 +64,35 @@ export const ShareQrModal: React.FC<ShareQrModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-      <div 
+      <div
         className={`w-full max-w-sm rounded-3xl p-6 shadow-2xl relative border text-center ${
-          theme.isDark 
-            ? 'bg-[#181715] text-[#FAF9F5] border-[#2E2B26]' 
-            : 'bg-white text-[#141413] border-[#E6DFD8]'
+          theme.isDark
+            ? 'bg-[#181715] text-surface border-[#2E2B26]'
+            : 'bg-white text-ink border-hairline'
         }`}
       >
-        <Button
+        <Button variant="ghost"
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center text-[#8E8B82] hover:text-black dark:hover:text-white transition-colors bg-black/5 dark:bg-white/5"
+          className="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center text-steel hover:text-black dark:hover:text-white transition-colors bg-black/5 dark:bg-white/5"
           aria-label="Close modal"
         >
           <X size={16} />
         </Button>
 
-        <span className="text-[10px] font-mono tracking-widest uppercase text-[#8E8B82] block mb-1">
+        <span className="text-[10px] font-mono tracking-widest uppercase text-steel block mb-1">
           Share & Scan
         </span>
-        <h3 className="font-serif text-lg font-normal mb-4">
+        <h3 className="font-sans text-lg font-normal mb-4">
           Scan or Share Pass
         </h3>
 
         {/* QR Code Container */}
         <div className="p-4 bg-white rounded-2xl border border-black/10 inline-block shadow-inner mx-auto mb-4">
           {qrDataUrl ? (
-            <img 
-              src={qrDataUrl} 
-              alt={`QR code for ${employee.full_name}`} 
+            <img
+              src={qrDataUrl}
+              alt={`QR code for ${employee.full_name}`}
               className="w-48 h-48 block mx-auto object-contain"
             />
           ) : (
@@ -102,21 +102,21 @@ export const ShareQrModal: React.FC<ShareQrModalProps> = ({
           )}
         </div>
 
-        <p className="text-xs text-[#8E8B82] mb-5 max-w-xs mx-auto">
+        <p className="text-xs text-steel mb-5 max-w-xs mx-auto">
           Point phone camera at this code to open instant digital card. Works without an app.
         </p>
 
         {/* Action Buttons */}
         <div className="space-y-2">
-          <Button
+          <Button variant="ghost"
             type="button"
             onClick={handleCopyLink}
             className={`w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-mono tracking-wider uppercase border transition-all ${
               copied
                 ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
                 : theme.isDark
-                ? 'bg-[#22201D] border-[#33302A] text-white hover:border-[#8E8B82]'
-                : 'bg-[#FAF9F5] border-[#E6DFD8] text-[#141413] hover:border-[#141413]'
+                ? 'bg-[#22201D] border-[#33302A] text-white hover:border-steel'
+                : 'bg-surface border-hairline text-ink hover:border-ink'
             }`}
           >
             {copied ? <Check size={14} /> : <Copy size={14} />}
@@ -124,26 +124,26 @@ export const ShareQrModal: React.FC<ShareQrModalProps> = ({
           </Button>
 
           <div className="grid grid-cols-2 gap-2">
-            <Button
+            <Button variant="ghost"
               type="button"
               onClick={handleNativeShare}
               className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-mono uppercase tracking-wider border transition-all ${
                 theme.isDark
-                  ? 'bg-[#22201D] border-[#33302A] text-white hover:border-[#8E8B82]'
-                  : 'bg-[#FAF9F5] border-[#E6DFD8] text-[#141413] hover:border-[#141413]'
+                  ? 'bg-[#22201D] border-[#33302A] text-white hover:border-steel'
+                  : 'bg-surface border-hairline text-ink hover:border-ink'
               }`}
             >
               <Share2 size={13} />
               Share
             </Button>
 
-            <Button
+            <Button variant="ghost"
               type="button"
               onClick={handleDownloadQr}
               className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-mono uppercase tracking-wider border transition-all ${
                 theme.isDark
-                  ? 'bg-[#22201D] border-[#33302A] text-white hover:border-[#8E8B82]'
-                  : 'bg-[#FAF9F5] border-[#E6DFD8] text-[#141413] hover:border-[#141413]'
+                  ? 'bg-[#22201D] border-[#33302A] text-white hover:border-steel'
+                  : 'bg-surface border-hairline text-ink hover:border-ink'
               }`}
             >
               <Download size={13} />
@@ -153,8 +153,8 @@ export const ShareQrModal: React.FC<ShareQrModalProps> = ({
         </div>
 
         {/* NFC Hint */}
-        <div className="mt-4 pt-3 border-t border-black/5 dark:border-white/5 flex items-center justify-center gap-1.5 text-[10px] text-[#8E8B82] font-mono">
-          <Radio size={12} className="text-[#CC785C]" />
+        <div className="mt-4 pt-3 border-t border-black/5 dark:border-white/5 flex items-center justify-center gap-1.5 text-[10px] text-steel font-mono">
+          <Radio size={12} className="text-brand-blue" />
           <span>NFC Tap-Compatible with Any Smartphone</span>
         </div>
       </div>

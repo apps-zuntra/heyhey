@@ -144,34 +144,34 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/70 backdrop-blur-md animate-fade-in">
-      <div className="w-full max-w-6xl h-[92vh] bg-white dark:bg-[#181715] border border-[#E6DFD8] dark:border-[#2E2B26] rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <div className="w-full max-w-6xl h-[92vh] bg-white dark:bg-[#181715] border border-hairline dark:border-[#2E2B26] rounded-3xl shadow-2xl flex flex-col overflow-hidden">
         {/* Top Header */}
-        <div className="px-6 py-4 border-b border-[#E6DFD8] dark:border-[#2E2B26] flex items-center justify-between flex-shrink-0 bg-[#FAF9F5] dark:bg-[#141413]">
+        <div className="px-6 py-4 border-b border-hairline dark:border-[#2E2B26] flex items-center justify-between flex-shrink-0 bg-surface dark:bg-ink">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-mono tracking-widest uppercase text-[#CC785C]">
+              <span className="text-[10px] font-mono tracking-widest uppercase text-brand-blue">
                 Zuntra Template Studio
               </span>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
                 9 Production Layouts
               </span>
             </div>
-            <h2 className="font-serif text-xl sm:text-2xl font-normal text-[#141413] dark:text-[#FAF9F5] mt-0.5">
+            <h2 className="font-sans text-xl sm:text-2xl font-normal text-ink dark:text-surface mt-0.5">
               Choose your card style
             </h2>
-            <p className="text-xs text-[#8E8B82] hidden sm:block">
+            <p className="text-xs text-steel hidden sm:block">
               Pick a layout. Make it yours with your verified content, widgets, and brand colors.
             </p>
           </div>
 
           <div className="flex items-center gap-3">
-            <Button
+            <Button variant="ghost"
               type="button"
               onClick={() => setShowSimulator(!showSimulator)}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono border transition-all ${
                 showSimulator
-                  ? 'bg-[#141413] text-white border-[#141413]'
-                  : 'bg-white dark:bg-[#22201D] text-[#141413] dark:text-white border-[#E6DFD8] dark:border-[#33302A]'
+                  ? 'bg-ink text-white border-ink'
+                  : 'bg-white dark:bg-[#22201D] text-ink dark:text-white border-hairline dark:border-[#33302A]'
               }`}
             >
               <Smartphone size={14} />
@@ -179,10 +179,10 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
               <span className="sm:hidden">Simulator</span>
             </Button>
 
-            <Button
+            <Button variant="ghost"
               type="button"
               onClick={onClose}
-              className="w-9 h-9 rounded-full bg-black/5 dark:bg-white/5 flex items-center justify-center text-[#8E8B82] hover:text-black dark:hover:text-white transition-colors"
+              className="w-9 h-9 rounded-full bg-black/5 dark:bg-white/5 flex items-center justify-center text-steel hover:text-black dark:hover:text-white transition-colors"
               aria-label="Close"
             >
               <X size={17} />
@@ -204,14 +204,14 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
                 { id: 'events', label: 'Events & Passes' },
                 { id: 'local', label: 'Local Business' },
               ].map((tab) => (
-                <Button
+                <Button variant="ghost"
                   key={tab.id}
                   type="button"
                   onClick={() => setFilter(tab.id as typeof filter)}
                   className={`px-3 py-1.5 rounded-full text-xs font-mono uppercase tracking-wider whitespace-nowrap transition-all ${
                     filter === tab.id
-                      ? 'bg-[#141413] text-white dark:bg-white dark:text-[#141413] shadow-xs'
-                      : 'bg-[#FAF9F5] dark:bg-[#22201D] text-[#8E8B82] hover:text-black dark:hover:text-white'
+                      ? 'bg-ink text-white dark:bg-white dark:text-ink shadow-xs'
+                      : 'bg-surface dark:bg-[#22201D] text-steel hover:text-black dark:hover:text-white'
                   }`}
                 >
                   {tab.label}
@@ -230,21 +230,21 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
                     key={tpl.id}
                     className={`rounded-2xl border-2 p-5 flex flex-col justify-between transition-all relative ${
                       isSelected
-                        ? 'border-[#CC785C] bg-[#FDF8F5] dark:bg-[#241C18]'
+                        ? 'border-brand-blue bg-[#FDF8F5] dark:bg-[#241C18]'
                         : isPreviewing
-                        ? 'border-[#141413] dark:border-white bg-[#FAF9F5] dark:bg-[#1E1C19]'
-                        : 'border-[#E6DFD8] dark:border-[#2E2B26] bg-white dark:bg-[#1A1916] hover:border-[#8E8B82]'
+                        ? 'border-ink dark:border-white bg-surface dark:bg-[#1E1C19]'
+                        : 'border-hairline dark:border-[#2E2B26] bg-white dark:bg-[#1A1916] hover:border-steel'
                     }`}
                   >
                     <div>
                       {/* Top icon and selected badge */}
                       <div className="flex items-start justify-between mb-3">
-                        <div className="w-10 h-10 rounded-xl bg-[#FAF9F5] dark:bg-[#22201D] border border-black/5 dark:border-white/5 flex items-center justify-center text-lg font-bold">
+                        <div className="w-10 h-10 rounded-xl bg-surface dark:bg-[#22201D] border border-black/5 dark:border-white/5 flex items-center justify-center text-lg font-bold">
                           {tpl.icon}
                         </div>
 
                         {isSelected ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-[#CC785C] text-white shadow-2xs">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-brand-blue text-white shadow-2xs">
                             <Check size={11} />
                             Active Layout
                           </span>
@@ -255,10 +255,10 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
                         ) : null}
                       </div>
 
-                      <h3 className="font-serif text-lg font-medium text-[#141413] dark:text-[#FAF9F5]">
+                      <h3 className="font-sans text-lg font-medium text-ink dark:text-surface">
                         {tpl.name}
                       </h3>
-                      <p className="text-xs text-[#8E8B82] mt-1 leading-relaxed">
+                      <p className="text-xs text-steel mt-1 leading-relaxed">
                         {tpl.tagline}
                       </p>
 
@@ -267,7 +267,7 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
                         {tpl.features.map((f, i) => (
                           <span
                             key={i}
-                            className="px-2 py-0.5 rounded-md text-[10px] font-mono border border-black/5 dark:border-white/5 bg-black/[0.03] dark:bg-white/[0.03] text-[#6C6A64] dark:text-[#A8A49C]"
+                            className="px-2 py-0.5 rounded-md text-[10px] font-mono border border-black/5 dark:border-white/5 bg-black/[0.03] dark:bg-white/[0.03] text-slate dark:text-[#A8A49C]"
                           >
                             {f}
                           </span>
@@ -277,7 +277,7 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
 
                     {/* Actions */}
                     <div className="pt-5 mt-4 border-t border-black/5 dark:border-white/5 flex items-center gap-2">
-                      <Button
+                      <Button variant="ghost"
                         type="button"
                         onClick={() => {
                           setPreviewTemplate(tpl.id);
@@ -289,7 +289,7 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
                         <span>Preview</span>
                       </Button>
 
-                      <Button
+                      <Button variant="ghost"
                         type="button"
                         onClick={() => handleApply(tpl)}
                         className="flex-1 py-2 px-3 rounded-xl text-xs font-medium uppercase tracking-wider text-white shadow-xs transition-all text-center flex items-center justify-center gap-1"
@@ -307,23 +307,23 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
 
           {/* Right Column: Live Viewport Simulator (Spec §15) */}
           {showSimulator && (
-            <div className="w-full sm:w-[480px] border-l border-[#E6DFD8] dark:border-[#2E2B26] bg-[#FAF9F5] dark:bg-[#141413] flex flex-col flex-shrink-0 animate-fade-in">
+            <div className="w-full sm:w-[480px] border-l border-hairline dark:border-[#2E2B26] bg-surface dark:bg-ink flex flex-col flex-shrink-0 animate-fade-in">
               {/* Simulator Controls Toolbar */}
-              <div className="p-4 border-b border-[#E6DFD8] dark:border-[#2E2B26] space-y-3 bg-white dark:bg-[#181715]">
+              <div className="p-4 border-b border-hairline dark:border-[#2E2B26] space-y-3 bg-white dark:bg-[#181715]">
                 <div className="flex items-center justify-between">
                   <div>
-                    <span className="text-[10px] font-mono tracking-widest uppercase text-[#8E8B82] block">
+                    <span className="text-[10px] font-mono tracking-widest uppercase text-steel block">
                       Live Device Simulator
                     </span>
-                    <h4 className="font-serif text-base font-normal text-[#141413] dark:text-[#FAF9F5]">
+                    <h4 className="font-sans text-base font-normal text-ink dark:text-surface">
                       {activeTemplateDef.name}
                     </h4>
                   </div>
 
-                  <Button
+                  <Button variant="ghost"
                     type="button"
                     onClick={() => handleApply(activeTemplateDef)}
-                    className="py-1.5 px-3 rounded-xl text-xs font-semibold uppercase tracking-wider text-white bg-[#CC785C] shadow-xs hover:opacity-95"
+                    className="py-1.5 px-3 rounded-xl text-xs font-semibold uppercase tracking-wider text-white bg-brand-blue shadow-xs hover:opacity-95"
                   >
                     Apply Template
                   </Button>
@@ -332,14 +332,14 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
                 {/* Viewport Width Preset Buttons (Spec §15: 360 / 390 / 430px) */}
                 <div className="flex items-center gap-1.5">
                   {(['360px', '390px', '430px'] as const).map((w) => (
-                    <Button
+                    <Button variant="ghost"
                       key={w}
                       type="button"
                       onClick={() => setPreviewWidth(w)}
                       className={`flex-1 py-1 px-2 rounded-lg text-[11px] font-mono border transition-all ${
                         previewWidth === w
-                          ? 'bg-[#141413] text-white border-[#141413]'
-                          : 'bg-[#FAF9F5] dark:bg-[#22201D] border-[#E6DFD8] dark:border-[#33302A] text-[#8E8B82]'
+                          ? 'bg-ink text-white border-ink'
+                          : 'bg-surface dark:bg-[#22201D] border-hairline dark:border-[#33302A] text-steel'
                       }`}
                     >
                       {w}
@@ -350,13 +350,13 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
                 {/* Theme Swatches */}
                 <div className="flex items-center gap-1.5 pt-1">
                   {Object.values(THEMES).map((t) => (
-                    <Button
+                    <Button variant="ghost"
                       key={t.id}
                       type="button"
                       onClick={() => setPreviewTheme(t.id as CardTheme)}
                       title={t.name}
                       className={`w-6 h-6 rounded-full border-2 transition-transform ${
-                        previewTheme === t.id ? 'scale-125 border-[#CC785C]' : 'border-black/10'
+                        previewTheme === t.id ? 'scale-125 border-brand-blue' : 'border-black/10'
                       }`}
                       style={{ backgroundColor: t.previewColor }}
                     />
@@ -366,7 +366,7 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
 
               {/* Rendered Live Card Preview Container */}
               <div className="flex-1 overflow-y-auto p-4 flex justify-center items-start bg-[#EFECE6]/50 dark:bg-[#0E0D0C]">
-                <div 
+                <div
                   className="transition-all duration-300 shadow-2xl rounded-[32px] overflow-hidden border border-black/10 bg-white"
                   style={{ width: previewWidth, maxWidth: '100%' }}
                 >

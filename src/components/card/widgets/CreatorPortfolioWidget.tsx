@@ -19,16 +19,16 @@ export const CreatorPortfolioWidget: React.FC<CreatorPortfolioWidgetProps> = ({
   const isDark = theme.isDark;
 
   return (
-    <div 
+    <div
       className={`rounded-2xl p-4 border relative overflow-hidden transition-all ${
-        isDark 
-          ? 'bg-[#1D1B18] border-[#33302A]' 
-          : 'bg-[#FAF9F5] border-[#E6DFD8]'
+        isDark
+          ? 'bg-[#1D1B18] border-[#33302A]'
+          : 'bg-surface border-hairline'
       }`}
     >
       {details.creator_badge && (
         <div className="mb-2.5">
-          <span 
+          <span
             className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-widest font-semibold border shadow-xs"
             style={{
               backgroundColor: `${theme.accent}15`,
@@ -45,17 +45,17 @@ export const CreatorPortfolioWidget: React.FC<CreatorPortfolioWidgetProps> = ({
       {/* Featured Project */}
       {details.featured_project_title && (
         <div className="mb-3">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-[#8E8B82] block mb-0.5">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-0.5">
             Featured Work
           </span>
           <a
             href={details.featured_project_url || '#'}
             target="_blank"
             rel="noopener noreferrer"
-            className="group flex items-center justify-between font-serif text-sm hover:underline"
+            className="group flex items-center justify-between font-sans text-sm hover:underline"
           >
             <span className="truncate">{details.featured_project_title}</span>
-            <ExternalLink size={12} className="text-[#8E8B82] flex-shrink-0 ml-1.5 group-hover:text-black dark:group-hover:text-white" />
+            <ExternalLink size={12} className="text-steel flex-shrink-0 ml-1.5 group-hover:text-black dark:group-hover:text-white" />
           </a>
         </div>
       )}
@@ -68,9 +68,9 @@ export const CreatorPortfolioWidget: React.FC<CreatorPortfolioWidgetProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-mono border transition-all ${
-              isDark 
-                ? 'bg-[#22201D] border-[#33302A] text-[#CCC8C0] hover:border-[#8E8B82]' 
-                : 'bg-white border-[#E6DFD8] text-[#55534E] hover:border-[#141413]'
+              isDark
+                ? 'bg-[#22201D] border-[#33302A] text-[#CCC8C0] hover:border-steel'
+                : 'bg-white border-hairline text-[#55534E] hover:border-ink'
             }`}
           >
             <FolderGit2 size={12} />
@@ -84,9 +84,9 @@ export const CreatorPortfolioWidget: React.FC<CreatorPortfolioWidgetProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-mono border transition-all ${
-              isDark 
-                ? 'bg-[#22201D] border-[#33302A] text-[#CCC8C0] hover:border-[#8E8B82]' 
-                : 'bg-white border-[#E6DFD8] text-[#55534E] hover:border-[#141413]'
+              isDark
+                ? 'bg-[#22201D] border-[#33302A] text-[#CCC8C0] hover:border-steel'
+                : 'bg-white border-hairline text-[#55534E] hover:border-ink'
             }`}
           >
             <Globe size={12} />
@@ -100,9 +100,9 @@ export const CreatorPortfolioWidget: React.FC<CreatorPortfolioWidgetProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-mono border transition-all ${
-              isDark 
-                ? 'bg-[#22201D] border-[#33302A] text-[#CCC8C0] hover:border-[#8E8B82]' 
-                : 'bg-white border-[#E6DFD8] text-[#55534E] hover:border-[#141413]'
+              isDark
+                ? 'bg-[#22201D] border-[#33302A] text-[#CCC8C0] hover:border-steel'
+                : 'bg-white border-hairline text-[#55534E] hover:border-ink'
             }`}
           >
             <PlaySquare size={12} />

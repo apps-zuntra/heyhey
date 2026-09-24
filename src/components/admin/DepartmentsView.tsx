@@ -36,14 +36,14 @@ export const DepartmentsView: React.FC<DepartmentsViewProps> = ({
   return (
     <div className="space-y-6 max-w-4xl">
       {/* Header */}
-      <div className="pb-4 border-b border-[#E6DFD8]">
-        <span className="text-[11px] font-mono uppercase tracking-widest text-[#8E8B82]">
+      <div className="pb-4 border-b border-hairline">
+        <span className="text-[11px] font-mono uppercase tracking-widest text-steel">
           Organization Structure
         </span>
-        <h1 className="font-serif text-2xl sm:text-3xl text-[#141413] font-normal tracking-tight mt-0.5">
+        <h1 className="font-sans text-2xl sm:text-3xl text-ink font-normal tracking-tight mt-0.5">
           Departments
         </h1>
-        <p className="text-xs sm:text-sm text-[#6C6A64] mt-1">
+        <p className="text-xs sm:text-sm text-slate mt-1">
           Categorize employee cards by organizational division and team.
         </p>
       </div>
@@ -56,20 +56,20 @@ export const DepartmentsView: React.FC<DepartmentsViewProps> = ({
       )}
 
       {/* Add Department Form */}
-      <form onSubmit={handleSubmit} className="bg-[#FFFFFF] p-4 rounded-xl border border-[#E6DFD8] shadow-2xs flex flex-col sm:flex-row gap-3">
+      <form onSubmit={handleSubmit} className="bg-[#FFFFFF] p-4 rounded-xl border border-hairline shadow-2xs flex flex-col sm:flex-row gap-3">
         <div className="flex-1">
           <input
             type="text"
             value={newDeptName}
             onChange={(e) => setNewDeptName(e.target.value)}
             placeholder="e.g. Artificial Intelligence Research"
-            className="w-full h-10 px-3.5 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
+            className="w-full h-10 px-3.5 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
           />
         </div>
         <Button
           type="submit"
           disabled={submitting || !newDeptName.trim()}
-          className="h-10 px-4 rounded-lg bg-[#141413] text-[#FAF9F5] hover:bg-[#252320] transition-colors text-xs font-medium uppercase tracking-wider disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1.5"
+          className="h-10 px-4 rounded-lg bg-ink text-surface hover:bg-charcoal transition-colors text-xs font-medium uppercase tracking-wider disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1.5"
         >
           <Plus size={15} />
           <span>{submitting ? 'Adding...' : 'Add Department'}</span>
@@ -77,38 +77,38 @@ export const DepartmentsView: React.FC<DepartmentsViewProps> = ({
       </form>
 
       {/* Department List Table */}
-      <div className="bg-[#FFFFFF] border border-[#E6DFD8] rounded-xl shadow-2xs overflow-hidden">
+      <div className="bg-[#FFFFFF] border border-hairline rounded-xl shadow-2xs overflow-hidden">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-[#FAF9F5] border-b border-[#E6DFD8] text-[11px] font-mono uppercase tracking-wider text-[#6C6A64]">
+            <tr className="bg-surface border-b border-hairline text-[11px] font-mono uppercase tracking-wider text-slate">
               <th className="py-3 px-4 font-medium">Department Name</th>
               <th className="py-3 px-4 font-medium text-center">Active Cards</th>
               <th className="py-3 px-4 font-medium text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#E6DFD8] text-xs sm:text-sm text-[#141413]">
+          <tbody className="divide-y divide-hairline text-xs sm:text-sm text-ink">
             {departments.map((dept) => (
-              <tr key={dept.id} className="hover:bg-[#FAF9F5] transition-colors">
+              <tr key={dept.id} className="hover:bg-surface transition-colors">
                 <td className="py-3 px-4">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-7 h-7 rounded bg-[#F5F0E8] border border-[#E6DFD8] flex items-center justify-center text-[#6C6A64]">
+                    <div className="w-7 h-7 rounded bg-surface-yellow border border-hairline flex items-center justify-center text-slate">
                       <Building2 size={14} />
                     </div>
-                    <span className="font-medium text-[#141413]">{dept.name}</span>
+                    <span className="font-medium text-ink">{dept.name}</span>
                   </div>
                 </td>
 
                 <td className="py-3 px-4 text-center">
-                  <span className="inline-flex items-center gap-1 font-mono text-xs bg-[#FAF9F5] border border-[#E6DFD8] px-2 py-0.5 rounded-full text-[#6C6A64]">
+                  <span className="inline-flex items-center gap-1 font-mono text-xs bg-surface border border-hairline px-2 py-0.5 rounded-full text-slate">
                     <Users size={12} />
                     <span>{dept.employee_count || 0}</span>
                   </span>
                 </td>
 
                 <td className="py-3 px-4 text-right">
-                  <Button
+                  <Button variant="ghost"
                     onClick={() => onDeleteDepartment(dept.id)}
-                    className="p-1.5 rounded-lg text-[#8E8B82] hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors cursor-pointer"
+                    className="p-1.5 rounded-lg text-steel hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors cursor-pointer"
                     title="Delete Department"
                   >
                     <Trash2 size={15} />

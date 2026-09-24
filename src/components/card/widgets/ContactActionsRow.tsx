@@ -120,8 +120,8 @@ export const ContactActionsRow: React.FC<ContactActionsRowProps> = ({
             title={c.label}
             className={`w-10 h-10 rounded-full flex items-center justify-center border transition-all active:scale-95 ${
               isDark
-                ? 'bg-[#22201D] border-[#33302A] text-[#FAF9F5] hover:border-[#8E8B82]'
-                : 'bg-white border-[#E6DFD8] text-[#141413] hover:border-[#141413] shadow-xs'
+                ? 'bg-[#22201D] border-[#33302A] text-surface hover:border-steel'
+                : 'bg-white border-hairline text-ink hover:border-ink shadow-xs'
             }`}
           >
             {c.icon}
@@ -143,14 +143,14 @@ export const ContactActionsRow: React.FC<ContactActionsRowProps> = ({
           onClick={c.onClick}
           className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-xs transition-all active:scale-[0.99] ${
             isDark
-              ? 'bg-[#22201D] border-[#33302A] text-[#FAF9F5] hover:border-[#8E8B82]'
-              : 'bg-white border-[#E6DFD8] text-[#141413] hover:border-[#141413] shadow-xs'
+              ? 'bg-[#22201D] border-[#33302A] text-surface hover:border-steel'
+              : 'bg-white border-hairline text-ink hover:border-ink shadow-xs'
           }`}
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="text-[#8E8B82] flex-shrink-0">{c.icon}</span>
+            <span className="text-steel flex-shrink-0">{c.icon}</span>
             <div className="truncate">
-              <span className="text-[10px] uppercase font-mono tracking-wider text-[#8E8B82] block leading-none mb-0.5">
+              <span className="text-[10px] uppercase font-mono tracking-wider text-steel block leading-none mb-0.5">
                 {c.label}
               </span>
               <span className="font-normal truncate block text-xs">
@@ -158,7 +158,7 @@ export const ContactActionsRow: React.FC<ContactActionsRowProps> = ({
               </span>
             </div>
           </div>
-          <ExternalLink size={12} className="text-[#8E8B82] flex-shrink-0 ml-2" />
+          <ExternalLink size={12} className="text-steel flex-shrink-0 ml-2" />
         </a>
       ))}
     </div>

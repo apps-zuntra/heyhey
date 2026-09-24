@@ -75,19 +75,19 @@ export const CardShell: React.FC<CardShellProps> = ({
     : `w-full sm:max-w-[440px] min-h-[100dvh] sm:min-h-0 sm:max-h-[92vh] sm:h-auto mx-auto ${theme.cardBg} border sm:rounded-[28px] sm:shadow-2xl flex flex-col overflow-hidden relative transition-all`;
 
   return (
-    <div className={outerContainerClass}>
+    <div className={`public-card-shell ${outerContainerClass}`}>
       {hasAuroraBackground && <AuroraBackground theme={themeName} />}
 
       {/* Floating Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-[#141413] text-[#FAF9F5] text-xs font-medium px-4 py-2 rounded-full shadow-lg border border-[#252320] flex items-center gap-2 animate-fade-in pointer-events-none">
-          <Check size={13} className="text-[#CC785C]" />
+        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-ink text-surface text-xs font-medium px-4 py-2 rounded-full shadow-lg border border-charcoal flex items-center gap-2 animate-fade-in pointer-events-none">
+          <Check size={13} className="text-brand-blue" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* Card Card Box */}
-      <div 
+      <div
         className={cardInnerClass}
         style={{
           borderColor: theme.isDark ? 'rgba(255, 255, 255, 0.10)' : 'rgba(0, 0, 0, 0.08)',

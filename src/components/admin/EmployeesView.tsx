@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
-import { 
-  Plus, 
-  Search, 
-  ExternalLink, 
-  Edit3, 
-  Copy, 
-  Download, 
-  Trash2, 
-  Check, 
+import {
+  Plus,
+  Search,
+  ExternalLink,
+  Edit3,
+  Copy,
+  Download,
+  Trash2,
+  Check,
   Power,
   UserCheck,
   UserX,
@@ -88,18 +88,18 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="font-serif text-2xl sm:text-3xl text-[#141413] font-normal">
+          <h1 className="font-sans text-2xl sm:text-3xl text-ink font-normal">
             Cards & Passes
           </h1>
-          <p className="text-xs sm:text-sm text-[#6C6A64] mt-1">
+          <p className="text-xs sm:text-sm text-slate mt-1">
             Manage digital business cards, event passes, product showcases, and creator portfolios.
           </p>
         </div>
 
         <div className="flex items-center gap-2.5 self-start sm:self-auto flex-wrap">
-          <Button
+          <Button variant="ghost"
             onClick={() => setGalleryOpen(true)}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#CC785C]/30 bg-[#CC785C]/10 text-[#CC785C] hover:bg-[#CC785C]/20 transition-colors text-xs font-mono tracking-wide cursor-pointer shadow-2xs"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-brand-blue/30 bg-brand-blue/10 text-brand-blue hover:bg-brand-blue/20 transition-colors text-xs font-mono tracking-wide cursor-pointer shadow-2xs"
           >
             <Sparkles size={14} />
             <span>Template Studio (9 Styles)</span>
@@ -107,7 +107,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
 
           <Button
             onClick={onAddEmployee}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#141413] text-[#FAF9F5] hover:bg-[#252320] transition-colors text-xs font-medium tracking-wide uppercase cursor-pointer shadow-xs"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-ink text-surface hover:bg-charcoal transition-colors text-xs font-medium tracking-wide uppercase cursor-pointer shadow-xs"
           >
             <Plus size={16} />
             <span>Add Card / Pass</span>
@@ -117,15 +117,15 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
 
       {/* Filter / Search Bar */}
       {employees.length > 0 && (
-        <div className="flex flex-col sm:flex-row gap-3 bg-[#FFFFFF] p-3.5 rounded-xl border border-[#E6DFD8] shadow-2xs">
+        <div className="flex flex-col sm:flex-row gap-3 bg-[#FFFFFF] p-3.5 rounded-xl border border-hairline shadow-2xs">
           <div className="relative flex-1">
-            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E8B82]" />
+            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-steel" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by name, role, email, employee ID..."
-              className="w-full pl-9 pr-4 py-2 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
+              className="w-full pl-9 pr-4 py-2 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
             />
           </div>
 
@@ -133,7 +133,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
             <Input as="select"
               value={selectedDept}
               onChange={(e) => setSelectedDept(e.target.value)}
-              className="w-full py-2 px-3 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
+              className="w-full py-2 px-3 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
             >
               <option value="all">All Categories ({employees.length})</option>
               {departments.map((d) => (
@@ -148,7 +148,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
             <Input as="select"
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
-              className="w-full py-2 px-3 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
+              className="w-full py-2 px-3 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
             >
               <option value="all">All Card Archetypes</option>
               <option value="business">💼 Business Cards</option>
@@ -161,21 +161,21 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
       )}
 
       {employees.length === 0 ? (
-        <div className="bg-white border border-[#E6DFD8] rounded-3xl p-12 text-center shadow-2xs space-y-4 animate-fade-in">
-          <div className="w-16 h-16 rounded-2xl bg-[#FAF9F5] border border-[#E6DFD8] flex items-center justify-center text-[#CC785C] mx-auto shadow-xs">
+        <div className="bg-white border border-hairline rounded-3xl p-12 text-center shadow-2xs space-y-4 animate-fade-in">
+          <div className="w-16 h-16 rounded-2xl bg-surface border border-hairline flex items-center justify-center text-brand-blue mx-auto shadow-xs">
             <CreditCard size={30} />
           </div>
           <div className="max-w-md mx-auto space-y-1">
-            <h3 className="font-serif text-lg font-medium text-[#141413]">
+            <h3 className="font-sans text-lg font-medium text-ink">
               No digital cards in this workspace yet
             </h3>
-            <p className="text-xs text-[#6C6A64] leading-relaxed">
+            <p className="text-xs text-slate leading-relaxed">
               Create employee business cards, conference speaker passes, real estate showcase listings, or creator links.
             </p>
           </div>
           <Button
             onClick={onAddEmployee}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#141413] hover:bg-[#252320] text-[#FAF9F5] text-xs font-semibold uppercase tracking-wider transition-all shadow-xs cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-ink hover:bg-charcoal text-surface text-xs font-semibold uppercase tracking-wider transition-all shadow-xs cursor-pointer"
           >
             <Plus size={15} />
             <span>Create Your First Card</span>
@@ -183,11 +183,11 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
         </div>
       ) : (
         /* Employee Management Table */
-        <div className="bg-[#FFFFFF] border border-[#E6DFD8] rounded-xl shadow-2xs overflow-hidden">
+        <div className="bg-[#FFFFFF] border border-hairline rounded-xl shadow-2xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#FAF9F5] border-b border-[#E6DFD8] text-[11px] font-mono uppercase tracking-wider text-[#6C6A64]">
+                <tr className="bg-surface border-b border-hairline text-[11px] font-mono uppercase tracking-wider text-slate">
                   <th className="py-3 px-4 font-medium">Employee</th>
                   <th className="py-3 px-4 font-medium hidden sm:table-cell">Designation</th>
                   <th className="py-3 px-4 font-medium hidden md:table-cell">Department</th>
@@ -197,10 +197,10 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                   <th className="py-3 px-4 font-medium text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E6DFD8] text-xs sm:text-sm text-[#141413]">
+              <tbody className="divide-y divide-hairline text-xs sm:text-sm text-ink">
                 {filteredEmployees.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-12 text-center text-[#8E8B82]">
+                    <td colSpan={7} className="py-12 text-center text-steel">
                       No cards matched your search criteria.
                     </td>
                   </tr>
@@ -208,11 +208,11 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                 filteredEmployees.map((emp) => {
                   const views = eventCounts[emp.id] || 0;
                   return (
-                    <tr key={emp.id} className="hover:bg-[#FAF9F5] transition-colors">
+                    <tr key={emp.id} className="hover:bg-surface transition-colors">
                       {/* Profile + Name */}
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-lg overflow-hidden bg-[#F5F0E8] border border-[#E6DFD8] shrink-0">
+                          <div className="w-10 h-10 rounded-lg overflow-hidden bg-surface-yellow border border-hairline shrink-0">
                             {emp.profile_photo_url ? (
                               <img
                                 src={emp.profile_photo_url}
@@ -220,31 +220,31 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                                 className="w-full h-full object-cover"
                               />
                             ) : (
-                              <div className="w-full h-full flex items-center justify-center font-serif text-sm font-semibold text-[#141413]">
+                              <div className="w-full h-full flex items-center justify-center font-sans text-sm font-semibold text-ink">
                                 {emp.full_name.charAt(0)}
                               </div>
                             )}
                           </div>
                           <div>
-                            <div className="font-medium text-[#141413] flex items-center gap-1.5 flex-wrap">
+                            <div className="font-medium text-ink flex items-center gap-1.5 flex-wrap">
                               <span>{emp.full_name}</span>
-                              <span className="text-[10px] font-mono text-[#8E8B82] bg-[#FAF9F5] border border-[#E6DFD8] px-1.5 py-0.2 rounded">
+                              <span className="text-[10px] font-mono text-steel bg-surface border border-hairline px-1.5 py-0.2 rounded">
                                 {emp.employee_id}
                               </span>
                               <span className={`text-[9px] font-mono uppercase px-1.5 py-0.2 rounded font-semibold ${
-                                emp.card_type === 'event_pass' 
+                                emp.card_type === 'event_pass'
                                   ? 'bg-amber-500/10 text-amber-700 border border-amber-500/30'
                                   : emp.card_type === 'product_showcase'
                                   ? 'bg-emerald-500/10 text-emerald-700 border border-emerald-500/30'
                                   : emp.card_type === 'creator'
                                   ? 'bg-indigo-500/10 text-indigo-700 border border-indigo-500/30'
-                                  : 'bg-[#F5F0E8] text-[#8E8B82] border border-[#E6DFD8]'
+                                  : 'bg-surface-yellow text-steel border border-hairline'
                               }`}>
                                 {emp.card_type ? emp.card_type.replace('_', ' ') : 'business'}
                               </span>
                             </div>
-                            <div className="text-xs text-[#8E8B82] sm:hidden">{emp.job_title}</div>
-                            <div className="text-[11px] text-[#6C6A64] truncate max-w-[180px]">
+                            <div className="text-xs text-steel sm:hidden">{emp.job_title}</div>
+                            <div className="text-[11px] text-slate truncate max-w-[180px]">
                               {emp.email}
                             </div>
                           </div>
@@ -252,28 +252,28 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                       </td>
 
                       {/* Designation */}
-                      <td className="py-3 px-4 hidden sm:table-cell text-[#3D3D3A]">
+                      <td className="py-3 px-4 hidden sm:table-cell text-charcoal">
                         {emp.job_title}
                       </td>
 
                       {/* Department */}
-                      <td className="py-3 px-4 hidden md:table-cell text-[#6C6A64]">
-                        <span className="inline-block bg-[#F5F0E8] border border-[#E6DFD8] px-2 py-0.5 rounded text-xs">
+                      <td className="py-3 px-4 hidden md:table-cell text-slate">
+                        <span className="inline-block bg-surface-yellow border border-hairline px-2 py-0.5 rounded text-xs">
                           {emp.department_name || 'General'}
                         </span>
                       </td>
 
                       {/* Card URL */}
                       <td className="py-3 px-4 hidden lg:table-cell">
-                        <div className="flex items-center gap-1.5 font-mono text-xs text-[#6C6A64]">
+                        <div className="flex items-center gap-1.5 font-mono text-xs text-slate">
                           <span className="truncate max-w-[150px]">/card/{emp.slug}</span>
-                          <Button
+                          <Button variant="ghost"
                             onClick={() => handleCopyLink(emp.slug)}
-                            className="p-1 rounded hover:bg-[#EFE9DE] text-[#8E8B82] hover:text-[#141413] transition-colors"
+                            className="p-1 rounded hover:bg-[#EFE9DE] text-steel hover:text-ink transition-colors"
                             title="Copy link"
                           >
                             {copiedSlug === emp.slug ? (
-                              <Check size={12} className="text-[#CC785C]" />
+                              <Check size={12} className="text-brand-blue" />
                             ) : (
                               <Copy size={12} />
                             )}
@@ -287,7 +287,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                           className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
                             emp.is_active
                               ? 'bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0]'
-                              : 'bg-[#F3F4F6] text-[#4B5563] border border-[#E5E7EB]'
+                              : 'bg-[#F3F4F6] text-[#4B5563] border border-hairline'
                           }`}
                         >
                           {emp.is_active ? <UserCheck size={11} /> : <UserX size={11} />}
@@ -296,7 +296,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                       </td>
 
                       {/* Views */}
-                      <td className="py-3 px-4 text-right hidden sm:table-cell font-mono text-xs text-[#3D3D3A]">
+                      <td className="py-3 px-4 text-right hidden sm:table-cell font-mono text-xs text-charcoal">
                         {views}
                       </td>
 
@@ -308,55 +308,55 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                             href={`/card/${emp.slug}`}
                             target="_blank"
                             rel="noreferrer"
-                            className="p-1.5 rounded-lg text-[#6C6A64] hover:text-[#141413] hover:bg-[#F5F0E8] transition-colors"
+                            className="p-1.5 rounded-lg text-slate hover:text-ink hover:bg-surface-yellow transition-colors"
                             title="View Public Card"
                           >
                             <ExternalLink size={15} />
                           </a>
 
                           {/* Edit */}
-                          <Button
+                          <Button variant="ghost"
                             onClick={() => onEditEmployee(emp)}
-                            className="p-1.5 rounded-lg text-[#6C6A64] hover:text-[#141413] hover:bg-[#F5F0E8] transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg text-slate hover:text-ink hover:bg-surface-yellow transition-colors cursor-pointer"
                             title="Edit Card"
                           >
                             <Edit3 size={15} />
                           </Button>
 
                           {/* Distribute Hub (QR, Wallet, NFC, Widget) */}
-                          <Button
+                          <Button variant="ghost"
                             onClick={() => setDistributionEmployee(emp)}
-                            className="p-1.5 rounded-lg text-[#CC785C] hover:text-[#141413] hover:bg-[#F5EBE6] transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg text-brand-blue hover:text-ink hover:bg-[#F5EBE6] transition-colors cursor-pointer"
                             title="Distribute Card (QR, Apple/Google Wallet, NFC, Widget)"
                           >
                             <Share2 size={15} />
                           </Button>
 
                           {/* Email Signature Generator */}
-                          <Button
+                          <Button variant="ghost"
                             onClick={() => setSignatureEmployee(emp)}
-                            className="p-1.5 rounded-lg text-[#6C6A64] hover:text-[#141413] hover:bg-[#F5F0E8] transition-colors cursor-pointer hidden md:inline-block"
+                            className="p-1.5 rounded-lg text-slate hover:text-ink hover:bg-surface-yellow transition-colors cursor-pointer hidden md:inline-block"
                             title="Generate Corporate Email Signature"
                           >
                             <Mail size={15} />
                           </Button>
 
                           {/* Download QR */}
-                          <Button
+                          <Button variant="ghost"
                             onClick={() => handleDownloadQr(emp)}
-                            className="p-1.5 rounded-lg text-[#6C6A64] hover:text-[#141413] hover:bg-[#F5F0E8] transition-colors cursor-pointer hidden sm:inline-block"
+                            className="p-1.5 rounded-lg text-slate hover:text-ink hover:bg-surface-yellow transition-colors cursor-pointer hidden sm:inline-block"
                             title="Download QR Code"
                           >
                             <Download size={15} />
                           </Button>
 
                           {/* Toggle Active/Inactive */}
-                          <Button
+                          <Button variant="ghost"
                             onClick={() => onToggleStatus(emp)}
                             className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                               emp.is_active
-                                ? 'text-[#6C6A64] hover:text-[#B91C1C] hover:bg-[#FEF2F2]'
-                                : 'text-[#8E8B82] hover:text-[#065F46] hover:bg-[#ECFDF5]'
+                                ? 'text-slate hover:text-[#B91C1C] hover:bg-[#FEF2F2]'
+                                : 'text-steel hover:text-[#065F46] hover:bg-[#ECFDF5]'
                             }`}
                             title={emp.is_active ? 'Deactivate Card' : 'Activate Card'}
                           >
@@ -364,9 +364,9 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                           </Button>
 
                           {/* Delete */}
-                          <Button
+                          <Button variant="ghost"
                             onClick={() => onDeleteEmployee(emp)}
-                            className="p-1.5 rounded-lg text-[#8E8B82] hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg text-steel hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors cursor-pointer"
                             title="Delete Card"
                           >
                             <Trash2 size={15} />

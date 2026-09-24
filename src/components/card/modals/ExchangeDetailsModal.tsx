@@ -79,27 +79,27 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-      <div 
+      <div
         className={`w-full max-w-md rounded-t-3xl sm:rounded-2xl p-6 sm:p-7 shadow-2xl relative border ${
-          theme.isDark 
-            ? 'bg-[#181715] text-[#FAF9F5] border-[#2E2B26]' 
-            : 'bg-white text-[#141413] border-[#E6DFD8]'
+          theme.isDark
+            ? 'bg-[#181715] text-surface border-[#2E2B26]'
+            : 'bg-white text-ink border-hairline'
         } max-h-[92vh] overflow-y-auto`}
       >
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-black/5 dark:border-white/10">
           <div>
-            <span className="text-[10px] font-mono tracking-widest uppercase text-[#8E8B82] block">
+            <span className="text-[10px] font-mono tracking-widest uppercase text-steel block">
               2-Way Contact Exchange
             </span>
-            <h3 className="font-serif text-lg font-normal mt-0.5">
+            <h3 className="font-sans text-lg font-normal mt-0.5">
               Connect with {employee.full_name.split(' ')[0]}
             </h3>
           </div>
-          <Button
+          <Button variant="ghost"
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-[#8E8B82] hover:text-black dark:hover:text-white transition-colors bg-black/5 dark:bg-white/5"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-steel hover:text-black dark:hover:text-white transition-colors bg-black/5 dark:bg-white/5"
             aria-label="Close modal"
           >
             <X size={16} />
@@ -111,16 +111,16 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
             <div className="w-14 h-14 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center mb-3">
               <CheckCircle2 size={32} />
             </div>
-            <h4 className="font-serif text-lg text-emerald-600 dark:text-emerald-400 font-medium">
+            <h4 className="font-sans text-lg text-emerald-600 dark:text-emerald-400 font-medium">
               Details Exchanged!
             </h4>
-            <p className="text-xs text-[#8E8B82] mt-1 max-w-xs">
+            <p className="text-xs text-steel mt-1 max-w-xs">
               {employee.full_name} has received your contact info and will follow up shortly.
             </p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
-            <p className="text-xs text-[#8E8B82] leading-relaxed">
+            <p className="text-xs text-steel leading-relaxed">
               Drop your details below to exchange cards. Your info goes directly to {employee.full_name}&apos;s verified lead dashboard.
             </p>
 
@@ -131,11 +131,11 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
             )}
 
             <div>
-              <label className="text-[10px] font-mono uppercase tracking-wider text-[#8E8B82] block mb-1">
+              <label className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-1">
                 Your Name <span className="text-red-400">*</span>
               </label>
               <div className="relative">
-                <User size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8E8B82]" />
+                <User size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-steel" />
                 <input
                   type="text"
                   required
@@ -144,8 +144,8 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
                   onChange={(e) => setName(e.target.value)}
                   className={`w-full text-xs pl-8 pr-3 py-2.5 rounded-xl border focus:outline-none transition-all ${
                     theme.isDark
-                      ? 'bg-[#22201D] border-[#33302A] text-white focus:border-[#CC785C]'
-                      : 'bg-[#FAF9F5] border-[#E6DFD8] text-black focus:border-[#141413]'
+                      ? 'bg-[#22201D] border-[#33302A] text-white focus:border-brand-blue'
+                      : 'bg-surface border-hairline text-black focus:border-ink'
                   }`}
                 />
               </div>
@@ -153,11 +153,11 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-[10px] font-mono uppercase tracking-wider text-[#8E8B82] block mb-1">
+                <label className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-1">
                   Email <span className="text-red-400">*</span>
                 </label>
                 <div className="relative">
-                  <Mail size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8E8B82]" />
+                  <Mail size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-steel" />
                   <input
                     type="email"
                     required
@@ -166,19 +166,19 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
                     onChange={(e) => setEmail(e.target.value)}
                     className={`w-full text-xs pl-8 pr-3 py-2.5 rounded-xl border focus:outline-none transition-all ${
                       theme.isDark
-                        ? 'bg-[#22201D] border-[#33302A] text-white focus:border-[#CC785C]'
-                        : 'bg-[#FAF9F5] border-[#E6DFD8] text-black focus:border-[#141413]'
+                        ? 'bg-[#22201D] border-[#33302A] text-white focus:border-brand-blue'
+                        : 'bg-surface border-hairline text-black focus:border-ink'
                     }`}
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-[10px] font-mono uppercase tracking-wider text-[#8E8B82] block mb-1">
+                <label className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-1">
                   Phone (Optional)
                 </label>
                 <div className="relative">
-                  <Phone size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8E8B82]" />
+                  <Phone size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-steel" />
                   <input
                     type="tel"
                     placeholder="+1 (555) 000-0000"
@@ -186,8 +186,8 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
                     onChange={(e) => setPhone(e.target.value)}
                     className={`w-full text-xs pl-8 pr-3 py-2.5 rounded-xl border focus:outline-none transition-all ${
                       theme.isDark
-                        ? 'bg-[#22201D] border-[#33302A] text-white focus:border-[#CC785C]'
-                        : 'bg-[#FAF9F5] border-[#E6DFD8] text-black focus:border-[#141413]'
+                        ? 'bg-[#22201D] border-[#33302A] text-white focus:border-brand-blue'
+                        : 'bg-surface border-hairline text-black focus:border-ink'
                     }`}
                   />
                 </div>
@@ -195,11 +195,11 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
             </div>
 
             <div>
-              <label className="text-[10px] font-mono uppercase tracking-wider text-[#8E8B82] block mb-1">
+              <label className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-1">
                 Company or Project (Optional)
               </label>
               <div className="relative">
-                <Building2 size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8E8B82]" />
+                <Building2 size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-steel" />
                 <input
                   type="text"
                   placeholder="e.g. Acme AI, Stealth Startup"
@@ -207,19 +207,19 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
                   onChange={(e) => setCompany(e.target.value)}
                   className={`w-full text-xs pl-8 pr-3 py-2.5 rounded-xl border focus:outline-none transition-all ${
                     theme.isDark
-                      ? 'bg-[#22201D] border-[#33302A] text-white focus:border-[#CC785C]'
-                      : 'bg-[#FAF9F5] border-[#E6DFD8] text-black focus:border-[#141413]'
+                      ? 'bg-[#22201D] border-[#33302A] text-white focus:border-brand-blue'
+                      : 'bg-surface border-hairline text-black focus:border-ink'
                   }`}
                 />
               </div>
             </div>
 
             <div>
-              <label className="text-[10px] font-mono uppercase tracking-wider text-[#8E8B82] block mb-1">
+              <label className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-1">
                 Note or Event Context (Optional)
               </label>
               <div className="relative">
-                <MessageSquare size={14} className="absolute left-3 top-3 text-[#8E8B82]" />
+                <MessageSquare size={14} className="absolute left-3 top-3 text-steel" />
                 <textarea
                   rows={2}
                   placeholder="Met at keynote session, interested in partnership..."
@@ -227,8 +227,8 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
                   onChange={(e) => setNote(e.target.value)}
                   className={`w-full text-xs pl-8 pr-3 py-2 rounded-xl border focus:outline-none resize-none transition-all ${
                     theme.isDark
-                      ? 'bg-[#22201D] border-[#33302A] text-white focus:border-[#CC785C]'
-                      : 'bg-[#FAF9F5] border-[#E6DFD8] text-black focus:border-[#141413]'
+                      ? 'bg-[#22201D] border-[#33302A] text-white focus:border-brand-blue'
+                      : 'bg-surface border-hairline text-black focus:border-ink'
                   }`}
                 />
               </div>

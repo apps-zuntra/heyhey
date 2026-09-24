@@ -47,21 +47,21 @@ export const CreateEventModal: React.FC<CreateEventModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in font-sans">
-      <div className="w-full max-w-xl bg-white border border-[#E6DFD8] rounded-3xl shadow-2xl flex flex-col overflow-hidden max-h-[92vh]">
+      <div className="w-full max-w-xl bg-white border border-hairline rounded-3xl shadow-2xl flex flex-col overflow-hidden max-h-[92vh]">
         {/* Header */}
-        <div className="p-6 border-b border-[#E6DFD8] flex items-center justify-between bg-[#FAF9F5]">
+        <div className="p-6 border-b border-hairline flex items-center justify-between bg-surface">
           <div>
-            <span className="text-[10px] font-mono tracking-widest uppercase text-[#CC785C]">
+            <span className="text-[10px] font-mono tracking-widest uppercase text-brand-blue">
               Event Creator Wizard
             </span>
-            <h2 className="font-serif text-2xl font-normal text-[#141413] mt-0.5">
+            <h2 className="font-sans text-2xl font-normal text-ink mt-0.5">
               Create New Event & Digital Passes
             </h2>
           </div>
-          <Button
+          <Button variant="ghost"
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-full bg-black/5 flex items-center justify-center text-[#8E8B82] hover:text-black transition-colors"
+            className="w-9 h-9 rounded-full bg-black/5 flex items-center justify-center text-steel hover:text-black transition-colors"
           >
             <X size={17} />
           </Button>
@@ -70,7 +70,7 @@ export const CreateEventModal: React.FC<CreateEventModalProps> = ({
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 sm:p-7 space-y-4">
           <div>
-            <label className="text-[10px] font-mono uppercase tracking-wider text-[#8E8B82] block mb-1">
+            <label className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-1">
               Event Name *
             </label>
             <input
@@ -79,13 +79,13 @@ export const CreateEventModal: React.FC<CreateEventModalProps> = ({
               placeholder="e.g. Global Tech Summit 2026"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full text-xs sm:text-sm p-3 rounded-xl border border-[#E6DFD8] focus:outline-none focus:border-[#CC785C]"
+              className="w-full text-xs sm:text-sm p-3 rounded-xl border border-hairline focus:outline-none focus:border-brand-blue"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="text-[10px] font-mono uppercase tracking-wider text-[#8E8B82] block mb-1">
+              <label className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-1">
                 Event Dates *
               </label>
               <input
@@ -93,25 +93,25 @@ export const CreateEventModal: React.FC<CreateEventModalProps> = ({
                 required
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full text-xs p-2.5 rounded-xl border border-[#E6DFD8] focus:outline-none focus:border-[#CC785C]"
+                className="w-full text-xs p-2.5 rounded-xl border border-hairline focus:outline-none focus:border-brand-blue"
               />
             </div>
 
             <div>
-              <label className="text-[10px] font-mono uppercase tracking-wider text-[#8E8B82] block mb-1">
+              <label className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-1">
                 Expected Attendees
               </label>
               <input
                 type="number"
                 value={expectedAttendees}
                 onChange={(e) => setExpectedAttendees(Number(e.target.value))}
-                className="w-full text-xs p-2.5 rounded-xl border border-[#E6DFD8] focus:outline-none focus:border-[#CC785C]"
+                className="w-full text-xs p-2.5 rounded-xl border border-hairline focus:outline-none focus:border-brand-blue"
               />
             </div>
           </div>
 
           <div>
-            <label className="text-[10px] font-mono uppercase tracking-wider text-[#8E8B82] block mb-1">
+            <label className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-1">
               Venue Location *
             </label>
             <input
@@ -119,25 +119,25 @@ export const CreateEventModal: React.FC<CreateEventModalProps> = ({
               required
               value={venue}
               onChange={(e) => setVenue(e.target.value)}
-              className="w-full text-xs p-2.5 rounded-xl border border-[#E6DFD8] focus:outline-none focus:border-[#CC785C]"
+              className="w-full text-xs p-2.5 rounded-xl border border-hairline focus:outline-none focus:border-brand-blue"
             />
           </div>
 
           <div>
-            <label className="text-[10px] font-mono uppercase tracking-wider text-[#8E8B82] block mb-1">
+            <label className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-1">
               Short Description / Overview
             </label>
             <textarea
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full text-xs p-2.5 rounded-xl border border-[#E6DFD8] focus:outline-none focus:border-[#CC785C] resize-none"
+              className="w-full text-xs p-2.5 rounded-xl border border-hairline focus:outline-none focus:border-brand-blue resize-none"
             />
           </div>
 
           {/* Ticket Tiers */}
           <div>
-            <span className="text-[10px] font-mono uppercase tracking-wider text-[#8E8B82] block mb-2">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-2">
               Ticket Tiers & Pass Types
             </span>
             <div className="space-y-2">
@@ -151,7 +151,7 @@ export const CreateEventModal: React.FC<CreateEventModalProps> = ({
                       updated[i].name = e.target.value;
                       setTicketTypes(updated);
                     }}
-                    className="flex-1 text-xs p-2 rounded-lg border border-[#E6DFD8] bg-[#FAF9F5]"
+                    className="flex-1 text-xs p-2 rounded-lg border border-hairline bg-surface"
                   />
                   <input
                     type="text"
@@ -162,24 +162,24 @@ export const CreateEventModal: React.FC<CreateEventModalProps> = ({
                       updated[i].price_label = e.target.value;
                       setTicketTypes(updated);
                     }}
-                    className="w-32 text-xs p-2 rounded-lg border border-[#E6DFD8] bg-[#FAF9F5]"
+                    className="w-32 text-xs p-2 rounded-lg border border-hairline bg-surface"
                   />
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="pt-4 border-t border-[#E6DFD8] flex items-center justify-end gap-2">
-            <Button
+          <div className="pt-4 border-t border-hairline flex items-center justify-end gap-2">
+            <Button variant="ghost"
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl border border-[#E6DFD8] text-xs font-mono"
+              className="px-4 py-2.5 rounded-xl border border-hairline text-xs font-mono"
             >
               Cancel
             </Button>
             <Button
               type="submit"
-              className="px-5 py-2.5 rounded-xl bg-[#141413] text-white text-xs font-semibold uppercase tracking-wider shadow-sm hover:bg-[#252320]"
+              className="px-5 py-2.5 rounded-xl bg-ink text-white text-xs font-semibold uppercase tracking-wider shadow-sm hover:bg-charcoal"
             >
               Create & Publish Event
             </Button>

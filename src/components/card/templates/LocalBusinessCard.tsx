@@ -46,13 +46,13 @@ export const LocalBusinessCard: React.FC<LocalBusinessCardProps> = ({
           <div className="p-6 sm:p-7 space-y-6">
             {/* Identity & Category */}
             <div>
-              <span className="text-[10px] font-mono tracking-widest uppercase text-[#8E8B82] block mb-1">
+              <span className="text-[10px] font-mono tracking-widest uppercase text-steel block mb-1">
                 {employee.job_title}
               </span>
-              <h1 className="font-serif text-3xl font-medium text-[#141413] dark:text-[#FAF9F5] leading-tight">
+              <h1 className="font-sans text-3xl font-medium text-ink dark:text-surface leading-tight">
                 {company?.company_name || employee.full_name}
               </h1>
-              <p className="text-xs text-[#8E8B82] mt-1">
+              <p className="text-xs text-steel mt-1">
                 Hosted by {employee.full_name} ({employee.job_title})
               </p>
             </div>
@@ -63,9 +63,9 @@ export const LocalBusinessCard: React.FC<LocalBusinessCardProps> = ({
                 href={mapUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-start gap-2.5 text-xs text-[#8E8B82] hover:text-black dark:hover:text-white transition-colors"
+                className="flex items-start gap-2.5 text-xs text-steel hover:text-black dark:hover:text-white transition-colors"
               >
-                <MapPin size={15} className="text-[#CC785C] flex-shrink-0 mt-0.5" />
+                <MapPin size={15} className="text-brand-blue flex-shrink-0 mt-0.5" />
                 <span className="leading-snug">{address}</span>
               </a>
 
@@ -92,10 +92,10 @@ export const LocalBusinessCard: React.FC<LocalBusinessCardProps> = ({
             {/* Bio & Philosophy */}
             {employee.bio && (
               <div className="space-y-1.5">
-                <span className="text-[10px] font-mono uppercase tracking-widest text-[#8E8B82] block">
+                <span className="text-[10px] font-mono uppercase tracking-widest text-steel block">
                   About Our Space
                 </span>
-                <p className="text-xs text-[#6C6A64] dark:text-[#A8A49C] leading-relaxed">
+                <p className="text-xs text-slate dark:text-[#A8A49C] leading-relaxed">
                   {employee.bio}
                 </p>
               </div>

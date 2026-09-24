@@ -77,7 +77,7 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
           {/* Header Row: Compact identity + Share action */}
           <div className="flex items-center justify-between pb-3 border-b border-black/5 dark:border-white/5">
             <div className="flex items-center gap-3">
-              <div 
+              <div
                 className="w-12 h-12 rounded-full p-0.5 border shadow-xs flex-shrink-0"
                 style={{ borderColor: t.accent }}
               >
@@ -88,25 +88,25 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
                     className="w-full h-full rounded-full object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full rounded-full bg-[#EFECE6] dark:bg-[#252320] flex items-center justify-center font-serif text-sm text-[#8E8B82]">
+                  <div className="w-full h-full rounded-full bg-[#EFECE6] dark:bg-charcoal flex items-center justify-center font-sans text-sm text-steel">
                     {initials}
                   </div>
                 )}
               </div>
               <div className="min-w-0">
-                <h3 className="font-serif text-base font-normal text-[#141413] dark:text-[#FAF9F5] leading-tight truncate">
+                <h3 className="font-sans text-base font-normal text-ink dark:text-surface leading-tight truncate">
                   {employee.full_name}
                 </h3>
-                <p className="text-[11px] font-mono text-[#8E8B82] truncate">
+                <p className="text-[11px] font-mono text-steel truncate">
                   {employee.job_title} · {company?.company_name || 'Advisor'}
                 </p>
               </div>
             </div>
 
-            <Button
+            <Button variant="ghost"
               type="button"
               onClick={() => handleShare(showToast)}
-              className="w-8 h-8 rounded-full border border-black/10 dark:border-white/10 flex items-center justify-center text-[#8E8B82] hover:text-black dark:hover:text-white transition-colors"
+              className="w-8 h-8 rounded-full border border-black/10 dark:border-white/10 flex items-center justify-center text-steel hover:text-black dark:hover:text-white transition-colors"
             >
               <Share2 size={13} />
             </Button>
@@ -114,17 +114,17 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
 
           {/* Headline hook */}
           <div className="space-y-1">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-[#8E8B82]">
+            <span className="text-[10px] font-mono uppercase tracking-widest text-steel">
               Exclusive Portfolio
             </span>
-            <h2 className="font-serif text-2xl font-normal text-[#141413] dark:text-[#FAF9F5] leading-tight">
+            <h2 className="font-sans text-2xl font-normal text-ink dark:text-surface leading-tight">
               Curated residences and prime investment spaces.
             </h2>
           </div>
 
           {/* Featured Offerings List */}
           <div className="space-y-4">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-[#8E8B82] block">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-steel block">
               Featured Listings
             </span>
 
@@ -133,7 +133,7 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
                 key={item.id}
                 onClick={() => setSelectedOffering(item.id)}
                 className={`rounded-2xl border overflow-hidden transition-all cursor-pointer hover:shadow-md ${
-                  t.isDark ? 'bg-[#1D1B18] border-[#33302A]' : 'bg-white border-[#E6DFD8]'
+                  t.isDark ? 'bg-[#1D1B18] border-[#33302A]' : 'bg-white border-hairline'
                 }`}
               >
                 {/* 4:3 Image container */}
@@ -149,13 +149,13 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
                 </div>
 
                 <div className="p-4 space-y-2">
-                  <span className="text-[10px] font-mono text-[#8E8B82] uppercase tracking-wider block">
+                  <span className="text-[10px] font-mono text-steel uppercase tracking-wider block">
                     {item.category}
                   </span>
-                  <h4 className="font-serif text-lg font-normal text-[#141413] dark:text-[#FAF9F5] leading-tight">
+                  <h4 className="font-sans text-lg font-normal text-ink dark:text-surface leading-tight">
                     {item.title}
                   </h4>
-                  <p className="text-xs text-[#8E8B82] line-clamp-2 leading-relaxed">
+                  <p className="text-xs text-steel line-clamp-2 leading-relaxed">
                     {item.description}
                   </p>
 
@@ -172,7 +172,7 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
           {selectedOffering && (
             <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
               <div className={`w-full max-w-md rounded-t-3xl sm:rounded-2xl p-6 shadow-2xl relative border max-h-[90vh] overflow-y-auto ${
-                t.isDark ? 'bg-[#181715] text-white border-[#2E2B26]' : 'bg-white text-black border-[#E6DFD8]'
+                t.isDark ? 'bg-[#181715] text-white border-[#2E2B26]' : 'bg-white text-black border-hairline'
               }`}>
                 {(() => {
                   const offering = offerings.find(o => o.id === selectedOffering);
@@ -184,13 +184,13 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
                       </div>
                       <div className="flex items-start justify-between">
                         <div>
-                          <span className="text-[10px] font-mono text-[#8E8B82] uppercase">{offering.category}</span>
-                          <h3 className="font-serif text-xl font-normal mt-0.5">{offering.title}</h3>
+                          <span className="text-[10px] font-mono text-steel uppercase">{offering.category}</span>
+                          <h3 className="font-sans text-xl font-normal mt-0.5">{offering.title}</h3>
                         </div>
                         <span className="text-base font-mono font-bold" style={{ color: t.accent }}>{offering.price}</span>
                       </div>
-                      <p className="text-xs text-[#8E8B82] leading-relaxed">{offering.description}</p>
-                      
+                      <p className="text-xs text-steel leading-relaxed">{offering.description}</p>
+
                       {/* Highlights */}
                       <div className="flex flex-wrap gap-1.5 pt-1">
                         {offering.highlights.map((h, i) => (
@@ -202,7 +202,7 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
                       </div>
 
                       <div className="pt-4 border-t border-black/5 dark:border-white/10 grid grid-cols-2 gap-2">
-                        <Button
+                        <Button variant="ghost"
                           type="button"
                           onClick={() => {
                             setSelectedOffering(null);
@@ -213,7 +213,7 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
                         >
                           Enquire About This
                         </Button>
-                        <Button
+                        <Button variant="ghost"
                           type="button"
                           onClick={() => setSelectedOffering(null)}
                           className="py-2.5 px-3 rounded-xl text-xs font-mono uppercase tracking-wider border border-black/10 dark:border-white/10 text-center hover:bg-black/5"
@@ -231,10 +231,10 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
           {/* About Advisor */}
           {employee.bio && (
             <div className="rounded-2xl p-4 border border-black/5 dark:border-white/5 bg-black/[0.02] dark:bg-white/[0.02] space-y-1">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-[#8E8B82] block">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-steel block">
                 About Your Advisor
               </span>
-              <p className="text-xs text-[#6C6A64] dark:text-[#A8A49C] leading-relaxed">
+              <p className="text-xs text-slate dark:text-[#A8A49C] leading-relaxed">
                 {employee.bio}
               </p>
             </div>
@@ -249,10 +249,10 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
               className="flex items-center justify-between p-3.5 rounded-xl border border-black/10 dark:border-white/10 hover:border-black/30 transition-all text-xs"
             >
               <div className="flex items-center gap-2.5">
-                <FileText size={15} className="text-[#8E8B82]" />
+                <FileText size={15} className="text-steel" />
                 <span className="font-medium">Download Comprehensive Property Brochure (PDF)</span>
               </div>
-              <ChevronRight size={14} className="text-[#8E8B82]" />
+              <ChevronRight size={14} className="text-steel" />
             </a>
           )}
           </div>

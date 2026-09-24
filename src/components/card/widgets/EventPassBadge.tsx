@@ -36,22 +36,22 @@ export const EventPassBadge: React.FC<EventPassBadgeProps> = ({
   const isDark = theme.isDark;
 
   return (
-    <div 
+    <div
       className={`rounded-2xl p-4 border relative overflow-hidden transition-all ${
-        isDark 
-          ? 'bg-[#1D1B18] border-[#33302A]' 
-          : 'bg-[#FAF9F5] border-[#E6DFD8]'
+        isDark
+          ? 'bg-[#1D1B18] border-[#33302A]'
+          : 'bg-surface border-hairline'
       }`}
     >
       {/* Decorative pass badge watermark */}
-      <div 
+      <div
         className="absolute -right-4 -bottom-4 w-24 h-24 rounded-full opacity-5 pointer-events-none"
         style={{ backgroundColor: theme.accent }}
       />
 
       {/* Role Ribbon & Ticket Code */}
       <div className="flex items-center justify-between gap-2 mb-3">
-        <span 
+        <span
           className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono uppercase tracking-widest font-semibold border shadow-xs"
           style={{
             backgroundColor: `${theme.accent}15`,
@@ -64,15 +64,15 @@ export const EventPassBadge: React.FC<EventPassBadgeProps> = ({
         </span>
 
         {details.ticket_code && (
-          <Button
+          <Button variant="ghost"
             type="button"
             onClick={handleCopyTicket}
             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono border transition-all ${
               copiedCode
                 ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-500'
                 : isDark
-                ? 'bg-[#22201D] border-[#33302A] text-[#8E8B82] hover:text-white'
-                : 'bg-white border-[#E6DFD8] text-[#8E8B82] hover:text-black'
+                ? 'bg-[#22201D] border-[#33302A] text-steel hover:text-white'
+                : 'bg-white border-hairline text-steel hover:text-black'
             }`}
             title="Click to copy ticket code"
           >
@@ -85,23 +85,23 @@ export const EventPassBadge: React.FC<EventPassBadgeProps> = ({
 
       {/* Event Title */}
       {details.event_name && (
-        <h4 className="font-serif text-base font-normal tracking-tight mb-2">
+        <h4 className="font-sans text-base font-normal tracking-tight mb-2">
           {details.event_name}
         </h4>
       )}
 
       {/* Event Details Grid */}
-      <div className="space-y-1.5 text-xs text-[#8E8B82] font-sans">
+      <div className="space-y-1.5 text-xs text-steel font-sans">
         {details.event_dates && (
           <div className="flex items-center gap-2">
-            <Calendar size={13} className="text-[#8E8B82] flex-shrink-0" />
+            <Calendar size={13} className="text-steel flex-shrink-0" />
             <span>{details.event_dates}</span>
           </div>
         )}
 
         {details.venue && (
           <div className="flex items-center gap-2">
-            <MapPin size={13} className="text-[#8E8B82] flex-shrink-0" />
+            <MapPin size={13} className="text-steel flex-shrink-0" />
             <span className="truncate">{details.venue}</span>
           </div>
         )}
@@ -110,7 +110,7 @@ export const EventPassBadge: React.FC<EventPassBadgeProps> = ({
       {/* Schedule / Slides Link */}
       {details.schedule_url && (
         <div className="mt-3 pt-3 border-t border-black/5 dark:border-white/5 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-[#8E8B82]">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-steel">
             Event Agenda & Slides
           </span>
           <a

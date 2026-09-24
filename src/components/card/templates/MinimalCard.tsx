@@ -156,16 +156,16 @@ export const MinimalCard: React.FC<MinimalCardProps> = ({
                 <img src={company.logo_url} alt="Logo" className="h-6 w-auto object-contain" />
               ) : (
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-[#CC785C] via-[#D97706] to-[#3B82F6] p-[1.5px] shadow-xs">
-                    <div className="w-full h-full bg-white dark:bg-[#141413] rounded-full flex items-center justify-center">
-                      <div className="w-2.5 h-2.5 rounded-full bg-gradient-to-br from-[#CC785C] to-[#3B82F6]" />
+                  <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-brand-blue via-[#D97706] to-[#3B82F6] p-[1.5px] shadow-xs">
+                    <div className="w-full h-full bg-white dark:bg-ink rounded-full flex items-center justify-center">
+                      <div className="w-2.5 h-2.5 rounded-full bg-gradient-to-br from-brand-blue to-[#3B82F6]" />
                     </div>
                   </div>
                   <div className="flex flex-col">
-                    <span className="font-sans font-extrabold text-xs tracking-wider text-[#141413] dark:text-[#FAF9F5] leading-none">
+                    <span className="font-sans font-extrabold text-xs tracking-wider text-ink dark:text-surface leading-none">
                       ZUNTRA
                     </span>
-                    <span className="font-sans text-[8px] tracking-widest text-[#8E8B82] uppercase leading-tight">
+                    <span className="font-sans text-[8px] tracking-widest text-steel uppercase leading-tight">
                       DIGITAL
                     </span>
                   </div>
@@ -175,19 +175,19 @@ export const MinimalCard: React.FC<MinimalCardProps> = ({
 
             {/* Top Right: NFC & Share */}
             <div className="flex items-center gap-2">
-              <Button
+              <Button variant="ghost"
                 type="button"
                 onClick={() => showToast('NFC active — tap phone to transfer')}
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono border border-black/10 dark:border-white/10 bg-white/70 dark:bg-black/30 backdrop-blur-sm text-[#55534E] dark:text-[#CCC8C0] shadow-2xs hover:bg-white transition-colors"
                 title="NFC Tap Enabled"
               >
-                <Radio size={12} className="text-[#CC785C]" />
+                <Radio size={12} className="text-brand-blue" />
                 <span>NFC</span>
               </Button>
-              <Button
+              <Button variant="ghost"
                 type="button"
                 onClick={() => handleShare(showToast)}
-                className="w-8 h-8 rounded-full border border-black/10 dark:border-white/10 bg-white/70 dark:bg-black/30 backdrop-blur-sm flex items-center justify-center text-[#55534E] dark:text-[#CCC8C0] hover:bg-white dark:hover:bg-[#252320] transition-colors shadow-2xs"
+                className="w-8 h-8 rounded-full border border-black/10 dark:border-white/10 bg-white/70 dark:bg-black/30 backdrop-blur-sm flex items-center justify-center text-[#55534E] dark:text-[#CCC8C0] hover:bg-white dark:hover:bg-charcoal transition-colors shadow-2xs"
                 aria-label="Share card"
               >
                 <Share2 size={13} />
@@ -198,7 +198,7 @@ export const MinimalCard: React.FC<MinimalCardProps> = ({
           {/* Profile Identity (Centered Portrait & Serif Typography) */}
           <div className="text-center pt-1">
             <div className="relative inline-block mb-3.5">
-              <div 
+              <div
                 className="w-28 h-28 sm:w-32 sm:h-32 rounded-full p-1.5 bg-white/60 dark:bg-[#181715]/60 backdrop-blur-md shadow-lg border mx-auto transition-transform"
                 style={{ borderColor: 'rgba(255, 255, 255, 0.4)' }}
               >
@@ -209,28 +209,28 @@ export const MinimalCard: React.FC<MinimalCardProps> = ({
                     className="w-full h-full rounded-full object-cover shadow-inner"
                   />
                 ) : (
-                  <div className="w-full h-full rounded-full bg-[#EFECE6] dark:bg-[#252320] flex items-center justify-center font-serif text-3xl font-light text-[#8E8B82]">
+                  <div className="w-full h-full rounded-full bg-[#EFECE6] dark:bg-charcoal flex items-center justify-center font-sans text-3xl font-light text-steel">
                     {initials}
                   </div>
                 )}
               </div>
             </div>
 
-            <h1 className="font-serif text-3xl font-medium text-[#141413] dark:text-[#FAF9F5] tracking-tight">
+            <h1 className="font-sans text-3xl font-medium text-ink dark:text-surface tracking-tight">
               {employee.full_name}
             </h1>
 
-            <p className="font-sans font-semibold text-sm text-[#141413] dark:text-[#FAF9F5] mt-1.5">
+            <p className="font-sans font-semibold text-sm text-ink dark:text-surface mt-1.5">
               {employee.job_title}
             </p>
 
-            <p className="font-mono text-[10px] tracking-wider text-[#8E8B82] uppercase mt-1">
+            <p className="font-mono text-[10px] tracking-wider text-steel uppercase mt-1">
               {company?.company_name || ''}
               {employee.department_name ? ` • ${employee.department_name.toUpperCase()}` : ''}
             </p>
 
             {employee.bio && (
-              <p className="text-xs text-[#6C6A64] dark:text-[#A8A49C] leading-relaxed mt-3 max-w-[320px] mx-auto">
+              <p className="text-xs text-slate dark:text-[#A8A49C] leading-relaxed mt-3 max-w-[320px] mx-auto">
                 {employee.bio}
               </p>
             )}
@@ -247,16 +247,16 @@ export const MinimalCard: React.FC<MinimalCardProps> = ({
                   showToast('Contact file downloaded (.vcf)');
                 }
               }}
-              className="flex items-center justify-center gap-2 py-3.5 px-4 rounded-full text-xs font-semibold uppercase tracking-wider bg-[#141413] hover:bg-[#252320] text-white shadow-md active:scale-[0.98] transition-all"
+              className="flex items-center justify-center gap-2 py-3.5 px-4 rounded-full text-xs font-semibold uppercase tracking-wider bg-ink hover:bg-charcoal text-white shadow-md active:scale-[0.98] transition-all"
             >
               <Download size={15} className="stroke-[2.5]" />
               <span>SAVE CONTACT</span>
             </Button>
 
-            <Button
+            <Button variant="ghost"
               type="button"
               onClick={openExchangeModal}
-              className="flex items-center justify-center gap-2 py-3.5 px-4 rounded-full text-xs font-semibold uppercase tracking-wider bg-white dark:bg-[#22201D] text-[#141413] dark:text-[#FAF9F5] border border-black/10 dark:border-white/10 hover:border-black/30 shadow-md active:scale-[0.98] transition-all"
+              className="flex items-center justify-center gap-2 py-3.5 px-4 rounded-full text-xs font-semibold uppercase tracking-wider bg-white dark:bg-[#22201D] text-ink dark:text-surface border border-black/10 dark:border-white/10 hover:border-black/30 shadow-md active:scale-[0.98] transition-all"
             >
               <UserPlus size={15} />
               <span>CONNECT</span>
@@ -275,10 +275,10 @@ export const MinimalCard: React.FC<MinimalCardProps> = ({
                   onClick={c.onClick}
                   className="flex flex-col items-center gap-1.5 group cursor-pointer"
                 >
-                  <div className="w-12 h-12 rounded-full bg-white dark:bg-[#22201D] border border-black/10 dark:border-white/10 shadow-sm flex items-center justify-center text-[#141413] dark:text-[#FAF9F5] group-hover:scale-105 transition-all group-hover:border-[#CC785C]">
+                  <div className="w-12 h-12 rounded-full bg-white dark:bg-[#22201D] border border-black/10 dark:border-white/10 shadow-sm flex items-center justify-center text-ink dark:text-surface group-hover:scale-105 transition-all group-hover:border-brand-blue">
                     {c.icon}
                   </div>
-                  <span className="text-[11px] font-sans text-[#6C6A64] dark:text-[#A8A49C] group-hover:text-black dark:group-hover:text-white transition-colors">
+                  <span className="text-[11px] font-sans text-slate dark:text-[#A8A49C] group-hover:text-black dark:group-hover:text-white transition-colors">
                     {c.label}
                   </span>
                 </a>
@@ -288,7 +288,7 @@ export const MinimalCard: React.FC<MinimalCardProps> = ({
 
           {/* Large Centered QR Code Card (Matching Screenshot) */}
           <div className="pt-2 text-center">
-            <div 
+            <div
               onClick={openQrModal}
               className="bg-white dark:bg-[#1E1C19] rounded-[28px] p-5 sm:p-6 border border-black/10 dark:border-white/10 shadow-lg inline-block mx-auto cursor-pointer hover:scale-[1.02] transition-transform"
               title="Click to expand QR"
@@ -307,10 +307,10 @@ export const MinimalCard: React.FC<MinimalCardProps> = ({
             </div>
 
             <div className="mt-3.5 space-y-1">
-              <span className="text-[10px] font-mono tracking-[0.25em] uppercase text-[#8E8B82] block font-medium">
+              <span className="text-[10px] font-mono tracking-[0.25em] uppercase text-steel block font-medium">
                 S C A N &nbsp; T O &nbsp; C O N N E C T
               </span>
-              <span className="text-[9px] font-mono tracking-widest uppercase text-[#8E8B82]/70 block">
+              <span className="text-[9px] font-mono tracking-widest uppercase text-steel/70 block">
                 ZUNTRA DIGITAL CARDS
               </span>
             </div>

@@ -64,13 +64,13 @@ export const ExecutiveCard: React.FC<ExecutiveCardProps> = ({
           <div className="p-7 sm:p-8 space-y-6">
           {/* Top Wordmark & Share */}
           <div className="flex items-center justify-between">
-            <span className="font-serif text-sm tracking-widest uppercase text-[#8E8B82]">
+            <span className="font-sans text-sm tracking-widest uppercase text-steel">
               {company?.company_name}
             </span>
-            <Button
+            <Button variant="ghost"
               type="button"
               onClick={() => handleShare(showToast)}
-              className="w-8 h-8 rounded-lg border border-white/10 flex items-center justify-center text-[#8E8B82] hover:text-white transition-colors"
+              className="w-8 h-8 rounded-lg border border-white/10 flex items-center justify-center text-steel hover:text-white transition-colors"
             >
               <Share2 size={13} />
             </Button>
@@ -78,10 +78,10 @@ export const ExecutiveCard: React.FC<ExecutiveCardProps> = ({
 
           {/* Name & Title (Editorial Serif Typography) */}
           <div className="space-y-1.5 pt-2">
-            <h1 className="font-serif text-3xl sm:text-4xl font-normal text-[#FAF9F5] tracking-tight leading-none">
+            <h1 className="font-sans text-3xl sm:text-4xl font-normal text-surface tracking-tight leading-none">
               {employee.full_name}
             </h1>
-            <p className="text-sm font-sans text-[#8E8B82] font-light">
+            <p className="text-sm font-sans text-steel font-light">
               {employee.job_title}
               {employee.location ? ` · ${employee.location}` : ''}
             </p>
@@ -99,7 +99,7 @@ export const ExecutiveCard: React.FC<ExecutiveCardProps> = ({
                 className="w-full h-full object-cover object-top"
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center font-serif text-4xl font-light text-[#8E8B82]">
+              <div className="w-full h-full flex items-center justify-center font-sans text-4xl font-light text-steel">
                 {initials}
               </div>
             )}
@@ -108,10 +108,10 @@ export const ExecutiveCard: React.FC<ExecutiveCardProps> = ({
           {/* Concise Biography */}
           {employee.bio && (
             <div className="space-y-2">
-              <span className="text-[10px] font-mono tracking-widest uppercase text-[#8E8B82] block">
+              <span className="text-[10px] font-mono tracking-widest uppercase text-steel block">
                 Executive Profile
               </span>
-              <p className="font-serif text-sm text-[#CCC8C0] leading-relaxed">
+              <p className="font-sans text-sm text-[#CCC8C0] leading-relaxed">
                 {employee.bio}
               </p>
             </div>
@@ -123,18 +123,18 @@ export const ExecutiveCard: React.FC<ExecutiveCardProps> = ({
               href={employee.calendar_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-between p-3.5 rounded-lg border border-white/10 hover:border-white/30 transition-all text-xs text-[#FAF9F5]"
+              className="flex items-center justify-between p-3.5 rounded-lg border border-white/10 hover:border-white/30 transition-all text-xs text-surface"
             >
               <div className="flex items-center gap-2.5">
-                <Calendar size={14} className="text-[#CC785C]" />
-                <span className="font-serif">Book a Conversation</span>
+                <Calendar size={14} className="text-brand-blue" />
+                <span className="font-sans">Book a Conversation</span>
               </div>
-              <ExternalLink size={12} className="text-[#8E8B82]" />
+              <ExternalLink size={12} className="text-steel" />
             </a>
           )}
 
           {/* Understated Contact Channels */}
-          <div className="pt-2 flex items-center gap-4 text-xs font-mono text-[#8E8B82]">
+          <div className="pt-2 flex items-center gap-4 text-xs font-mono text-steel">
             {employee.email && (
               <a href={`mailto:${employee.email}`} className="hover:text-white transition-colors flex items-center gap-1.5">
                 <Mail size={13} />

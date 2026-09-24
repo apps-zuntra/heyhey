@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { 
-  Mail, 
-  Video, 
-  Ticket, 
-  Code2, 
-  Copy, 
-  Check, 
+import {
+  Mail,
+  Video,
+  Ticket,
+  Code2,
+  Copy,
+  Check,
   Download
 } from 'lucide-react';
 import { Employee, CompanySettings } from '../../types';
@@ -72,15 +72,15 @@ export const AssetsHubView: React.FC<AssetsHubViewProps> = ({ employees, company
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[#E6DFD8]">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-hairline">
         <div>
-          <span className="text-[11px] font-mono uppercase tracking-widest text-[#CC785C]">
+          <span className="text-[11px] font-mono uppercase tracking-widest text-brand-blue">
             Brand Collateral & Supporting Assets
           </span>
-          <h1 className="font-serif text-2xl sm:text-3xl text-[#141413] font-normal tracking-tight mt-0.5">
+          <h1 className="font-sans text-2xl sm:text-3xl text-ink font-normal tracking-tight mt-0.5">
             Signature & Assets Studio
           </h1>
-          <p className="text-xs sm:text-sm text-[#6C6A64] mt-1">
+          <p className="text-xs sm:text-sm text-slate mt-1">
             Generate email signatures, Zoom/Teams backgrounds, print-ready conference badges, and web widgets.
           </p>
         </div>
@@ -88,11 +88,11 @@ export const AssetsHubView: React.FC<AssetsHubViewProps> = ({ employees, company
         {/* Card Selector Dropdown */}
         {employees.length > 0 && (
           <div className="flex items-center gap-2">
-            <span className="text-xs font-mono text-[#8E8B82] hidden sm:inline">Active Card:</span>
+            <span className="text-xs font-mono text-steel hidden sm:inline">Active Card:</span>
             <Input as="select"
               value={selectedEmpId}
               onChange={(e) => setSelectedEmpId(e.target.value)}
-              className="h-10 px-3 text-xs sm:text-sm bg-white border border-[#E6DFD8] rounded-xl focus:outline-none focus:border-[#CC785C] text-[#141413]"
+              className="h-10 px-3 text-xs sm:text-sm bg-white border border-hairline rounded-xl focus:outline-none focus:border-brand-blue text-ink"
             >
               {employees.map((emp) => (
                 <option key={emp.id} value={emp.id}>
@@ -115,14 +115,14 @@ export const AssetsHubView: React.FC<AssetsHubViewProps> = ({ employees, company
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
           return (
-            <Button
+            <Button variant="ghost"
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id as typeof activeTab)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono uppercase tracking-wider transition-all whitespace-nowrap cursor-pointer ${
                 isActive
-                  ? 'bg-[#141413] text-white shadow-xs'
-                  : 'bg-white text-[#8E8B82] hover:text-black border border-[#E6DFD8]'
+                  ? 'bg-ink text-white shadow-xs'
+                  : 'bg-white text-steel hover:text-black border border-hairline'
               }`}
             >
               <Icon size={14} />
@@ -136,32 +136,32 @@ export const AssetsHubView: React.FC<AssetsHubViewProps> = ({ employees, company
       {activeTab === 'signature' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-7 space-y-4">
-            <div className="bg-white p-6 rounded-2xl border border-[#E6DFD8] shadow-2xs space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-[#E6DFD8]">
-                <h3 className="font-serif text-base font-medium text-[#141413]">
+            <div className="bg-white p-6 rounded-2xl border border-hairline shadow-2xs space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-hairline">
+                <h3 className="font-sans text-base font-medium text-ink">
                   Live Signature Preview
                 </h3>
-                <span className="text-[10px] font-mono text-[#8E8B82] uppercase">
+                <span className="text-[10px] font-mono text-steel uppercase">
                   Formatted for Gmail, Outlook & Apple Mail
                 </span>
               </div>
 
               {/* Signature Render Box */}
-              <div className="p-6 bg-[#FAF9F5] rounded-xl border border-dashed border-[#E6DFD8]">
+              <div className="p-6 bg-surface rounded-xl border border-dashed border-hairline">
                 <div className="flex items-center gap-4">
                   <img
                     src={selectedEmp?.profile_photo_url || ''}
                     alt={selectedEmp?.full_name}
                     className="w-16 h-16 rounded-full object-cover shadow-xs border border-white"
                   />
-                  <div className="border-l-2 border-[#CC785C] pl-4 space-y-0.5">
-                    <div className="font-bold text-sm text-[#141413]">{selectedEmp?.full_name}</div>
-                    <div className="text-xs text-[#6C6A64]">{selectedEmp?.job_title}</div>
-                    <div className="text-[10px] font-mono text-[#8E8B82] uppercase tracking-wider">
+                  <div className="border-l-2 border-brand-blue pl-4 space-y-0.5">
+                    <div className="font-bold text-sm text-ink">{selectedEmp?.full_name}</div>
+                    <div className="text-xs text-slate">{selectedEmp?.job_title}</div>
+                    <div className="text-[10px] font-mono text-steel uppercase tracking-wider">
                       {company?.company_name || ''}
                     </div>
                     <div className="pt-2">
-                      <span className="inline-block px-2.5 py-1 rounded bg-[#141413] text-white text-[10px] font-mono">
+                      <span className="inline-block px-2.5 py-1 rounded bg-ink text-white text-[10px] font-mono">
                         View Digital Card →
                       </span>
                     </div>
@@ -173,7 +173,7 @@ export const AssetsHubView: React.FC<AssetsHubViewProps> = ({ employees, company
                 <Button
                   type="button"
                   onClick={handleCopySignatureHtml}
-                  className="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs font-semibold uppercase tracking-wider text-white bg-[#141413] hover:bg-[#252320] shadow-sm transition-all cursor-pointer"
+                  className="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs font-semibold uppercase tracking-wider text-white bg-ink hover:bg-charcoal shadow-sm transition-all cursor-pointer"
                 >
                   {copiedSignature ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
                   <span>{copiedSignature ? 'HTML Signature Copied!' : 'Copy HTML Signature'}</span>
@@ -183,11 +183,11 @@ export const AssetsHubView: React.FC<AssetsHubViewProps> = ({ employees, company
           </div>
 
           <div className="lg:col-span-5 space-y-4">
-            <div className="bg-white p-6 rounded-2xl border border-[#E6DFD8] shadow-2xs space-y-3">
-              <h4 className="font-serif text-base font-normal text-[#141413]">
+            <div className="bg-white p-6 rounded-2xl border border-hairline shadow-2xs space-y-3">
+              <h4 className="font-sans text-base font-normal text-ink">
                 Setup Instructions
               </h4>
-              <div className="space-y-2.5 text-xs text-[#6C6A64] leading-relaxed">
+              <div className="space-y-2.5 text-xs text-slate leading-relaxed">
                 <p><strong>1. Gmail:</strong> Go to Settings → General → Signature → Paste directly into the signature box.</p>
                 <p><strong>2. Outlook Web:</strong> Settings → Mail → Compose & Reply → Email Signature → Paste.</p>
                 <p><strong>3. Apple Mail:</strong> Preferences → Signatures → Uncheck &quot;Always match default message font&quot; → Paste.</p>
@@ -202,14 +202,14 @@ export const AssetsHubView: React.FC<AssetsHubViewProps> = ({ employees, company
         <div className="space-y-6">
           <div className="flex items-center gap-2">
             {(['dark', 'blur', 'warm'] as const).map((s) => (
-              <Button
+              <Button variant="ghost"
                 key={s}
                 type="button"
                 onClick={() => setBgStyle(s)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-mono uppercase tracking-wider border transition-all ${
                   bgStyle === s
-                    ? 'bg-[#141413] text-white border-[#141413]'
-                    : 'bg-white text-[#8E8B82] border-[#E6DFD8]'
+                    ? 'bg-ink text-white border-ink'
+                    : 'bg-white text-steel border-hairline'
                 }`}
               >
                 {s === 'dark' ? 'Executive Slate' : s === 'blur' ? 'Modern Studio' : 'Warm Ambient'}
@@ -218,7 +218,7 @@ export const AssetsHubView: React.FC<AssetsHubViewProps> = ({ employees, company
           </div>
 
           {/* Virtual Background Canvas Preview (16:9 1920x1080) */}
-          <div 
+          <div
             className="w-full aspect-[16/9] max-w-3xl rounded-3xl p-8 sm:p-10 shadow-xl relative overflow-hidden flex flex-col justify-between text-white border border-white/10"
             style={{
               background: bgStyle === 'dark'
@@ -240,22 +240,22 @@ export const AssetsHubView: React.FC<AssetsHubViewProps> = ({ employees, company
 
             {/* Bottom Overlay: Name + Role */}
             <div className="space-y-1">
-              <h2 className="font-serif text-3xl sm:text-4xl font-normal leading-tight">
+              <h2 className="font-sans text-3xl sm:text-4xl font-normal leading-tight">
                 {selectedEmp?.full_name}
               </h2>
               <p className="text-sm font-sans text-white/80">
                 {selectedEmp?.job_title}
               </p>
-              <p className="text-xs font-mono text-[#CC785C]">
+              <p className="text-xs font-mono text-brand-blue">
                 {cardUrl}
               </p>
             </div>
           </div>
 
-          <Button
+          <Button variant="ghost"
             type="button"
             onClick={() => alert(`Downloading high-resolution 1920x1080 virtual background for ${selectedEmp?.full_name}!`)}
-            className="inline-flex items-center gap-2 py-3 px-5 rounded-xl text-xs font-semibold uppercase tracking-wider text-white bg-[#141413] hover:bg-[#252320] shadow-sm transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 py-3 px-5 rounded-xl text-xs font-semibold uppercase tracking-wider text-white bg-ink hover:bg-charcoal shadow-sm transition-all cursor-pointer"
           >
             <Download size={14} />
             <span>Download Background for Zoom / Meet / Teams (PNG)</span>
@@ -266,24 +266,24 @@ export const AssetsHubView: React.FC<AssetsHubViewProps> = ({ employees, company
       {/* TAB 3: Event & Conference Badges */}
       {activeTab === 'badge' && (
         <div className="space-y-6">
-          <div className="bg-white p-6 sm:p-8 rounded-2xl border border-[#E6DFD8] shadow-2xs max-w-xl">
-            <h3 className="font-serif text-lg font-normal mb-1">
+          <div className="bg-white p-6 sm:p-8 rounded-2xl border border-hairline shadow-2xs max-w-xl">
+            <h3 className="font-sans text-lg font-normal mb-1">
               Printable Event Badge Generator
             </h3>
-            <p className="text-xs text-[#8E8B82] mb-6">
+            <p className="text-xs text-steel mb-6">
               Official pass format with lanyard hole punch marker, attendee role, and gate check-in barcode.
             </p>
 
             {/* Badge Card Mockup */}
-            <div className="w-full max-w-xs mx-auto rounded-3xl p-6 bg-[#FAF9F5] border-2 border-dashed border-[#CC785C]/40 text-center space-y-4 shadow-lg">
+            <div className="w-full max-w-xs mx-auto rounded-3xl p-6 bg-surface border-2 border-dashed border-brand-blue/40 text-center space-y-4 shadow-lg">
               {/* Lanyard Hole Marker */}
               <div className="w-12 h-2.5 rounded-full bg-black/10 mx-auto" />
 
-              <span className="text-[10px] font-mono tracking-widest uppercase text-[#8E8B82] block">
+              <span className="text-[10px] font-mono tracking-widest uppercase text-steel block">
                 {company?.company_name || ''}
               </span>
 
-              <div className="w-20 h-20 rounded-full p-1 border-2 border-[#CC785C] mx-auto overflow-hidden">
+              <div className="w-20 h-20 rounded-full p-1 border-2 border-brand-blue mx-auto overflow-hidden">
                 <img
                   src={selectedEmp?.profile_photo_url || ''}
                   alt="Badge Portrait"
@@ -292,13 +292,13 @@ export const AssetsHubView: React.FC<AssetsHubViewProps> = ({ employees, company
               </div>
 
               <div>
-                <h4 className="font-serif text-xl font-normal leading-tight">
+                <h4 className="font-sans text-xl font-normal leading-tight">
                   {selectedEmp?.full_name}
                 </h4>
-                <p className="text-xs font-mono text-[#8E8B82] mt-0.5">
+                <p className="text-xs font-mono text-steel mt-0.5">
                   {selectedEmp?.job_title}
                 </p>
-                <span className="inline-block mt-2 px-3 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-[#CC785C]/15 text-[#CC785C]">
+                <span className="inline-block mt-2 px-3 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-brand-blue/15 text-brand-blue">
                   {selectedEmp?.event_details?.pass_role || ''}
                 </span>
               </div>
@@ -309,17 +309,17 @@ export const AssetsHubView: React.FC<AssetsHubViewProps> = ({ employees, company
                     [GATE QR]
                   </div>
                 </div>
-                <span className="text-[9px] font-mono text-[#8E8B82]">
+                <span className="text-[9px] font-mono text-steel">
                   SCAN AT GATE FOR ACCESS
                 </span>
               </div>
             </div>
 
             <div className="pt-6 flex items-center justify-center gap-3">
-              <Button
+              <Button variant="ghost"
                 type="button"
                 onClick={() => alert(`Exporting print-ready PDF badge for ${selectedEmp?.full_name}!`)}
-                className="inline-flex items-center gap-2 py-3 px-5 rounded-xl text-xs font-semibold uppercase tracking-wider text-white bg-[#141413] hover:bg-[#252320] shadow-sm transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 py-3 px-5 rounded-xl text-xs font-semibold uppercase tracking-wider text-white bg-ink hover:bg-charcoal shadow-sm transition-all cursor-pointer"
               >
                 <Download size={14} />
                 <span>Export Print-Ready Badge (PDF)</span>
@@ -331,31 +331,31 @@ export const AssetsHubView: React.FC<AssetsHubViewProps> = ({ employees, company
 
       {/* TAB 4: Embeddable Web Widget */}
       {activeTab === 'widget' && (
-        <div className="space-y-6 max-w-2xl bg-white p-6 sm:p-8 rounded-2xl border border-[#E6DFD8] shadow-2xs">
+        <div className="space-y-6 max-w-2xl bg-white p-6 sm:p-8 rounded-2xl border border-hairline shadow-2xs">
           <div>
-            <h3 className="font-serif text-lg font-normal text-[#141413]">
+            <h3 className="font-sans text-lg font-normal text-ink">
               Embeddable Digital Card Widget
             </h3>
-            <p className="text-xs text-[#8E8B82] mt-1 leading-relaxed">
+            <p className="text-xs text-steel mt-1 leading-relaxed">
               Drop this script into any website to embed an interactive badge that launches {selectedEmp?.full_name}&apos;s verified card modal on click.
             </p>
           </div>
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono tracking-wider uppercase text-[#8E8B82]">
+              <span className="text-[10px] font-mono tracking-wider uppercase text-steel">
                 Web Script Snippet
               </span>
-              <Button
+              <Button variant="ghost"
                 type="button"
                 onClick={handleCopyWidget}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-mono bg-[#FAF9F5] border border-[#E6DFD8] hover:bg-black/5"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-mono bg-surface border border-hairline hover:bg-black/5"
               >
                 {copiedWidget ? <Check size={12} className="text-emerald-500" /> : <Copy size={12} />}
                 <span>{copiedWidget ? 'Copied' : 'Copy Snippet'}</span>
               </Button>
             </div>
-            <pre className="p-3.5 rounded-xl bg-[#141413] text-[#FAF9F5] font-mono text-xs overflow-x-auto border border-black/10">
+            <pre className="p-3.5 rounded-xl bg-ink text-surface font-mono text-xs overflow-x-auto border border-black/10">
               <code>{widgetSnippet}</code>
             </pre>
           </div>

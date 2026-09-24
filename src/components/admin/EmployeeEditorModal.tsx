@@ -1,17 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  X, 
-  AlertCircle, 
-  CreditCard, 
-  Ticket, 
-  ShoppingBag, 
+import {
+  X,
+  AlertCircle,
+  CreditCard,
+  Ticket,
+  ShoppingBag,
   Palette
 } from 'lucide-react';
-import { 
-  Employee, 
-  Department, 
-  CompanySettings, 
-  CardTheme, 
+import {
+  Employee,
+  Department,
+  CompanySettings,
+  CardTheme,
   CardType,
   CardTemplateId,
 } from '../../types';
@@ -244,8 +244,8 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
 
     if (!fullName.trim()) {
       setError(
-        cardType === 'product_showcase' 
-          ? 'Please provide product / item name' 
+        cardType === 'product_showcase'
+          ? 'Please provide product / item name'
           : 'Please provide full name'
       );
       return;
@@ -420,28 +420,28 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#141413]/40 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
-      <div className="bg-[#FFFFFF] border border-[#E6DFD8] rounded-2xl w-full max-w-6xl max-h-[92vh] flex flex-col shadow-xl overflow-hidden animate-scale-up">
+    <div className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+      <div className="bg-[#FFFFFF] border border-hairline rounded-2xl w-full max-w-6xl max-h-[92vh] flex flex-col shadow-xl overflow-hidden animate-scale-up">
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E6DFD8] bg-[#FAF9F5]">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-hairline bg-surface">
           <div className="flex items-center gap-3">
-            <h2 className="font-serif text-xl text-[#141413]">
+            <h2 className="font-sans text-xl text-ink">
               {isEditing ? `Edit: ${employee?.full_name}` : 'Create New Card / Pass'}
             </h2>
-            <span className="text-[11px] font-mono uppercase bg-[#141413] text-[#FAF9F5] px-2.5 py-0.5 rounded font-semibold">
+            <span className="text-[11px] font-mono uppercase bg-ink text-surface px-2.5 py-0.5 rounded font-semibold">
               {cardType.replace('_', ' ')}
             </span>
           </div>
-          <Button
+          <Button variant="ghost"
             onClick={onClose}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-[#6C6A64] hover:text-[#141413] hover:bg-[#EFE9DE] transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-slate hover:text-ink hover:bg-[#EFE9DE] transition-colors cursor-pointer"
           >
             <X size={18} />
           </Button>
         </div>
 
         {/* Modal Body: Split Form + Live Card Preview */}
-        <div className="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#E6DFD8]">
+        <div className="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-hairline">
           {/* Left Column: Form Fields (7 cols) */}
           <form onSubmit={handleSubmit} className="lg:col-span-7 p-6 sm:p-8 space-y-6">
             {error && (
@@ -452,8 +452,8 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
             )}
 
             {/* Section 0: Card Archetype / Use Case Selector */}
-            <div className="p-4 rounded-xl bg-[#FAF9F5] border border-[#E6DFD8]">
-              <label className="block text-xs font-mono uppercase tracking-wider text-[#8E8B82] mb-2.5">
+            <div className="p-4 rounded-xl bg-surface border border-hairline">
+              <label className="block text-xs font-mono uppercase tracking-wider text-steel mb-2.5">
                 Card Archetype / Purpose
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -461,20 +461,20 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                   const Icon = opt.icon;
                   const isSelected = cardType === opt.id;
                   return (
-                    <Button
+                    <Button variant="ghost"
                       key={opt.id}
                       type="button"
                       onClick={() => setCardType(opt.id)}
                       className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
                         isSelected
-                          ? 'bg-[#141413] text-[#FAF9F5] border-[#141413] shadow-xs'
-                          : 'bg-white text-[#141413] border-[#E6DFD8] hover:border-[#CC785C]'
+                          ? 'bg-ink text-surface border-ink shadow-xs'
+                          : 'bg-white text-ink border-hairline hover:border-brand-blue'
                       }`}
                     >
-                      <Icon size={16} className={isSelected ? 'text-[#CC785C]' : 'text-[#8E8B82]'} />
+                      <Icon size={16} className={isSelected ? 'text-brand-blue' : 'text-steel'} />
                       <div className="mt-2">
                         <div className="text-xs font-semibold leading-tight">{opt.label}</div>
-                        <div className={`text-[10px] mt-0.5 line-clamp-1 ${isSelected ? 'text-[#A09D96]' : 'text-[#8E8B82]'}`}>
+                        <div className={`text-[10px] mt-0.5 line-clamp-1 ${isSelected ? 'text-[#A09D96]' : 'text-steel'}`}>
                           {opt.desc}
                         </div>
                       </div>
@@ -493,7 +493,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-medium text-[#3D3D3A] mb-1">
+                    <label className="block text-[11px] font-medium text-charcoal mb-1">
                       Event Name
                     </label>
                     <input
@@ -501,17 +501,17 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                       value={eventName}
                       onChange={(e) => setEventName(e.target.value)}
                       placeholder="e.g. Apex AI Summit 2026"
-                      className="w-full h-9 px-3 text-xs bg-white border border-[#E6DFD8] rounded-lg"
+                      className="w-full h-9 px-3 text-xs bg-white border border-hairline rounded-lg"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-medium text-[#3D3D3A] mb-1">
+                    <label className="block text-[11px] font-medium text-charcoal mb-1">
                       Pass Role / Tier
                     </label>
                     <Input as="select"
                       value={passRole}
                       onChange={(e) => setPassRole(e.target.value)}
-                      className="w-full h-9 px-3 text-xs bg-white border border-[#E6DFD8] rounded-lg"
+                      className="w-full h-9 px-3 text-xs bg-white border border-hairline rounded-lg"
                     >
                       <option value="Keynote Speaker">Keynote Speaker</option>
                       <option value="VIP Delegate">VIP Delegate</option>
@@ -521,7 +521,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                     </Input>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-medium text-[#3D3D3A] mb-1">
+                    <label className="block text-[11px] font-medium text-charcoal mb-1">
                       Ticket / Pass Code
                     </label>
                     <input
@@ -529,11 +529,11 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                       value={ticketCode}
                       onChange={(e) => setTicketCode(e.target.value)}
                       placeholder="e.g. APEX-KEY-908"
-                      className="w-full h-9 px-3 text-xs font-mono bg-white border border-[#E6DFD8] rounded-lg"
+                      className="w-full h-9 px-3 text-xs font-mono bg-white border border-hairline rounded-lg"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-medium text-[#3D3D3A] mb-1">
+                    <label className="block text-[11px] font-medium text-charcoal mb-1">
                       Dates & Venue
                     </label>
                     <input
@@ -541,7 +541,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                       value={eventDates}
                       onChange={(e) => setEventDates(e.target.value)}
                       placeholder="e.g. Oct 14-16, 2026 • Moscone Center"
-                      className="w-full h-9 px-3 text-xs bg-white border border-[#E6DFD8] rounded-lg"
+                      className="w-full h-9 px-3 text-xs bg-white border border-hairline rounded-lg"
                     />
                   </div>
                 </div>
@@ -556,7 +556,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-medium text-[#3D3D3A] mb-1">
+                    <label className="block text-[11px] font-medium text-charcoal mb-1">
                       Price / Investment Label
                     </label>
                     <input
@@ -564,11 +564,11 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                       value={priceLabel}
                       onChange={(e) => setPriceLabel(e.target.value)}
                       placeholder="e.g. $4,850,000 or $99 / mo"
-                      className="w-full h-9 px-3 text-xs font-mono bg-white border border-[#E6DFD8] rounded-lg text-emerald-700 font-semibold"
+                      className="w-full h-9 px-3 text-xs font-mono bg-white border border-hairline rounded-lg text-emerald-700 font-semibold"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-medium text-[#3D3D3A] mb-1">
+                    <label className="block text-[11px] font-medium text-charcoal mb-1">
                       Action Button Text
                     </label>
                     <input
@@ -576,11 +576,11 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                       value={ctaLabel}
                       onChange={(e) => setCtaLabel(e.target.value)}
                       placeholder="e.g. Inquire & Book Private Tour"
-                      className="w-full h-9 px-3 text-xs bg-white border border-[#E6DFD8] rounded-lg"
+                      className="w-full h-9 px-3 text-xs bg-white border border-hairline rounded-lg"
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="block text-[11px] font-medium text-[#3D3D3A] mb-1">
+                    <label className="block text-[11px] font-medium text-charcoal mb-1">
                       Highlight Bullets (Comma Separated)
                     </label>
                     <input
@@ -588,7 +588,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                       value={highlightsText}
                       onChange={(e) => setHighlightsText(e.target.value)}
                       placeholder="e.g. Panoramic Ocean Views, Private Pool, Dedicated Helipad"
-                      className="w-full h-9 px-3 text-xs bg-white border border-[#E6DFD8] rounded-lg"
+                      className="w-full h-9 px-3 text-xs bg-white border border-hairline rounded-lg"
                     />
                   </div>
                 </div>
@@ -603,7 +603,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-medium text-[#3D3D3A] mb-1">
+                    <label className="block text-[11px] font-medium text-charcoal mb-1">
                       Featured Work / Drop Title
                     </label>
                     <input
@@ -611,11 +611,11 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                       value={featuredProjectTitle}
                       onChange={(e) => setFeaturedProjectTitle(e.target.value)}
                       placeholder="e.g. Aura Spatial UI 2.0"
-                      className="w-full h-9 px-3 text-xs bg-white border border-[#E6DFD8] rounded-lg"
+                      className="w-full h-9 px-3 text-xs bg-white border border-hairline rounded-lg"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-medium text-[#3D3D3A] mb-1">
+                    <label className="block text-[11px] font-medium text-charcoal mb-1">
                       Featured Work URL
                     </label>
                     <input
@@ -623,7 +623,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                       value={featuredProjectUrl}
                       onChange={(e) => setFeaturedProjectUrl(e.target.value)}
                       placeholder="https://example.com/project"
-                      className="w-full h-9 px-3 text-xs bg-white border border-[#E6DFD8] rounded-lg"
+                      className="w-full h-9 px-3 text-xs bg-white border border-hairline rounded-lg"
                     />
                   </div>
                 </div>
@@ -632,12 +632,12 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
 
             {/* Core Identification */}
             <div>
-              <h3 className="text-xs font-mono uppercase tracking-wider text-[#8E8B82] mb-3">
+              <h3 className="text-xs font-mono uppercase tracking-wider text-steel mb-3">
                 1. Core Identity
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#3D3D3A] mb-1.5">
+                  <label className="block text-xs font-medium text-charcoal mb-1.5">
                     {cardType === 'product_showcase' ? 'Item / Asset Name *' : 'Full Name *'}
                   </label>
                   <input
@@ -646,12 +646,12 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                     value={fullName}
                     onChange={(e) => handleNameChange(e.target.value)}
                     placeholder={cardType === 'product_showcase' ? 'Enter product name' : 'Enter full name'}
-                    className="w-full h-10 px-3.5 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
+                    className="w-full h-10 px-3.5 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#3D3D3A] mb-1.5">
+                  <label className="block text-xs font-medium text-charcoal mb-1.5">
                     {cardType === 'product_showcase' ? 'Tagline / Category' : 'Job Title / Role *'}
                   </label>
                   <input
@@ -660,16 +660,16 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                     value={jobTitle}
                     onChange={(e) => setJobTitle(e.target.value)}
                     placeholder={cardType === 'product_showcase' ? 'e.g. Oceanfront Penthouse' : 'e.g. Forward Deployed Engineer'}
-                    className="w-full h-10 px-3.5 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
+                    className="w-full h-10 px-3.5 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#3D3D3A] mb-1.5">
+                  <label className="block text-xs font-medium text-charcoal mb-1.5">
                     Card URL Slug *
                   </label>
                   <div className="flex items-center">
-                    <span className="h-10 px-3 bg-[#EFE9DE] border border-r-0 border-[#E6DFD8] rounded-l-lg text-xs font-mono text-[#8E8B82] flex items-center">
+                    <span className="h-10 px-3 bg-[#EFE9DE] border border-r-0 border-hairline rounded-l-lg text-xs font-mono text-steel flex items-center">
                       /card/
                     </span>
                     <input
@@ -678,13 +678,13 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                       value={slug}
                       onChange={(e) => handleSlugChange(e.target.value)}
                       placeholder="praneeth-sivala"
-                      className="w-full h-10 px-3 text-xs sm:text-sm font-mono bg-[#FAF9F5] border border-[#E6DFD8] rounded-r-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
+                      className="w-full h-10 px-3 text-xs sm:text-sm font-mono bg-surface border border-hairline rounded-r-lg focus:outline-hidden focus:border-brand-blue text-ink"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#3D3D3A] mb-1.5">
+                  <label className="block text-xs font-medium text-charcoal mb-1.5">
                     Identifier / Code
                   </label>
                   <input
@@ -692,7 +692,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                     value={employeeId}
                     onChange={(e) => setEmployeeId(e.target.value)}
                     placeholder="ZD-1001"
-                    className="w-full h-10 px-3.5 text-xs sm:text-sm font-mono bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
+                    className="w-full h-10 px-3.5 text-xs sm:text-sm font-mono bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
                   />
                 </div>
 
@@ -706,7 +706,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-medium text-[#3D3D3A] mb-1.5">
+                  <label className="block text-xs font-medium text-charcoal mb-1.5">
                     Summary / Bio
                   </label>
                   <textarea
@@ -714,7 +714,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                     value={bio}
                     onChange={(e) => setBio(e.target.value)}
                     placeholder="Brief description..."
-                    className="w-full p-3 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
+                    className="w-full p-3 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
                   />
                 </div>
               </div>
@@ -723,10 +723,10 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
             {/* Contact Information & Privacy Controls */}
             <div>
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-xs font-mono uppercase tracking-wider text-[#8E8B82]">
+                <h3 className="text-xs font-mono uppercase tracking-wider text-steel">
                   2. Contact Channels & Privacy
                 </h3>
-                <span className="text-[10px] text-[#CC785C] font-mono">
+                <span className="text-[10px] text-brand-blue font-mono">
                   Toggle sharing visibility per channel
                 </span>
               </div>
@@ -735,10 +735,10 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                 {/* Email */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-xs font-medium text-[#3D3D3A]">
+                    <label className="text-xs font-medium text-charcoal">
                       Contact Email *
                     </label>
-                    <Button
+                    <Button variant="ghost"
                       type="button"
                       onClick={() => setShareEmail(!shareEmail)}
                       className={`text-[10px] font-mono px-2 py-0.5 rounded cursor-pointer transition-colors ${
@@ -754,17 +754,17 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="contact@company.com"
-                    className="w-full h-10 px-3.5 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
+                    className="w-full h-10 px-3.5 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
                   />
                 </div>
 
                 {/* Phone */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-xs font-medium text-[#3D3D3A]">
+                    <label className="text-xs font-medium text-charcoal">
                       Phone Number
                     </label>
-                    <Button
+                    <Button variant="ghost"
                       type="button"
                       onClick={() => setSharePhone(!sharePhone)}
                       className={`text-[10px] font-mono px-2 py-0.5 rounded cursor-pointer transition-colors ${
@@ -779,17 +779,17 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+1 (415) 890-4210"
-                    className="w-full h-10 px-3.5 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
+                    className="w-full h-10 px-3.5 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
                   />
                 </div>
 
                 {/* LinkedIn */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-xs font-medium text-[#3D3D3A]">
+                    <label className="text-xs font-medium text-charcoal">
                       LinkedIn URL
                     </label>
-                    <Button
+                    <Button variant="ghost"
                       type="button"
                       onClick={() => setShareLinkedin(!shareLinkedin)}
                       className={`text-[10px] font-mono px-2 py-0.5 rounded cursor-pointer transition-colors ${
@@ -804,17 +804,17 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                     value={linkedinUrl}
                     onChange={(e) => setLinkedinUrl(e.target.value)}
                     placeholder="https://linkedin.com/in/..."
-                    className="w-full h-10 px-3.5 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
+                    className="w-full h-10 px-3.5 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
                   />
                 </div>
 
                 {/* WhatsApp */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-xs font-medium text-[#3D3D3A]">
+                    <label className="text-xs font-medium text-charcoal">
                       WhatsApp
                     </label>
-                    <Button
+                    <Button variant="ghost"
                       type="button"
                       onClick={() => setShareWhatsapp(!shareWhatsapp)}
                       className={`text-[10px] font-mono px-2 py-0.5 rounded cursor-pointer transition-colors ${
@@ -829,17 +829,17 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                     value={whatsappNumber}
                     onChange={(e) => setWhatsappNumber(e.target.value)}
                     placeholder="+14158904210"
-                    className="w-full h-10 px-3.5 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
+                    className="w-full h-10 px-3.5 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
                   />
                 </div>
 
                 {/* Website */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-xs font-medium text-[#3D3D3A]">
+                    <label className="text-xs font-medium text-charcoal">
                       Website URL
                     </label>
-                    <Button
+                    <Button variant="ghost"
                       type="button"
                       onClick={() => setShareWebsite(!shareWebsite)}
                       className={`text-[10px] font-mono px-2 py-0.5 rounded cursor-pointer transition-colors ${
@@ -854,17 +854,17 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                     value={websiteUrl}
                     onChange={(e) => setWebsiteUrl(e.target.value)}
                     placeholder="https://..."
-                    className="w-full h-10 px-3.5 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
+                    className="w-full h-10 px-3.5 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
                   />
                 </div>
 
                 {/* Calendar */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-xs font-medium text-[#3D3D3A]">
+                    <label className="text-xs font-medium text-charcoal">
                       Meeting Scheduler
                     </label>
-                    <Button
+                    <Button variant="ghost"
                       type="button"
                       onClick={() => setShareCalendar(!shareCalendar)}
                       className={`text-[10px] font-mono px-2 py-0.5 rounded cursor-pointer transition-colors ${
@@ -879,7 +879,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                     value={calendarUrl}
                     onChange={(e) => setCalendarUrl(e.target.value)}
                     placeholder="https://cal.com/..."
-                    className="w-full h-10 px-3.5 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
+                    className="w-full h-10 px-3.5 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
                   />
                 </div>
               </div>
@@ -887,20 +887,20 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
 
             {/* Theme & Status */}
             <div>
-              <h3 className="text-xs font-mono uppercase tracking-wider text-[#8E8B82] mb-3">
+              <h3 className="text-xs font-mono uppercase tracking-wider text-steel mb-3">
                 3. Theme & Status
               </h3>
 
               {/* ── Card Template Picker ─────────────────────────── */}
               <div className="mb-4">
                 <div className="flex items-center justify-between mb-2">
-                  <label className="block text-xs font-medium text-[#3D3D3A]">
+                  <label className="block text-xs font-medium text-charcoal">
                     Card Layout Template
                   </label>
-                  <Button
+                  <Button variant="ghost"
                     type="button"
                     onClick={() => setIsGalleryOpen(true)}
-                    className="inline-flex items-center gap-1 text-xs font-mono font-medium text-[#CC785C] hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-mono font-medium text-brand-blue hover:underline cursor-pointer"
                   >
                     <span>Browse All 9 Styles</span>
                     <span>✨</span>
@@ -928,23 +928,23 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                       icon: '🎟️',
                     },
                   ] as const).map((tpl) => (
-                    <Button
+                    <Button variant="ghost"
                       key={tpl.id}
                       type="button"
                       onClick={() => setCardTemplate(tpl.id)}
                       className={`relative flex flex-col items-start gap-1 p-3 rounded-xl border-2 text-left transition-all cursor-pointer ${
                         cardTemplate === tpl.id
-                          ? 'border-[#CC785C] bg-[#FDF5EF]'
-                          : 'border-[#E6DFD8] bg-[#FAF9F5] hover:border-[#D4B896]'
+                          ? 'border-brand-blue bg-[#FDF5EF]'
+                          : 'border-hairline bg-surface hover:border-[#D4B896]'
                       }`}
                     >
-                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold ${cardTemplate === tpl.id ? 'bg-[#CC785C]/10 text-[#CC785C]' : 'bg-[#EAE4DC] text-[#8E8B82]'}`}>
+                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold ${cardTemplate === tpl.id ? 'bg-brand-blue/10 text-brand-blue' : 'bg-hairline-soft text-steel'}`}>
                         {tpl.icon}
                       </div>
-                      <span className={`text-xs font-semibold ${cardTemplate === tpl.id ? 'text-[#CC785C]' : 'text-[#141413]'}`}>{tpl.label}</span>
-                      <span className="text-[10px] text-[#8E8B82] leading-tight">{tpl.desc}</span>
+                      <span className={`text-xs font-semibold ${cardTemplate === tpl.id ? 'text-brand-blue' : 'text-ink'}`}>{tpl.label}</span>
+                      <span className="text-[10px] text-steel leading-tight">{tpl.desc}</span>
                       {cardTemplate === tpl.id && (
-                        <span className="absolute top-2 right-2 w-4 h-4 rounded-full bg-[#CC785C] flex items-center justify-center">
+                        <span className="absolute top-2 right-2 w-4 h-4 rounded-full bg-brand-blue flex items-center justify-center">
                           <svg className="w-2.5 h-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
                         </span>
                       )}
@@ -953,10 +953,10 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                 </div>
 
                 {/* Gallery trigger banner */}
-                <Button
+                <Button variant="ghost"
                   type="button"
                   onClick={() => setIsGalleryOpen(true)}
-                  className="w-full mt-2.5 py-2 px-3 rounded-xl border border-dashed border-[#CC785C]/40 bg-[#CC785C]/5 hover:bg-[#CC785C]/10 transition-colors flex items-center justify-between text-xs font-mono text-[#CC785C] cursor-pointer"
+                  className="w-full mt-2.5 py-2 px-3 rounded-xl border border-dashed border-brand-blue/40 bg-brand-blue/5 hover:bg-brand-blue/10 transition-colors flex items-center justify-between text-xs font-mono text-brand-blue cursor-pointer"
                 >
                   <span className="flex items-center gap-1.5">
                     <span>✨</span>
@@ -968,13 +968,13 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
                 <div>
-                  <label className="block text-xs font-medium text-[#3D3D3A] mb-1.5">
+                  <label className="block text-xs font-medium text-charcoal mb-1.5">
                     Card Visual Theme
                   </label>
                   <Input as="select"
                     value={themePreference}
                     onChange={(e) => setThemePreference(e.target.value as CardTheme)}
-                    className="w-full h-10 px-3.5 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
+                    className="w-full h-10 px-3.5 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
                   >
                     {Object.values(THEMES).map((t) => (
                       <option key={t.id} value={t.id}>
@@ -985,7 +985,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#3D3D3A] mb-1.5">
+                  <label className="block text-xs font-medium text-charcoal mb-1.5">
                     Card Active Status
                   </label>
                   <label className="flex items-center gap-2 cursor-pointer h-10">
@@ -993,9 +993,9 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                       type="checkbox"
                       checked={isActive}
                       onChange={(e) => setIsActive(e.target.checked)}
-                      className="w-4 h-4 rounded text-[#CC785C] focus:ring-[#CC785C]"
+                      className="w-4 h-4 rounded text-brand-blue focus:ring-brand-blue"
                     />
-                    <span className="text-xs text-[#3D3D3A]">
+                    <span className="text-xs text-charcoal">
                       Card is active and publicly accessible
                     </span>
                   </label>
@@ -1004,18 +1004,18 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
             </div>
 
             {/* Actions */}
-            <div className="pt-4 border-t border-[#E6DFD8] flex items-center justify-end gap-3">
-              <Button
+            <div className="pt-4 border-t border-hairline flex items-center justify-end gap-3">
+              <Button variant="ghost"
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 text-xs font-medium text-[#6C6A64] hover:text-[#141413] transition-colors cursor-pointer"
+                className="px-4 py-2 text-xs font-medium text-slate hover:text-ink transition-colors cursor-pointer"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={saving}
-                className="px-6 py-2.5 rounded-xl bg-[#141413] text-[#FAF9F5] hover:bg-[#252320] text-xs font-semibold uppercase tracking-wider transition-colors shadow-xs cursor-pointer disabled:opacity-50"
+                className="px-6 py-2.5 rounded-xl bg-ink text-surface hover:bg-charcoal text-xs font-semibold uppercase tracking-wider transition-colors shadow-xs cursor-pointer disabled:opacity-50"
               >
                 {saving ? 'Saving...' : isEditing ? 'Save Changes' : 'Publish Card'}
               </Button>
@@ -1023,12 +1023,12 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
           </form>
 
           {/* Right Column: Real-time Live Preview (5 cols) */}
-          <div className="lg:col-span-5 p-6 sm:p-8 bg-[#FAF9F5] flex flex-col items-center justify-center min-h-[580px]">
+          <div className="lg:col-span-5 p-6 sm:p-8 bg-surface flex flex-col items-center justify-center min-h-[580px]">
             <div className="w-full flex items-center justify-between mb-3 px-1">
-              <span className="text-[10px] font-mono uppercase tracking-widest text-[#8E8B82]">
+              <span className="text-[10px] font-mono uppercase tracking-widest text-steel">
                 Live Real-Time Preview
               </span>
-              <span className="text-[10px] font-mono text-[#CC785C]">
+              <span className="text-[10px] font-mono text-brand-blue">
                 {themePreference} theme
               </span>
             </div>

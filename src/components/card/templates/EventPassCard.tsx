@@ -48,7 +48,7 @@ export const EventPassCard: React.FC<EventPassCardProps> = ({
           <div className="p-5 space-y-4">
           {/* Lanyard / Badge Slot Visual */}
           <div className="flex justify-center -mt-2 mb-1">
-            <div 
+            <div
               className="w-14 h-2.5 rounded-full border opacity-40 shadow-inner"
               style={{
                 backgroundColor: t.isDark ? '#33302A' : '#D5CFC7',
@@ -58,22 +58,22 @@ export const EventPassCard: React.FC<EventPassCardProps> = ({
           </div>
 
           {/* Badge Header: Event Name & Role Ribbon */}
-          <div 
+          <div
             className="rounded-2xl p-4 border text-center relative overflow-hidden shadow-xs"
             style={{
               backgroundColor: t.isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(0, 0, 0, 0.02)',
               borderColor: t.isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
             }}
           >
-            <span className="text-[10px] font-mono tracking-widest uppercase text-[#8E8B82] block mb-1">
+            <span className="text-[10px] font-mono tracking-widest uppercase text-steel block mb-1">
               Official Digital Pass
             </span>
-            <h3 className="font-serif text-lg font-normal text-[#141413] dark:text-[#FAF9F5]">
+            <h3 className="font-sans text-lg font-normal text-ink dark:text-surface">
               {eventName}
             </h3>
 
             <div className="mt-2.5 flex justify-center">
-              <span 
+              <span
                 className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-semibold uppercase tracking-wider border shadow-xs"
                 style={{
                   backgroundColor: `${t.accent}15`,
@@ -90,7 +90,7 @@ export const EventPassCard: React.FC<EventPassCardProps> = ({
           {/* Attendee Profile Section */}
           <div className="text-center pt-1">
             <div className="relative inline-block mb-3">
-              <div 
+              <div
                 className="w-24 h-24 rounded-full p-1 border-2 shadow-md mx-auto"
                 style={{ borderColor: t.accent }}
               >
@@ -101,22 +101,22 @@ export const EventPassCard: React.FC<EventPassCardProps> = ({
                     className="w-full h-full rounded-full object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full rounded-full bg-[#EFECE6] dark:bg-[#252320] flex items-center justify-center font-serif text-2xl font-light text-[#8E8B82]">
+                  <div className="w-full h-full rounded-full bg-[#EFECE6] dark:bg-charcoal flex items-center justify-center font-sans text-2xl font-light text-steel">
                     {initials}
                   </div>
                 )}
               </div>
             </div>
 
-            <h2 className="font-serif text-2xl font-normal text-[#141413] dark:text-[#FAF9F5] leading-tight">
+            <h2 className="font-sans text-2xl font-normal text-ink dark:text-surface leading-tight">
               {employee.full_name}
             </h2>
-            <p className="text-xs font-mono uppercase tracking-wider text-[#8E8B82] mt-1">
+            <p className="text-xs font-mono uppercase tracking-wider text-steel mt-1">
               {employee.job_title}
               {employee.department_name ? ` · ${employee.department_name}` : ''}
             </p>
             {company?.company_name && (
-              <p className="text-xs text-[#8E8B82] mt-0.5">
+              <p className="text-xs text-steel mt-0.5">
                 {company.company_name}
               </p>
             )}
@@ -130,7 +130,7 @@ export const EventPassCard: React.FC<EventPassCardProps> = ({
           />
 
           {/* Inline Check-in & Gate QR Code */}
-          <div 
+          <div
             className="rounded-2xl p-4 border text-center transition-all cursor-pointer hover:opacity-95"
             style={{
               backgroundColor: t.isDark ? '#1D1B18' : '#FAF9F5',
@@ -151,15 +151,15 @@ export const EventPassCard: React.FC<EventPassCardProps> = ({
                 </div>
               )}
             </div>
-            <div className="flex items-center justify-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-[#8E8B82]">
-              <QrCode size={13} className="text-[#CC785C]" />
+            <div className="flex items-center justify-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-steel">
+              <QrCode size={13} className="text-brand-blue" />
               <span>Tap to Enlarge for Gate Scan</span>
             </div>
           </div>
 
           {/* Quick Contact Actions Row */}
           <div className="pt-1">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-[#8E8B82] block text-center mb-2.5">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-steel block text-center mb-2.5">
               Direct Contact
             </span>
             <ContactActionsRow
@@ -173,14 +173,14 @@ export const EventPassCard: React.FC<EventPassCardProps> = ({
 
           {/* About / Bio */}
           {employee.bio && (
-            <div 
-              className="rounded-2xl p-4 border text-xs text-[#6C6A64] dark:text-[#A8A49C] leading-relaxed"
+            <div
+              className="rounded-2xl p-4 border text-xs text-slate dark:text-[#A8A49C] leading-relaxed"
               style={{
                 backgroundColor: t.isDark ? 'rgba(255, 255, 255, 0.02)' : 'rgba(0, 0, 0, 0.02)',
                 borderColor: t.isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.05)',
               }}
             >
-              <span className="text-[10px] font-mono uppercase tracking-wider text-[#8E8B82] block mb-1">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-1">
                 Bio & Focus
               </span>
               <p className="whitespace-pre-line">{employee.bio}</p>
@@ -193,7 +193,7 @@ export const EventPassCard: React.FC<EventPassCardProps> = ({
 
           {/* Bottom branding footer */}
           <div className="pt-2 pb-4 text-center">
-            <span className="text-[10px] font-mono tracking-widest uppercase text-[#8E8B82]/70">
+            <span className="text-[10px] font-mono tracking-widest uppercase text-steel/70">
               Powered by Zuntra Pass
             </span>
           </div>

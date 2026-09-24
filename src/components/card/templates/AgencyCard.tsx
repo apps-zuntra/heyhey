@@ -39,29 +39,29 @@ export const AgencyCard: React.FC<AgencyCardProps> = ({
         <div className="p-6 sm:p-7 space-y-6">
           {/* Agency Wordmark */}
           <div className="flex items-center justify-between pb-3 border-b border-black/5 dark:border-white/5">
-            <span className="font-mono text-xs font-bold tracking-widest uppercase text-[#141413] dark:text-[#FAF9F5]">
+            <span className="font-mono text-xs font-bold tracking-widest uppercase text-ink dark:text-surface">
               {company?.company_name}
             </span>
-            <span className="text-[10px] font-mono text-[#8E8B82] uppercase">
+            <span className="text-[10px] font-mono text-steel uppercase">
               {company?.company_name}
             </span>
           </div>
 
           {/* Brand Statement (Spec §12: 32px bold statement) */}
           <div className="space-y-2">
-            <h1 className="font-serif text-3xl sm:text-[32px] font-medium leading-tight text-[#141413] dark:text-[#FAF9F5]">
+            <h1 className="font-sans text-3xl sm:text-[32px] font-medium leading-tight text-ink dark:text-surface">
               {company?.default_bio || employee.bio}
             </h1>
-            <p className="text-xs text-[#8E8B82] leading-relaxed">
+            <p className="text-xs text-steel leading-relaxed">
               {employee.job_title}
             </p>
           </div>
 
           {/* Representative Identity Row (Spec §12: 64px avatar, name, role) */}
           <div className={`p-4 rounded-2xl border flex items-center gap-3.5 ${
-            t.isDark ? 'bg-[#1D1B18] border-[#33302A]' : 'bg-[#FAF9F5] border-[#E6DFD8]'
+            t.isDark ? 'bg-[#1D1B18] border-[#33302A]' : 'bg-surface border-hairline'
           }`}>
-            <div 
+            <div
               className="w-16 h-16 rounded-xl p-0.5 border shadow-xs flex-shrink-0"
               style={{ borderColor: t.accent }}
             >
@@ -72,19 +72,19 @@ export const AgencyCard: React.FC<AgencyCardProps> = ({
                   className="w-full h-full rounded-lg object-cover"
                 />
               ) : (
-                <div className="w-full h-full rounded-lg bg-[#EFECE6] dark:bg-[#252320] flex items-center justify-center font-serif text-lg text-[#8E8B82]">
+                <div className="w-full h-full rounded-lg bg-[#EFECE6] dark:bg-charcoal flex items-center justify-center font-sans text-lg text-steel">
                   {initials}
                 </div>
               )}
             </div>
             <div>
-              <span className="text-[10px] font-mono uppercase tracking-widest text-[#8E8B82] block">
+              <span className="text-[10px] font-mono uppercase tracking-widest text-steel block">
                 Primary Representative
               </span>
-              <h3 className="font-serif text-base font-normal text-[#141413] dark:text-[#FAF9F5]">
+              <h3 className="font-sans text-base font-normal text-ink dark:text-surface">
                 {employee.full_name}
               </h3>
-              <p className="text-xs text-[#8E8B82]">
+              <p className="text-xs text-steel">
                 {employee.job_title}
               </p>
             </div>

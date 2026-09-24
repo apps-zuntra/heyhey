@@ -62,7 +62,7 @@ export const BannerCard: React.FC<BannerCardProps> = ({
             style={{ background: bannerGradient }}
           >
             {/* Direct QR button on top-right of banner */}
-            <Button
+            <Button variant="ghost"
               type="button"
               onClick={openQrModal}
               className="w-8 h-8 rounded-full bg-black/30 hover:bg-black/50 text-white backdrop-blur-sm flex items-center justify-center transition-all shadow-sm active:scale-95"
@@ -74,7 +74,7 @@ export const BannerCard: React.FC<BannerCardProps> = ({
 
           {/* Profile Avatar overlapping banner */}
           <div className="px-5 relative -mt-12 mb-3 flex items-end justify-between">
-            <div 
+            <div
               className="w-24 h-24 rounded-full p-1 bg-white dark:bg-[#181715] shadow-lg border-2 transition-transform"
               style={{ borderColor: t.accent }}
             >
@@ -85,14 +85,14 @@ export const BannerCard: React.FC<BannerCardProps> = ({
                   className="w-full h-full rounded-full object-cover"
                 />
               ) : (
-                <div className="w-full h-full rounded-full bg-[#EFECE6] dark:bg-[#252320] flex items-center justify-center font-serif text-2xl text-[#8E8B82]">
+                <div className="w-full h-full rounded-full bg-[#EFECE6] dark:bg-charcoal flex items-center justify-center font-sans text-2xl text-steel">
                   {initials}
                 </div>
               )}
             </div>
 
             {company?.company_name && (
-              <span className="text-[11px] font-mono uppercase tracking-widest text-[#8E8B82] pb-1 truncate max-w-[180px]">
+              <span className="text-[11px] font-mono uppercase tracking-widest text-steel pb-1 truncate max-w-[180px]">
                 {company.company_name}
               </span>
             )}
@@ -100,15 +100,15 @@ export const BannerCard: React.FC<BannerCardProps> = ({
 
           {/* Identity details */}
           <div className="px-5 mb-4">
-            <h2 className="font-serif text-2xl font-normal text-[#141413] dark:text-[#FAF9F5] tracking-tight">
+            <h2 className="font-sans text-2xl font-normal text-ink dark:text-surface tracking-tight">
               {employee.full_name}
             </h2>
-            <p className="text-xs font-mono uppercase tracking-wider text-[#8E8B82] mt-0.5">
+            <p className="text-xs font-mono uppercase tracking-wider text-steel mt-0.5">
               {employee.job_title}
               {employee.department_name ? ` · ${employee.department_name}` : ''}
             </p>
             {employee.location && (
-              <p className="text-[11px] text-[#8E8B82] mt-0.5">
+              <p className="text-[11px] text-steel mt-0.5">
                 {employee.location}
               </p>
             )}
@@ -126,14 +126,14 @@ export const BannerCard: React.FC<BannerCardProps> = ({
 
             {/* About / Bio */}
             {employee.bio && (
-              <div 
-                className="rounded-2xl p-4 border text-xs text-[#6C6A64] dark:text-[#A8A49C] leading-relaxed"
+              <div
+                className="rounded-2xl p-4 border text-xs text-slate dark:text-[#A8A49C] leading-relaxed"
                 style={{
                   backgroundColor: t.isDark ? 'rgba(255, 255, 255, 0.02)' : 'rgba(0, 0, 0, 0.02)',
                   borderColor: t.isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.05)',
                 }}
               >
-                <span className="text-[10px] font-mono uppercase tracking-wider text-[#8E8B82] block mb-1">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-1">
                   About
                 </span>
                 <p className="whitespace-pre-line">{employee.bio}</p>
@@ -146,7 +146,7 @@ export const BannerCard: React.FC<BannerCardProps> = ({
             <CreatorPortfolioWidget details={employee.creator_details} theme={t} />
 
             {/* Quick NFC Bar */}
-            <div 
+            <div
               onClick={openQrModal}
               className="rounded-2xl p-3 border flex items-center justify-between cursor-pointer hover:opacity-90 transition-all"
               style={{
@@ -163,15 +163,15 @@ export const BannerCard: React.FC<BannerCardProps> = ({
                   )}
                 </div>
                 <div>
-                  <span className="text-xs font-serif font-medium text-[#141413] dark:text-[#FAF9F5] block">
+                  <span className="text-xs font-sans font-medium text-ink dark:text-surface block">
                     Instant QR & NFC Card
                   </span>
-                  <span className="text-[10px] font-mono text-[#8E8B82] block">
+                  <span className="text-[10px] font-mono text-steel block">
                     Tap to share or download
                   </span>
                 </div>
               </div>
-              <div className="flex items-center gap-1 text-[10px] font-mono text-[#CC785C]">
+              <div className="flex items-center gap-1 text-[10px] font-mono text-brand-blue">
                 <Radio size={12} />
                 <span>NFC Ready</span>
               </div>
@@ -179,7 +179,7 @@ export const BannerCard: React.FC<BannerCardProps> = ({
 
             {/* Footer Attribution */}
             <div className="pt-2 text-center">
-              <span className="text-[10px] font-mono tracking-widest uppercase text-[#8E8B82]/70">
+              <span className="text-[10px] font-mono tracking-widest uppercase text-steel/70">
                 Powered by Zuntra
               </span>
             </div>

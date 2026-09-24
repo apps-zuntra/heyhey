@@ -1,28 +1,28 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  LayoutDashboard, 
-  Building2, 
-  CreditCard, 
-  BarChart3, 
-  Settings, 
-  ExternalLink, 
-  Menu, 
-  X, 
-  UserPlus, 
-  Sparkles, 
-  
+import {
+  LayoutDashboard,
+  Building2,
+  CreditCard,
+  BarChart3,
+  Settings,
+  ExternalLink,
+  Menu,
+  X,
+  UserPlus,
+  Sparkles,
+
   LogOut,
   Receipt,
   Share2,
   ShieldCheck,
   Calendar
 } from 'lucide-react';
-import { 
-  Employee, 
-  Department, 
-  CompanySettings, 
-  AnalyticsSummary, 
-  LeadContact, 
+import {
+  Employee,
+  Department,
+  CompanySettings,
+  AnalyticsSummary,
+  LeadContact,
   Organization,
   UserProfile,
   EventItem,
@@ -91,11 +91,11 @@ export const AdminLayout: React.FC = () => {
       setCurrentOrg(await dataStore.getActiveOrganization());
 
       const [
-        empList, 
-        deptList, 
-        compSettings, 
-        analyticsData, 
-        events, 
+        empList,
+        deptList,
+        compSettings,
+        analyticsData,
+        events,
         leadsList,
         hubEvents,
         regsList
@@ -239,9 +239,9 @@ export const AdminLayout: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#FAF9F5] flex items-center justify-center p-6 text-[#6C6A64]">
+      <div className="min-h-screen bg-surface flex items-center justify-center p-6 text-slate">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 rounded-full border-2 border-[#CC785C] border-t-transparent animate-spin" />
+          <div className="w-8 h-8 rounded-full border-2 border-brand-blue border-t-transparent animate-spin" />
           <span className="text-sm font-sans tracking-tight">Syncing SaaS workspace & account...</span>
         </div>
       </div>
@@ -249,10 +249,10 @@ export const AdminLayout: React.FC = () => {
   }
 
   if (!currentOrg) {
-    return <div className="min-h-screen bg-[#FAF9F5] flex items-center justify-center p-6">
+    return <div className="min-h-screen bg-surface flex items-center justify-center p-6">
       <div className="max-w-md space-y-4">
-        <h1 className="text-2xl font-serif">Create your workspace</h1>
-        <p className="text-sm text-[#6C6A64]">No workspace is available for your account.</p>
+        <h1 className="text-2xl font-sans">Create your workspace</h1>
+        <p className="text-sm text-slate">No workspace is available for your account.</p>
         <div className="flex items-center gap-3">
           <Button variant="primary" onClick={async () => {
             const name = window.prompt('Workspace name');
@@ -273,20 +273,20 @@ export const AdminLayout: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF9F5] flex flex-col md:flex-row font-sans">
+    <div className="workspace min-h-screen bg-surface flex flex-col md:flex-row font-sans">
       {/* Mobile Top Header */}
-      <div className="md:hidden bg-white border-b border-[#E6DFD8] p-4 flex items-center justify-between sticky top-0 z-30">
+      <div className="md:hidden bg-white border-b border-hairline p-4 flex items-center justify-between sticky top-0 z-30">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-[#141413] text-[#FAF9F5] flex items-center justify-center font-serif text-sm font-bold shadow-xs">
+          <div className="brand-mark w-8 h-8 flex items-center justify-center font-sans text-sm font-bold shadow-xs">
             Z
           </div>
-          <span className="font-serif text-base tracking-tight font-medium text-[#141413]">
+          <span className="font-sans text-base tracking-tight font-medium text-ink">
             Zuntra Digital Cards
           </span>
         </div>
-        <Button
+        <Button variant="ghost"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="p-2 rounded-lg border border-[#E6DFD8] text-[#141413] hover:bg-[#FAF9F5]"
+          className="p-2 rounded-lg border border-hairline text-ink hover:bg-surface"
         >
           {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
         </Button>
@@ -296,19 +296,19 @@ export const AdminLayout: React.FC = () => {
       <aside
         className={`${
           mobileMenuOpen ? 'block' : 'hidden'
-        } md:block w-full md:w-68 bg-white border-r border-[#E6DFD8] flex flex-col justify-between shrink-0 md:min-h-screen md:sticky md:top-0 p-5 z-20`}
+        } md:block w-full md:w-68 bg-white border-r border-hairline flex flex-col justify-between shrink-0 md:min-h-screen md:sticky md:top-0 p-5 z-20`}
       >
         <div>
           {/* Clean Brand Header */}
-          <div className="pb-5 mb-5 border-b border-[#E6DFD8] flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#141413] text-[#FAF9F5] flex items-center justify-center font-serif text-base font-bold shadow-xs shrink-0">
+          <div className="pb-5 mb-5 border-b border-hairline flex items-center gap-3">
+            <div className="brand-mark w-9 h-9 flex items-center justify-center font-sans text-base font-bold shadow-xs shrink-0">
               Z
             </div>
             <div>
-              <span className="font-serif text-base tracking-tight font-medium text-[#141413] block leading-none">
+              <span className="font-sans text-base tracking-tight font-medium text-ink block leading-none">
                 Zuntra
               </span>
-              <span className="text-[10px] font-mono uppercase tracking-wider text-[#8E8B82] block mt-1">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-steel block mt-1">
                 Digital Cards
               </span>
             </div>
@@ -322,26 +322,28 @@ export const AdminLayout: React.FC = () => {
               return (
                 <Button
                   key={item.id}
+                  variant="ghost"
+                  aria-current={isActive ? 'page' : undefined}
                   onClick={() => {
                     setActiveTab(item.id);
                     setMobileMenuOpen(false);
                   }}
                   className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
                     isActive
-                      ? 'bg-[#141413] text-[#FAF9F5] font-semibold shadow-2xs'
-                      : 'text-[#6C6A64] hover:text-[#141413] hover:bg-[#FAF9F5]'
+                      ? 'bg-ink text-surface font-semibold shadow-2xs'
+                      : 'text-slate hover:text-ink hover:bg-surface'
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
-                    <Icon size={16} className={isActive ? 'text-[#CC785C]' : 'text-[#8E8B82]'} />
+                    <Icon size={16} className={isActive ? 'text-brand-blue' : 'text-steel'} />
                     <span>{item.label}</span>
                   </div>
                   {item.badge !== undefined && (
                     <span
                       className={`text-[10px] font-mono px-2 py-0.5 rounded-full ${
                         isActive
-                          ? 'bg-[#252320] text-[#CC785C]'
-                          : 'bg-[#F5F0E8] text-[#8E8B82]'
+                          ? 'bg-charcoal text-brand-blue'
+                          : 'bg-surface-yellow text-steel'
                       }`}
                     >
                       {item.badge}
@@ -354,47 +356,47 @@ export const AdminLayout: React.FC = () => {
         </div>
 
         {/* Sidebar Footer: Live Preview Link + User Account Switcher */}
-        <div className="mt-8 pt-4 border-t border-[#E6DFD8] space-y-3">
+        <div className="mt-8 pt-4 border-t border-hairline space-y-3">
           {/* Quick Preview Shortcut */}
           {employees[0] && (
             <a
               href={`/card/${employees[0].slug}`}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center justify-between w-full p-2.5 rounded-xl bg-[#FAF9F5] border border-[#E6DFD8] text-xs text-[#141413] hover:border-[#141413] transition-colors shadow-2xs"
+              className="flex items-center justify-between w-full p-2.5 rounded-xl bg-surface border border-hairline text-xs text-ink hover:border-ink transition-colors shadow-2xs"
             >
               <span className="truncate font-medium">Preview Live Card</span>
-              <ExternalLink size={13} className="text-[#8E8B82] shrink-0" />
+              <ExternalLink size={13} className="text-steel shrink-0" />
             </a>
           )}
 
           {/* User Profile Bar with Direct 1-Click Sign Out */}
-          <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#FAF9F5] border border-[#E6DFD8]">
+          <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-surface border border-hairline">
             <div className="flex items-center gap-2.5 min-w-0">
               {currentUser.avatar_url ? (
                 <img
                   src={currentUser.avatar_url}
                   alt={currentUser.full_name}
-                  className="w-7 h-7 rounded-full object-cover border border-[#E6DFD8] shrink-0"
+                  className="w-7 h-7 rounded-full object-cover border border-hairline shrink-0"
                 />
               ) : (
-                <div className="w-7 h-7 rounded-full bg-[#141413] text-white flex items-center justify-center font-serif text-xs font-bold shrink-0">
+                <div className="w-7 h-7 rounded-full bg-ink text-white flex items-center justify-center font-sans text-xs font-bold shrink-0">
                   {currentUser.full_name.charAt(0)}
                 </div>
               )}
               <div className="min-w-0">
-                <div className="text-xs font-semibold text-[#141413] truncate">
+                <div className="text-xs font-semibold text-ink truncate">
                   {currentUser.full_name}
                 </div>
-                <div className="text-[10px] text-[#8E8B82] truncate font-mono">
+                <div className="text-[10px] text-steel truncate font-mono">
                   {currentUser.email}
                 </div>
               </div>
             </div>
 
-            <Button
+            <Button variant="ghost"
               onClick={handleSignOut}
-              className="p-1.5 rounded-lg text-[#8E8B82] hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors cursor-pointer shrink-0"
+              className="p-1.5 rounded-lg text-steel hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors cursor-pointer shrink-0"
               title="Sign Out"
             >
               <LogOut size={16} />

@@ -22,24 +22,24 @@ export const ProductShowcaseWidget: React.FC<ProductShowcaseWidgetProps> = ({
   const isDark = theme.isDark;
 
   return (
-    <div 
+    <div
       className={`rounded-2xl p-4 border relative overflow-hidden transition-all ${
-        isDark 
-          ? 'bg-[#1D1B18] border-[#33302A]' 
-          : 'bg-[#FAF9F5] border-[#E6DFD8]'
+        isDark
+          ? 'bg-[#1D1B18] border-[#33302A]'
+          : 'bg-surface border-hairline'
       }`}
     >
       <div className="flex items-start justify-between gap-3 mb-2">
         <div>
-          <span className="text-[10px] font-mono tracking-widest uppercase text-[#8E8B82] block">
+          <span className="text-[10px] font-mono tracking-widest uppercase text-steel block">
             Featured Offering
           </span>
-          <h4 className="font-serif text-base font-normal mt-0.5">
+          <h4 className="font-sans text-base font-normal mt-0.5">
             {details.item_name}
           </h4>
         </div>
         {details.price_label && (
-          <span 
+          <span
             className="px-2.5 py-1 rounded-full text-xs font-mono font-semibold border shadow-xs flex-shrink-0"
             style={{
               backgroundColor: `${theme.accent}15`,
@@ -53,7 +53,7 @@ export const ProductShowcaseWidget: React.FC<ProductShowcaseWidgetProps> = ({
       </div>
 
       {details.tagline && (
-        <p className="text-xs text-[#8E8B82] leading-relaxed mb-3">
+        <p className="text-xs text-steel leading-relaxed mb-3">
           {details.tagline}
         </p>
       )}
@@ -65,9 +65,9 @@ export const ProductShowcaseWidget: React.FC<ProductShowcaseWidgetProps> = ({
             <span
               key={i}
               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono border ${
-                isDark 
-                  ? 'bg-[#22201D] border-[#33302A] text-[#CCC8C0]' 
-                  : 'bg-white border-[#E6DFD8] text-[#55534E]'
+                isDark
+                  ? 'bg-[#22201D] border-[#33302A] text-[#CCC8C0]'
+                  : 'bg-white border-hairline text-[#55534E]'
               }`}
             >
               <Check size={10} className="text-emerald-500" />
@@ -84,7 +84,7 @@ export const ProductShowcaseWidget: React.FC<ProductShowcaseWidgetProps> = ({
             href={details.brochure_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs text-[#8E8B82] hover:text-black dark:hover:text-white font-mono"
+            className="inline-flex items-center gap-1.5 text-xs text-steel hover:text-black dark:hover:text-white font-mono"
           >
             <FileText size={13} />
             <span>Brochure</span>
@@ -92,7 +92,7 @@ export const ProductShowcaseWidget: React.FC<ProductShowcaseWidgetProps> = ({
         ) : <div />}
 
         {onEnquire && (
-          <Button
+          <Button variant="ghost"
             type="button"
             onClick={onEnquire}
             className="inline-flex items-center gap-1 text-xs font-mono font-medium hover:underline"

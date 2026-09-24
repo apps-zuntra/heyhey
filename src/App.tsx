@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { PublicCard } from './components/card/PublicCard';
 import { AdminLayout } from './components/admin/AdminLayout';
 import { LoginPage } from './components/auth/LoginPage';
-import { 
-  ExternalLink, 
+import {
+  ExternalLink,
   ArrowRight,
   Layers,
   Check,
@@ -19,6 +19,7 @@ import { Employee, EventItem, EventRegistration } from './types';
 import { PublicEventRegistration } from './components/events/PublicEventRegistration';
 import { StaffCheckinScanner } from './components/events/StaffCheckinScanner';
 import Button from './components/common/Button';
+import { ConnectionBoard } from './components/common/ConnectionBoard';
 
 const MainRouter: React.FC = () => {
   const { user, loading } = useAuth();
@@ -83,7 +84,7 @@ const MainRouter: React.FC = () => {
         registrations={eventRegistrations}
         onCheckIn={(ticketCodeOrEmail) => {
           const match = eventRegistrations.find(
-            r => (r.ticket_code.toLowerCase() === ticketCodeOrEmail.toLowerCase() || 
+            r => (r.ticket_code.toLowerCase() === ticketCodeOrEmail.toLowerCase() ||
                   r.email.toLowerCase() === ticketCodeOrEmail.toLowerCase()) &&
                  (r.event_id === eventId || !eventId)
           );
@@ -107,15 +108,15 @@ const MainRouter: React.FC = () => {
     );
   }
 
-  // Loading Session Screen (Minimax Aesthetic)
+  // Loading Session Screen (Miro Aesthetic)
   if (loading) {
     return (
-      <div className="min-h-screen bg-white text-[#0a0a0a] flex flex-col items-center justify-center space-y-4 font-sans">
-        <div className="w-12 h-12 rounded-full bg-[#0a0a0a] text-white flex items-center justify-center font-bold text-xl shadow-md animate-pulse">
+      <div className="min-h-screen bg-white text-ink flex flex-col items-center justify-center space-y-4 font-sans">
+        <div className="w-12 h-12 rounded-full bg-ink text-white flex items-center justify-center font-bold text-xl shadow-md animate-pulse">
           Z
         </div>
-        <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-[#5f5f5f]">
-          <Loader2 size={14} className="animate-spin text-[#ff5530]" />
+        <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-slate">
+          <Loader2 size={14} className="animate-spin text-brand-blue" />
           <span>Authenticating Session...</span>
         </div>
       </div>
@@ -130,12 +131,12 @@ const MainRouter: React.FC = () => {
     }
 
     return (
-      <LoginPage 
+      <LoginPage
         defaultMode={currentPath === '/signup' ? 'signup' : 'signin'}
         onSuccess={() => {
           window.history.pushState({}, '', '/admin');
           setCurrentPath('/admin');
-        }} 
+        }}
       />
     );
   }
@@ -145,12 +146,12 @@ const MainRouter: React.FC = () => {
     if (!user) {
       window.history.replaceState({}, '', '/login');
       return (
-        <LoginPage 
+        <LoginPage
           defaultMode="signin"
           onSuccess={() => {
             window.history.pushState({}, '', '/admin');
             setCurrentPath('/admin');
-          }} 
+          }}
         />
       );
     }
@@ -184,44 +185,44 @@ const MainRouter: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-white text-[#0a0a0a] flex flex-col justify-between font-sans selection:bg-[#ff5530]/20 selection:text-[#0a0a0a]">
-      {/* Minimax Signature Top Announcement Bar */}
-      <div className="bg-[#0a0a0a] text-white py-2.5 px-4 text-center text-xs border-b border-[#222222] flex items-center justify-center gap-3">
-        <span className="bg-[#ff5530] text-white px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider">
+    <div className="marketing min-h-screen bg-white text-ink flex flex-col justify-between font-sans selection:bg-brand-blue/20 selection:text-ink">
+      {/* Miro Signature Top Announcement Bar */}
+      <div className="announcement bg-ink text-white py-2.5 px-4 text-center text-xs border-b border-charcoal flex items-center justify-center gap-3">
+        <span className="bg-brand-blue text-white px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider">
           NEW
         </span>
-        <span className="text-[#a8aab2] text-xs">
+        <span className="text-muted text-xs">
           Zuntra OS 3.0: Modern Multi-Tenant NFC Digital Passes & Live Lead CRM.
         </span>
-        <a href="#archetypes" className="text-white hover:text-[#ff5530] font-semibold underline underline-offset-4 transition-colors hidden sm:inline-flex items-center gap-1 text-xs">
-          <span>Explore Matrix</span>
+        <a href="#archetypes" className="text-white hover:text-brand-blue font-semibold underline underline-offset-4 transition-colors hidden sm:inline-flex items-center gap-1 text-xs">
+          <span>Meet your next card</span>
           <ArrowRight size={11} />
         </a>
       </div>
 
-      {/* Minimax Clean White Sticky Navigation Bar */}
-      <header className="border-b border-[#e5e7eb] bg-white/95 backdrop-blur-md sticky top-0 z-40 transition-all">
+      {/* Miro Clean White Sticky Navigation Bar */}
+      <header className="border-b border-hairline bg-white/95 backdrop-blur-md sticky top-0 z-40 transition-all">
         <div className="max-w-7xl mx-auto w-full px-6 lg:px-12 py-4 flex items-center justify-between">
           <div className="flex items-center gap-8">
             <a href="/" className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-full bg-[#0a0a0a] text-white flex items-center justify-center font-bold text-sm shadow-xs">
+              <div className="brand-mark w-8 h-8 flex items-center justify-center font-bold text-sm shadow-xs">
                 Z
               </div>
               <div className="flex flex-col">
-                <span className="text-base font-bold text-[#0a0a0a] tracking-tight leading-none">
+                <span className="text-base font-bold text-ink tracking-tight leading-none">
                   Zuntra
                 </span>
-                <span className="text-[9px] font-mono tracking-widest uppercase text-[#5f5f5f] mt-0.5">
+                <span className="text-[9px] font-mono tracking-widest uppercase text-slate mt-0.5">
                   Cards OS
                 </span>
               </div>
             </a>
 
-            <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-[#45515e]">
-              <a href="#archetypes" className="hover:text-[#0a0a0a] transition-colors">Products</a>
-              <a href="#features" className="hover:text-[#0a0a0a] transition-colors">Features</a>
-              <a href="#pricing" className="hover:text-[#0a0a0a] transition-colors">Pricing</a>
-              <a href="#faq" className="hover:text-[#0a0a0a] transition-colors">FAQ</a>
+            <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate">
+              <a href="#archetypes" className="hover:text-ink transition-colors">Products</a>
+              <a href="#features" className="hover:text-ink transition-colors">Features</a>
+              <a href="#pricing" className="hover:text-ink transition-colors">Pricing</a>
+              <a href="#faq" className="hover:text-ink transition-colors">FAQ</a>
             </nav>
           </div>
 
@@ -233,20 +234,20 @@ const MainRouter: React.FC = () => {
                     <img
                       src={user.avatar_url}
                       alt={user.full_name}
-                      className="w-7 h-7 rounded-full object-cover border border-[#e5e7eb] shrink-0"
+                      className="w-7 h-7 rounded-full object-cover border border-hairline shrink-0"
                     />
                   ) : (
-                    <div className="w-7 h-7 rounded-full bg-[#0a0a0a] text-white flex items-center justify-center text-xs font-bold shrink-0">
+                    <div className="w-7 h-7 rounded-full bg-ink text-white flex items-center justify-center text-xs font-bold shrink-0">
                       {user.full_name.charAt(0)}
                     </div>
                   )}
-                  <span className="text-xs font-medium text-[#0a0a0a] hidden sm:inline truncate max-w-36">
+                  <span className="text-xs font-medium text-ink hidden sm:inline truncate max-w-36">
                     {user.full_name}
                   </span>
                 </div>
                 <a
                   href="/admin"
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 text-xs font-semibold text-white bg-[#0a0a0a] hover:bg-[#222222] rounded-full transition-all shadow-xs cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 text-xs font-semibold text-white bg-ink hover:bg-charcoal rounded-full transition-all shadow-xs cursor-pointer"
                 >
                   <span>Dashboard</span>
                   <ArrowRight size={13} />
@@ -256,13 +257,13 @@ const MainRouter: React.FC = () => {
               <div className="flex items-center gap-3">
                 <a
                   href="/login"
-                  className="px-4 py-2 text-xs font-semibold text-[#0a0a0a] hover:text-[#ff5530] transition-colors cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-ink hover:text-brand-blue transition-colors cursor-pointer"
                 >
                   Log In
                 </a>
                 <a
                   href="/signup"
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 text-xs font-semibold text-white bg-[#0a0a0a] hover:bg-[#222222] rounded-full transition-all shadow-xs cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 text-xs font-semibold text-white bg-ink hover:bg-charcoal rounded-full transition-all shadow-xs cursor-pointer"
                 >
                   <span>Get Started</span>
                   <ArrowRight size={13} />
@@ -275,44 +276,46 @@ const MainRouter: React.FC = () => {
 
       {/* Main SaaS Marketing Landing Page */}
       <main className="flex-1">
-        {/* Minimax Hero Section (Oversized 80px typography & Pill CTAs) */}
-        <section className="relative overflow-hidden pt-16 pb-20 lg:pt-28 lg:pb-32 border-b border-[#e5e7eb]">
+        {/* Miro Hero Section (Oversized 80px typography & Pill CTAs) */}
+        <section className="hero relative overflow-hidden pt-16 pb-20 lg:pt-28 lg:pb-32 border-b border-hairline">
           <div className="max-w-7xl mx-auto px-6 lg:px-12 text-center space-y-8">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#f7f8fa] border border-[#e5e7eb] text-xs font-medium text-[#45515e] shadow-2xs">
-              <span className="w-2 h-2 rounded-full bg-[#ff5530] animate-pulse" />
-              <span>Full-Stack Digital Identity & Smart Card Platform</span>
+            <div className="hero-tag inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-surface border border-hairline text-xs font-medium text-slate shadow-2xs">
+              <span className="w-2 h-2 rounded-full bg-brand-blue animate-pulse" />
+              <span>A little card. A world of possibilities.</span>
             </div>
 
-            <h1 className="text-5xl sm:text-7xl lg:text-8xl text-[#0a0a0a] font-semibold tracking-[-2px] max-w-5xl mx-auto leading-[1.05]">
-              The next-generation digital card infrastructure.
+            <h1 className="text-5xl sm:text-7xl lg:text-8xl text-ink font-semibold tracking-[-2px] max-w-5xl mx-auto leading-[1.05]">
+              Great connections.<br />One simple card.
             </h1>
 
-            <p className="text-base sm:text-xl text-[#45515e] max-w-2xl mx-auto leading-relaxed font-normal">
-              Create isolated workspaces, issue branded NFC digital cards, manage conference passes, capture inbound leads, and share in 1 tap — all in one unified platform.
+            <p className="text-base sm:text-xl text-slate max-w-2xl mx-auto leading-relaxed font-normal">
+              Bring your people, events, and ideas together. Create a digital card, share it with a tap, and turn every introduction into a connection.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-4">
               <a
                 href={user ? "/admin" : "/signup"}
-                className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-[#0a0a0a] hover:bg-[#222222] text-white text-sm font-semibold transition-all shadow-md inline-flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-ink hover:bg-charcoal text-white text-sm font-semibold transition-all shadow-md inline-flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>{user ? 'Open Workspace Dashboard' : 'Start Free Workspace'}</span>
                 <ArrowRight size={15} />
               </a>
               <a
                 href="#matrix"
-                className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-white border border-[#0a0a0a] hover:bg-[#f7f8fa] text-[#0a0a0a] text-sm font-semibold transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-white border border-ink hover:bg-surface text-ink text-sm font-semibold transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
               >
-                <span>Explore Model Matrix</span>
+                <span>Explore the cards</span>
               </a>
             </div>
 
+            <ConnectionBoard />
+
             {/* Social Proof */}
             <div className="pt-12 text-center">
-              <p className="text-xs font-mono uppercase tracking-widest text-[#8e8e93] mb-4">
+              <p className="text-xs font-mono uppercase tracking-widest text-steel mb-4">
                 Powering forward-thinking organizations, conferences & showcases
               </p>
-              <div className="flex flex-wrap items-center justify-center gap-8 text-xs font-semibold text-[#5f5f5f] tracking-wider">
+              <div className="flex flex-wrap items-center justify-center gap-8 text-xs font-semibold text-slate tracking-wider">
                 <span>ZUNTRA DIGITAL</span>
                 <span>•</span>
                 <span>APEX AI SUMMIT</span>
@@ -325,35 +328,35 @@ const MainRouter: React.FC = () => {
           </div>
         </section>
 
-        {/* MINIMAX SIGNATURE: 4-Column Vibrant Product Identity Matrix (The "Album Cover" Row) */}
-        <section id="matrix" className="py-20 lg:py-28 border-b border-[#e5e7eb] bg-[#f7f8fa]">
+        {/* MIRO SIGNATURE: 4-Column Vibrant Product Identity Matrix (The "Album Cover" Row) */}
+        <section id="matrix" className="py-20 lg:py-28 border-b border-hairline bg-surface">
           <div className="max-w-7xl mx-auto px-6 lg:px-12 space-y-12">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
-                <span className="text-xs font-mono uppercase tracking-widest text-[#ff5530] font-bold">
-                  Card Matrix & Archetypes
+                <span className="text-xs font-mono uppercase tracking-widest text-brand-blue font-bold">
+                  Made for your world
                 </span>
-                <h2 className="text-3xl sm:text-5xl text-[#0a0a0a] font-semibold tracking-[-1px] mt-2">
+                <h2 className="text-3xl sm:text-5xl text-ink font-semibold tracking-[-1px] mt-2">
                   Tailored identities for every use case.
                 </h2>
-                <p className="text-sm sm:text-base text-[#45515e] mt-2 max-w-xl">
-                  Each archetype is engineered with its own color system, action buttons, dynamic vCard routing, and telemetry.
+                <p className="text-sm sm:text-base text-slate mt-2 max-w-xl">
+                  From your first introduction to your next big event, find a card that feels like you.
                 </p>
               </div>
 
               <a
                 href="/signup"
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#0a0a0a] text-white text-xs font-semibold hover:bg-[#222222] transition-colors shrink-0"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-ink text-white text-xs font-semibold hover:bg-charcoal transition-colors shrink-0"
               >
-                <span>Launch Your Archetype</span>
+                <span>Create your card</span>
                 <ArrowRight size={13} />
               </a>
             </div>
 
-            {/* 4 Vibrant Minimax Cards (Coral, Magenta, Blue, Purple) */}
+            {/* 4 Vibrant Miro Cards (Coral, Magenta, Blue, Purple) */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               {/* 1. Volcanic Coral: Corporate B2B (M2.7) */}
-              <div className="p-8 rounded-[32px] bg-gradient-to-br from-[#ff5530] via-[#ff431d] to-[#e03410] text-white flex flex-col justify-between min-h-[380px] shadow-lg transition-transform hover:-translate-y-1.5 duration-200">
+              <div className="product-tile p-8 rounded-[28px] bg-yellow-light flex flex-col justify-between min-h-[380px] shadow-lg transition-transform hover:-translate-y-1.5 duration-200">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-xs text-[10px] font-mono uppercase tracking-wider font-bold">
@@ -373,7 +376,7 @@ const MainRouter: React.FC = () => {
                     href="/card/praneeth-sivala"
                     target="_blank"
                     rel="noreferrer"
-                    className="w-full py-2.5 px-4 rounded-full bg-white text-[#ff5530] hover:bg-white/90 font-semibold text-xs transition-colors flex items-center justify-between"
+                    className="w-full py-2.5 px-4 rounded-full bg-white text-brand-blue hover:bg-white/90 font-semibold text-xs transition-colors flex items-center justify-between"
                   >
                     <span>Preview Live B2B Card</span>
                     <ArrowRight size={13} />
@@ -382,7 +385,7 @@ const MainRouter: React.FC = () => {
               </div>
 
               {/* 2. Vibrant Magenta: Event & Speaker Passes (Music 2.6) */}
-              <div className="p-8 rounded-[32px] bg-gradient-to-br from-[#ea5ec1] via-[#d946ef] to-[#a21caf] text-white flex flex-col justify-between min-h-[380px] shadow-lg transition-transform hover:-translate-y-1.5 duration-200">
+              <div className="product-tile p-8 rounded-[28px] bg-rose-light flex flex-col justify-between min-h-[380px] shadow-lg transition-transform hover:-translate-y-1.5 duration-200">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-xs text-[10px] font-mono uppercase tracking-wider font-bold">
@@ -411,7 +414,7 @@ const MainRouter: React.FC = () => {
               </div>
 
               {/* 3. Electric Blue: Luxury Real Estate & Showcase (Hailuo) */}
-              <div className="p-8 rounded-[32px] bg-gradient-to-br from-[#1456f0] via-[#2563eb] to-[#1d4ed8] text-white flex flex-col justify-between min-h-[380px] shadow-lg transition-transform hover:-translate-y-1.5 duration-200">
+              <div className="product-tile p-8 rounded-[28px] bg-teal-light flex flex-col justify-between min-h-[380px] shadow-lg transition-transform hover:-translate-y-1.5 duration-200">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-xs text-[10px] font-mono uppercase tracking-wider font-bold">
@@ -431,7 +434,7 @@ const MainRouter: React.FC = () => {
                     href="/card/villa-bellagio"
                     target="_blank"
                     rel="noreferrer"
-                    className="w-full py-2.5 px-4 rounded-full bg-white text-[#1d4ed8] hover:bg-white/90 font-semibold text-xs transition-colors flex items-center justify-between"
+                    className="w-full py-2.5 px-4 rounded-full bg-white text-blue-pressed hover:bg-white/90 font-semibold text-xs transition-colors flex items-center justify-between"
                   >
                     <span>Preview Luxury Listing</span>
                     <ArrowRight size={13} />
@@ -440,7 +443,7 @@ const MainRouter: React.FC = () => {
               </div>
 
               {/* 4. Royal Purple: Creator & Portfolio (Speech 2.8) */}
-              <div className="p-8 rounded-[32px] bg-gradient-to-br from-[#a855f7] via-[#9333ea] to-[#6b21a8] text-white flex flex-col justify-between min-h-[380px] shadow-lg transition-transform hover:-translate-y-1.5 duration-200">
+              <div className="product-tile p-8 rounded-[28px] bg-orange-light flex flex-col justify-between min-h-[380px] shadow-lg transition-transform hover:-translate-y-1.5 duration-200">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-xs text-[10px] font-mono uppercase tracking-wider font-bold">
@@ -472,65 +475,65 @@ const MainRouter: React.FC = () => {
         </section>
 
         {/* Feature Grid: 4 Core Pillars */}
-        <section id="features" className="py-20 lg:py-28 border-b border-[#e5e7eb] bg-white">
+        <section id="features" className="py-20 lg:py-28 border-b border-hairline bg-white">
           <div className="max-w-7xl mx-auto px-6 lg:px-12 space-y-16">
             <div className="text-center max-w-2xl mx-auto space-y-3">
-              <span className="text-xs font-mono uppercase tracking-widest text-[#ff5530] font-bold">
+              <span className="text-xs font-mono uppercase tracking-widest text-brand-blue font-bold">
                 Platform Architecture
               </span>
-              <h2 className="text-3xl sm:text-5xl text-[#0a0a0a] font-semibold tracking-[-1px]">
+              <h2 className="text-3xl sm:text-5xl text-ink font-semibold tracking-[-1px]">
                 Built for scale, privacy & instant speed.
               </h2>
-              <p className="text-sm sm:text-base text-[#45515e]">
+              <p className="text-sm sm:text-base text-slate">
                 Every component is crafted for high reliability and zero app installation requirements.
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              <div className="p-8 rounded-[24px] bg-[#f7f8fa] border border-[#e5e7eb] space-y-4">
-                <div className="w-12 h-12 rounded-full bg-[#0a0a0a] text-white flex items-center justify-center shadow-xs">
+              <div className="p-8 rounded-[24px] bg-surface border border-hairline space-y-4">
+                <div className="w-12 h-12 rounded-full bg-ink text-white flex items-center justify-center shadow-xs">
                   <Layers size={22} />
                 </div>
-                <h3 className="text-xl font-semibold text-[#0a0a0a]">
+                <h3 className="text-xl font-semibold text-ink">
                   Multi-Tenant Workspaces
                 </h3>
-                <p className="text-xs text-[#45515e] leading-relaxed">
+                <p className="text-xs text-slate leading-relaxed">
                   One account powers unlimited isolated workspaces. Switch between companies, conferences, and clients in 1 click.
                 </p>
               </div>
 
-              <div className="p-8 rounded-[24px] bg-[#f7f8fa] border border-[#e5e7eb] space-y-4">
-                <div className="w-12 h-12 rounded-full bg-[#0a0a0a] text-white flex items-center justify-center shadow-xs">
+              <div className="p-8 rounded-[24px] bg-surface border border-hairline space-y-4">
+                <div className="w-12 h-12 rounded-full bg-ink text-white flex items-center justify-center shadow-xs">
                   <Smartphone size={22} />
                 </div>
-                <h3 className="text-xl font-semibold text-[#0a0a0a]">
+                <h3 className="text-xl font-semibold text-ink">
                   Universal NFC & QR
                 </h3>
-                <p className="text-xs text-[#45515e] leading-relaxed">
+                <p className="text-xs text-slate leading-relaxed">
                   Tap against any modern phone or scan with native camera. Opens directly in the browser with 100dvh responsiveness.
                 </p>
               </div>
 
-              <div className="p-8 rounded-[24px] bg-[#f7f8fa] border border-[#e5e7eb] space-y-4">
-                <div className="w-12 h-12 rounded-full bg-[#0a0a0a] text-white flex items-center justify-center shadow-xs">
+              <div className="p-8 rounded-[24px] bg-surface border border-hairline space-y-4">
+                <div className="w-12 h-12 rounded-full bg-ink text-white flex items-center justify-center shadow-xs">
                   <Users size={22} />
                 </div>
-                <h3 className="text-xl font-semibold text-[#0a0a0a]">
+                <h3 className="text-xl font-semibold text-ink">
                   Two-Way Lead CRM
                 </h3>
-                <p className="text-xs text-[#45515e] leading-relaxed">
+                <p className="text-xs text-slate leading-relaxed">
                   Recipients exchange their contact info in 1 tap, automatically syncing directly to your workspace CRM with CSV export.
                 </p>
               </div>
 
-              <div className="p-8 rounded-[24px] bg-[#f7f8fa] border border-[#e5e7eb] space-y-4">
-                <div className="w-12 h-12 rounded-full bg-[#0a0a0a] text-white flex items-center justify-center shadow-xs">
+              <div className="p-8 rounded-[24px] bg-surface border border-hairline space-y-4">
+                <div className="w-12 h-12 rounded-full bg-ink text-white flex items-center justify-center shadow-xs">
                   <BarChart3 size={22} />
                 </div>
-                <h3 className="text-xl font-semibold text-[#0a0a0a]">
+                <h3 className="text-xl font-semibold text-ink">
                   Real-time Telemetry
                 </h3>
-                <p className="text-xs text-[#45515e] leading-relaxed">
+                <p className="text-xs text-slate leading-relaxed">
                   Audit views, QR scans, vCard saves, and link interactions with 7d, 30d, and 90d analytics and department breakdown.
                 </p>
               </div>
@@ -539,66 +542,66 @@ const MainRouter: React.FC = () => {
         </section>
 
         {/* Live Interactive Filter & Preview Matrix */}
-        <section id="archetypes" className="py-20 lg:py-28 border-b border-[#e5e7eb] bg-[#f7f8fa]">
+        <section id="archetypes" className="py-20 lg:py-28 border-b border-hairline bg-surface">
           <div className="max-w-7xl mx-auto px-6 lg:px-12 space-y-10">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
-                <span className="text-xs font-mono uppercase tracking-widest text-[#ff5530] font-bold">
+                <span className="text-xs font-mono uppercase tracking-widest text-brand-blue font-bold">
                   Interactive Preview
                 </span>
-                <h2 className="text-3xl sm:text-4xl text-[#0a0a0a] font-semibold tracking-[-1px] mt-1">
+                <h2 className="text-3xl sm:text-4xl text-ink font-semibold tracking-[-1px] mt-1">
                   Test drive deployed live passes
                 </h2>
               </div>
 
-              {/* Minimax Pill Tabs */}
-              <div className="flex flex-wrap items-center gap-1 bg-white p-1 rounded-full border border-[#e5e7eb] shadow-2xs">
-                <Button
+              {/* Miro Pill Tabs */}
+              <div className="flex flex-wrap items-center gap-1 bg-white p-1 rounded-full border border-hairline shadow-2xs">
+                <Button variant="ghost"
                   onClick={() => setActiveArchetype('all')}
                   className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                     activeArchetype === 'all'
-                      ? 'bg-[#0a0a0a] text-white shadow-xs'
-                      : 'text-[#45515e] hover:text-[#0a0a0a]'
+                      ? 'bg-ink text-white shadow-xs'
+                      : 'text-slate hover:text-ink'
                   }`}
                 >
                   All Models
                 </Button>
-                <Button
+                <Button variant="ghost"
                   onClick={() => setActiveArchetype('business')}
                   className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                     activeArchetype === 'business'
-                      ? 'bg-[#0a0a0a] text-white shadow-xs'
-                      : 'text-[#45515e] hover:text-[#0a0a0a]'
+                      ? 'bg-ink text-white shadow-xs'
+                      : 'text-slate hover:text-ink'
                   }`}
                 >
                   Corporate
                 </Button>
-                <Button
+                <Button variant="ghost"
                   onClick={() => setActiveArchetype('event_pass')}
                   className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                     activeArchetype === 'event_pass'
-                      ? 'bg-[#0a0a0a] text-white shadow-xs'
-                      : 'text-[#45515e] hover:text-[#0a0a0a]'
+                      ? 'bg-ink text-white shadow-xs'
+                      : 'text-slate hover:text-ink'
                   }`}
                 >
                   Event Passes
                 </Button>
-                <Button
+                <Button variant="ghost"
                   onClick={() => setActiveArchetype('product_showcase')}
                   className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                     activeArchetype === 'product_showcase'
-                      ? 'bg-[#0a0a0a] text-white shadow-xs'
-                      : 'text-[#45515e] hover:text-[#0a0a0a]'
+                      ? 'bg-ink text-white shadow-xs'
+                      : 'text-slate hover:text-ink'
                   }`}
                 >
                   Showcase
                 </Button>
-                <Button
+                <Button variant="ghost"
                   onClick={() => setActiveArchetype('creator')}
                   className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                     activeArchetype === 'creator'
-                      ? 'bg-[#0a0a0a] text-white shadow-xs'
-                      : 'text-[#45515e] hover:text-[#0a0a0a]'
+                      ? 'bg-ink text-white shadow-xs'
+                      : 'text-slate hover:text-ink'
                   }`}
                 >
                   Creators
@@ -613,17 +616,17 @@ const MainRouter: React.FC = () => {
                   href={`/card/${card.slug}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="group bg-white border border-[#e5e7eb] hover:border-[#0a0a0a] rounded-[28px] p-6 transition-all duration-200 shadow-2xs hover:shadow-lg flex flex-col justify-between space-y-4"
+                  className="group bg-white border border-hairline hover:border-ink rounded-[28px] p-6 transition-all duration-200 shadow-2xs hover:shadow-lg flex flex-col justify-between space-y-4"
                 >
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-mono uppercase tracking-wider font-bold px-2.5 py-1 rounded-full bg-[#f2f3f5] text-[#45515e]">
+                      <span className="text-[10px] font-mono uppercase tracking-wider font-bold px-2.5 py-1 rounded-full bg-surface-soft text-slate">
                         {card.card_type === 'event_pass' ? 'Event Pass' : card.card_type === 'product_showcase' ? 'Showcase' : card.card_type === 'creator' ? 'Creator' : 'Business'}
                       </span>
-                      <ExternalLink size={14} className="text-[#8e8e93] group-hover:text-[#0a0a0a] transition-colors" />
+                      <ExternalLink size={14} className="text-steel group-hover:text-ink transition-colors" />
                     </div>
 
-                    <div className="w-16 h-16 rounded-full overflow-hidden border border-[#e5e7eb]">
+                    <div className="w-16 h-16 rounded-full overflow-hidden border border-hairline">
                       <img
                         src={card.profile_photo_url || ''}
                         alt={card.full_name}
@@ -632,18 +635,18 @@ const MainRouter: React.FC = () => {
                     </div>
 
                     <div>
-                      <h4 className="text-lg font-bold text-[#0a0a0a] group-hover:text-[#ff5530] transition-colors">
+                      <h4 className="text-lg font-bold text-ink group-hover:text-brand-blue transition-colors">
                         {card.full_name}
                       </h4>
-                      <p className="text-xs text-[#5f5f5f] mt-0.5 font-medium line-clamp-1">
+                      <p className="text-xs text-slate mt-0.5 font-medium line-clamp-1">
                         {card.job_title}
                       </p>
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-[#f2f3f5] flex items-center justify-between text-xs font-semibold text-[#0a0a0a]">
+                  <div className="pt-3 border-t border-surface-soft flex items-center justify-between text-xs font-semibold text-ink">
                     <span>Open Live Pass</span>
-                    <ArrowRight size={13} className="text-[#ff5530] group-hover:translate-x-1 transition-transform" />
+                    <ArrowRight size={13} className="text-brand-blue group-hover:translate-x-1 transition-transform" />
                   </div>
                 </a>
               ))}
@@ -651,108 +654,108 @@ const MainRouter: React.FC = () => {
           </div>
         </section>
 
-        {/* Minimax Pricing Surface ("Token Plan" Clean Tiers) */}
-        <section id="pricing" className="py-20 lg:py-28 border-b border-[#e5e7eb] bg-white">
+        {/* Miro Pricing Surface ("Token Plan" Clean Tiers) */}
+        <section id="pricing" className="py-20 lg:py-28 border-b border-hairline bg-white">
           <div className="max-w-7xl mx-auto px-6 lg:px-12 space-y-16">
             <div className="text-center max-w-2xl mx-auto space-y-3">
-              <span className="text-xs font-mono uppercase tracking-widest text-[#ff5530] font-bold">
+              <span className="text-xs font-mono uppercase tracking-widest text-brand-blue font-bold">
                 Pricing & Subscription
               </span>
-              <h2 className="text-3xl sm:text-5xl text-[#0a0a0a] font-semibold tracking-[-1px]">
+              <h2 className="text-3xl sm:text-5xl text-ink font-semibold tracking-[-1px]">
                 Simple, transparent pricing.
               </h2>
-              <p className="text-sm sm:text-base text-[#45515e]">
+              <p className="text-sm sm:text-base text-slate">
                 Choose the capacity your team or conference needs. Cancel anytime.
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
               {/* Starter */}
-              <div className="p-8 rounded-[32px] bg-white border border-[#e5e7eb] flex flex-col justify-between space-y-8 shadow-xs">
+              <div className="p-8 rounded-[32px] bg-white border border-hairline flex flex-col justify-between space-y-8 shadow-xs">
                 <div className="space-y-4">
-                  <span className="text-xs font-mono uppercase tracking-wider text-[#5f5f5f] font-bold">
+                  <span className="text-xs font-mono uppercase tracking-wider text-slate font-bold">
                     Starter
                   </span>
                   <div className="flex items-baseline gap-1">
-                    <span className="text-5xl font-bold text-[#0a0a0a]">$0</span>
-                    <span className="text-xs font-mono text-[#8e8e93]">/month</span>
+                    <span className="text-5xl font-bold text-ink">$0</span>
+                    <span className="text-xs font-mono text-steel">/month</span>
                   </div>
-                  <p className="text-xs text-[#45515e] leading-relaxed">
+                  <p className="text-xs text-slate leading-relaxed">
                     Perfect for individuals, creators, and testing your first card passes.
                   </p>
-                  <ul className="space-y-3 text-xs text-[#222222] pt-4 border-t border-[#e5e7eb]">
-                    <li className="flex items-center gap-2"><Check size={15} className="text-[#ff5530]" /> 1 Workspace</li>
-                    <li className="flex items-center gap-2"><Check size={15} className="text-[#ff5530]" /> Up to 10 Active Cards & Passes</li>
-                    <li className="flex items-center gap-2"><Check size={15} className="text-[#ff5530]" /> Standard Ivory & Obsidian Themes</li>
-                    <li className="flex items-center gap-2"><Check size={15} className="text-[#ff5530]" /> Instant vCard Contact Downloads</li>
+                  <ul className="space-y-3 text-xs text-charcoal pt-4 border-t border-hairline">
+                    <li className="flex items-center gap-2"><Check size={15} className="text-brand-blue" /> 1 Workspace</li>
+                    <li className="flex items-center gap-2"><Check size={15} className="text-brand-blue" /> Up to 10 Active Cards & Passes</li>
+                    <li className="flex items-center gap-2"><Check size={15} className="text-brand-blue" /> Standard Ivory & Obsidian Themes</li>
+                    <li className="flex items-center gap-2"><Check size={15} className="text-brand-blue" /> Instant vCard Contact Downloads</li>
                   </ul>
                 </div>
 
                 <a
                   href="/signup"
-                  className="w-full py-3 rounded-full bg-white border border-[#0a0a0a] hover:bg-[#f7f8fa] text-[#0a0a0a] text-xs font-semibold text-center block transition-colors"
+                  className="w-full py-3 rounded-full bg-white border border-ink hover:bg-surface text-ink text-xs font-semibold text-center block transition-colors"
                 >
                   Get Started Free
                 </a>
               </div>
 
-              {/* Pro (Highlighted with Minimax pill) */}
-              <div className="p-8 rounded-[32px] bg-white border-2 border-[#0a0a0a] flex flex-col justify-between space-y-8 relative shadow-xl">
-                <div className="absolute -top-3.5 left-8 px-3.5 py-1 rounded-full bg-[#ff5530] text-white text-[10px] font-mono uppercase font-bold tracking-wider">
+              {/* Pro (Highlighted with Miro pill) */}
+              <div className="pricing-featured p-8 rounded-[32px] bg-white border-2 border-ink flex flex-col justify-between space-y-8 relative shadow-xl">
+                <div className="absolute -top-3.5 left-8 px-3.5 py-1 rounded-full bg-brand-blue text-white text-[10px] font-mono uppercase font-bold tracking-wider">
                   Most Popular
                 </div>
                 <div className="space-y-4">
-                  <span className="text-xs font-mono uppercase tracking-wider text-[#ff5530] font-bold">
+                  <span className="text-xs font-mono uppercase tracking-wider text-brand-blue font-bold">
                     Professional
                   </span>
                   <div className="flex items-baseline gap-1">
-                    <span className="text-5xl font-bold text-[#0a0a0a]">$29</span>
-                    <span className="text-xs font-mono text-[#8e8e93]">/month</span>
+                    <span className="text-5xl font-bold text-ink">$29</span>
+                    <span className="text-xs font-mono text-steel">/month</span>
                   </div>
-                  <p className="text-xs text-[#45515e] leading-relaxed">
+                  <p className="text-xs text-slate leading-relaxed">
                     For growing teams, event organizers, and active multi-workspace production.
                   </p>
-                  <ul className="space-y-3 text-xs text-[#222222] pt-4 border-t border-[#e5e7eb]">
-                    <li className="flex items-center gap-2"><Check size={15} className="text-[#ff5530]" /> Up to 5 Workspaces</li>
-                    <li className="flex items-center gap-2"><Check size={15} className="text-[#ff5530]" /> Up to 50 Active Cards & Passes</li>
-                    <li className="flex items-center gap-2"><Check size={15} className="text-[#ff5530]" /> All Curated Model Themes</li>
-                    <li className="flex items-center gap-2"><Check size={15} className="text-[#ff5530]" /> Two-Way Lead Capture & CSV Export</li>
-                    <li className="flex items-center gap-2"><Check size={15} className="text-[#ff5530]" /> Team Collaboration with RBAC (Roles)</li>
+                  <ul className="space-y-3 text-xs text-charcoal pt-4 border-t border-hairline">
+                    <li className="flex items-center gap-2"><Check size={15} className="text-brand-blue" /> Up to 5 Workspaces</li>
+                    <li className="flex items-center gap-2"><Check size={15} className="text-brand-blue" /> Up to 50 Active Cards & Passes</li>
+                    <li className="flex items-center gap-2"><Check size={15} className="text-brand-blue" /> All Curated Model Themes</li>
+                    <li className="flex items-center gap-2"><Check size={15} className="text-brand-blue" /> Two-Way Lead Capture & CSV Export</li>
+                    <li className="flex items-center gap-2"><Check size={15} className="text-brand-blue" /> Team Collaboration with RBAC (Roles)</li>
                   </ul>
                 </div>
 
                 <a
                   href="/signup"
-                  className="w-full py-3 rounded-full bg-[#0a0a0a] hover:bg-[#222222] text-white text-xs font-semibold text-center block transition-colors shadow-md"
+                  className="w-full py-3 rounded-full bg-ink hover:bg-charcoal text-white text-xs font-semibold text-center block transition-colors shadow-md"
                 >
                   Start 14-Day Free Trial
                 </a>
               </div>
 
               {/* Enterprise */}
-              <div className="p-8 rounded-[32px] bg-white border border-[#e5e7eb] flex flex-col justify-between space-y-8 shadow-xs">
+              <div className="p-8 rounded-[32px] bg-white border border-hairline flex flex-col justify-between space-y-8 shadow-xs">
                 <div className="space-y-4">
-                  <span className="text-xs font-mono uppercase tracking-wider text-[#5f5f5f] font-bold">
+                  <span className="text-xs font-mono uppercase tracking-wider text-slate font-bold">
                     Enterprise
                   </span>
                   <div className="flex items-baseline gap-1">
-                    <span className="text-5xl font-bold text-[#0a0a0a]">$99</span>
-                    <span className="text-xs font-mono text-[#8e8e93]">/month</span>
+                    <span className="text-5xl font-bold text-ink">$99</span>
+                    <span className="text-xs font-mono text-steel">/month</span>
                   </div>
-                  <p className="text-xs text-[#45515e] leading-relaxed">
+                  <p className="text-xs text-slate leading-relaxed">
                     Dedicated infrastructure for enterprise organizations and event producers.
                   </p>
-                  <ul className="space-y-3 text-xs text-[#222222] pt-4 border-t border-[#e5e7eb]">
-                    <li className="flex items-center gap-2"><Check size={15} className="text-[#ff5530]" /> Unlimited Workspaces & Passes</li>
-                    <li className="flex items-center gap-2"><Check size={15} className="text-[#ff5530]" /> Custom Subdomains & Branding</li>
-                    <li className="flex items-center gap-2"><Check size={15} className="text-[#ff5530]" /> 99.9% Dedicated Uptime SLA</li>
-                    <li className="flex items-center gap-2"><Check size={15} className="text-[#ff5530]" /> Priority Dedicated Support</li>
+                  <ul className="space-y-3 text-xs text-charcoal pt-4 border-t border-hairline">
+                    <li className="flex items-center gap-2"><Check size={15} className="text-brand-blue" /> Unlimited Workspaces & Passes</li>
+                    <li className="flex items-center gap-2"><Check size={15} className="text-brand-blue" /> Custom Subdomains & Branding</li>
+                    <li className="flex items-center gap-2"><Check size={15} className="text-brand-blue" /> 99.9% Dedicated Uptime SLA</li>
+                    <li className="flex items-center gap-2"><Check size={15} className="text-brand-blue" /> Priority Dedicated Support</li>
                   </ul>
                 </div>
 
                 <a
                   href="/signup"
-                  className="w-full py-3 rounded-full bg-white border border-[#0a0a0a] hover:bg-[#f7f8fa] text-[#0a0a0a] text-xs font-semibold text-center block transition-colors"
+                  className="w-full py-3 rounded-full bg-white border border-ink hover:bg-surface text-ink text-xs font-semibold text-center block transition-colors"
                 >
                   Contact Sales
                 </a>
@@ -762,13 +765,13 @@ const MainRouter: React.FC = () => {
         </section>
 
         {/* FAQ Accordion Section */}
-        <section id="faq" className="py-20 lg:py-28 border-b border-[#e5e7eb] bg-[#f7f8fa]">
+        <section id="faq" className="py-20 lg:py-28 border-b border-hairline bg-surface">
           <div className="max-w-4xl mx-auto px-6 space-y-10">
             <div className="text-center space-y-2">
-              <span className="text-xs font-mono uppercase tracking-widest text-[#ff5530] font-bold">
+              <span className="text-xs font-mono uppercase tracking-widest text-brand-blue font-bold">
                 Knowledge Base
               </span>
-              <h2 className="text-3xl sm:text-4xl text-[#0a0a0a] font-semibold tracking-[-1px]">
+              <h2 className="text-3xl sm:text-4xl text-ink font-semibold tracking-[-1px]">
                 Frequently Asked Questions
               </h2>
             </div>
@@ -777,21 +780,23 @@ const MainRouter: React.FC = () => {
               {faqs.map((faq, i) => {
                 const isOpen = openFaq === i;
                 return (
-                  <div key={i} className="bg-white border border-[#e5e7eb] rounded-[20px] overflow-hidden shadow-2xs">
-                    <Button
+                  <div key={i} className="bg-white border border-hairline rounded-[20px] overflow-hidden shadow-2xs">
+                    <Button variant="ghost"
+                      aria-expanded={isOpen}
+                      aria-controls={`faq-answer-${i}`}
                       onClick={() => setOpenFaq(isOpen ? null : i)}
                       className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 cursor-pointer"
                     >
-                      <span className="text-base font-semibold text-[#0a0a0a]">
+                      <span className="text-base font-semibold text-ink">
                         {faq.q}
                       </span>
                       <ChevronDown
                         size={18}
-                        className={`text-[#8e8e93] transition-transform duration-200 shrink-0 ${isOpen ? 'rotate-180 text-[#0a0a0a]' : ''}`}
+                        className={`text-steel transition-transform duration-200 shrink-0 ${isOpen ? 'rotate-180 text-ink' : ''}`}
                       />
                     </Button>
                     {isOpen && (
-                      <div className="px-6 pb-6 text-sm text-[#45515e] leading-relaxed border-t border-[#f7f8fa] pt-4 animate-fade-in">
+                      <div id={`faq-answer-${i}`} className="px-6 pb-6 text-sm text-slate leading-relaxed border-t border-surface pt-4 animate-fade-in">
                         {faq.a}
                       </div>
                     )}
@@ -802,8 +807,8 @@ const MainRouter: React.FC = () => {
           </div>
         </section>
 
-        {/* High-Impact Minimax Bottom CTA Strip */}
-        <section className="py-20 lg:py-28 bg-[#0a0a0a] text-white">
+        {/* High-Impact Miro Bottom CTA Strip */}
+        <section className="py-20 lg:py-28 bg-ink text-white">
           <div className="max-w-4xl mx-auto px-6 text-center space-y-8">
             <span className="px-3.5 py-1 rounded-full bg-white/10 text-white text-[11px] font-mono uppercase tracking-wider font-semibold">
               Instant Deployment
@@ -811,13 +816,13 @@ const MainRouter: React.FC = () => {
             <h2 className="text-4xl sm:text-6xl font-semibold tracking-[-2px] leading-tight">
               Ready to modernize your company's identity?
             </h2>
-            <p className="text-sm sm:text-base text-[#a8aab2] max-w-xl mx-auto leading-relaxed">
+            <p className="text-sm sm:text-base text-muted max-w-xl mx-auto leading-relaxed">
               Create your first multi-tenant workspace in 60 seconds. Powered by Supabase Auth and vCard 3.0 standards.
             </p>
             <div className="pt-2">
               <a
                 href={user ? "/admin" : "/signup"}
-                className="px-9 py-4 rounded-full bg-[#ff5530] hover:bg-[#e04522] text-white text-sm font-semibold uppercase tracking-wider transition-all shadow-lg inline-flex items-center gap-2 cursor-pointer"
+                className="px-9 py-4 rounded-full bg-brand-blue hover:bg-[#e04522] text-white text-sm font-semibold uppercase tracking-wider transition-all shadow-lg inline-flex items-center gap-2 cursor-pointer"
               >
                 <span>{user ? 'Open Workspace' : 'Create Free Workspace Now'}</span>
                 <ArrowRight size={16} />
@@ -827,21 +832,21 @@ const MainRouter: React.FC = () => {
         </section>
       </main>
 
-      {/* Minimax Deep Black Footer */}
-      <footer className="border-t border-[#222222] bg-[#0a0a0a] text-white py-14 px-6 lg:px-12 text-sm">
+      {/* Miro Deep Black Footer */}
+      <footer className="border-t border-charcoal bg-ink text-white py-14 px-6 lg:px-12 text-sm">
         <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-10 mb-12">
           <div>
             <h4 className="font-semibold text-white mb-4 text-sm tracking-wider uppercase font-mono">Product Matrix</h4>
-            <ul className="space-y-2.5 text-xs text-[#a8aab2]">
-              <li><a href="#matrix" className="hover:text-white transition-colors">Corporate Team Cards (M2.7)</a></li>
-              <li><a href="#matrix" className="hover:text-white transition-colors">VIP Summit Passes (Music 2.6)</a></li>
-              <li><a href="#matrix" className="hover:text-white transition-colors">Luxury Real Estate (Hailuo)</a></li>
-              <li><a href="#matrix" className="hover:text-white transition-colors">Creator Portfolios (Speech 2.8)</a></li>
+            <ul className="space-y-2.5 text-xs text-muted">
+              <li><a href="#matrix" className="hover:text-white transition-colors">Corporate Team Cards</a></li>
+              <li><a href="#matrix" className="hover:text-white transition-colors">VIP Summit Passes</a></li>
+              <li><a href="#matrix" className="hover:text-white transition-colors">Luxury Real Estate</a></li>
+              <li><a href="#matrix" className="hover:text-white transition-colors">Creator Portfolios</a></li>
             </ul>
           </div>
           <div>
             <h4 className="font-semibold text-white mb-4 text-sm tracking-wider uppercase font-mono">Solutions</h4>
-            <ul className="space-y-2.5 text-xs text-[#a8aab2]">
+            <ul className="space-y-2.5 text-xs text-muted">
               <li><a href="/login" className="hover:text-white transition-colors">Enterprise Sales Teams</a></li>
               <li><a href="/login" className="hover:text-white transition-colors">Conferences & Summits</a></li>
               <li><a href="/login" className="hover:text-white transition-colors">Luxury Residences</a></li>
@@ -850,7 +855,7 @@ const MainRouter: React.FC = () => {
           </div>
           <div>
             <h4 className="font-semibold text-white mb-4 text-sm tracking-wider uppercase font-mono">Platform</h4>
-            <ul className="space-y-2.5 text-xs text-[#a8aab2]">
+            <ul className="space-y-2.5 text-xs text-muted">
               <li><a href="/admin" className="hover:text-white transition-colors">Admin Console</a></li>
               <li><a href="/login" className="hover:text-white transition-colors">Multi-Tenant Workspaces</a></li>
               <li><a href="/login" className="hover:text-white transition-colors">Lead Capture CRM</a></li>
@@ -864,14 +869,14 @@ const MainRouter: React.FC = () => {
                 <span className="w-2.5 h-2.5 rounded-full bg-[#1ba673] animate-pulse" />
                 <span className="text-white text-xs font-medium">All Models Operational</span>
               </div>
-              <p className="text-[11px] text-[#8e8e93] leading-relaxed">
+              <p className="text-[11px] text-steel leading-relaxed">
                 PostgreSQL • Supabase Cloud • Realtime Webhooks • vCard 3.0 Standard
               </p>
             </div>
           </div>
         </div>
 
-        <div className="max-w-7xl mx-auto pt-8 border-t border-[#222222] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#8e8e93]">
+        <div className="max-w-7xl mx-auto pt-8 border-t border-charcoal flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-steel">
           <p>© {new Date().getFullYear()} Zuntra Digital Cards Inc. All rights reserved.</p>
           <div className="flex items-center gap-6">
             <a href="/login" className="hover:text-white transition-colors">Privacy Policy</a>

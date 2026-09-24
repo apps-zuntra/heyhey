@@ -106,8 +106,8 @@ export const PublicCard: React.FC<PublicCardProps> = ({
   /* ─── Loading state ──────────────────────────────────────────── */
   if (loading) {
     return (
-      <div className="h-[100dvh] w-full flex items-center justify-center bg-[#FAF9F5]">
-        <div className="w-6 h-6 rounded-full border-2 border-[#CC785C] border-t-transparent animate-spin" />
+      <div className="h-[100dvh] w-full flex items-center justify-center bg-surface">
+        <div className="w-6 h-6 rounded-full border-2 border-brand-blue border-t-transparent animate-spin" />
       </div>
     );
   }
@@ -115,14 +115,14 @@ export const PublicCard: React.FC<PublicCardProps> = ({
   /* ─── Not found ──────────────────────────────────────────────── */
   if (!employee) {
     return (
-      <div className="h-[100dvh] w-full bg-[#FAF9F5] flex items-center justify-center p-6">
-        <div className="max-w-sm w-full bg-white border border-[#E6DFD8] rounded-2xl p-8 text-center shadow-sm">
-          <div className="w-10 h-10 rounded-full bg-[#F5F0E8] flex items-center justify-center mx-auto mb-3 text-[#8E8B82]">
+      <div className="h-[100dvh] w-full bg-surface flex items-center justify-center p-6">
+        <div className="max-w-sm w-full bg-white border border-hairline rounded-2xl p-8 text-center shadow-sm">
+          <div className="w-10 h-10 rounded-full bg-surface-yellow flex items-center justify-center mx-auto mb-3 text-steel">
             <AlertCircle size={20} />
           </div>
-          <h2 className="font-serif text-xl text-[#141413] mb-1 font-normal">Card Not Found</h2>
-          <p className="text-xs text-[#6C6A64] mb-4">This digital business card does not exist or has moved.</p>
-          <a href="/" className="inline-block px-4 py-2 text-xs uppercase tracking-wider text-[#141413] bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg hover:border-[#141413] transition-colors">
+          <h2 className="font-sans text-xl text-ink mb-1 font-normal">Card Not Found</h2>
+          <p className="text-xs text-slate mb-4">This digital business card does not exist or has moved.</p>
+          <a href="/" className="inline-block px-4 py-2 text-xs uppercase tracking-wider text-ink bg-surface border border-hairline rounded-lg hover:border-ink transition-colors">
             Return Home
           </a>
         </div>
@@ -136,9 +136,9 @@ export const PublicCard: React.FC<PublicCardProps> = ({
     const companySite = company?.website || '/';
 
     return (
-      <div className="min-h-[100dvh] w-full bg-[#FAF9F5] flex items-center justify-center p-6 font-sans">
-        <div className="max-w-md w-full bg-white border border-[#E6DFD8] rounded-3xl p-8 sm:p-10 text-center shadow-sm space-y-5">
-          <div className="w-14 h-14 rounded-2xl bg-[#FAF9F5] border border-[#E6DFD8] flex items-center justify-center mx-auto text-[#141413] font-serif text-xl font-bold shadow-xs">
+      <div className="min-h-[100dvh] w-full bg-surface flex items-center justify-center p-6 font-sans">
+        <div className="max-w-md w-full bg-white border border-hairline rounded-3xl p-8 sm:p-10 text-center shadow-sm space-y-5">
+          <div className="w-14 h-14 rounded-2xl bg-surface border border-hairline flex items-center justify-center mx-auto text-ink font-sans text-xl font-bold shadow-xs">
             {company?.logo_url ? (
               <img src={company.logo_url} alt={companyName} className="w-full h-full object-cover rounded-2xl" />
             ) : (
@@ -147,29 +147,29 @@ export const PublicCard: React.FC<PublicCardProps> = ({
           </div>
 
           <div>
-            <span className="text-[10px] font-mono uppercase tracking-widest text-[#8E8B82] bg-[#FAF9F5] px-2.5 py-1 rounded-full border border-[#E6DFD8]">
+            <span className="text-[10px] font-mono uppercase tracking-widest text-steel bg-surface px-2.5 py-1 rounded-full border border-hairline">
               Organizational Notice
             </span>
-            <h2 className="font-serif text-2xl text-[#141413] mt-3 font-normal tracking-tight">
+            <h2 className="font-sans text-2xl text-ink mt-3 font-normal tracking-tight">
               Notice of Departure
             </h2>
-            <p className="text-xs text-[#6C6A64] mt-2 leading-relaxed">
-              <strong className="text-[#141413]">{employee.full_name}</strong> is no longer with <strong className="text-[#141413]">{companyName}</strong>. 
+            <p className="text-xs text-slate mt-2 leading-relaxed">
+              <strong className="text-ink">{employee.full_name}</strong> is no longer with <strong className="text-ink">{companyName}</strong>.
               This digital card and profile have been deactivated pursuant to corporate governance policies.
             </p>
           </div>
 
-          <div className="p-4 bg-[#FAF9F5] border border-[#E6DFD8] rounded-2xl text-left space-y-1.5 text-xs">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-[#8E8B82] font-semibold">
+          <div className="p-4 bg-surface border border-hairline rounded-2xl text-left space-y-1.5 text-xs">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-steel font-semibold">
               General Business Inquiries
             </span>
-            <div className="text-[#141413] font-medium">{companyName} Head Office</div>
+            <div className="text-ink font-medium">{companyName} Head Office</div>
             {company?.website && (
-              <a 
-                href={company.website} 
-                target="_blank" 
-                rel="noreferrer" 
-                className="text-[#CC785C] hover:underline block font-mono text-[11px]"
+              <a
+                href={company.website}
+                target="_blank"
+                rel="noreferrer"
+                className="text-brand-blue hover:underline block font-mono text-[11px]"
               >
                 {company.website.replace(/^https?:\/\//, '')}
               </a>
@@ -179,7 +179,7 @@ export const PublicCard: React.FC<PublicCardProps> = ({
           <div className="pt-2">
             <a
               href={companySite}
-              className="inline-flex items-center justify-center w-full px-5 py-3 rounded-xl bg-[#141413] text-[#FAF9F5] hover:bg-[#2A2926] text-xs font-semibold tracking-wide uppercase transition-colors shadow-sm"
+              className="inline-flex items-center justify-center w-full px-5 py-3 rounded-xl bg-ink text-surface hover:bg-[#2A2926] text-xs font-semibold tracking-wide uppercase transition-colors shadow-sm"
             >
               Visit {companyName} Main Site
             </a>

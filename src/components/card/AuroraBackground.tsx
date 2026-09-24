@@ -11,9 +11,9 @@ interface AuroraBackgroundProps {
  * Visibly renders smooth animated ambient glow orbs & flowing hairline SVG paths
  * tailored to each active theme (Warm Ivory, Obsidian Dark, Nordic Emerald, Cosmic Indigo, Sunset Amber, Frost Minimal).
  */
-export const AuroraBackground: React.FC<AuroraBackgroundProps> = ({ 
+export const AuroraBackground: React.FC<AuroraBackgroundProps> = ({
   theme = 'ivory',
-  inCard = false 
+  inCard = false
 }) => {
   const currentTheme = resolveTheme(theme);
   const { orbs, isDark } = currentTheme;
