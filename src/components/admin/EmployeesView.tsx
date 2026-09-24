@@ -40,6 +40,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
 }) => {
   const [search, setSearch] = useState('');
   const [selectedDept, setSelectedDept] = useState<string>('all');
+  const [selectedType, setSelectedType] = useState<string>('all');
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
   const [signatureEmployee, setSignatureEmployee] = useState<Employee | null>(null);
 
@@ -52,8 +53,9 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
       emp.employee_id.toLowerCase().includes(search.toLowerCase());
 
     const matchesDept = selectedDept === 'all' || emp.department_id === selectedDept;
+    const matchesType = selectedType === 'all' || (emp.card_type || 'business') === selectedType;
 
-    return matchesSearch && matchesDept;
+    return matchesSearch && matchesDept && matchesType;
   });
 
   const handleCopyLink = async (slug: string) => {
@@ -78,19 +80,19 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="font-serif text-2xl sm:text-3xl text-[#141413] font-normal">
-            Employees & Cards
+            Cards & Passes
           </h1>
           <p className="text-xs sm:text-sm text-[#6C6A64] mt-1">
-            Manage corporate profile cards, unique links, QR codes, and employee statuses.
+            Manage digital business cards, event passes, product showcases, and creator portfolios.
           </p>
         </div>
 
         <button
           onClick={onAddEmployee}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#141413] text-[#FAF9F5] hover:bg-[#252320] transition-colors text-xs font-medium tracking-wide uppercase cursor-pointer self-start sm:self-auto"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#141413] text-[#FAF9F5] hover:bg-[#252320] transition-colors text-xs font-medium tracking-wide uppercase cursor-pointer self-start sm:self-auto shadow-xs"
         >
           <Plus size={16} />
-          <span>Add Employee</span>
+          <span>Add Card / Pass</span>
         </button>
       </div>
 
@@ -107,18 +109,32 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
           />
         </div>
 
-        <div className="sm:w-56">
+        <div className="sm:w-52">
           <select
             value={selectedDept}
             onChange={(e) => setSelectedDept(e.target.value)}
             className="w-full py-2 px-3 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
           >
-            <option value="all">All Departments ({employees.length})</option>
+            <option value="all">All Categories ({employees.length})</option>
             {departments.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.name}
               </option>
             ))}
+          </select>
+        </div>
+
+        <div className="sm:w-48">
+          <select
+            value={selectedType}
+            onChange={(e) => setSelectedType(e.target.value)}
+            className="w-full py-2 px-3 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
+          >
+            <option value="all">All Card Archetypes</option>
+            <option value="business">💼 Business Cards</option>
+            <option value="event_pass">🎫 Event Passes</option>
+            <option value="product_showcase">🛍️ Products / Assets</option>
+            <option value="creator">🎨 Creator Cards</option>
           </select>
         </div>
       </div>
@@ -167,10 +183,21 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                             )}
                           </div>
                           <div>
-                            <div className="font-medium text-[#141413] flex items-center gap-1.5">
+                            <div className="font-medium text-[#141413] flex items-center gap-1.5 flex-wrap">
                               <span>{emp.full_name}</span>
-                              <span className="text-[10px] font-mono text-[#8E8B82] bg-[#FAF9F5] border border-[#E6DFD8] px-1.5 py-0.5 rounded">
+                              <span className="text-[10px] font-mono text-[#8E8B82] bg-[#FAF9F5] border border-[#E6DFD8] px-1.5 py-0.2 rounded">
                                 {emp.employee_id}
+                              </span>
+                              <span className={`text-[9px] font-mono uppercase px-1.5 py-0.2 rounded font-semibold ${
+                                emp.card_type === 'event_pass' 
+                                  ? 'bg-amber-500/10 text-amber-700 border border-amber-500/30'
+                                  : emp.card_type === 'product_showcase'
+                                  ? 'bg-emerald-500/10 text-emerald-700 border border-emerald-500/30'
+                                  : emp.card_type === 'creator'
+                                  ? 'bg-indigo-500/10 text-indigo-700 border border-indigo-500/30'
+                                  : 'bg-[#F5F0E8] text-[#8E8B82] border border-[#E6DFD8]'
+                              }`}>
+                                {emp.card_type ? emp.card_type.replace('_', ' ') : 'business'}
                               </span>
                             </div>
                             <div className="text-xs text-[#8E8B82] sm:hidden">{emp.job_title}</div>

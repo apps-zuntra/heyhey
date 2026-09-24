@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { 
   LayoutDashboard, 
-  Users, 
   Building2, 
   CreditCard, 
   BarChart3, 
@@ -10,10 +9,24 @@ import {
   Menu, 
   X, 
   ShieldCheck,
-  UserPlus
+  UserPlus,
+  Sparkles,
+  Layers
 } from 'lucide-react';
-import { Employee, Department, CompanySettings, AnalyticsSummary, LeadContact } from '../../types';
-import { dataStore, INITIAL_COMPANY_SETTINGS, INITIAL_ANALYTICS } from '../../lib/store';
+import { 
+  Employee, 
+  Department, 
+  CompanySettings, 
+  AnalyticsSummary, 
+  LeadContact, 
+  Organization 
+} from '../../types';
+import { 
+  dataStore, 
+  INITIAL_COMPANY_SETTINGS, 
+  INITIAL_ANALYTICS, 
+  INITIAL_ORGANIZATIONS 
+} from '../../lib/store';
 import { OverviewView } from './OverviewView';
 import { EmployeesView } from './EmployeesView';
 import { DepartmentsView } from './DepartmentsView';
@@ -22,12 +35,17 @@ import { CompanySettingsView } from './CompanySettingsView';
 import { CardSettingsView } from './CardSettingsView';
 import { EmployeeEditorModal } from './EmployeeEditorModal';
 import { LeadsView } from './LeadsView';
+import { WorkspaceSwitcher } from './WorkspaceSwitcher';
 
 export const AdminLayout: React.FC = () => {
   const [activeTab, setActiveTab] = useState<string>('overview');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Core Data
+  // Multi-Tenant Organizations
+  const [organizations, setOrganizations] = useState<Organization[]>(INITIAL_ORGANIZATIONS);
+  const [currentOrg, setCurrentOrg] = useState<Organization>(INITIAL_ORGANIZATIONS[0]);
+
+  // Core Scoped Workspace Data
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
   const [company, setCompany] = useState<CompanySettings>(INITIAL_COMPANY_SETTINGS);
@@ -40,10 +58,21 @@ export const AdminLayout: React.FC = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingEmployee, setEditingEmployee] = useState<Employee | null>(null);
 
-  // Load all admin data
+  // Load all admin data for the active organization
   const refreshData = async () => {
     try {
-      const [empList, deptList, compSettings, analyticsData, events, leadsList] = await Promise.all([
+      const [
+        orgsList,
+        activeOrgData,
+        empList, 
+        deptList, 
+        compSettings, 
+        analyticsData, 
+        events, 
+        leadsList
+      ] = await Promise.all([
+        dataStore.getOrganizations(),
+        dataStore.getActiveOrganization(),
         dataStore.getEmployees(),
         dataStore.getDepartments(),
         dataStore.getCompanySettings(),
@@ -52,6 +81,8 @@ export const AdminLayout: React.FC = () => {
         dataStore.getLeads(),
       ]);
 
+      setOrganizations(orgsList || INITIAL_ORGANIZATIONS);
+      setCurrentOrg(activeOrgData || INITIAL_ORGANIZATIONS[0]);
       setEmployees(empList || []);
       setDepartments(deptList || []);
       setCompany(compSettings || INITIAL_COMPANY_SETTINGS);
@@ -68,10 +99,6 @@ export const AdminLayout: React.FC = () => {
       setEventCounts(counts);
     } catch (err) {
       console.error('Failed to load admin data:', err);
-      const fallbackCompany = await dataStore.getCompanySettings().catch(() => INITIAL_COMPANY_SETTINGS);
-      const fallbackAnalytics = await dataStore.getAnalytics('30d').catch(() => null);
-      setCompany(fallbackCompany || INITIAL_COMPANY_SETTINGS);
-      if (fallbackAnalytics) setAnalytics(fallbackAnalytics);
     } finally {
       setLoading(false);
     }
@@ -80,6 +107,17 @@ export const AdminLayout: React.FC = () => {
   useEffect(() => {
     refreshData();
   }, []);
+
+  const handleSwitchWorkspace = async (orgId: string) => {
+    setLoading(true);
+    try {
+      await dataStore.setActiveOrganization(orgId);
+      await refreshData();
+    } catch (err) {
+      console.error('Failed to switch workspace:', err);
+      setLoading(false);
+    }
+  };
 
   const handleOpenAdd = () => {
     setEditingEmployee(null);
@@ -95,7 +133,10 @@ export const AdminLayout: React.FC = () => {
     if (editingEmployee) {
       await dataStore.updateEmployee(editingEmployee.id, data);
     } else {
-      await dataStore.createEmployee(data as Omit<Employee, 'id' | 'created_at' | 'updated_at'>);
+      await dataStore.createEmployee({
+        ...data,
+        organization_id: currentOrg.id,
+      } as Omit<Employee, 'id' | 'created_at' | 'updated_at'>);
     }
     await refreshData();
   };
@@ -107,7 +148,7 @@ export const AdminLayout: React.FC = () => {
 
   const handleDeleteEmployee = async (emp: Employee) => {
     const confirmDelete = window.confirm(
-      `Are you sure you want to permanently delete ${emp.full_name}'s digital card? This cannot be undone.`
+      `Are you sure you want to permanently delete "${emp.full_name}"? This cannot be undone.`
     );
     if (!confirmDelete) return;
     await dataStore.deleteEmployee(emp.id);
@@ -115,7 +156,7 @@ export const AdminLayout: React.FC = () => {
   };
 
   const handleCreateDepartment = async (name: string) => {
-    await dataStore.createDepartment(name);
+    await dataStore.createDepartment(name, currentOrg.id);
     await refreshData();
   };
 
@@ -127,18 +168,18 @@ export const AdminLayout: React.FC = () => {
   };
 
   const handleSaveCompanySettings = async (updates: Partial<CompanySettings>) => {
-    await dataStore.updateCompanySettings(updates);
+    await dataStore.updateCompanySettings(updates, currentOrg.id);
     await refreshData();
   };
 
   const navItems = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-    { id: 'employees', label: 'Employees', icon: Users, badge: employees.length },
+    { id: 'employees', label: 'Cards & Passes', icon: CreditCard, badge: employees.length },
     { id: 'leads', label: 'Captured Leads', icon: UserPlus, badge: leads.length },
-    { id: 'departments', label: 'Departments', icon: Building2, badge: departments.length },
-    { id: 'card-settings', label: 'Card Settings', icon: CreditCard },
-    { id: 'analytics', label: 'Analytics', icon: BarChart3 },
-    { id: 'company-settings', label: 'Company Settings', icon: Settings },
+    { id: 'departments', label: 'Categories / Teams', icon: Building2, badge: departments.length },
+    { id: 'card-settings', label: 'Card Themes & Styling', icon: Sparkles },
+    { id: 'analytics', label: 'Analytics & Insights', icon: BarChart3 },
+    { id: 'company-settings', label: 'Workspace Branding', icon: Settings },
   ];
 
   if (loading) {
@@ -146,7 +187,7 @@ export const AdminLayout: React.FC = () => {
       <div className="min-h-screen bg-[#FAF9F5] flex items-center justify-center p-6 text-[#6C6A64]">
         <div className="flex flex-col items-center gap-3">
           <div className="w-8 h-8 rounded-full border-2 border-[#CC785C] border-t-transparent animate-spin" />
-          <span className="text-sm font-sans tracking-tight">Loading administrator console...</span>
+          <span className="text-sm font-sans tracking-tight">Switching SaaS workspace...</span>
         </div>
       </div>
     );
@@ -156,25 +197,17 @@ export const AdminLayout: React.FC = () => {
     <div className="min-h-screen bg-[#FAF9F5] flex flex-col md:flex-row font-sans">
       {/* Mobile Top Header */}
       <div className="md:hidden bg-[#FFFFFF] border-b border-[#E6DFD8] p-4 flex items-center justify-between sticky top-0 z-30">
-        <div className="flex items-center gap-2.5">
-          {company.logo_url ? (
-            <img
-              src={company.logo_url}
-              alt={company.company_name}
-              className="h-6 max-w-[130px] w-auto object-contain"
-            />
-          ) : (
-            <div className="w-7 h-7 rounded bg-[#141413] text-[#FAF9F5] flex items-center justify-center font-serif text-xs font-semibold">
-              {company.company_name ? company.company_name.charAt(0) : 'Z'}
-            </div>
-          )}
-          <span className="font-serif text-sm text-[#141413]">
-            Cards
-          </span>
+        <div className="flex items-center gap-2 max-w-[70%]">
+          <WorkspaceSwitcher
+            currentOrg={currentOrg}
+            organizations={organizations}
+            onSwitch={handleSwitchWorkspace}
+            onRefresh={refreshData}
+          />
         </div>
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="p-1.5 rounded-lg border border-[#E6DFD8] text-[#141413]"
+          className="p-2 rounded-lg border border-[#E6DFD8] text-[#141413] hover:bg-[#FAF9F5]"
         >
           {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
@@ -187,29 +220,25 @@ export const AdminLayout: React.FC = () => {
         } md:block w-full md:w-64 bg-[#FFFFFF] border-r border-[#E6DFD8] flex-col justify-between shrink-0 md:min-h-screen md:sticky md:top-0 p-5 z-20`}
       >
         <div>
-          {/* Brand Header */}
-          <div className="hidden md:flex items-center gap-3 pb-6 mb-6 border-b border-[#E6DFD8]">
-            {company.logo_url ? (
-              <div className="h-8 max-w-[140px] flex items-center">
-                <img
-                  src={company.logo_url}
-                  alt={company.company_name}
-                  className="max-h-8 max-w-[130px] w-auto object-contain"
-                />
-              </div>
-            ) : (
-              <div className="w-8 h-8 rounded-lg bg-[#141413] text-[#FAF9F5] flex items-center justify-center font-serif text-sm font-semibold shadow-2xs">
-                {company.company_name ? company.company_name.charAt(0) : 'Z'}
-              </div>
-            )}
-            <div className="min-w-0">
-              <div className="font-serif text-sm text-[#141413] leading-tight truncate">
-                {company.company_name}
-              </div>
-              <span className="text-[10px] font-mono tracking-widest uppercase text-[#8E8B82] block">
-                Admin Console
+          {/* SaaS Platform Header & Workspace Switcher */}
+          <div className="pb-5 mb-5 border-b border-[#E6DFD8]">
+            <div className="flex items-center justify-between mb-3 px-1">
+              <span className="text-[10px] font-mono tracking-widest uppercase text-[#8E8B82] font-semibold flex items-center gap-1.5">
+                <Layers size={12} className="text-[#CC785C]" />
+                <span>Active Workspace</span>
+              </span>
+              <span className="text-[9px] font-mono uppercase bg-[#141413] text-[#FAF9F5] px-1.5 py-0.5 rounded font-bold">
+                SaaS
               </span>
             </div>
+
+            {/* Interactive Workspace Dropdown / Switcher */}
+            <WorkspaceSwitcher
+              currentOrg={currentOrg}
+              organizations={organizations}
+              onSwitch={handleSwitchWorkspace}
+              onRefresh={refreshData}
+            />
           </div>
 
           {/* Navigation Links */}
@@ -224,21 +253,24 @@ export const AdminLayout: React.FC = () => {
                     setActiveTab(item.id);
                     setMobileMenuOpen(false);
                   }}
-                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
                     isActive
-                      ? 'bg-[#FAF9F5] text-[#141413] border border-[#E6DFD8] font-semibold'
+                      ? 'bg-[#141413] text-[#FAF9F5] font-semibold shadow-2xs'
                       : 'text-[#6C6A64] hover:text-[#141413] hover:bg-[#FAF9F5]'
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
-                    <Icon
-                      size={16}
-                      className={isActive ? 'text-[#CC785C]' : 'text-[#8E8B82]'}
-                    />
+                    <Icon size={16} className={isActive ? 'text-[#CC785C]' : 'text-[#8E8B82]'} />
                     <span>{item.label}</span>
                   </div>
                   {item.badge !== undefined && (
-                    <span className="text-[10px] font-mono text-[#8E8B82] bg-[#F5F0E8] border border-[#E6DFD8] px-1.5 py-0.2 rounded-full">
+                    <span
+                      className={`text-[10px] font-mono px-2 py-0.5 rounded-full ${
+                        isActive
+                          ? 'bg-[#252320] text-[#CC785C]'
+                          : 'bg-[#F5F0E8] text-[#8E8B82]'
+                      }`}
+                    >
                       {item.badge}
                     </span>
                   )}
@@ -249,10 +281,15 @@ export const AdminLayout: React.FC = () => {
         </div>
 
         {/* Sidebar Footer info & quick card shortcut */}
-        <div className="mt-8 pt-6 border-t border-[#E6DFD8] space-y-3">
-          <div className="flex items-center gap-2 text-xs text-[#6C6A64] px-1">
-            <ShieldCheck size={14} className="text-[#5DB872]" />
-            <span className="truncate">Admin Session Active</span>
+        <div className="mt-8 pt-5 border-t border-[#E6DFD8] space-y-2.5">
+          <div className="flex items-center justify-between text-xs text-[#6C6A64] px-1">
+            <div className="flex items-center gap-1.5">
+              <ShieldCheck size={14} className="text-[#5DB872]" />
+              <span className="text-[11px] truncate">Tenant Isolated</span>
+            </div>
+            <span className="text-[10px] font-mono text-[#8E8B82]">
+              {employees.length}/{currentOrg.card_limit || 50}
+            </span>
           </div>
 
           {employees[0] && (
@@ -260,9 +297,9 @@ export const AdminLayout: React.FC = () => {
               href={`/card/${employees[0].slug}`}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center justify-between w-full p-2.5 rounded-lg bg-[#FAF9F5] border border-[#E6DFD8] text-xs text-[#141413] hover:border-[#141413] transition-colors"
+              className="flex items-center justify-between w-full p-2.5 rounded-xl bg-[#FAF9F5] border border-[#E6DFD8] text-xs text-[#141413] hover:border-[#141413] transition-colors shadow-2xs"
             >
-              <span className="truncate">View Sample Card</span>
+              <span className="truncate font-medium">Preview Live Card</span>
               <ExternalLink size={13} className="text-[#8E8B82] shrink-0" />
             </a>
           )}
@@ -318,7 +355,7 @@ export const AdminLayout: React.FC = () => {
         )}
       </main>
 
-      {/* Add / Edit Employee Modal with Desktop Live Real-time Card Preview */}
+      {/* Add / Edit Card Modal with Real-time Card Archetypes Preview */}
       <EmployeeEditorModal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}

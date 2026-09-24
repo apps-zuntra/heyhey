@@ -42,10 +42,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             System Overview
           </span>
           <h1 className="font-serif text-3xl text-[#141413] font-normal tracking-tight mt-0.5">
-            {company.company_name} Cards
+            {company.company_name} Workspace
           </h1>
           <p className="text-xs sm:text-sm text-[#6C6A64] mt-1 max-w-xl">
-            Centralized registry for public employee digital business cards, interaction telemetry, and corporate card routing.
+            Multi-tenant workspace for digital business cards, event attendee passes, product showcases, and captured lead telemetry.
           </p>
         </div>
 

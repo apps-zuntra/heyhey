@@ -8,28 +8,14 @@ export type CardEventType =
   | 'phone_click' 
   | 'linkedin_click' 
   | 'website_click'
-  | 'calendar_click';
-
-export interface LeadContact {
-  id: string;
-  employee_id: string;
-  employee_name?: string;
-  name: string;
-  email: string;
-  phone: string;
-  company?: string;
-  note?: string;
-  created_at: string;
-}
-
-export interface Department {
-  id: string;
-  name: string;
-  created_at: string;
-  employee_count?: number;
-}
+  | 'calendar_click'
+  | 'showcase_click';
 
 export type CardTheme = 'ivory' | 'obsidian' | 'emerald' | 'indigo' | 'sunset' | 'frost' | 'light' | 'dark';
+
+export type CardType = 'business' | 'event_pass' | 'product_showcase' | 'creator';
+
+export type PlanTier = 'starter' | 'pro' | 'enterprise';
 
 export interface ChannelVisibility {
   email?: boolean;
@@ -40,9 +26,53 @@ export interface ChannelVisibility {
   website?: boolean;
 }
 
+export interface EventPassDetails {
+  event_name?: string;
+  pass_role?: string; // e.g. "Keynote Speaker", "VIP Delegate", "Exhibitor", "Attendee"
+  ticket_code?: string; // e.g. "PASS-9042"
+  event_dates?: string; // e.g. "Oct 14-16, 2026"
+  venue?: string; // e.g. "Moscone Center, SF"
+  schedule_url?: string;
+}
+
+export interface ProductShowcaseDetails {
+  item_name?: string;
+  tagline?: string;
+  price_label?: string; // e.g. "$4,500,000", "$99 / mo"
+  highlights?: string[]; // e.g. ["Ocean View", "Private Pool", "Smart Automation"]
+  brochure_url?: string;
+  cta_label?: string; // e.g. "Inquire & Book Tour"
+}
+
+export interface CreatorDetails {
+  creator_badge?: string; // e.g. "AI Researcher & 3D Artist"
+  featured_project_title?: string;
+  featured_project_url?: string;
+  portfolio_url?: string;
+  github_url?: string;
+  youtube_url?: string;
+}
+
+export interface Organization {
+  id: string;
+  name: string;
+  slug: string;
+  logo_url: string;
+  website: string;
+  primary_color: string;
+  secondary_color: string;
+  default_bio?: string;
+  default_theme?: CardTheme;
+  plan_tier: PlanTier;
+  card_limit?: number;
+  created_at: string;
+}
+
 export interface Employee {
   id: string;
+  organization_id?: string;
   employee_id: string;
+  card_type?: CardType;
   full_name: string;
   slug: string;
   profile_photo_url: string;
@@ -60,12 +90,39 @@ export interface Employee {
   channel_visibility?: ChannelVisibility;
   location: string;
   is_active: boolean;
+  // Multi-purpose details
+  event_details?: EventPassDetails;
+  product_details?: ProductShowcaseDetails;
+  creator_details?: CreatorDetails;
   created_at: string;
   updated_at: string;
 }
 
+export interface LeadContact {
+  id: string;
+  organization_id?: string;
+  employee_id: string;
+  employee_name?: string;
+  card_type?: CardType;
+  name: string;
+  email: string;
+  phone: string;
+  company?: string;
+  note?: string;
+  created_at: string;
+}
+
+export interface Department {
+  id: string;
+  organization_id?: string;
+  name: string;
+  created_at: string;
+  employee_count?: number;
+}
+
 export interface CardEvent {
   id: string;
+  organization_id?: string;
   employee_id: string;
   event_type: CardEventType;
   created_at: string;

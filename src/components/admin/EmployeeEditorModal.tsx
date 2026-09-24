@@ -1,6 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { X, Sparkles, AlertCircle } from 'lucide-react';
-import { Employee, Department, CompanySettings, CardTheme } from '../../types';
+import { 
+  X, 
+  AlertCircle, 
+  CreditCard, 
+  Ticket, 
+  ShoppingBag, 
+  Palette
+} from 'lucide-react';
+import { 
+  Employee, 
+  Department, 
+  CompanySettings, 
+  CardTheme, 
+  CardType
+} from '../../types';
 import { PublicCard } from '../card/PublicCard';
 import { ImageUpload } from '../common/ImageUpload';
 import { THEMES } from '../../utils/themes';
@@ -24,6 +37,10 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
 }) => {
   const isEditing = Boolean(employee);
 
+  // Card Archetype
+  const [cardType, setCardType] = useState<CardType>('business');
+
+  // Core profile fields
   const [fullName, setFullName] = useState('');
   const [employeeId, setEmployeeId] = useState('');
   const [slug, setSlug] = useState('');
@@ -41,6 +58,30 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
   const [location, setLocation] = useState('');
   const [isActive, setIsActive] = useState(true);
 
+  // Event Pass details
+  const [eventName, setEventName] = useState('');
+  const [passRole, setPassRole] = useState('Keynote Speaker');
+  const [ticketCode, setTicketCode] = useState('');
+  const [eventDates, setEventDates] = useState('');
+  const [venue, setVenue] = useState('');
+  const [scheduleUrl, setScheduleUrl] = useState('');
+
+  // Product Showcase details
+  const [itemName, setItemName] = useState('');
+  const [tagline, setTagline] = useState('');
+  const [priceLabel, setPriceLabel] = useState('');
+  const [highlightsText, setHighlightsText] = useState('');
+  const [brochureUrl, setBrochureUrl] = useState('');
+  const [ctaLabel, setCtaLabel] = useState('Inquire & Book Tour');
+
+  // Creator details
+  const [creatorBadge, setCreatorBadge] = useState('');
+  const [featuredProjectTitle, setFeaturedProjectTitle] = useState('');
+  const [featuredProjectUrl, setFeaturedProjectUrl] = useState('');
+  const [portfolioUrl, setPortfolioUrl] = useState('');
+  const [githubUrl, setGithubUrl] = useState('');
+  const [youtubeUrl, setYoutubeUrl] = useState('');
+
   // Channel sharing permissions / privacy toggles
   const [shareEmail, setShareEmail] = useState(true);
   const [sharePhone, setSharePhone] = useState(true);
@@ -56,6 +97,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
   // Pre-fill on open or reset
   useEffect(() => {
     if (employee) {
+      setCardType(employee.card_type || 'business');
       setFullName(employee.full_name || '');
       setEmployeeId(employee.employee_id || '');
       setSlug(employee.slug || '');
@@ -74,6 +116,36 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
       setIsActive(employee.is_active ?? true);
       setSlugManuallyEdited(true);
 
+      // Event details
+      if (employee.event_details) {
+        setEventName(employee.event_details.event_name || '');
+        setPassRole(employee.event_details.pass_role || 'Keynote Speaker');
+        setTicketCode(employee.event_details.ticket_code || '');
+        setEventDates(employee.event_details.event_dates || '');
+        setVenue(employee.event_details.venue || '');
+        setScheduleUrl(employee.event_details.schedule_url || '');
+      }
+
+      // Product details
+      if (employee.product_details) {
+        setItemName(employee.product_details.item_name || '');
+        setTagline(employee.product_details.tagline || '');
+        setPriceLabel(employee.product_details.price_label || '');
+        setHighlightsText((employee.product_details.highlights || []).join(', '));
+        setBrochureUrl(employee.product_details.brochure_url || '');
+        setCtaLabel(employee.product_details.cta_label || 'Inquire & Book Tour');
+      }
+
+      // Creator details
+      if (employee.creator_details) {
+        setCreatorBadge(employee.creator_details.creator_badge || '');
+        setFeaturedProjectTitle(employee.creator_details.featured_project_title || '');
+        setFeaturedProjectUrl(employee.creator_details.featured_project_url || '');
+        setPortfolioUrl(employee.creator_details.portfolio_url || '');
+        setGithubUrl(employee.creator_details.github_url || '');
+        setYoutubeUrl(employee.creator_details.youtube_url || '');
+      }
+
       const vis = employee.channel_visibility || {};
       setShareEmail(vis.email !== false);
       setSharePhone(vis.phone !== false);
@@ -82,6 +154,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
       setShareCalendar(vis.calendar !== false);
       setShareWebsite(vis.website !== false);
     } else {
+      setCardType('business');
       setFullName('');
       setEmployeeId(`ZD-${Math.floor(1000 + Math.random() * 9000)}`);
       setSlug('');
@@ -99,6 +172,30 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
       setLocation('San Francisco, CA');
       setIsActive(true);
       setSlugManuallyEdited(false);
+
+      // Event defaults
+      setEventName(company.company_name || 'Apex Summit 2026');
+      setPassRole('VIP Delegate');
+      setTicketCode(`PASS-${Math.floor(1000 + Math.random() * 9000)}`);
+      setEventDates('Oct 14-16, 2026');
+      setVenue('Moscone Center, SF');
+      setScheduleUrl('');
+
+      // Product defaults
+      setItemName('');
+      setTagline('');
+      setPriceLabel('$4,850,000');
+      setHighlightsText('Panoramic Views, Private Pool, Helipad');
+      setBrochureUrl('');
+      setCtaLabel('Inquire & Book Tour');
+
+      // Creator defaults
+      setCreatorBadge('Designer & Technologist');
+      setFeaturedProjectTitle('');
+      setFeaturedProjectUrl('');
+      setPortfolioUrl('');
+      setGithubUrl('');
+      setYoutubeUrl('');
 
       setShareEmail(true);
       setSharePhone(true);
@@ -138,15 +235,19 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
     setError(null);
 
     if (!fullName.trim()) {
-      setError('Please provide employee full name');
+      setError(
+        cardType === 'product_showcase' 
+          ? 'Please provide product / item name' 
+          : 'Please provide full name'
+      );
       return;
     }
-    if (!jobTitle.trim()) {
-      setError('Please provide a job title');
+    if (!jobTitle.trim() && cardType !== 'product_showcase') {
+      setError('Please provide a job title or subtitle');
       return;
     }
     if (!email.trim()) {
-      setError('Please provide a corporate email');
+      setError('Please provide a contact / inquiry email');
       return;
     }
     if (!slug.trim()) {
@@ -156,12 +257,13 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
 
     setSaving(true);
     try {
-      await onSave({
+      const payload: Partial<Employee> = {
+        card_type: cardType,
         full_name: fullName.trim(),
         employee_id: employeeId.trim() || `ZD-${Math.floor(1000 + Math.random() * 9000)}`,
         slug: slug.trim().toLowerCase(),
         profile_photo_url: profilePhotoUrl.trim(),
-        job_title: jobTitle.trim(),
+        job_title: jobTitle.trim() || (cardType === 'product_showcase' ? tagline.trim() : 'Specialist'),
         department_id: departmentId || (departments[0]?.id ?? ''),
         bio: bio.trim(),
         email: email.trim(),
@@ -181,10 +283,41 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
         },
         location: location.trim(),
         is_active: isActive,
-      });
+      };
+
+      if (cardType === 'event_pass') {
+        payload.event_details = {
+          event_name: eventName.trim() || company.company_name,
+          pass_role: passRole.trim(),
+          ticket_code: ticketCode.trim() || employeeId,
+          event_dates: eventDates.trim(),
+          venue: venue.trim(),
+          schedule_url: scheduleUrl.trim(),
+        };
+      } else if (cardType === 'product_showcase') {
+        payload.product_details = {
+          item_name: itemName.trim() || fullName.trim(),
+          tagline: tagline.trim() || jobTitle.trim(),
+          price_label: priceLabel.trim(),
+          highlights: highlightsText.split(',').map(s => s.trim()).filter(Boolean),
+          brochure_url: brochureUrl.trim(),
+          cta_label: ctaLabel.trim() || 'Inquire & Book Tour',
+        };
+      } else if (cardType === 'creator') {
+        payload.creator_details = {
+          creator_badge: creatorBadge.trim() || jobTitle.trim(),
+          featured_project_title: featuredProjectTitle.trim(),
+          featured_project_url: featuredProjectUrl.trim(),
+          portfolio_url: portfolioUrl.trim(),
+          github_url: githubUrl.trim(),
+          youtube_url: youtubeUrl.trim(),
+        };
+      }
+
+      await onSave(payload);
       onClose();
     } catch (err: unknown) {
-      setError((err as Error)?.message || 'Failed to save employee card');
+      setError((err as Error)?.message || 'Failed to save card');
     } finally {
       setSaving(false);
     }
@@ -196,17 +329,18 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
   const previewData: Employee = {
     id: employee?.id || 'temp-id',
     employee_id: employeeId || 'ZD-PREVIEW',
-    full_name: fullName || 'Employee Full Name',
-    slug: slug || 'employee-card',
+    card_type: cardType,
+    full_name: fullName || (cardType === 'product_showcase' ? 'Villa Bellagio Penthouse' : 'Card Title'),
+    slug: slug || 'preview-card',
     profile_photo_url: profilePhotoUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=600&auto=format&fit=crop',
-    job_title: jobTitle || 'Job Title / Designation',
+    job_title: jobTitle || (cardType === 'product_showcase' ? 'Panoramic Waterfront Residence' : 'Title / Role'),
     department_id: departmentId,
-    department_name: departments.find(d => d.id === departmentId)?.name || 'Department',
-    bio: bio || company.default_bio || 'A short bio describing role and responsibilities.',
-    email: email || 'employee@zuntradigital.com',
+    department_name: departments.find(d => d.id === departmentId)?.name || 'General',
+    bio: bio || company.default_bio || 'A short description of this card.',
+    email: email || 'contact@example.com',
     phone: phone || '+1 (415) 000-0000',
     linkedin_url: linkedinUrl || 'https://linkedin.com',
-    website_url: websiteUrl || company.website || 'https://zuntradigital.com',
+    website_url: websiteUrl || company.website || 'https://example.com',
     whatsapp_number: whatsappNumber,
     calendar_url: calendarUrl,
     theme_preference: themePreference,
@@ -218,23 +352,74 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
       calendar: shareCalendar,
       website: shareWebsite,
     },
-    location: location || 'Headquarters',
+    location: location || 'Global',
     is_active: isActive,
+    event_details: {
+      event_name: eventName || company.company_name,
+      pass_role: passRole || 'Keynote Speaker',
+      ticket_code: ticketCode || 'PASS-PREVIEW',
+      event_dates: eventDates || 'Oct 14-16, 2026',
+      venue: venue || 'Moscone Center, SF',
+      schedule_url: scheduleUrl,
+    },
+    product_details: {
+      item_name: itemName || fullName || 'Product Showcase',
+      tagline: tagline || jobTitle || 'Luxury Edition',
+      price_label: priceLabel || '$4,850,000',
+      highlights: highlightsText ? highlightsText.split(',').map(s => s.trim()).filter(Boolean) : ['Oceanfront', 'Private Pool', 'Helipad'],
+      brochure_url: brochureUrl,
+      cta_label: ctaLabel || 'Inquire & Book Tour',
+    },
+    creator_details: {
+      creator_badge: creatorBadge || 'Spatial Designer & 3D Artist',
+      featured_project_title: featuredProjectTitle || 'Aura Spatial Design System',
+      featured_project_url: featuredProjectUrl || '#',
+      portfolio_url: portfolioUrl,
+      github_url: githubUrl,
+      youtube_url: youtubeUrl,
+    },
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   };
 
+  const cardTypeOptions = [
+    {
+      id: 'business' as CardType,
+      label: 'Business Card',
+      desc: 'Team & executive digital business card',
+      icon: CreditCard,
+    },
+    {
+      id: 'event_pass' as CardType,
+      label: 'Event Pass',
+      desc: 'Conference attendee & speaker digital badge',
+      icon: Ticket,
+    },
+    {
+      id: 'product_showcase' as CardType,
+      label: 'Product / Asset',
+      desc: 'Real estate, product or service showcase',
+      icon: ShoppingBag,
+    },
+    {
+      id: 'creator' as CardType,
+      label: 'Creator / Bio',
+      desc: 'Designer, influencer & portfolio links',
+      icon: Palette,
+    },
+  ];
+
   return (
     <div className="fixed inset-0 z-50 bg-[#141413]/40 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
-      <div className="bg-[#FFFFFF] border border-[#E6DFD8] rounded-2xl w-full max-w-6xl max-h-[92vh] flex flex-col shadow-xl overflow-hidden">
+      <div className="bg-[#FFFFFF] border border-[#E6DFD8] rounded-2xl w-full max-w-6xl max-h-[92vh] flex flex-col shadow-xl overflow-hidden animate-scale-up">
         {/* Modal Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#E6DFD8] bg-[#FAF9F5]">
           <div className="flex items-center gap-3">
             <h2 className="font-serif text-xl text-[#141413]">
-              {isEditing ? `Edit Card: ${employee?.full_name}` : 'Create New Employee Card'}
+              {isEditing ? `Edit: ${employee?.full_name}` : 'Create New Card / Pass'}
             </h2>
-            <span className="text-[11px] font-sans text-[#6C6A64] bg-[#F5F0E8] border border-[#E6DFD8] px-2.5 py-0.5 rounded-full">
-              {isEditing ? 'Updating live card' : 'Auto-generating URL'}
+            <span className="text-[11px] font-mono uppercase bg-[#141413] text-[#FAF9F5] px-2.5 py-0.5 rounded font-semibold">
+              {cardType.replace('_', ' ')}
             </span>
           </div>
           <button
@@ -256,99 +441,226 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
               </div>
             )}
 
+            {/* Section 0: Card Archetype / Use Case Selector */}
+            <div className="p-4 rounded-xl bg-[#FAF9F5] border border-[#E6DFD8]">
+              <label className="block text-xs font-mono uppercase tracking-wider text-[#8E8B82] mb-2.5">
+                Card Archetype / Purpose
+              </label>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {cardTypeOptions.map((opt) => {
+                  const Icon = opt.icon;
+                  const isSelected = cardType === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setCardType(opt.id)}
+                      className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                        isSelected
+                          ? 'bg-[#141413] text-[#FAF9F5] border-[#141413] shadow-xs'
+                          : 'bg-white text-[#141413] border-[#E6DFD8] hover:border-[#CC785C]'
+                      }`}
+                    >
+                      <Icon size={16} className={isSelected ? 'text-[#CC785C]' : 'text-[#8E8B82]'} />
+                      <div className="mt-2">
+                        <div className="text-xs font-semibold leading-tight">{opt.label}</div>
+                        <div className={`text-[10px] mt-0.5 line-clamp-1 ${isSelected ? 'text-[#A09D96]' : 'text-[#8E8B82]'}`}>
+                          {opt.desc}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Archetype Specific Fields */}
+            {cardType === 'event_pass' && (
+              <div className="p-4 rounded-xl bg-amber-500/5 border border-amber-500/20 space-y-3">
+                <div className="flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-amber-700 font-semibold">
+                  <Ticket size={14} />
+                  <span>Event & Badge Details</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-medium text-[#3D3D3A] mb-1">
+                      Event Name
+                    </label>
+                    <input
+                      type="text"
+                      value={eventName}
+                      onChange={(e) => setEventName(e.target.value)}
+                      placeholder="e.g. Apex AI Summit 2026"
+                      className="w-full h-9 px-3 text-xs bg-white border border-[#E6DFD8] rounded-lg"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-[#3D3D3A] mb-1">
+                      Pass Role / Tier
+                    </label>
+                    <select
+                      value={passRole}
+                      onChange={(e) => setPassRole(e.target.value)}
+                      className="w-full h-9 px-3 text-xs bg-white border border-[#E6DFD8] rounded-lg"
+                    >
+                      <option value="Keynote Speaker">Keynote Speaker</option>
+                      <option value="VIP Delegate">VIP Delegate</option>
+                      <option value="Panelist">Panelist</option>
+                      <option value="Exhibitor">Exhibitor</option>
+                      <option value="General Attendee">General Attendee</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-[#3D3D3A] mb-1">
+                      Ticket / Pass Code
+                    </label>
+                    <input
+                      type="text"
+                      value={ticketCode}
+                      onChange={(e) => setTicketCode(e.target.value)}
+                      placeholder="e.g. APEX-KEY-908"
+                      className="w-full h-9 px-3 text-xs font-mono bg-white border border-[#E6DFD8] rounded-lg"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-[#3D3D3A] mb-1">
+                      Dates & Venue
+                    </label>
+                    <input
+                      type="text"
+                      value={eventDates}
+                      onChange={(e) => setEventDates(e.target.value)}
+                      placeholder="e.g. Oct 14-16, 2026 • Moscone Center"
+                      className="w-full h-9 px-3 text-xs bg-white border border-[#E6DFD8] rounded-lg"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {cardType === 'product_showcase' && (
+              <div className="p-4 rounded-xl bg-emerald-500/5 border border-emerald-500/20 space-y-3">
+                <div className="flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-emerald-700 font-semibold">
+                  <ShoppingBag size={14} />
+                  <span>Product / Asset Details</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-medium text-[#3D3D3A] mb-1">
+                      Price / Investment Label
+                    </label>
+                    <input
+                      type="text"
+                      value={priceLabel}
+                      onChange={(e) => setPriceLabel(e.target.value)}
+                      placeholder="e.g. $4,850,000 or $99 / mo"
+                      className="w-full h-9 px-3 text-xs font-mono bg-white border border-[#E6DFD8] rounded-lg text-emerald-700 font-semibold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-[#3D3D3A] mb-1">
+                      Action Button Text
+                    </label>
+                    <input
+                      type="text"
+                      value={ctaLabel}
+                      onChange={(e) => setCtaLabel(e.target.value)}
+                      placeholder="e.g. Inquire & Book Private Tour"
+                      className="w-full h-9 px-3 text-xs bg-white border border-[#E6DFD8] rounded-lg"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-[11px] font-medium text-[#3D3D3A] mb-1">
+                      Highlight Bullets (Comma Separated)
+                    </label>
+                    <input
+                      type="text"
+                      value={highlightsText}
+                      onChange={(e) => setHighlightsText(e.target.value)}
+                      placeholder="e.g. Panoramic Ocean Views, Private Pool, Dedicated Helipad"
+                      className="w-full h-9 px-3 text-xs bg-white border border-[#E6DFD8] rounded-lg"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {cardType === 'creator' && (
+              <div className="p-4 rounded-xl bg-indigo-500/5 border border-indigo-500/20 space-y-3">
+                <div className="flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-indigo-700 font-semibold">
+                  <Palette size={14} />
+                  <span>Creator & Featured Project</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-medium text-[#3D3D3A] mb-1">
+                      Featured Work / Drop Title
+                    </label>
+                    <input
+                      type="text"
+                      value={featuredProjectTitle}
+                      onChange={(e) => setFeaturedProjectTitle(e.target.value)}
+                      placeholder="e.g. Aura Spatial UI 2.0"
+                      className="w-full h-9 px-3 text-xs bg-white border border-[#E6DFD8] rounded-lg"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-[#3D3D3A] mb-1">
+                      Featured Work URL
+                    </label>
+                    <input
+                      type="url"
+                      value={featuredProjectUrl}
+                      onChange={(e) => setFeaturedProjectUrl(e.target.value)}
+                      placeholder="https://example.com/project"
+                      className="w-full h-9 px-3 text-xs bg-white border border-[#E6DFD8] rounded-lg"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Core Identification */}
             <div>
               <h3 className="text-xs font-mono uppercase tracking-wider text-[#8E8B82] mb-3">
-                1. Core Profile
+                1. Core Identity
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-medium text-[#3D3D3A] mb-1.5">
-                    Full Name *
+                    {cardType === 'product_showcase' ? 'Item / Asset Name *' : 'Full Name *'}
                   </label>
                   <input
                     type="text"
                     required
                     value={fullName}
                     onChange={(e) => handleNameChange(e.target.value)}
-                    placeholder="e.g. Praneeth Sivala"
+                    placeholder={cardType === 'product_showcase' ? 'e.g. Villa Bellagio Penthouse' : 'e.g. Praneeth Sivala'}
                     className="w-full h-10 px-3.5 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
                   />
                 </div>
 
                 <div>
                   <label className="block text-xs font-medium text-[#3D3D3A] mb-1.5">
-                    Job Title *
+                    {cardType === 'product_showcase' ? 'Tagline / Category' : 'Job Title / Role *'}
                   </label>
                   <input
                     type="text"
                     required
                     value={jobTitle}
                     onChange={(e) => setJobTitle(e.target.value)}
-                    placeholder="e.g. Forward Deployed Engineer"
+                    placeholder={cardType === 'product_showcase' ? 'e.g. Oceanfront Penthouse' : 'e.g. Forward Deployed Engineer'}
                     className="w-full h-10 px-3.5 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
                   />
                 </div>
 
                 <div>
                   <label className="block text-xs font-medium text-[#3D3D3A] mb-1.5">
-                    Department
+                    Card URL Slug *
                   </label>
-                  <select
-                    value={departmentId}
-                    onChange={(e) => setDepartmentId(e.target.value)}
-                    className="w-full h-10 px-3 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
-                  >
-                    {departments.map((dept) => (
-                      <option key={dept.id} value={dept.id}>
-                        {dept.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-[#3D3D3A] mb-1.5">
-                    Internal Employee ID
-                  </label>
-                  <input
-                    type="text"
-                    value={employeeId}
-                    onChange={(e) => setEmployeeId(e.target.value)}
-                    placeholder="e.g. ZD-1042"
-                    className="w-full h-10 px-3.5 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] font-mono text-[#141413]"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Profile Photo & Slug */}
-            <div className="pt-2 border-t border-[#E6DFD8]">
-              <h3 className="text-xs font-mono uppercase tracking-wider text-[#8E8B82] mb-3">
-                2. Visuals & Card Slug
-              </h3>
-              <div className="space-y-4">
-                <ImageUpload
-                  value={profilePhotoUrl}
-                  onChange={(val) => setProfilePhotoUrl(val)}
-                  label="Candidate Profile Photo"
-                  description="Upload a photo from your computer or phone. We will automatically crop and optimize it into a square headshot."
-                  shape="circle"
-                  placeholderText="Upload employee photo"
-                />
-
-                <div>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-xs font-medium text-[#3D3D3A]">
-                      Card URL Slug *
-                    </label>
-                    <span className="text-[11px] text-[#8E8B82] font-mono">
-                      /card/{slug || '...'}
-                    </span>
-                  </div>
-                  <div className="flex rounded-lg overflow-hidden border border-[#E6DFD8] focus-within:border-[#CC785C] bg-[#FAF9F5]">
-                    <span className="px-3 py-2 text-xs text-[#8E8B82] bg-[#F5F0E8] border-r border-[#E6DFD8] select-none">
-                      zuntradigital.com/card/
+                  <div className="flex items-center">
+                    <span className="h-10 px-3 bg-[#EFE9DE] border border-r-0 border-[#E6DFD8] rounded-l-lg text-xs font-mono text-[#8E8B82] flex items-center">
+                      /card/
                     </span>
                     <input
                       type="text"
@@ -356,80 +668,101 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                       value={slug}
                       onChange={(e) => handleSlugChange(e.target.value)}
                       placeholder="praneeth-sivala"
-                      className="flex-1 px-3 py-2 text-xs sm:text-sm bg-[#FAF9F5] focus:outline-hidden font-mono text-[#141413]"
+                      className="w-full h-10 px-3 text-xs sm:text-sm font-mono bg-[#FAF9F5] border border-[#E6DFD8] rounded-r-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
                     />
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-xs font-medium text-[#3D3D3A] mb-1.5">
-                    Professional Bio
+                    Identifier / Code
+                  </label>
+                  <input
+                    type="text"
+                    value={employeeId}
+                    onChange={(e) => setEmployeeId(e.target.value)}
+                    placeholder="ZD-1001"
+                    className="w-full h-10 px-3.5 text-xs sm:text-sm font-mono bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
+                  />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <ImageUpload
+                    label={cardType === 'product_showcase' ? 'Product / Asset Photo URL' : 'Profile Photo URL'}
+                    value={profilePhotoUrl}
+                    onChange={(url) => setProfilePhotoUrl(url)}
+                    placeholderText="https://..."
+                  />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-medium text-[#3D3D3A] mb-1.5">
+                    Summary / Bio
                   </label>
                   <textarea
-                    rows={3}
+                    rows={2}
                     value={bio}
                     onChange={(e) => setBio(e.target.value)}
-                    placeholder="Short 2-3 sentence overview of responsibilities and focus..."
+                    placeholder="Brief description..."
                     className="w-full p-3 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
                   />
                 </div>
               </div>
             </div>
 
-            {/* Contact Details & Channel Visibility */}
-            <div className="pt-2 border-t border-[#E6DFD8]">
-              <div className="flex items-center justify-between mb-1">
+            {/* Contact Information & Privacy Controls */}
+            <div>
+              <div className="flex items-center justify-between mb-3">
                 <h3 className="text-xs font-mono uppercase tracking-wider text-[#8E8B82]">
-                  3. Contact Information & Privacy Controls
+                  2. Contact Channels & Privacy
                 </h3>
+                <span className="text-[10px] text-[#CC785C] font-mono">
+                  Toggle sharing visibility per channel
+                </span>
               </div>
-              <p className="text-[11px] text-[#6C6A64] mb-3">
-                Toggle &quot;Visible on card&quot; on each field to control what gets shared publicly. You can uncheck Phone and WhatsApp to only share LinkedIn and Email on your card.
-              </p>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* Email */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label className="text-xs font-medium text-[#3D3D3A]">
-                      Email Address *
+                      Contact Email *
                     </label>
-                    <label className="flex items-center gap-1.5 cursor-pointer text-[11px]">
-                      <input
-                        type="checkbox"
-                        checked={shareEmail}
-                        onChange={(e) => setShareEmail(e.target.checked)}
-                        className="rounded border-[#D5CEC5] text-[#CC785C] focus:ring-[#CC785C]"
-                      />
-                      <span className={shareEmail ? 'text-[#065F46] font-medium' : 'text-[#8E8B82]'}>
-                        {shareEmail ? '✓ Visible' : 'Hidden'}
-                      </span>
-                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setShareEmail(!shareEmail)}
+                      className={`text-[10px] font-mono px-2 py-0.5 rounded cursor-pointer transition-colors ${
+                        shareEmail ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-stone-100 text-stone-500 border border-stone-200'
+                      }`}
+                    >
+                      {shareEmail ? '✓ Visible' : 'Hidden'}
+                    </button>
                   </div>
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="name@zuntradigital.com"
+                    placeholder="contact@company.com"
                     className="w-full h-10 px-3.5 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
                   />
                 </div>
 
+                {/* Phone */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label className="text-xs font-medium text-[#3D3D3A]">
                       Phone Number
                     </label>
-                    <label className="flex items-center gap-1.5 cursor-pointer text-[11px]">
-                      <input
-                        type="checkbox"
-                        checked={sharePhone}
-                        onChange={(e) => setSharePhone(e.target.checked)}
-                        className="rounded border-[#D5CEC5] text-[#CC785C] focus:ring-[#CC785C]"
-                      />
-                      <span className={sharePhone ? 'text-[#065F46] font-medium' : 'text-[#8E8B82]'}>
-                        {sharePhone ? '✓ Visible' : 'Hidden'}
-                      </span>
-                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setSharePhone(!sharePhone)}
+                      className={`text-[10px] font-mono px-2 py-0.5 rounded cursor-pointer transition-colors ${
+                        sharePhone ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-stone-100 text-stone-500 border border-stone-200'
+                      }`}
+                    >
+                      {sharePhone ? '✓ Visible' : 'Hidden'}
+                    </button>
                   </div>
                   <input
                     type="tel"
@@ -440,228 +773,183 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                   />
                 </div>
 
+                {/* LinkedIn */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label className="text-xs font-medium text-[#3D3D3A]">
-                      LinkedIn Profile URL
+                      LinkedIn URL
                     </label>
-                    <label className="flex items-center gap-1.5 cursor-pointer text-[11px]">
-                      <input
-                        type="checkbox"
-                        checked={shareLinkedin}
-                        onChange={(e) => setShareLinkedin(e.target.checked)}
-                        className="rounded border-[#D5CEC5] text-[#CC785C] focus:ring-[#CC785C]"
-                      />
-                      <span className={shareLinkedin ? 'text-[#065F46] font-medium' : 'text-[#8E8B82]'}>
-                        {shareLinkedin ? '✓ Visible' : 'Hidden'}
-                      </span>
-                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setShareLinkedin(!shareLinkedin)}
+                      className={`text-[10px] font-mono px-2 py-0.5 rounded cursor-pointer transition-colors ${
+                        shareLinkedin ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-stone-100 text-stone-500 border border-stone-200'
+                      }`}
+                    >
+                      {shareLinkedin ? '✓ Visible' : 'Hidden'}
+                    </button>
                   </div>
                   <input
                     type="url"
                     value={linkedinUrl}
                     onChange={(e) => setLinkedinUrl(e.target.value)}
-                    placeholder="https://linkedin.com/in/username"
+                    placeholder="https://linkedin.com/in/..."
                     className="w-full h-10 px-3.5 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
                   />
                 </div>
 
+                {/* WhatsApp */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label className="text-xs font-medium text-[#3D3D3A]">
-                      WhatsApp Number
+                      WhatsApp
                     </label>
-                    <label className="flex items-center gap-1.5 cursor-pointer text-[11px]">
-                      <input
-                        type="checkbox"
-                        checked={shareWhatsapp}
-                        onChange={(e) => setShareWhatsapp(e.target.checked)}
-                        className="rounded border-[#D5CEC5] text-[#CC785C] focus:ring-[#CC785C]"
-                      />
-                      <span className={shareWhatsapp ? 'text-[#065F46] font-medium' : 'text-[#8E8B82]'}>
-                        {shareWhatsapp ? '✓ Visible' : 'Hidden'}
-                      </span>
-                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setShareWhatsapp(!shareWhatsapp)}
+                      className={`text-[10px] font-mono px-2 py-0.5 rounded cursor-pointer transition-colors ${
+                        shareWhatsapp ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-stone-100 text-stone-500 border border-stone-200'
+                      }`}
+                    >
+                      {shareWhatsapp ? '✓ Visible' : 'Hidden'}
+                    </button>
                   </div>
                   <input
-                    type="tel"
+                    type="text"
                     value={whatsappNumber}
                     onChange={(e) => setWhatsappNumber(e.target.value)}
-                    placeholder="+14158904210 (with country code)"
+                    placeholder="+14158904210"
                     className="w-full h-10 px-3.5 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
                   />
                 </div>
 
+                {/* Website */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label className="text-xs font-medium text-[#3D3D3A]">
-                      Personal / Project Website
+                      Website URL
                     </label>
-                    <label className="flex items-center gap-1.5 cursor-pointer text-[11px]">
-                      <input
-                        type="checkbox"
-                        checked={shareWebsite}
-                        onChange={(e) => setShareWebsite(e.target.checked)}
-                        className="rounded border-[#D5CEC5] text-[#CC785C] focus:ring-[#CC785C]"
-                      />
-                      <span className={shareWebsite ? 'text-[#065F46] font-medium' : 'text-[#8E8B82]'}>
-                        {shareWebsite ? '✓ Visible' : 'Hidden'}
-                      </span>
-                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setShareWebsite(!shareWebsite)}
+                      className={`text-[10px] font-mono px-2 py-0.5 rounded cursor-pointer transition-colors ${
+                        shareWebsite ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-stone-100 text-stone-500 border border-stone-200'
+                      }`}
+                    >
+                      {shareWebsite ? '✓ Visible' : 'Hidden'}
+                    </button>
                   </div>
                   <input
                     type="url"
                     value={websiteUrl}
                     onChange={(e) => setWebsiteUrl(e.target.value)}
-                    placeholder="https://zuntradigital.com"
+                    placeholder="https://..."
                     className="w-full h-10 px-3.5 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
                   />
                 </div>
 
-                <div>
-                  <label className="block text-xs font-medium text-[#3D3D3A] mb-1.5">
-                    Location / Office
-                  </label>
-                  <input
-                    type="text"
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                    placeholder="e.g. San Francisco, CA"
-                    className="w-full h-10 px-3.5 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Networking & Card Theme */}
-            <div className="pt-2 border-t border-[#E6DFD8]">
-              <h3 className="text-xs font-mono uppercase tracking-wider text-[#8E8B82] mb-3">
-                4. Networking & Theme Preferences
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* Calendar */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label className="text-xs font-medium text-[#3D3D3A]">
-                      Meeting Scheduler URL (Cal.com / Calendly)
+                      Meeting Scheduler
                     </label>
-                    <label className="flex items-center gap-1.5 cursor-pointer text-[11px]">
-                      <input
-                        type="checkbox"
-                        checked={shareCalendar}
-                        onChange={(e) => setShareCalendar(e.target.checked)}
-                        className="rounded border-[#D5CEC5] text-[#CC785C] focus:ring-[#CC785C]"
-                      />
-                      <span className={shareCalendar ? 'text-[#065F46] font-medium' : 'text-[#8E8B82]'}>
-                        {shareCalendar ? '✓ Visible' : 'Hidden'}
-                      </span>
-                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setShareCalendar(!shareCalendar)}
+                      className={`text-[10px] font-mono px-2 py-0.5 rounded cursor-pointer transition-colors ${
+                        shareCalendar ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-stone-100 text-stone-500 border border-stone-200'
+                      }`}
+                    >
+                      {shareCalendar ? '✓ Visible' : 'Hidden'}
+                    </button>
                   </div>
                   <input
                     type="url"
                     value={calendarUrl}
                     onChange={(e) => setCalendarUrl(e.target.value)}
-                    placeholder="https://cal.com/praneeth-sivala"
+                    placeholder="https://cal.com/..."
                     className="w-full h-10 px-3.5 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
                   />
-                  <p className="text-[11px] text-[#8E8B82] mt-1">
-                    Adds a &quot;Schedule Meeting ↗&quot; action row to the card.
-                  </p>
                 </div>
+              </div>
+            </div>
 
-                <div className="sm:col-span-2">
+            {/* Theme & Status */}
+            <div>
+              <h3 className="text-xs font-mono uppercase tracking-wider text-[#8E8B82] mb-3">
+                3. Theme & Status
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                <div>
                   <label className="block text-xs font-medium text-[#3D3D3A] mb-1.5">
-                    Default Card Background Theme
+                    Card Visual Theme
                   </label>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  <select
+                    value={themePreference}
+                    onChange={(e) => setThemePreference(e.target.value as CardTheme)}
+                    className="w-full h-10 px-3.5 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
+                  >
                     {Object.values(THEMES).map((t) => (
-                      <button
-                        key={t.id}
-                        type="button"
-                        onClick={() => setThemePreference(t.id)}
-                        className={`p-2.5 rounded-lg border text-left cursor-pointer transition-all flex items-center gap-2.5 ${
-                          themePreference === t.id
-                            ? 'border-[#141413] bg-[#FAF9F5] ring-2 ring-[#CC785C]/30 shadow-xs'
-                            : 'border-[#E6DFD8] bg-white hover:bg-[#FAF9F5]'
-                        }`}
-                      >
-                        <span
-                          className="w-3.5 h-3.5 rounded-full border border-black/10 shrink-0"
-                          style={{ backgroundColor: t.accent }}
-                        />
-                        <div className="min-w-0">
-                          <p className="text-xs font-medium text-[#141413] truncate">{t.name}</p>
-                          <p className="text-[10px] text-[#8E8B82] truncate">{t.subtitle}</p>
-                        </div>
-                      </button>
+                      <option key={t.id} value={t.id}>
+                        {t.name} ({t.isDark ? 'Dark' : 'Light'})
+                      </option>
                     ))}
-                  </div>
-                  <p className="text-[11px] text-[#8E8B82] mt-1.5">
-                    This theme is applied directly to this employee&apos;s live card. Themes are set and locked by administrators.
-                  </p>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-[#3D3D3A] mb-1.5">
+                    Card Active Status
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer h-10">
+                    <input
+                      type="checkbox"
+                      checked={isActive}
+                      onChange={(e) => setIsActive(e.target.checked)}
+                      className="w-4 h-4 rounded text-[#CC785C] focus:ring-[#CC785C]"
+                    />
+                    <span className="text-xs text-[#3D3D3A]">
+                      Card is active and publicly accessible
+                    </span>
+                  </label>
                 </div>
               </div>
             </div>
 
-            {/* Status & Publication */}
-            <div className="pt-2 border-t border-[#E6DFD8] flex items-center justify-between">
-              <div>
-                <label className="text-xs font-medium text-[#141413] block">
-                  Card Visibility Status
-                </label>
-                <p className="text-[11px] text-[#6C6A64]">
-                  When active, the public URL /card/{slug || '...'} is accessible.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsActive(!isActive)}
-                className={`w-12 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors ${
-                  isActive ? 'bg-[#5DB872]' : 'bg-[#E6DFD8]'
-                }`}
-              >
-                <div
-                  className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform ${
-                    isActive ? 'translate-x-6' : 'translate-x-0'
-                  }`}
-                />
-              </button>
-            </div>
-
-            {/* Action buttons inside form for mobile */}
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E6DFD8]">
+            {/* Actions */}
+            <div className="pt-4 border-t border-[#E6DFD8] flex items-center justify-end gap-3">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 text-xs font-medium text-[#6C6A64] hover:text-[#141413] bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg transition-colors cursor-pointer"
+                className="px-4 py-2 text-xs font-medium text-[#6C6A64] hover:text-[#141413] transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="px-5 py-2 text-xs font-medium uppercase tracking-wider text-[#FAF9F5] bg-[#141413] hover:bg-[#252320] rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                className="px-6 py-2.5 rounded-xl bg-[#141413] text-[#FAF9F5] hover:bg-[#252320] text-xs font-semibold uppercase tracking-wider transition-colors shadow-xs cursor-pointer disabled:opacity-50"
               >
-                {saving ? 'Saving...' : isEditing ? 'Save Changes' : 'Create Card'}
+                {saving ? 'Saving...' : isEditing ? 'Save Changes' : 'Publish Card'}
               </button>
             </div>
           </form>
 
-          {/* Right Column: Live Card Preview on Desktop (5 cols) */}
-          <div className="lg:col-span-5 bg-[#FAF9F5] p-6 flex flex-col items-center justify-start border-l border-[#E6DFD8]">
-            <div className="w-full flex items-center justify-between pb-3 mb-4 border-b border-[#E6DFD8]">
-              <div className="flex items-center gap-1.5 text-xs font-medium text-[#6C6A64]">
-                <Sparkles size={14} className="text-[#CC785C]" />
-                <span>Live Card Preview</span>
-              </div>
-              <span className="text-[11px] font-mono text-[#8E8B82]">
-                Updates in real-time
+          {/* Right Column: Real-time Live Preview (5 cols) */}
+          <div className="lg:col-span-5 p-6 sm:p-8 bg-[#FAF9F5] flex flex-col items-center justify-center min-h-[580px]">
+            <div className="w-full flex items-center justify-between mb-3 px-1">
+              <span className="text-[10px] font-mono uppercase tracking-widest text-[#8E8B82]">
+                Live Real-Time Preview
+              </span>
+              <span className="text-[10px] font-mono text-[#CC785C]">
+                {themePreference} theme
               </span>
             </div>
 
-            {/* Embedded Live Preview */}
-            <div className="w-full transform scale-95 origin-top">
+            <div className="w-full max-w-[360px] transform scale-[0.92] sm:scale-100 origin-top">
               <PublicCard
-                slug={slug || 'preview'}
+                slug={previewData.slug}
                 isPreview={true}
                 previewEmployee={previewData}
                 previewCompany={company}

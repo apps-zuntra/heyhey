@@ -11,7 +11,10 @@ import {
   Radio,
   UserPlus,
   Send,
-  X
+  X,
+  ExternalLink,
+  Ticket,
+  ShoppingBag
 } from 'lucide-react';
 import { Employee, CompanySettings } from '../../types';
 import { dataStore } from '../../lib/store';
@@ -80,10 +83,13 @@ export const PublicCard: React.FC<PublicCardProps> = ({
     const loadData = async () => {
       setLoading(true);
       try {
-        const [emp, comp] = await Promise.all([
-          dataStore.getEmployeeBySlug(slug),
-          dataStore.getCompanySettings(),
-        ]);
+        const emp = await dataStore.getEmployeeBySlug(slug);
+        let comp: CompanySettings | null = null;
+        if (emp) {
+          comp = await dataStore.getCompanySettingsForEmployee(emp);
+        } else {
+          comp = await dataStore.getCompanySettings();
+        }
         if (isMounted) {
           setEmployee(emp);
           setCompany(comp);
@@ -383,69 +389,224 @@ export const PublicCard: React.FC<PublicCardProps> = ({
           </div>
         </div>
 
-        {/* Profile Section: Headshot, Name, Title, Org (Prominent & Balanced) */}
-        <div className="flex flex-col items-center text-center pt-2 pb-1 relative z-10 shrink-0">
-          {/* Circular Headshot (~96-104px prominent avatar) */}
-          <div className={`w-[96px] h-[96px] sm:w-[104px] sm:h-[104px] rounded-full overflow-hidden border-2 ${isDark ? 'border-[#2D2B28] bg-[#201F1C]' : 'border-[#E6DFD8] bg-[#FAF9F5]'} p-0.5 shadow-sm mb-2.5 shrink-0 transition-transform hover:scale-[1.02]`}>
-            {employee.profile_photo_url ? (
-              <img
-                src={employee.profile_photo_url}
-                alt={employee.full_name}
-                className="w-full h-full object-cover rounded-full"
-              />
-            ) : (
-              <div className={`w-full h-full flex items-center justify-center ${isDark ? 'bg-[#252320] text-[#FAF9F5]' : 'bg-[#F5F0E8] text-[#141413]'} font-serif text-2xl font-medium rounded-full`}>
-                {initials}
+        {/* Dynamic Card Profile Section by Archetype */}
+        <div className="flex flex-col items-center text-center pt-1.5 pb-1 relative z-10 shrink-0 w-full">
+          {/* 1. EVENT & SPEAKER PASS ARCHETYPE */}
+          {employee.card_type === 'event_pass' ? (
+            <div className="w-full flex flex-col items-center">
+              {/* Event Lanyard Ribbon */}
+              <div className="flex items-center justify-between w-full px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 font-mono text-[9px] font-bold tracking-wider uppercase mb-2">
+                <span className="flex items-center gap-1.5">
+                  <Ticket size={11} />
+                  <span>{employee.event_details?.pass_role || 'Attendee Pass'}</span>
+                </span>
+                <span>#{employee.event_details?.ticket_code || employee.employee_id}</span>
               </div>
-            )}
-          </div>
 
-          {/* Full Name */}
-          <h1 className={`font-serif text-[23px] sm:text-[25px] ${textPrimary} font-normal tracking-tight leading-snug mb-0.5`}>
-            {employee.full_name}
-          </h1>
+              {/* Speaker Headshot with Halo */}
+              <div className={`w-[84px] h-[84px] sm:w-[92px] sm:h-[92px] rounded-full overflow-hidden border-2 ${isDark ? 'border-amber-500/40 bg-[#201F1C]' : 'border-amber-500/40 bg-[#FAF9F5]'} p-0.5 shadow-sm mb-2 shrink-0 transition-transform hover:scale-[1.02]`}>
+                {employee.profile_photo_url ? (
+                  <img
+                    src={employee.profile_photo_url}
+                    alt={employee.full_name}
+                    className="w-full h-full object-cover rounded-full"
+                  />
+                ) : (
+                  <div className={`w-full h-full flex items-center justify-center ${isDark ? 'bg-[#252320] text-[#FAF9F5]' : 'bg-[#F5F0E8] text-[#141413]'} font-serif text-2xl font-medium rounded-full`}>
+                    {initials}
+                  </div>
+                )}
+              </div>
 
-          {/* Job Title */}
-          <p className={`font-sans text-xs sm:text-[13px] font-medium ${accentColor} leading-tight mb-0.5`}>
-            {employee.job_title}
-          </p>
+              <h1 className={`font-serif text-[22px] sm:text-[24px] ${textPrimary} font-normal tracking-tight leading-snug mb-0.5`}>
+                {employee.full_name}
+              </h1>
 
-          {/* Company & Department */}
-          <p className={`font-sans text-[10px] ${textMuted} uppercase tracking-wider font-semibold`}>
-            {company?.company_name || 'Zuntra Digital'} {employee.department_name ? `• ${employee.department_name}` : ''}
-          </p>
+              <p className={`font-sans text-xs font-semibold ${accentColor} leading-tight mb-1`}>
+                {employee.job_title}
+              </p>
 
-          {/* Bio snippet if present */}
-          {employee.bio && (
-            <p className={`text-[11px] ${textMuted} max-w-[290px] leading-relaxed mt-1 line-clamp-2`}>
-              {employee.bio}
-            </p>
+              <div className={`text-[10px] font-mono ${textMuted} tracking-wide uppercase px-2 py-0.5 rounded bg-black/5 dark:bg-white/5`}>
+                {employee.event_details?.event_name || company?.company_name} • {employee.event_details?.event_dates || '2026'}
+              </div>
+
+              {employee.bio && (
+                <p className={`text-[11px] ${textMuted} max-w-[290px] leading-relaxed mt-1.5 line-clamp-2`}>
+                  {employee.bio}
+                </p>
+              )}
+            </div>
+          ) : employee.card_type === 'product_showcase' ? (
+            /* 2. PRODUCT / ASSET SHOWCASE ARCHETYPE */
+            <div className="w-full flex flex-col items-center">
+              {/* Product Hero Shot */}
+              <div className="w-full h-26 sm:h-28 rounded-xl overflow-hidden border border-black/10 dark:border-white/10 relative mb-2 shadow-xs group">
+                <img
+                  src={employee.profile_photo_url || 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=600&auto=format&fit=crop'}
+                  alt={employee.full_name}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                {employee.product_details?.price_label && (
+                  <div className="absolute bottom-2 left-2 bg-[#141413]/85 backdrop-blur-xs text-[#FAF9F5] px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold shadow-xs">
+                    {employee.product_details.price_label}
+                  </div>
+                )}
+              </div>
+
+              <h1 className={`font-serif text-[20px] sm:text-[22px] ${textPrimary} font-normal tracking-tight leading-snug mb-0.5 truncate max-w-full`}>
+                {employee.product_details?.item_name || employee.full_name}
+              </h1>
+
+              <p className={`font-sans text-xs ${accentColor} font-medium leading-tight mb-1 truncate max-w-[300px]`}>
+                {employee.product_details?.tagline || employee.job_title}
+              </p>
+
+              {/* Highlight chips */}
+              {employee.product_details?.highlights && employee.product_details.highlights.length > 0 && (
+                <div className="flex flex-wrap items-center justify-center gap-1 my-1">
+                  {employee.product_details.highlights.slice(0, 3).map((h, i) => (
+                    <span key={i} className="text-[9px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 font-medium">
+                      {h}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : employee.card_type === 'creator' ? (
+            /* 3. CREATOR & PORTFOLIO ARCHETYPE */
+            <div className="w-full flex flex-col items-center">
+              <div className={`w-[84px] h-[84px] sm:w-[90px] sm:h-[90px] rounded-full overflow-hidden border-2 ${isDark ? 'border-indigo-500/40 bg-[#201F1C]' : 'border-indigo-500/40 bg-[#FAF9F5]'} p-0.5 shadow-sm mb-2 shrink-0 transition-transform hover:scale-[1.02]`}>
+                {employee.profile_photo_url ? (
+                  <img
+                    src={employee.profile_photo_url}
+                    alt={employee.full_name}
+                    className="w-full h-full object-cover rounded-full"
+                  />
+                ) : (
+                  <div className={`w-full h-full flex items-center justify-center ${isDark ? 'bg-[#252320] text-[#FAF9F5]' : 'bg-[#F5F0E8] text-[#141413]'} font-serif text-2xl font-medium rounded-full`}>
+                    {initials}
+                  </div>
+                )}
+              </div>
+
+              <h1 className={`font-serif text-[22px] sm:text-[24px] ${textPrimary} font-normal tracking-tight leading-snug mb-0.5`}>
+                {employee.full_name}
+              </h1>
+
+              <p className="font-mono text-[10px] tracking-wider uppercase font-semibold text-indigo-600 dark:text-indigo-400 mb-1">
+                {employee.creator_details?.creator_badge || employee.job_title}
+              </p>
+
+              {employee.creator_details?.featured_project_title && (
+                <a
+                  href={employee.creator_details.featured_project_url || '#'}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-full max-w-[280px] px-2.5 py-1.5 rounded-lg border border-indigo-500/20 bg-indigo-500/5 hover:bg-indigo-500/10 transition-colors flex items-center justify-between text-left text-xs mb-1"
+                >
+                  <span className="truncate text-[10px] font-medium text-[#141413] dark:text-[#FAF9F5]">
+                    ✨ {employee.creator_details.featured_project_title}
+                  </span>
+                  <ExternalLink size={11} className="text-[#8E8B82] shrink-0 ml-1" />
+                </a>
+              )}
+            </div>
+          ) : (
+            /* 4. DIGITAL BUSINESS CARD ARCHETYPE (DEFAULT) */
+            <div className="w-full flex flex-col items-center">
+              <div className={`w-[92px] h-[92px] sm:w-[100px] sm:h-[100px] rounded-full overflow-hidden border-2 ${isDark ? 'border-[#2D2B28] bg-[#201F1C]' : 'border-[#E6DFD8] bg-[#FAF9F5]'} p-0.5 shadow-sm mb-2 shrink-0 transition-transform hover:scale-[1.02]`}>
+                {employee.profile_photo_url ? (
+                  <img
+                    src={employee.profile_photo_url}
+                    alt={employee.full_name}
+                    className="w-full h-full object-cover rounded-full"
+                  />
+                ) : (
+                  <div className={`w-full h-full flex items-center justify-center ${isDark ? 'bg-[#252320] text-[#FAF9F5]' : 'bg-[#F5F0E8] text-[#141413]'} font-serif text-2xl font-medium rounded-full`}>
+                    {initials}
+                  </div>
+                )}
+              </div>
+
+              <h1 className={`font-serif text-[23px] sm:text-[25px] ${textPrimary} font-normal tracking-tight leading-snug mb-0.5`}>
+                {employee.full_name}
+              </h1>
+
+              <p className={`font-sans text-xs sm:text-[13px] font-medium ${accentColor} leading-tight mb-0.5`}>
+                {employee.job_title}
+              </p>
+
+              <p className={`font-sans text-[10px] ${textMuted} uppercase tracking-wider font-semibold`}>
+                {company?.company_name || 'Zuntra Digital'} {employee.department_name ? `• ${employee.department_name}` : ''}
+              </p>
+
+              {employee.bio && (
+                <p className={`text-[11px] ${textMuted} max-w-[290px] leading-relaxed mt-1 line-clamp-2`}>
+                  {employee.bio}
+                </p>
+              )}
+            </div>
           )}
         </div>
 
         {/* Unified Action Hierarchy: Primary CTA + Labeled Channels */}
         <div className="w-full space-y-2.5 relative z-10 shrink-0">
-          {/* Dual Action Buttons: Save Contact + Exchange Info */}
+          {/* Dual Action Buttons */}
           <div className="grid grid-cols-2 gap-2 w-full">
-            <button
-              onClick={handleSaveContact}
-              className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full ${ctaBtn} active:scale-[0.98] transition-all text-[11px] font-semibold tracking-wider uppercase cursor-pointer shadow-xs`}
-            >
-              <Download size={13} />
-              <span className="truncate">Save Contact</span>
-            </button>
+            {employee.card_type === 'product_showcase' ? (
+              <>
+                <button
+                  onClick={() => {
+                    setLeadNote(`Inquiry regarding ${employee.product_details?.item_name || employee.full_name}`);
+                    setShowExchangeModal(true);
+                  }}
+                  className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full ${ctaBtn} active:scale-[0.98] transition-all text-[11px] font-semibold tracking-wider uppercase cursor-pointer shadow-xs`}
+                >
+                  <ShoppingBag size={13} />
+                  <span className="truncate">{employee.product_details?.cta_label || 'Inquire & Tour'}</span>
+                </button>
 
-            <button
-              onClick={() => setShowExchangeModal(true)}
-              className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full border text-[11px] font-semibold tracking-wider uppercase cursor-pointer transition-all active:scale-[0.98] shadow-xs ${
-                isDark
-                  ? 'bg-[#1C1B18]/85 border-[#2E2C28] text-[#FAF9F5] hover:border-[#CC785C]'
-                  : 'bg-white/90 border-[#E6DFD8] text-[#141413] hover:border-[#CC785C]'
-              }`}
-            >
-              <UserPlus size={13} style={{ color: currentTheme.accent }} />
-              <span className="truncate">Connect</span>
-            </button>
+                <a
+                  href={employee.product_details?.brochure_url || employee.website_url || '#'}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full border text-[11px] font-semibold tracking-wider uppercase cursor-pointer transition-all active:scale-[0.98] shadow-xs ${
+                    isDark
+                      ? 'bg-[#1C1B18]/85 border-[#2E2C28] text-[#FAF9F5] hover:border-[#CC785C]'
+                      : 'bg-white/90 border-[#E6DFD8] text-[#141413] hover:border-[#CC785C]'
+                  }`}
+                >
+                  <ExternalLink size={13} style={{ color: currentTheme.accent }} />
+                  <span className="truncate">View Specs</span>
+                </a>
+              </>
+            ) : (
+              <>
+                <button
+                  onClick={handleSaveContact}
+                  className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full ${ctaBtn} active:scale-[0.98] transition-all text-[11px] font-semibold tracking-wider uppercase cursor-pointer shadow-xs`}
+                >
+                  <Download size={13} />
+                  <span className="truncate">
+                    {employee.card_type === 'event_pass' ? 'Save Pass' : 'Save Contact'}
+                  </span>
+                </button>
+
+                <button
+                  onClick={() => setShowExchangeModal(true)}
+                  className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full border text-[11px] font-semibold tracking-wider uppercase cursor-pointer transition-all active:scale-[0.98] shadow-xs ${
+                    isDark
+                      ? 'bg-[#1C1B18]/85 border-[#2E2C28] text-[#FAF9F5] hover:border-[#CC785C]'
+                      : 'bg-white/90 border-[#E6DFD8] text-[#141413] hover:border-[#CC785C]'
+                  }`}
+                >
+                  <UserPlus size={13} style={{ color: currentTheme.accent }} />
+                  <span className="truncate">
+                    {employee.card_type === 'creator' ? 'Collab' : 'Connect'}
+                  </span>
+                </button>
+              </>
+            )}
           </div>
 
           {/* Labeled Quick Contact Channels (Filtered by Channel Visibility) */}
@@ -563,15 +724,21 @@ export const PublicCard: React.FC<PublicCardProps> = ({
               <div className="w-22 h-22 sm:w-24 sm:h-24 bg-[#FAF9F5] animate-pulse rounded-lg" />
             )}
           </div>
-          <p className="text-[10px] font-mono tracking-[0.25em] text-[#8E8B82] uppercase mt-1.5 font-medium select-none">
-            SCAN TO CONNECT
+          <p className="text-[10px] font-mono tracking-[0.2em] text-[#8E8B82] uppercase mt-1.5 font-medium select-none">
+            {employee.card_type === 'event_pass'
+              ? 'FAST PASS SCAN'
+              : employee.card_type === 'product_showcase'
+              ? 'SCAN TO VIEW ASSET'
+              : employee.card_type === 'creator'
+              ? 'SCAN TO EXPLORE'
+              : 'SCAN TO CONNECT'}
           </p>
         </div>
 
         {/* Bottom: Subtle Brand Footprint */}
         <div className="text-center shrink-0 relative z-10 pt-1">
           <p className="text-[10px] font-sans text-[#8E8B82] tracking-wider uppercase">
-            {company?.company_name || 'Zuntra Digital'} Cards
+            {company?.company_name || 'Zuntra Digital'}
           </p>
         </div>
       </div>

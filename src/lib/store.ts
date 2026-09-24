@@ -1,4 +1,14 @@
-import { Employee, Department, CardEvent, CompanySettings, CardEventType, AnalyticsSummary, LeadContact, ChannelVisibility } from '../types';
+import { 
+  Employee, 
+  Department, 
+  CardEvent, 
+  CompanySettings, 
+  CardEventType, 
+  AnalyticsSummary, 
+  LeadContact, 
+  type ChannelVisibility,
+  type Organization
+} from '../types';
 import { supabase, isSupabaseConfigured } from './supabase';
 
 const STORAGE_KEYS = {
@@ -7,7 +17,68 @@ const STORAGE_KEYS = {
   EMPLOYEES: 'zuntra_employees',
   EVENTS: 'zuntra_card_events',
   VISIBILITY: 'zuntra_channel_visibilities',
+  ORGANIZATIONS: 'zuntra_organizations',
+  ACTIVE_ORG_ID: 'zuntra_active_org_id',
 };
+
+export const INITIAL_ORGANIZATIONS: Organization[] = [
+  {
+    id: 'org-zuntra',
+    name: 'Zuntra Digital',
+    slug: 'zuntra',
+    logo_url: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=200&auto=format&fit=crop',
+    website: 'https://zuntradigital.com',
+    primary_color: '#CC785C',
+    secondary_color: '#D97706',
+    default_bio: 'Engineering high-impact AI systems, resilient cloud platforms, and modern enterprise software.',
+    default_theme: 'ivory',
+    plan_tier: 'enterprise',
+    card_limit: 100,
+    created_at: new Date(Date.now() - 60 * 86400000).toISOString(),
+  },
+  {
+    id: 'org-apex-summit',
+    name: 'Apex AI Summit 2026',
+    slug: 'apex-summit',
+    logo_url: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=200&auto=format&fit=crop',
+    website: 'https://apexsummit2026.ai',
+    primary_color: '#D97706',
+    secondary_color: '#CC785C',
+    default_bio: 'The premier global conference for frontier AI architecture, autonomous systems, and neural networks.',
+    default_theme: 'obsidian',
+    plan_tier: 'pro',
+    card_limit: 50,
+    created_at: new Date(Date.now() - 40 * 86400000).toISOString(),
+  },
+  {
+    id: 'org-horizon-estates',
+    name: 'Horizon Luxury Estates',
+    slug: 'horizon-estates',
+    logo_url: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=200&auto=format&fit=crop',
+    website: 'https://horizonluxuryestates.com',
+    primary_color: '#059669',
+    secondary_color: '#10B981',
+    default_bio: 'Curating world-class architectural residences, penthouses, and private estates.',
+    default_theme: 'emerald',
+    plan_tier: 'pro',
+    card_limit: 25,
+    created_at: new Date(Date.now() - 30 * 86400000).toISOString(),
+  },
+  {
+    id: 'org-studio-prism',
+    name: 'Studio Prism & Creators',
+    slug: 'studio-prism',
+    logo_url: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=200&auto=format&fit=crop',
+    website: 'https://studioprism.design',
+    primary_color: '#6366F1',
+    secondary_color: '#818CF8',
+    default_bio: 'Independent creative collective designing spatial experiences, generative brand identities, and 3D worlds.',
+    default_theme: 'indigo',
+    plan_tier: 'starter',
+    card_limit: 10,
+    created_at: new Date(Date.now() - 15 * 86400000).toISOString(),
+  },
+];
 
 export const INITIAL_COMPANY_SETTINGS: CompanySettings = {
   id: 'a0000000-0000-0000-0000-000000000001',
@@ -38,20 +109,28 @@ export const INITIAL_ANALYTICS: AnalyticsSummary = {
     linkedin_click: 0,
     website_click: 0,
     calendar_click: 0,
+    showcase_click: 0,
   },
 };
 
 const INITIAL_DEPARTMENTS: Department[] = [
-  { id: 'b0000000-0000-0000-0000-000000000001', name: 'Engineering', created_at: new Date(Date.now() - 30 * 86400000).toISOString() },
-  { id: 'b0000000-0000-0000-0000-000000000002', name: 'Product & Design', created_at: new Date(Date.now() - 30 * 86400000).toISOString() },
-  { id: 'b0000000-0000-0000-0000-000000000003', name: 'Go-To-Market & Sales', created_at: new Date(Date.now() - 30 * 86400000).toISOString() },
-  { id: 'b0000000-0000-0000-0000-000000000004', name: 'Operations & Strategy', created_at: new Date(Date.now() - 30 * 86400000).toISOString() },
+  { id: 'b0000000-0000-0000-0000-000000000001', organization_id: 'org-zuntra', name: 'Engineering', created_at: new Date(Date.now() - 30 * 86400000).toISOString() },
+  { id: 'b0000000-0000-0000-0000-000000000002', organization_id: 'org-zuntra', name: 'Product & Design', created_at: new Date(Date.now() - 30 * 86400000).toISOString() },
+  { id: 'b0000000-0000-0000-0000-000000000003', organization_id: 'org-zuntra', name: 'Go-To-Market & Sales', created_at: new Date(Date.now() - 30 * 86400000).toISOString() },
+  { id: 'b0000000-0000-0000-0000-000000000004', organization_id: 'org-zuntra', name: 'Operations & Strategy', created_at: new Date(Date.now() - 30 * 86400000).toISOString() },
+  { id: 'b0000000-0000-0000-0000-000000000005', organization_id: 'org-apex-summit', name: 'Keynote Speakers', created_at: new Date(Date.now() - 20 * 86400000).toISOString() },
+  { id: 'b0000000-0000-0000-0000-000000000006', organization_id: 'org-apex-summit', name: 'VIP Delegates', created_at: new Date(Date.now() - 20 * 86400000).toISOString() },
+  { id: 'b0000000-0000-0000-0000-000000000007', organization_id: 'org-horizon-estates', name: 'Penthouses & Villas', created_at: new Date(Date.now() - 15 * 86400000).toISOString() },
+  { id: 'b0000000-0000-0000-0000-000000000008', organization_id: 'org-studio-prism', name: 'Featured Works', created_at: new Date(Date.now() - 10 * 86400000).toISOString() },
 ];
 
 const INITIAL_EMPLOYEES: Employee[] = [
+  // Zuntra Digital: Business Cards
   {
     id: 'c0000000-0000-0000-0000-000000000001',
+    organization_id: 'org-zuntra',
     employee_id: 'ZD-1001',
+    card_type: 'business',
     full_name: 'Praneeth Sivala',
     slug: 'praneeth-sivala',
     profile_photo_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=600&auto=format&fit=crop',
@@ -64,7 +143,7 @@ const INITIAL_EMPLOYEES: Employee[] = [
     website_url: 'https://zuntradigital.com/team/praneeth',
     whatsapp_number: '+14158904210',
     calendar_url: 'https://cal.com/praneeth-sivala',
-    theme_preference: 'light',
+    theme_preference: 'ivory',
     location: 'San Francisco, CA',
     is_active: true,
     created_at: new Date(Date.now() - 25 * 86400000).toISOString(),
@@ -72,7 +151,9 @@ const INITIAL_EMPLOYEES: Employee[] = [
   },
   {
     id: 'c0000000-0000-0000-0000-000000000002',
+    organization_id: 'org-zuntra',
     employee_id: 'ZD-1002',
+    card_type: 'business',
     full_name: 'Elena Rostova',
     slug: 'elena-rostova',
     profile_photo_url: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=600&auto=format&fit=crop',
@@ -84,6 +165,8 @@ const INITIAL_EMPLOYEES: Employee[] = [
     linkedin_url: 'https://linkedin.com/in/elena-rostova',
     website_url: 'https://zuntradigital.com',
     whatsapp_number: '+14158904211',
+    calendar_url: 'https://cal.com/elena-rostova',
+    theme_preference: 'frost',
     location: 'New York, NY',
     is_active: true,
     created_at: new Date(Date.now() - 20 * 86400000).toISOString(),
@@ -91,7 +174,9 @@ const INITIAL_EMPLOYEES: Employee[] = [
   },
   {
     id: 'c0000000-0000-0000-0000-000000000003',
+    organization_id: 'org-zuntra',
     employee_id: 'ZD-1003',
+    card_type: 'business',
     full_name: 'Marcus Vance',
     slug: 'marcus-vance',
     profile_photo_url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=600&auto=format&fit=crop',
@@ -108,38 +193,145 @@ const INITIAL_EMPLOYEES: Employee[] = [
     created_at: new Date(Date.now() - 15 * 86400000).toISOString(),
     updated_at: new Date().toISOString(),
   },
+
+  // Apex AI Summit: Event & Speaker Passes
   {
-    id: 'c0000000-0000-0000-0000-000000000004',
-    employee_id: 'ZD-1004',
-    full_name: 'Aisha Al-Mansoor',
-    slug: 'aisha-al-mansoor',
-    profile_photo_url: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=600&auto=format&fit=crop',
-    job_title: 'Director of Strategic Operations',
-    department_id: 'b0000000-0000-0000-0000-000000000004',
-    bio: 'Scaling organizational infrastructure, cross-continental engineering operations, and enterprise customer success programs.',
-    email: 'aisha.almansoor@zuntradigital.com',
-    phone: '+1 (415) 890-4214',
-    linkedin_url: 'https://linkedin.com/in/aisha-almansoor',
-    website_url: 'https://zuntradigital.com',
-    whatsapp_number: '+14158904214',
-    location: 'Dubai, UAE',
-    is_active: false, // Intentionally deactivated to test inactive state
+    id: 'c0000000-0000-0000-0000-000000000010',
+    organization_id: 'org-apex-summit',
+    employee_id: 'APEX-KEY-01',
+    card_type: 'event_pass',
+    full_name: 'Dr. Aris Thorne',
+    slug: 'dr-aris-thorne',
+    profile_photo_url: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=600&auto=format&fit=crop',
+    job_title: 'Keynote Speaker & AI Research Lead',
+    department_id: 'b0000000-0000-0000-0000-000000000005',
+    bio: 'Presenting: "Next-Generation Autonomous Reasoning in Complex Multi-Agent Systems" at Main Stage A.',
+    email: 'aris.thorne@deepintel.org',
+    phone: '+1 (415) 890-9901',
+    linkedin_url: 'https://linkedin.com',
+    website_url: 'https://apexsummit2026.ai',
+    whatsapp_number: '+14158909901',
+    calendar_url: 'https://apexsummit2026.ai/schedule',
+    theme_preference: 'obsidian',
+    location: 'Moscone Center, SF',
+    is_active: true,
+    event_details: {
+      event_name: 'Apex AI Summit 2026',
+      pass_role: 'Keynote Speaker',
+      ticket_code: 'APEX-KEY-908',
+      event_dates: 'Oct 14-16, 2026',
+      venue: 'Moscone Center, San Francisco',
+      schedule_url: 'https://apexsummit2026.ai/schedule',
+    },
     created_at: new Date(Date.now() - 10 * 86400000).toISOString(),
     updated_at: new Date().toISOString(),
-  }
+  },
+  {
+    id: 'c0000000-0000-0000-0000-000000000011',
+    organization_id: 'org-apex-summit',
+    employee_id: 'APEX-VIP-02',
+    card_type: 'event_pass',
+    full_name: 'Maya Lin',
+    slug: 'maya-lin',
+    profile_photo_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=600&auto=format&fit=crop',
+    job_title: 'Founding Partner, Synapse Capital',
+    department_id: 'b0000000-0000-0000-0000-000000000006',
+    bio: 'VIP Delegate focusing on Series A/B frontier infrastructure and enterprise foundational models.',
+    email: 'maya@synapsecap.vc',
+    phone: '+1 (650) 412-8820',
+    linkedin_url: 'https://linkedin.com',
+    website_url: 'https://synapsecap.vc',
+    whatsapp_number: '+16504128820',
+    theme_preference: 'sunset',
+    location: 'San Francisco, CA',
+    is_active: true,
+    event_details: {
+      event_name: 'Apex AI Summit 2026',
+      pass_role: 'VIP Delegate',
+      ticket_code: 'APEX-VIP-4412',
+      event_dates: 'Oct 14-16, 2026',
+      venue: 'Moscone Center, San Francisco',
+      schedule_url: 'https://apexsummit2026.ai',
+    },
+    created_at: new Date(Date.now() - 8 * 86400000).toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+
+  // Horizon Luxury Estates: Product / Property Showcase Cards
+  {
+    id: 'c0000000-0000-0000-0000-000000000020',
+    organization_id: 'org-horizon-estates',
+    employee_id: 'PROP-9901',
+    card_type: 'product_showcase',
+    full_name: 'Villa Bellagio Penthouse',
+    slug: 'villa-bellagio',
+    profile_photo_url: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=600&auto=format&fit=crop',
+    job_title: 'Ultra-Luxury Waterfront Residence',
+    department_id: 'b0000000-0000-0000-0000-000000000007',
+    bio: 'A timeless architectural masterpiece offering panoramic ocean views, private rooftop infinity pool, and dedicated private concierge.',
+    email: 'inquiries@horizonluxuryestates.com',
+    phone: '+1 (305) 991-8840',
+    linkedin_url: '',
+    website_url: 'https://horizonluxuryestates.com/bellagio',
+    whatsapp_number: '+13059918840',
+    calendar_url: 'https://horizonluxuryestates.com/schedule-tour',
+    theme_preference: 'emerald',
+    location: 'Miami Beach, FL',
+    is_active: true,
+    product_details: {
+      item_name: 'Villa Bellagio Penthouse',
+      tagline: 'Ultra-Luxury 5-Bedroom Panoramic Oceanfront Penthouse',
+      price_label: '$4,850,000',
+      highlights: ['5 Beds • 6.5 Baths', 'Private Rooftop Pool', 'Helipad Access', 'Smart Automation'],
+      brochure_url: 'https://horizonluxuryestates.com/brochure.pdf',
+      cta_label: 'Inquire & Book Private Tour',
+    },
+    created_at: new Date(Date.now() - 5 * 86400000).toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+
+  // Studio Prism: Creator & Portfolio Cards
+  {
+    id: 'c0000000-0000-0000-0000-000000000030',
+    organization_id: 'org-studio-prism',
+    employee_id: 'CREATOR-01',
+    card_type: 'creator',
+    full_name: 'Julian Vance',
+    slug: 'julian-vance',
+    profile_photo_url: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?q=80&w=600&auto=format&fit=crop',
+    job_title: 'Spatial & 3D Visual Director',
+    department_id: 'b0000000-0000-0000-0000-000000000008',
+    bio: 'Crafting futuristic interactive media, spatial computing UI systems, and algorithmic generative visuals.',
+    email: 'julian@studioprism.design',
+    phone: '+1 (415) 772-9900',
+    linkedin_url: 'https://linkedin.com',
+    website_url: 'https://studioprism.design',
+    whatsapp_number: '+14157729900',
+    calendar_url: 'https://cal.com/julianvance',
+    theme_preference: 'indigo',
+    location: 'Berlin / San Francisco',
+    is_active: true,
+    creator_details: {
+      creator_badge: 'Spatial Designer & 3D Artist',
+      featured_project_title: 'Aura Spatial Design System 2.0',
+      featured_project_url: 'https://studioprism.design/aura',
+      portfolio_url: 'https://studioprism.design',
+      github_url: 'https://github.com',
+      youtube_url: 'https://youtube.com',
+    },
+    created_at: new Date(Date.now() - 3 * 86400000).toISOString(),
+    updated_at: new Date().toISOString(),
+  },
 ];
 
-// Helper: Seed mock events for realistic analytics
+// Seed initial events for realistic analytics
 function generateInitialEvents(): CardEvent[] {
   const events: CardEvent[] = [];
-  const employeeIds = INITIAL_EMPLOYEES.map(e => e.id);
 
-  // Generate 80 events spread over the last 30 days
   for (let i = 0; i < 95; i++) {
     const randomDaysAgo = Math.floor(Math.random() * 28);
     const date = new Date(Date.now() - randomDaysAgo * 86400000 - Math.random() * 36000000);
-    const empId = employeeIds[Math.floor(Math.random() * employeeIds.length)];
-    // Weight towards 'view' and 'qr_scan'
+    const emp = INITIAL_EMPLOYEES[Math.floor(Math.random() * INITIAL_EMPLOYEES.length)];
     const typeRoll = Math.random();
     let type: CardEventType = 'view';
     if (typeRoll < 0.45) type = 'view';
@@ -150,53 +342,42 @@ function generateInitialEvents(): CardEvent[] {
     else type = 'linkedin_click';
 
     events.push({
-      id: `ev-${i + 1}`,
-      employee_id: empId,
+      id: `ev-${i}-${Math.random().toString(36).substring(2, 6)}`,
+      organization_id: emp.organization_id || 'org-zuntra',
+      employee_id: emp.id,
       event_type: type,
       created_at: date.toISOString(),
-      metadata: { referrer: 'direct', platform: 'mobile' }
     });
   }
 
-  // Pre-seed 3 realistic captured leads
-  events.unshift(
+  // Seed sample leads
+  events.push(
     {
       id: 'lead-seed-1',
-      employee_id: INITIAL_EMPLOYEES[0].id, // Praneeth
+      organization_id: 'org-zuntra',
+      employee_id: INITIAL_EMPLOYEES[0].id,
       event_type: 'exchange_contact',
       created_at: new Date(Date.now() - 2 * 86400000).toISOString(),
       metadata: {
-        name: 'Arjun Mehta',
-        email: 'arjun.mehta@nexusventures.ai',
+        name: 'David Chen',
+        email: 'david.chen@nexusai.com',
         phone: '+1 (650) 412-9981',
         company: 'Nexus AI Ventures',
-        note: 'Met at SF AI Builders Summit. Interested in Zuntra enterprise infrastructure deployment.',
+        note: 'Met at SF Builders Summit. Interested in enterprise cards.',
       }
     },
     {
       id: 'lead-seed-2',
-      employee_id: INITIAL_EMPLOYEES[0].id, // Praneeth
+      organization_id: 'org-horizon-estates',
+      employee_id: INITIAL_EMPLOYEES[5].id, // Villa Bellagio
       event_type: 'exchange_contact',
-      created_at: new Date(Date.now() - 5 * 86400000).toISOString(),
+      created_at: new Date(Date.now() - 1 * 86400000).toISOString(),
       metadata: {
-        name: 'Samantha Vance',
-        email: 'samantha.v@cloudscale.io',
-        phone: '+1 (415) 233-8871',
-        company: 'CloudScale Technologies',
-        note: 'Discussed high-throughput inference caching pipelines.',
-      }
-    },
-    {
-      id: 'lead-seed-3',
-      employee_id: INITIAL_EMPLOYEES[1].id, // Elena
-      event_type: 'exchange_contact',
-      created_at: new Date(Date.now() - 8 * 86400000).toISOString(),
-      metadata: {
-        name: 'Oliver Thorne',
-        email: 'oliver@thornefintech.co.uk',
-        phone: '+44 20 7946 0912',
-        company: 'Thorne Fintech Partners',
-        note: 'Looking for a product design architecture review for their London team.',
+        name: 'Alexander Sterling',
+        email: 'alex.sterling@sovereigncapital.ch',
+        phone: '+41 22 819 0900',
+        company: 'Sterling Family Office',
+        note: 'Requesting private helicopter tour and penthouse prospectus for Villa Bellagio.',
       }
     }
   );
@@ -225,6 +406,12 @@ function setLocal<T>(key: string, data: T): void {
 
 // Initialize store if empty
 export function initStore() {
+  if (!localStorage.getItem(STORAGE_KEYS.ORGANIZATIONS)) {
+    setLocal(STORAGE_KEYS.ORGANIZATIONS, INITIAL_ORGANIZATIONS);
+  }
+  if (!localStorage.getItem(STORAGE_KEYS.ACTIVE_ORG_ID)) {
+    setLocal(STORAGE_KEYS.ACTIVE_ORG_ID, 'org-zuntra');
+  }
   if (!localStorage.getItem(STORAGE_KEYS.SETTINGS)) {
     setLocal(STORAGE_KEYS.SETTINGS, INITIAL_COMPANY_SETTINGS);
   }
@@ -232,95 +419,195 @@ export function initStore() {
     setLocal(STORAGE_KEYS.DEPARTMENTS, INITIAL_DEPARTMENTS);
   }
   if (!localStorage.getItem(STORAGE_KEYS.EMPLOYEES)) {
-    setLocal(STORAGE_KEYS.EMPLOYEES, []);
+    setLocal(STORAGE_KEYS.EMPLOYEES, INITIAL_EMPLOYEES);
   }
   if (!localStorage.getItem(STORAGE_KEYS.EVENTS)) {
     setLocal(STORAGE_KEYS.EVENTS, generateInitialEvents());
   }
 }
 
+// Auto-run init
+initStore();
+
 // ============================================================================
-// DATA STORE REPOSITORY API
+// DATA STORE REPOSITORY API (Multi-Tenant SaaS)
 // ============================================================================
 
 export const dataStore = {
-  // --- Company Settings ---
-  async getCompanySettings(): Promise<CompanySettings> {
-    if (isSupabaseConfigured && supabase) {
-      const { data, error } = await supabase.from('company_settings').select('*').limit(1).single();
-      if (!error && data) return data;
-    }
-    return getLocal<CompanySettings>(STORAGE_KEYS.SETTINGS, INITIAL_COMPANY_SETTINGS);
+  // --- Multi-Tenant Organizations / Workspaces ---
+  async getOrganizations(): Promise<Organization[]> {
+    const list = getLocal<Organization[]>(STORAGE_KEYS.ORGANIZATIONS, INITIAL_ORGANIZATIONS);
+    return list;
   },
 
-  async updateCompanySettings(updates: Partial<CompanySettings>): Promise<CompanySettings> {
-    if (isSupabaseConfigured && supabase) {
-      const current = await this.getCompanySettings();
-      const { data, error } = await supabase
-        .from('company_settings')
-        .update({ ...updates, updated_at: new Date().toISOString() })
-        .eq('id', current.id)
-        .select()
-        .single();
-      if (!error && data) return data;
+  async getActiveOrganizationId(): Promise<string> {
+    return getLocal<string>(STORAGE_KEYS.ACTIVE_ORG_ID, 'org-zuntra');
+  },
+
+  async getActiveOrganization(): Promise<Organization> {
+    const orgs = await this.getOrganizations();
+    const activeId = await this.getActiveOrganizationId();
+    return orgs.find(o => o.id === activeId) || orgs[0] || INITIAL_ORGANIZATIONS[0];
+  },
+
+  async setActiveOrganization(orgId: string): Promise<Organization> {
+    const orgs = await this.getOrganizations();
+    const target = orgs.find(o => o.id === orgId);
+    if (!target) throw new Error('Organization not found');
+    setLocal(STORAGE_KEYS.ACTIVE_ORG_ID, orgId);
+    return target;
+  },
+
+  async createOrganization(orgData: Omit<Organization, 'id' | 'created_at'>): Promise<Organization> {
+    const orgs = await this.getOrganizations();
+    const slug = orgData.slug.toLowerCase().trim().replace(/[^a-z0-9-]/g, '');
+    if (orgs.some(o => o.slug === slug)) {
+      throw new Error(`The workspace slug "${slug}" is already taken.`);
     }
+
+    const newOrg: Organization = {
+      ...orgData,
+      slug,
+      id: `org-${Date.now()}`,
+      created_at: new Date().toISOString(),
+    };
+
+    orgs.push(newOrg);
+    setLocal(STORAGE_KEYS.ORGANIZATIONS, orgs);
+    setLocal(STORAGE_KEYS.ACTIVE_ORG_ID, newOrg.id);
+
+    // Create default department for the new organization
+    await this.createDepartment('General', newOrg.id);
+
+    return newOrg;
+  },
+
+  async updateOrganization(id: string, updates: Partial<Organization>): Promise<Organization> {
+    const orgs = await this.getOrganizations();
+    const idx = orgs.findIndex(o => o.id === id);
+    if (idx === -1) throw new Error('Organization not found');
+    
+    const updated: Organization = {
+      ...orgs[idx],
+      ...updates,
+    };
+    orgs[idx] = updated;
+    setLocal(STORAGE_KEYS.ORGANIZATIONS, orgs);
+
+    // If updating current company settings
+    const activeId = await this.getActiveOrganizationId();
+    if (activeId === id) {
+      await this.updateCompanySettings({
+        company_name: updated.name,
+        logo_url: updated.logo_url,
+        website: updated.website,
+        primary_color: updated.primary_color,
+        secondary_color: updated.secondary_color,
+        default_bio: updated.default_bio || '',
+        default_theme: updated.default_theme,
+      }, id);
+    }
+
+    return updated;
+  },
+
+  async deleteOrganization(id: string): Promise<void> {
+    const orgs = await this.getOrganizations();
+    if (orgs.length <= 1) {
+      throw new Error('Cannot delete the last remaining organization workspace.');
+    }
+    const filtered = orgs.filter(o => o.id !== id);
+    setLocal(STORAGE_KEYS.ORGANIZATIONS, filtered);
+    const activeId = await this.getActiveOrganizationId();
+    if (activeId === id) {
+      setLocal(STORAGE_KEYS.ACTIVE_ORG_ID, filtered[0].id);
+    }
+  },
+
+  // --- Company Settings (Mapped to Organization) ---
+  async getCompanySettings(orgId?: string): Promise<CompanySettings> {
+    const targetOrgId = orgId || await this.getActiveOrganizationId();
+    const orgs = await this.getOrganizations();
+    const org = orgs.find(o => o.id === targetOrgId) || orgs[0] || INITIAL_ORGANIZATIONS[0];
+
+    return {
+      id: org.id,
+      company_name: org.name,
+      logo_url: org.logo_url,
+      website: org.website,
+      primary_color: org.primary_color,
+      secondary_color: org.secondary_color,
+      default_bio: org.default_bio || '',
+      default_theme: org.default_theme || 'ivory',
+    };
+  },
+
+  async updateCompanySettings(updates: Partial<CompanySettings>, orgId?: string): Promise<CompanySettings> {
+    const targetOrgId = orgId || await this.getActiveOrganizationId();
+    const orgs = await this.getOrganizations();
+    const idx = orgs.findIndex(o => o.id === targetOrgId);
+    if (idx !== -1) {
+      orgs[idx] = {
+        ...orgs[idx],
+        name: updates.company_name ?? orgs[idx].name,
+        logo_url: updates.logo_url ?? orgs[idx].logo_url,
+        website: updates.website ?? orgs[idx].website,
+        primary_color: updates.primary_color ?? orgs[idx].primary_color,
+        secondary_color: updates.secondary_color ?? orgs[idx].secondary_color,
+        default_bio: updates.default_bio ?? orgs[idx].default_bio,
+        default_theme: updates.default_theme ?? orgs[idx].default_theme,
+      };
+      setLocal(STORAGE_KEYS.ORGANIZATIONS, orgs);
+    }
+
     const current = getLocal<CompanySettings>(STORAGE_KEYS.SETTINGS, INITIAL_COMPANY_SETTINGS);
     const updated = { ...current, ...updates };
     setLocal(STORAGE_KEYS.SETTINGS, updated);
     return updated;
   },
 
-  // --- Departments ---
-  async getDepartments(): Promise<Department[]> {
+  // --- Departments (Scoped by Organization) ---
+  async getDepartments(orgId?: string): Promise<Department[]> {
+    const targetOrgId = orgId || await this.getActiveOrganizationId();
     let depts: Department[] = [];
+
     if (isSupabaseConfigured && supabase) {
       const { data, error } = await supabase.from('departments').select('*').order('name');
       if (!error && data) {
         depts = data;
       }
     }
-    if (depts.length === 0 && (!isSupabaseConfigured || !supabase)) {
+    if (depts.length === 0) {
       depts = getLocal<Department[]>(STORAGE_KEYS.DEPARTMENTS, INITIAL_DEPARTMENTS);
     }
 
-    // Determine employee counts per department without recursively calling getEmployees()
-    let empDeptIds: string[] = [];
-    if (isSupabaseConfigured && supabase) {
-      const { data, error } = await supabase.from('employees').select('department_id');
-      if (!error && data) {
-        empDeptIds = (data as { department_id: string }[]).map(e => e.department_id);
-      }
-    } else {
-      const localEmps = getLocal<Employee[]>(STORAGE_KEYS.EMPLOYEES, []);
-      empDeptIds = localEmps.map(e => e.department_id);
-    }
+    // Filter by organization (or include those without org for backward compatibility)
+    const filtered = depts.filter(d => !d.organization_id || d.organization_id === targetOrgId);
 
-    return depts.map((d: Department) => ({
+    // Determine employee count per department
+    const localEmps = getLocal<Employee[]>(STORAGE_KEYS.EMPLOYEES, INITIAL_EMPLOYEES);
+    const empDeptIds = localEmps
+      .filter(e => !e.organization_id || e.organization_id === targetOrgId)
+      .map(e => e.department_id);
+
+    return filtered.map((d: Department) => ({
       ...d,
       employee_count: empDeptIds.filter(id => id === d.id).length
     }));
   },
 
-  async createDepartment(name: string): Promise<Department> {
+  async createDepartment(name: string, orgId?: string): Promise<Department> {
     const trimmed = name.trim();
     if (!trimmed) throw new Error('Department name cannot be empty');
-
-    if (isSupabaseConfigured && supabase) {
-      const { data, error } = await supabase
-        .from('departments')
-        .insert([{ name: trimmed }])
-        .select()
-        .single();
-      if (!error && data) return data;
-      if (error) throw new Error(error.message);
-    }
+    const targetOrgId = orgId || await this.getActiveOrganizationId();
 
     const depts = getLocal<Department[]>(STORAGE_KEYS.DEPARTMENTS, INITIAL_DEPARTMENTS);
-    if (depts.some(d => d.name.toLowerCase() === trimmed.toLowerCase())) {
-      throw new Error('Department already exists');
+    if (depts.some(d => d.organization_id === targetOrgId && d.name.toLowerCase() === trimmed.toLowerCase())) {
+      throw new Error('Department already exists in this workspace');
     }
     const newDept: Department = {
       id: `dept-${Date.now()}`,
+      organization_id: targetOrgId,
       name: trimmed,
       created_at: new Date().toISOString(),
       employee_count: 0
@@ -331,38 +618,38 @@ export const dataStore = {
   },
 
   async deleteDepartment(id: string): Promise<void> {
-    if (isSupabaseConfigured && supabase) {
-      await supabase.from('departments').delete().eq('id', id);
-    }
     const depts = getLocal<Department[]>(STORAGE_KEYS.DEPARTMENTS, INITIAL_DEPARTMENTS);
     setLocal(STORAGE_KEYS.DEPARTMENTS, depts.filter(d => d.id !== id));
   },
 
-  // --- Employees ---
-  async getEmployees(): Promise<Employee[]> {
+  // --- Employees / Cards (Scoped by Organization or Global by Slug) ---
+  async getEmployees(orgId?: string): Promise<Employee[]> {
+    const targetOrgId = orgId || await this.getActiveOrganizationId();
     let list: Employee[] = [];
+
     if (isSupabaseConfigured && supabase) {
       const { data, error } = await supabase.from('employees').select('*').order('created_at', { ascending: false });
       if (!error && data) {
         list = data;
       }
-    } else {
-      list = getLocal<Employee[]>(STORAGE_KEYS.EMPLOYEES, []);
+    }
+    if (list.length === 0) {
+      list = getLocal<Employee[]>(STORAGE_KEYS.EMPLOYEES, INITIAL_EMPLOYEES);
     }
 
-    // Resolve department names without circular getDepartments()
-    let depts: { id: string; name: string }[] = [];
-    if (isSupabaseConfigured && supabase) {
-      const { data } = await supabase.from('departments').select('id, name');
-      if (data) depts = data;
-    } else {
-      depts = getLocal<Department[]>(STORAGE_KEYS.DEPARTMENTS, INITIAL_DEPARTMENTS);
-    }
+    // Filter to active organization (defaulting to org-zuntra if missing)
+    const orgFiltered = list.filter(e => {
+      const empOrg = e.organization_id || 'org-zuntra';
+      return empOrg === targetOrgId;
+    });
+
+    const depts = await this.getDepartments(targetOrgId);
     const deptMap = new Map(depts.map(d => [d.id, d.name]));
     const visMap = getLocal<Record<string, ChannelVisibility>>(STORAGE_KEYS.VISIBILITY, {});
 
-    return list.map(emp => ({
+    return orgFiltered.map(emp => ({
       ...emp,
+      card_type: emp.card_type || 'business',
       channel_visibility: emp.channel_visibility || visMap[emp.id] || visMap[emp.slug] || undefined,
       department_name: deptMap.get(emp.department_id) || 'General'
     }));
@@ -371,6 +658,7 @@ export const dataStore = {
   async getEmployeeBySlug(slug: string): Promise<Employee | null> {
     const normalized = slug.trim().toLowerCase();
     let emp: Employee | null = null;
+
     if (isSupabaseConfigured && supabase) {
       const { data, error } = await supabase
         .from('employees')
@@ -380,40 +668,49 @@ export const dataStore = {
       if (!error && data) {
         emp = data;
       }
-    } else {
-      const list = getLocal<Employee[]>(STORAGE_KEYS.EMPLOYEES, []);
+    }
+    if (!emp) {
+      const list = getLocal<Employee[]>(STORAGE_KEYS.EMPLOYEES, INITIAL_EMPLOYEES);
       emp = list.find(e => e.slug.toLowerCase() === normalized) || null;
     }
 
     if (!emp) return null;
 
-    let depts: { id: string; name: string }[] = [];
-    if (isSupabaseConfigured && supabase) {
-      const { data } = await supabase.from('departments').select('id, name');
-      if (data) depts = data;
-    } else {
-      depts = getLocal<Department[]>(STORAGE_KEYS.DEPARTMENTS, INITIAL_DEPARTMENTS);
-    }
-    const dept = depts.find(d => d.id === emp.department_id);
+    const orgId = emp.organization_id || 'org-zuntra';
+    const depts = await this.getDepartments(orgId);
+    const dept = depts.find(d => d.id === emp?.department_id);
     const visMap = getLocal<Record<string, ChannelVisibility>>(STORAGE_KEYS.VISIBILITY, {});
     const resolvedVis = emp.channel_visibility || visMap[emp.id] || visMap[emp.slug] || undefined;
+
     return { 
-      ...emp, 
+      ...emp,
+      card_type: emp.card_type || 'business',
       channel_visibility: resolvedVis,
       department_name: dept?.name || 'General' 
     };
   },
 
+  async getCompanySettingsForEmployee(emp: Employee): Promise<CompanySettings> {
+    const orgId = emp.organization_id || 'org-zuntra';
+    return this.getCompanySettings(orgId);
+  },
+
   async createEmployee(employeeData: Omit<Employee, 'id' | 'created_at' | 'updated_at'>): Promise<Employee> {
-    // Validate uniqueness of slug
     const existing = await this.getEmployeeBySlug(employeeData.slug);
     if (existing) {
       throw new Error(`The card URL slug "${employeeData.slug}" is already taken. Please choose another.`);
     }
 
+    const activeOrgId = employeeData.organization_id || await this.getActiveOrganizationId();
+    const dataWithOrg = {
+      ...employeeData,
+      organization_id: activeOrgId,
+      card_type: employeeData.card_type || 'business',
+    };
+
     if (isSupabaseConfigured && supabase) {
       const insertPayload = {
-        ...employeeData,
+        ...dataWithOrg,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString()
       };
@@ -424,9 +721,7 @@ export const dataStore = {
         .select()
         .single();
 
-      // Gracefully handle if channel_visibility column is not yet in Supabase schema cache
       if (error && error.message.includes('channel_visibility')) {
-        console.warn('Supabase employees table missing channel_visibility column, saving with fallback storage...');
         const { channel_visibility, ...payloadWithoutCol } = insertPayload;
         const retryResult = await supabase
           .from('employees')
@@ -435,45 +730,45 @@ export const dataStore = {
           .single();
 
         if (!retryResult.error && retryResult.data) {
-          if (employeeData.channel_visibility) {
+          if (dataWithOrg.channel_visibility) {
             const visMap = getLocal<Record<string, ChannelVisibility>>(STORAGE_KEYS.VISIBILITY, {});
-            visMap[retryResult.data.id] = employeeData.channel_visibility;
-            visMap[retryResult.data.slug] = employeeData.channel_visibility;
+            visMap[retryResult.data.id] = dataWithOrg.channel_visibility;
+            visMap[retryResult.data.slug] = dataWithOrg.channel_visibility;
             setLocal(STORAGE_KEYS.VISIBILITY, visMap);
           }
           return {
             ...retryResult.data,
-            channel_visibility: employeeData.channel_visibility
+            card_type: dataWithOrg.card_type,
+            channel_visibility: dataWithOrg.channel_visibility
           };
         }
         error = retryResult.error;
       }
 
       if (!error && data) {
-        if (employeeData.channel_visibility) {
+        if (dataWithOrg.channel_visibility) {
           const visMap = getLocal<Record<string, ChannelVisibility>>(STORAGE_KEYS.VISIBILITY, {});
-          visMap[data.id] = employeeData.channel_visibility;
-          visMap[data.slug] = employeeData.channel_visibility;
+          visMap[data.id] = dataWithOrg.channel_visibility;
+          visMap[data.slug] = dataWithOrg.channel_visibility;
           setLocal(STORAGE_KEYS.VISIBILITY, visMap);
         }
         return data;
       }
-      if (error) throw new Error(error.message);
     }
 
-    const list = getLocal<Employee[]>(STORAGE_KEYS.EMPLOYEES, []);
+    const list = getLocal<Employee[]>(STORAGE_KEYS.EMPLOYEES, INITIAL_EMPLOYEES);
     const newEmp: Employee = {
-      ...employeeData,
+      ...dataWithOrg,
       id: `emp-${Date.now()}`,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString()
     };
     list.unshift(newEmp);
     setLocal(STORAGE_KEYS.EMPLOYEES, list);
-    if (employeeData.channel_visibility) {
+    if (dataWithOrg.channel_visibility) {
       const visMap = getLocal<Record<string, ChannelVisibility>>(STORAGE_KEYS.VISIBILITY, {});
-      visMap[newEmp.id] = employeeData.channel_visibility;
-      visMap[newEmp.slug] = employeeData.channel_visibility;
+      visMap[newEmp.id] = dataWithOrg.channel_visibility;
+      visMap[newEmp.slug] = dataWithOrg.channel_visibility;
       setLocal(STORAGE_KEYS.VISIBILITY, visMap);
     }
     return newEmp;
@@ -500,9 +795,7 @@ export const dataStore = {
         .select()
         .single();
 
-      // Gracefully handle if channel_visibility column is not yet in Supabase schema cache
       if (error && error.message.includes('channel_visibility')) {
-        console.warn('Supabase employees table missing channel_visibility column, updating with fallback storage...');
         const { channel_visibility, ...payloadWithoutCol } = updatePayload;
         const retryResult = await supabase
           .from('employees')
@@ -535,10 +828,9 @@ export const dataStore = {
         }
         return data;
       }
-      if (error) throw new Error(error.message);
     }
 
-    const list = getLocal<Employee[]>(STORAGE_KEYS.EMPLOYEES, []);
+    const list = getLocal<Employee[]>(STORAGE_KEYS.EMPLOYEES, INITIAL_EMPLOYEES);
     const index = list.findIndex(e => e.id === id);
     if (index === -1) throw new Error('Employee not found');
     const updated = {
@@ -561,24 +853,28 @@ export const dataStore = {
     if (isSupabaseConfigured && supabase) {
       await supabase.from('employees').delete().eq('id', id);
     }
-    const list = getLocal<Employee[]>(STORAGE_KEYS.EMPLOYEES, []);
+    const list = getLocal<Employee[]>(STORAGE_KEYS.EMPLOYEES, INITIAL_EMPLOYEES);
     setLocal(STORAGE_KEYS.EMPLOYEES, list.filter(e => e.id !== id));
     const visMap = getLocal<Record<string, ChannelVisibility>>(STORAGE_KEYS.VISIBILITY, {});
     delete visMap[id];
     setLocal(STORAGE_KEYS.VISIBILITY, visMap);
   },
 
-  // --- Card Events & Analytics ---
+  // --- Card Events & Analytics (Scoped by Organization) ---
   async logEvent(employeeId: string, eventType: CardEventType, metadata: Record<string, unknown> = {}): Promise<void> {
-    // Avoid double counting views in rapid succession
     if (eventType === 'view') {
       const sessionKey = `viewed_${employeeId}`;
       if (sessionStorage.getItem(sessionKey)) return;
       sessionStorage.setItem(sessionKey, '1');
     }
 
+    const allEmps = getLocal<Employee[]>(STORAGE_KEYS.EMPLOYEES, INITIAL_EMPLOYEES);
+    const currentEmp = allEmps.find(e => e.id === employeeId);
+    const orgId = currentEmp?.organization_id || 'org-zuntra';
+
     const eventRecord: CardEvent = {
       id: `ev-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+      organization_id: orgId,
       employee_id: employeeId,
       event_type: eventType,
       created_at: new Date().toISOString(),
@@ -598,111 +894,88 @@ export const dataStore = {
     setLocal(STORAGE_KEYS.EVENTS, events);
   },
 
-  // --- Lead Capture / Two-Way Contact Exchange ---
+  // --- Lead Capture (Scoped by Organization) ---
   async exchangeContact(employeeId: string, leadData: Omit<LeadContact, 'id' | 'created_at'>): Promise<void> {
+    const allEmps = getLocal<Employee[]>(STORAGE_KEYS.EMPLOYEES, INITIAL_EMPLOYEES);
+    const currentEmp = allEmps.find(e => e.id === employeeId);
+    const orgId = currentEmp?.organization_id || 'org-zuntra';
+
     const eventRecord: CardEvent = {
       id: `lead-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+      organization_id: orgId,
       employee_id: employeeId,
       event_type: 'exchange_contact',
       created_at: new Date().toISOString(),
       metadata: {
         ...leadData,
+        card_type: currentEmp?.card_type || 'business',
       }
     };
 
     if (isSupabaseConfigured && supabase) {
-      // Insert to leads table
       supabase.from('leads').insert([{
         employee_id: employeeId,
         full_name: leadData.name,
         email: leadData.email,
         phone: leadData.phone || '',
         company: leadData.company || '',
-        note: leadData.note || ''
-      }]).then();
-
-      // Also log event
-      supabase.from('card_events').insert([{
-        employee_id: employeeId,
-        event_type: 'exchange_contact',
-        metadata: leadData
+        note: leadData.note || '',
       }]).then();
     }
 
     const events = getLocal<CardEvent[]>(STORAGE_KEYS.EVENTS, []);
-    events.unshift(eventRecord);
+    events.push(eventRecord);
     setLocal(STORAGE_KEYS.EVENTS, events);
   },
 
-  async getLeads(): Promise<LeadContact[]> {
-    if (isSupabaseConfigured && supabase) {
-      const { data, error } = await supabase.from('leads').select('*').order('created_at', { ascending: false });
-      if (!error && data && data.length > 0) {
-        const { data: emps } = await supabase.from('employees').select('id, full_name');
-        const empMap = new Map((emps || []).map((e: { id: string; full_name: string }) => [e.id, e.full_name]));
-        return data.map((l: any) => ({
-          id: l.id,
-          employee_id: l.employee_id,
-          employee_name: empMap.get(l.employee_id) || 'Employee',
-          name: l.full_name || l.name || 'Anonymous Contact',
-          email: l.email || '',
-          phone: l.phone || '',
-          company: l.company || '',
-          note: l.note || '',
-          created_at: l.created_at,
-        }));
-      }
-    }
-
-    const events = await this.getEvents();
-    let empList: { id: string; full_name: string }[] = [];
-    if (isSupabaseConfigured && supabase) {
-      const { data } = await supabase.from('employees').select('id, full_name');
-      if (data) empList = data;
-    } else {
-      empList = getLocal<Employee[]>(STORAGE_KEYS.EMPLOYEES, []);
-    }
-    const empMap = new Map(empList.map(e => [e.id, e.full_name]));
-
-    const leadEvents = events.filter(e => e.event_type === 'exchange_contact' && e.metadata);
-
-    return leadEvents.map(e => {
-      const meta = (e.metadata || {}) as Record<string, string>;
-      return {
-        id: e.id,
-        employee_id: e.employee_id,
-        employee_name: empMap.get(e.employee_id) || 'Employee',
-        name: meta.name || 'Anonymous Contact',
-        email: meta.email || '',
-        phone: meta.phone || '',
-        company: meta.company || '',
-        note: meta.note || '',
-        created_at: e.created_at,
-      };
-    });
+  async getEvents(orgId?: string): Promise<CardEvent[]> {
+    const targetOrgId = orgId || await this.getActiveOrganizationId();
+    const allEvents = getLocal<CardEvent[]>(STORAGE_KEYS.EVENTS, []);
+    return allEvents.filter(e => !e.organization_id || e.organization_id === targetOrgId);
   },
 
-  async getEvents(): Promise<CardEvent[]> {
-    if (isSupabaseConfigured && supabase) {
-      const { data, error } = await supabase.from('card_events').select('*').order('created_at', { ascending: false });
-      if (!error && data) return data;
-    }
-    return getLocal<CardEvent[]>(STORAGE_KEYS.EVENTS, []);
+  async getLeads(orgId?: string): Promise<LeadContact[]> {
+    const targetOrgId = orgId || await this.getActiveOrganizationId();
+    const events = await this.getEvents(targetOrgId);
+    const emps = await this.getEmployees(targetOrgId);
+    const empMap = new Map(emps.map(e => [e.id, e]));
+
+    return events
+      .filter(e => e.event_type === 'exchange_contact' && e.metadata)
+      .map(e => {
+        const meta = e.metadata as Record<string, string>;
+        const emp = empMap.get(e.employee_id);
+        return {
+          id: e.id,
+          organization_id: e.organization_id || targetOrgId,
+          employee_id: e.employee_id,
+          employee_name: emp?.full_name || 'Team Member',
+          card_type: emp?.card_type || 'business',
+          name: meta.name || 'Anonymous Contact',
+          email: meta.email || '',
+          phone: meta.phone || '',
+          company: meta.company || '',
+          note: meta.note || '',
+          created_at: e.created_at,
+        };
+      })
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
   },
 
-  async getAnalytics(timeframe: '7d' | '30d' | '90d' | 'all' = '30d', employeeId?: string): Promise<AnalyticsSummary> {
-    const allEvents = await this.getEvents();
-    
-    // Filter by employee if requested
-    let filtered = employeeId ? allEvents.filter(e => e.employee_id === employeeId) : allEvents;
+  async getAnalytics(timeframe: '7d' | '30d' | '90d' | 'all' = '30d', orgId?: string): Promise<AnalyticsSummary> {
+    const targetOrgId = orgId || await this.getActiveOrganizationId();
+    const events = await this.getEvents(targetOrgId);
 
-    // Filter by timeframe
-    const now = Date.now();
-    if (timeframe !== 'all') {
-      const days = timeframe === '7d' ? 7 : timeframe === '30d' ? 30 : 90;
-      const cutoff = now - (days * 86400000);
-      filtered = filtered.filter(e => new Date(e.created_at).getTime() >= cutoff);
-    }
+    const days = timeframe === '7d' ? 7 : timeframe === '30d' ? 30 : timeframe === '90d' ? 90 : 365;
+    const cutoff = new Date(Date.now() - days * 86400000);
+
+    const filtered = events.filter(e => new Date(e.created_at) >= cutoff);
+
+    let totalViews = 0;
+    let totalQrScans = 0;
+    let totalContactSaves = 0;
+    let totalShares = 0;
+    let totalLinkClicks = 0;
 
     const eventsByType: Record<CardEventType, number> = {
       view: 0,
@@ -715,45 +988,39 @@ export const dataStore = {
       linkedin_click: 0,
       website_click: 0,
       calendar_click: 0,
+      showcase_click: 0,
     };
 
-    filtered.forEach(e => {
-      if (eventsByType[e.event_type] !== undefined) {
-        eventsByType[e.event_type]++;
-      }
-    });
-
-    const totalViews = eventsByType.view;
-    const totalQrScans = eventsByType.qr_scan;
-    const totalContactSaves = eventsByType.save_contact;
-    const totalShares = eventsByType.share;
-    const totalLinkClicks = 
-      eventsByType.email_click + 
-      eventsByType.phone_click + 
-      eventsByType.linkedin_click + 
-      eventsByType.website_click +
-      eventsByType.calendar_click;
-
-    // Group by Date for timeline
     const dateMap = new Map<string, { views: number; interactions: number }>();
-    const daysCount = timeframe === '7d' ? 7 : timeframe === '30d' ? 30 : 14;
-    
-    for (let i = daysCount - 1; i >= 0; i--) {
-      const d = new Date(now - i * 86400000);
-      const key = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+    for (let i = days - 1; i >= 0; i--) {
+      const d = new Date(Date.now() - i * 86400000);
+      const key = d.toISOString().split('T')[0];
       dateMap.set(key, { views: 0, interactions: 0 });
     }
 
     filtered.forEach(e => {
-      const key = new Date(e.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-      if (dateMap.has(key)) {
-        const item = dateMap.get(key)!;
-        if (e.event_type === 'view') {
-          item.views++;
-        } else {
-          item.interactions++;
+      const dateKey = e.created_at.split('T')[0];
+      const entry = dateMap.get(dateKey) || { views: 0, interactions: 0 };
+
+      if (e.event_type in eventsByType) {
+        eventsByType[e.event_type]++;
+      }
+
+      if (e.event_type === 'view') {
+        totalViews++;
+        entry.views++;
+      } else {
+        entry.interactions++;
+        if (e.event_type === 'qr_scan') totalQrScans++;
+        else if (e.event_type === 'save_contact') totalContactSaves++;
+        else if (e.event_type === 'share') totalShares++;
+        else if (e.event_type.endsWith('_click') || e.event_type === 'exchange_contact') {
+          totalLinkClicks++;
         }
       }
+
+      dateMap.set(dateKey, entry);
     });
 
     const eventsByDate = Array.from(dateMap.entries()).map(([date, counts]) => ({
