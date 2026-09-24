@@ -10,7 +10,7 @@ import {
   X, 
   UserPlus, 
   Sparkles, 
-  Users, 
+  
   LogOut,
   Receipt,
   Share2,
@@ -25,7 +25,6 @@ import {
   LeadContact, 
   Organization,
   UserProfile,
-  WorkspaceMember,
   EventItem,
   EventRegistration
 } from '../../types';
@@ -41,12 +40,12 @@ import { CardSettingsView } from './CardSettingsView';
 import { EmployeeEditorModal } from './EmployeeEditorModal';
 import { LeadsView } from './LeadsView';
 import { BillingView } from './BillingView';
-import { TeamMembersView } from './TeamMembersView';
 import { EventsView } from '../events/EventsView';
 import { CreateEventModal } from '../events/CreateEventModal';
 import { EventDetailModal } from '../events/EventDetailModal';
 import { AssetsHubView } from './AssetsHubView';
 import { EnterpriseGovernanceView } from './EnterpriseGovernanceView';
+import Button from '../common/Button';
 
 const DEFAULT_USER: UserProfile = {
   id: 'usr-admin',
@@ -65,7 +64,7 @@ export const AdminLayout: React.FC = () => {
 
   // Scoped Organization State
   const [currentOrg, setCurrentOrg] = useState<Organization | null>(null);
-  const [workspaceMembers, setWorkspaceMembers] = useState<WorkspaceMember[]>([]);
+  // workspaceMembers removed for single-tenant mode
 
   // Core Scoped Workspace Data
   const [employees, setEmployees] = useState<Employee[]>([]);
@@ -92,7 +91,6 @@ export const AdminLayout: React.FC = () => {
       setCurrentOrg(await dataStore.getActiveOrganization());
 
       const [
-        membersList,
         empList, 
         deptList, 
         compSettings, 
@@ -102,7 +100,7 @@ export const AdminLayout: React.FC = () => {
         hubEvents,
         regsList
       ] = await Promise.all([
-        dataStore.getWorkspaceMembers(),
+        // workspace members removed
         dataStore.getEmployees(),
         dataStore.getDepartments(),
         dataStore.getCompanySettings(),
@@ -113,7 +111,7 @@ export const AdminLayout: React.FC = () => {
         dataStore.getEventRegistrations(),
       ]);
 
-      setWorkspaceMembers(membersList || []);
+      // no-op: workspace members removed
       setEmployees(empList || []);
       setDepartments(deptList || []);
       setCompany(compSettings || INITIAL_COMPANY_SETTINGS);
@@ -230,7 +228,7 @@ export const AdminLayout: React.FC = () => {
     { id: 'leads', label: 'Contacts & Leads', icon: UserPlus, badge: leads.length },
     { id: 'events', label: 'Events Hub', icon: Calendar, badge: eventItems.length },
     { id: 'assets', label: 'Signature & Assets', icon: Share2 },
-    { id: 'team', label: 'Team Members', icon: Users, badge: workspaceMembers.length },
+    // Team Members nav removed for single-tenant
     { id: 'departments', label: 'Departments / Groups', icon: Building2, badge: departments.length },
     { id: 'card-settings', label: 'Card Themes & Styling', icon: Sparkles },
     { id: 'analytics', label: 'Analytics & Insights', icon: BarChart3 },
@@ -255,19 +253,21 @@ export const AdminLayout: React.FC = () => {
       <div className="max-w-md space-y-4">
         <h1 className="text-2xl font-serif">Create your workspace</h1>
         <p className="text-sm text-[#6C6A64]">No workspace is available for your account.</p>
-        <button className="px-4 py-2 rounded-lg bg-[#141413] text-white" onClick={async () => {
-          const name = window.prompt('Workspace name');
-          if (!name?.trim() || !authUser) return;
-          try {
-            await dataStore.createWorkspace({
-              name: name.trim(), slug: `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now()}`,
-              purpose: 'business', logo_url: '', website: '', primary_color: '#CC785C',
-              secondary_color: '#D97706', plan_tier: 'starter', card_limit: 10,
-            }, authUser.id);
-            await refreshData();
-          } catch (error) { alert((error as Error).message); }
-        }}>Create workspace</button>
-        <button className="block text-sm underline" onClick={authSignOut}>Sign out</button>
+        <div className="flex items-center gap-3">
+          <Button variant="primary" onClick={async () => {
+            const name = window.prompt('Workspace name');
+            if (!name?.trim() || !authUser) return;
+            try {
+              await dataStore.createWorkspace({
+                name: name.trim(), slug: `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now()}`,
+                purpose: 'business', logo_url: '', website: '', primary_color: '#CC785C',
+                secondary_color: '#D97706', plan_tier: 'starter', card_limit: 10,
+              }, authUser.id);
+              await refreshData();
+            } catch (error) { alert((error as Error).message); }
+          }}>Create workspace</Button>
+          <Button variant="ghost" className="text-sm underline" onClick={authSignOut}>Sign out</Button>
+        </div>
       </div>
     </div>;
   }
@@ -432,13 +432,7 @@ export const AdminLayout: React.FC = () => {
           <LeadsView leads={leads} employees={employees} />
         )}
 
-        {activeTab === 'team' && (
-          <TeamMembersView
-            currentOrg={currentOrg}
-            currentUser={currentUser}
-            onRefreshWorkspace={refreshData}
-          />
-        )}
+        {/* TeamMembersView removed in single-tenant mode */}
 
         {activeTab === 'departments' && (
           <DepartmentsView
