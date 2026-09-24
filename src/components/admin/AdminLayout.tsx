@@ -29,6 +29,7 @@ import {
   EventItem,
   EventRegistration
 } from '../../types';
+import { CardEvent } from '../../types';
 import { 
   dataStore, 
   INITIAL_COMPANY_SETTINGS, 
@@ -127,7 +128,7 @@ export const AdminLayout: React.FC = () => {
 
       // Calculate view counts per employee
       const counts: Record<string, number> = {};
-      (events || []).forEach((e) => {
+      (events || []).forEach((e: CardEvent) => {
         if (e.event_type === 'view') {
           counts[e.employee_id] = (counts[e.employee_id] || 0) + 1;
         }
