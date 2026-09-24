@@ -15,12 +15,16 @@ import {
 } from 'lucide-react';
 import { dataStore } from './lib/store';
 import { AuthProvider, useAuth } from './lib/auth';
-import { Employee, CardType } from './types';
+import { Employee, EventItem, EventRegistration } from './types';
+import { PublicEventRegistration } from './components/events/PublicEventRegistration';
+import { StaffCheckinScanner } from './components/events/StaffCheckinScanner';
 
 const MainRouter: React.FC = () => {
   const { user, loading } = useAuth();
   const [currentPath, setCurrentPath] = useState(window.location.pathname);
-  const [sampleEmployees, setSampleEmployees] = useState<Employee[]>([]);
+  const [employees, setEmployees] = useState<Employee[]>([]);
+  const [eventItems, setEventItems] = useState<EventItem[]>([]);
+  const [eventRegistrations, setEventRegistrations] = useState<EventRegistration[]>([]);
   const [activeArchetype, setActiveArchetype] = useState<string>('all');
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
@@ -33,13 +37,73 @@ const MainRouter: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    dataStore.getEmployees().then(setSampleEmployees);
+    dataStore.getEmployees().then(setEmployees);
+    dataStore.getEventItems().then(setEventItems);
+    dataStore.getEventRegistrations().then(setEventRegistrations);
   }, []);
 
-  // Public Card Route: /card/:slug (Always Public)
-  if (currentPath.startsWith('/card/')) {
-    const slug = currentPath.replace('/card/', '').split('/')[0];
+  // Public Card Route: /card/:slug or /p/:slug (PRD §5.1, §6.2 & UX Flow §2, §5, §19)
+  if (currentPath.startsWith('/card/') || currentPath.startsWith('/p/')) {
+    const slug = currentPath.startsWith('/card/')
+      ? currentPath.replace('/card/', '').split('/')[0]
+      : currentPath.replace('/p/', '').split('/')[0];
     return <PublicCard slug={slug} />;
+  }
+
+  // Public Event Registration Route: /event/:eventSlug (PRD §5.12 & UX Flow §8, §10, §19)
+  if (currentPath.startsWith('/event/')) {
+    const eventSlug = currentPath.replace('/event/', '').split('/')[0];
+    return (
+      <PublicEventRegistration
+        eventSlug={eventSlug}
+        events={eventItems}
+        onRegister={(regData) => {
+          const newReg: EventRegistration = {
+            ...regData,
+            id: `reg-${Date.now()}`,
+            checked_in: false,
+            created_at: new Date().toISOString(),
+          };
+          dataStore.addEventRegistration(regData);
+          setEventRegistrations(prev => [...prev, newReg]);
+          return newReg;
+        }}
+      />
+    );
+  }
+
+  // Staff Check-in Scanner Route: /checkin/:eventId (PRD §5.12 & UX Flow §9, §19)
+  if (currentPath.startsWith('/checkin/')) {
+    const eventId = currentPath.replace('/checkin/', '').split('/')[0];
+    return (
+      <StaffCheckinScanner
+        eventId={eventId}
+        events={eventItems}
+        registrations={eventRegistrations}
+        onCheckIn={(ticketCodeOrEmail) => {
+          const match = eventRegistrations.find(
+            r => (r.ticket_code.toLowerCase() === ticketCodeOrEmail.toLowerCase() || 
+                  r.email.toLowerCase() === ticketCodeOrEmail.toLowerCase()) &&
+                 (r.event_id === eventId || !eventId)
+          );
+          if (!match) {
+            return { success: false, message: 'Invalid pass code or unregistered email' };
+          }
+          if (match.checked_in) {
+            return { success: false, message: `Already checked in at ${new Date(match.checked_in_at || '').toLocaleTimeString()}`, reg: match };
+          }
+          dataStore.toggleEventCheckIn(match.id);
+          match.checked_in = true;
+          match.checked_in_at = new Date().toISOString();
+          setEventRegistrations([...eventRegistrations]);
+          return { success: true, message: `Access Approved — ${match.ticket_type}`, reg: match };
+        }}
+        onBackToAdmin={() => {
+          window.history.pushState({}, '', '/admin');
+          setCurrentPath('/admin');
+        }}
+      />
+    );
   }
 
   // Loading Session Screen (Minimax Aesthetic)
@@ -92,53 +156,7 @@ const MainRouter: React.FC = () => {
     return <AdminLayout />;
   }
 
-  // Demo cards fallback for marketing preview
-  const demoArchetypeCards = [
-    {
-      id: 'demo-1',
-      full_name: 'Praneeth Sivala',
-      job_title: 'Forward Deployed Engineer',
-      card_type: 'business' as CardType,
-      slug: 'praneeth-sivala',
-      profile_photo_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=400&auto=format&fit=crop',
-      company_name: 'Zuntra Digital',
-      badge: 'Corporate B2B'
-    },
-    {
-      id: 'demo-2',
-      full_name: 'Dr. Aris Thorne',
-      job_title: 'Keynote Speaker • PASS-9042',
-      card_type: 'event_pass' as CardType,
-      slug: 'dr-aris-thorne',
-      profile_photo_url: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=400&auto=format&fit=crop',
-      company_name: 'Apex AI Summit 2026',
-      badge: 'Event Pass'
-    },
-    {
-      id: 'demo-3',
-      full_name: 'Villa Bellagio Penthouse',
-      job_title: 'Ultra-Luxury Waterfront Residence',
-      card_type: 'product_showcase' as CardType,
-      slug: 'villa-bellagio',
-      profile_photo_url: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=400&auto=format&fit=crop',
-      company_name: 'Horizon Luxury Estates',
-      badge: '$4,850,000'
-    },
-    {
-      id: 'demo-4',
-      full_name: 'Julian Reed',
-      job_title: 'Spatial & Generative 3D Artist',
-      card_type: 'creator' as CardType,
-      slug: 'julian-reed',
-      profile_photo_url: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?q=80&w=400&auto=format&fit=crop',
-      company_name: 'Studio Prism',
-      badge: 'Portfolio'
-    }
-  ];
-
-  const cardsToDisplay = sampleEmployees.length > 0 
-    ? sampleEmployees 
-    : demoArchetypeCards as unknown as Employee[];
+  const cardsToDisplay = employees;
 
   const filteredCards = cardsToDisplay.filter((c) => {
     if (activeArchetype === 'all') return true;
@@ -606,7 +624,7 @@ const MainRouter: React.FC = () => {
 
                     <div className="w-16 h-16 rounded-full overflow-hidden border border-[#e5e7eb]">
                       <img
-                        src={card.profile_photo_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop'}
+                        src={card.profile_photo_url || ''}
                         alt={card.full_name}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />

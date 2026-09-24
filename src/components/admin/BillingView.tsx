@@ -94,11 +94,7 @@ export const BillingView: React.FC<BillingViewProps> = ({
     }
   ];
 
-  const sampleInvoices = [
-    { id: 'INV-2026-003', date: 'Sep 01, 2026', amount: currentOrg.plan_tier === 'enterprise' ? '$99.00' : currentOrg.plan_tier === 'pro' ? '$29.00' : '$0.00', status: 'Paid' },
-    { id: 'INV-2026-002', date: 'Aug 01, 2026', amount: currentOrg.plan_tier === 'enterprise' ? '$99.00' : currentOrg.plan_tier === 'pro' ? '$29.00' : '$0.00', status: 'Paid' },
-    { id: 'INV-2026-001', date: 'Jul 01, 2026', amount: currentOrg.plan_tier === 'enterprise' ? '$99.00' : currentOrg.plan_tier === 'pro' ? '$29.00' : '$0.00', status: 'Paid' }
-  ];
+  const invoices: { id: string; date: string; amount: string; status: string }[] = [];
 
   return (
     <div className="space-y-8 animate-fade-in">
@@ -274,7 +270,8 @@ export const BillingView: React.FC<BillingViewProps> = ({
         </div>
 
         <div className="divide-y divide-[#E6DFD8]">
-          {sampleInvoices.map((inv) => (
+          {invoices.length === 0 && <p className="text-sm text-[#8E8B82] p-4">No invoices available.</p>}
+          {invoices.map((inv) => (
             <div key={inv.id} className="p-4 sm:px-6 flex items-center justify-between text-xs hover:bg-[#FAF9F5]/70 transition-colors">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-lg bg-[#FAF9F5] border border-[#E6DFD8] flex items-center justify-center text-[#8E8B82]">

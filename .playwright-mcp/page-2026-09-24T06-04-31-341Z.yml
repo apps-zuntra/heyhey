@@ -1,0 +1,70 @@
+- generic [ref=f1e74]:
+  - complementary [ref=f1e75]:
+    - generic [ref=f1e76]:
+      - generic [ref=f1e77]:
+        - generic [ref=f1e78]:
+          - generic [ref=f1e79]: Workspace
+          - generic [ref=f1e85]: Multi-Tenant
+        - button "S Sivala Praneeth's Workspace OWNER Team Cards" [ref=f1e87] [cursor=pointer]:
+          - generic [ref=f1e88]:
+            - generic [ref=f1e89]: S
+            - generic [ref=f1e90]:
+              - generic [ref=f1e91]:
+                - generic [ref=f1e92]: Sivala Praneeth's Workspace
+                - generic [ref=f1e93]: OWNER
+              - generic [ref=f1e94]: Team Cards
+      - navigation [ref=f1e102]:
+        - button "Overview" [ref=f1e103] [cursor=pointer]
+        - button "Cards & Passes 1" [ref=f1e111] [cursor=pointer]:
+          - generic [ref=f1e112]: Cards & Passes
+          - generic [ref=f1e116]: "1"
+        - button "Captured Leads 1" [active] [ref=f1e117] [cursor=pointer]:
+          - generic [ref=f1e118]: Captured Leads
+          - generic [ref=f1e123]: "1"
+        - button "Team & Members 0" [ref=f1e124] [cursor=pointer]:
+          - generic [ref=f1e125]: Team & Members
+          - generic [ref=f1e132]: "0"
+        - button "Categories / Teams 4" [ref=f1e133] [cursor=pointer]:
+          - generic [ref=f1e134]: Categories / Teams
+          - generic [ref=f1e140]: "4"
+        - button "Card Themes & Styling" [ref=f1e141] [cursor=pointer]
+        - button "Analytics & Insights" [ref=f1e147] [cursor=pointer]
+        - button "Billing & Plans" [ref=f1e152] [cursor=pointer]
+        - button "Workspace Branding" [ref=f1e158] [cursor=pointer]
+    - generic [ref=f1e164]:
+      - link "Preview Live Card" [ref=f1e165] [cursor=pointer]:
+        - /url: /card/praneeth-sivala
+      - button "Sivala Praneeth Sivala Praneeth sivalapraneeth@gmail.com" [ref=f1e172] [cursor=pointer]:
+        - generic [ref=f1e173]:
+          - img "Sivala Praneeth" [ref=f1e174]
+          - generic [ref=f1e175]:
+            - generic [ref=f1e176]: Sivala Praneeth
+            - generic [ref=f1e177]: sivalapraneeth@gmail.com
+  - main [ref=f1e180]:
+    - generic [ref=f1e181]:
+      - generic [ref=f1e182]:
+        - generic [ref=f1e183]:
+          - text: Inbound Relationships
+          - heading "Captured Leads & Connections" [level=1] [ref=f1e184]
+          - paragraph [ref=f1e185]: Contacts submitted by prospects and clients via public employee cards.
+        - button "Export CSV" [ref=f1e186] [cursor=pointer]
+      - generic [ref=f1e191]:
+        - textbox "Search leads by name, email, company, notes..." [ref=f1e196]
+        - combobox [ref=f1e198]:
+          - option "All Receiving Cards (1)" [selected]
+          - option "Praneeth Sivala"
+      - generic [ref=f1e201]:
+        - generic [ref=f1e202]:
+          - generic [ref=f1e203]:
+            - generic [ref=f1e204]: David Chen
+            - generic [ref=f1e205]: Nexus AI Ventures
+          - generic [ref=f1e211]:
+            - link "david.chen@nexusai.com" [ref=f1e212] [cursor=pointer]:
+              - /url: mailto:david.chen@nexusai.com
+            - link "+1 (650) 412-9981" [ref=f1e217] [cursor=pointer]:
+              - /url: tel:+1 (650) 412-9981
+          - generic [ref=f1e221]: Met at SF Builders Summit. Interested in enterprise cards.
+        - generic [ref=f1e225]:
+          - generic [ref=f1e226]: Received by Praneeth Sivala
+          - generic [ref=f1e227]: Sep 22, 2026
+          - button "Copy Info" [ref=f1e228] [cursor=pointer]

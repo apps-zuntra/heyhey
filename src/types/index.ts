@@ -95,6 +95,17 @@ export interface Organization {
 
 export type Workspace = Organization;
 
+export type CardTemplateId = 
+  | 'minimal' 
+  | 'banner' 
+  | 'showcase' 
+  | 'executive' 
+  | 'creator' 
+  | 'consultant' 
+  | 'event_pass' 
+  | 'local_business' 
+  | 'agency';
+
 export interface Employee {
   id: string;
   organization_id?: string;
@@ -103,6 +114,7 @@ export interface Employee {
   full_name: string;
   slug: string;
   profile_photo_url: string;
+  cover_photo_url?: string;
   job_title: string;
   department_id: string;
   department_name?: string;
@@ -114,6 +126,7 @@ export interface Employee {
   whatsapp_number: string;
   calendar_url?: string;
   theme_preference?: CardTheme;
+  card_template?: CardTemplateId;
   channel_visibility?: ChannelVisibility;
   location: string;
   is_active: boolean;
@@ -175,4 +188,68 @@ export interface AnalyticsSummary {
   totalLinkClicks: number;
   eventsByDate: { date: string; views: number; interactions: number }[];
   eventsByType: Record<CardEventType, number>;
+}
+
+export interface EventTicketType {
+  id: string;
+  name: string;
+  price_label?: string;
+  badge_color?: string;
+}
+
+export interface EventItem {
+  id: string;
+  organization_id?: string;
+  name: string;
+  slug: string;
+  date: string;
+  venue: string;
+  description: string;
+  banner_url?: string;
+  expected_attendees?: number;
+  ticket_types: EventTicketType[];
+  created_at: string;
+}
+
+export interface EventRegistration {
+  id: string;
+  event_id: string;
+  name: string;
+  email: string;
+  company?: string;
+  ticket_type: string;
+  ticket_code: string;
+  checked_in: boolean;
+  checked_in_at?: string;
+  created_at: string;
+}
+
+export interface AuditLogItem {
+  id: string;
+  organization_id?: string;
+  actor_name: string;
+  actor_email: string;
+  action: string;
+  target_type: string;
+  target_name: string;
+  department_name?: string;
+  ip_address?: string;
+  timestamp: string;
+}
+
+export interface CustomizationRequest {
+  id: string;
+  department_id?: string;
+  department_name: string;
+  requester_name: string;
+  requester_role?: string;
+  request_type?: string;
+  title?: string;
+  field_requested?: string;
+  reason: string;
+  current_setting?: string;
+  requested_setting?: string;
+  submitted_at?: string;
+  status: 'pending' | 'approved' | 'rejected';
+  created_at?: string;
 }

@@ -30,30 +30,15 @@ CREATE TABLE IF NOT EXISTS workspace_members (
     UNIQUE(workspace_id, user_id)
 );
 
--- 4. Seed Default Users
-INSERT INTO profiles (id, email, full_name, avatar_url)
-VALUES 
-    ('usr-praneeth', 'praneeth@zuntradigital.com', 'Praneeth Sivala', 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop'),
-    ('usr-samantha', 'samantha@horizonluxuryestates.com', 'Samantha Vance', 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=200&auto=format&fit=crop'),
-    ('usr-julian', 'julian@studioprism.design', 'Julian Reed', 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?q=80&w=200&auto=format&fit=crop')
-ON CONFLICT (id) DO NOTHING;
+
 
 -- Update organizations with owner_id
-UPDATE organizations SET owner_id = 'usr-praneeth', purpose = 'business' WHERE id = 'org-zuntra';
-UPDATE organizations SET owner_id = 'usr-praneeth', purpose = 'event' WHERE id = 'org-apex-summit';
-UPDATE organizations SET owner_id = 'usr-samantha', purpose = 'product' WHERE id = 'org-horizon-estates';
-UPDATE organizations SET owner_id = 'usr-julian', purpose = 'creator' WHERE id = 'org-studio-prism';
 
--- 5. Seed Workspace Memberships
-INSERT INTO workspace_members (id, workspace_id, user_id, user_email, user_name, user_avatar, role)
-VALUES
-    ('mem-1', 'org-zuntra', 'usr-praneeth', 'praneeth@zuntradigital.com', 'Praneeth Sivala', 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop', 'owner'),
-    ('mem-2', 'org-zuntra', 'usr-samantha', 'samantha@horizonluxuryestates.com', 'Samantha Vance', 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=200&auto=format&fit=crop', 'admin'),
-    ('mem-3', 'org-apex-summit', 'usr-praneeth', 'praneeth@zuntradigital.com', 'Praneeth Sivala', 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop', 'owner'),
-    ('mem-4', 'org-horizon-estates', 'usr-samantha', 'samantha@horizonluxuryestates.com', 'Samantha Vance', 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=200&auto=format&fit=crop', 'owner'),
-    ('mem-5', 'org-horizon-estates', 'usr-praneeth', 'praneeth@zuntradigital.com', 'Praneeth Sivala', 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop', 'member'),
-    ('mem-6', 'org-studio-prism', 'usr-julian', 'julian@studioprism.design', 'Julian Reed', 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?q=80&w=200&auto=format&fit=crop', 'owner')
-ON CONFLICT (id) DO NOTHING;
+
+
+
+
+
 
 -- 6. Enable Row Level Security
 ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;

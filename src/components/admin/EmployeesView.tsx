@@ -12,11 +12,15 @@ import {
   UserCheck,
   UserX,
   Mail,
-  CreditCard
+  CreditCard,
+  Sparkles,
+  Share2
 } from 'lucide-react';
 import { Employee, Department, CompanySettings } from '../../types';
 import { downloadQrCode } from '../../utils/qr';
 import { EmailSignatureModal } from './EmailSignatureModal';
+import { TemplateGalleryModal } from '../card/gallery/TemplateGalleryModal';
+import { CardDistributionModal } from '../card/distribution/CardDistributionModal';
 
 interface EmployeesViewProps {
   employees: Employee[];
@@ -44,6 +48,8 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
   const [selectedType, setSelectedType] = useState<string>('all');
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
   const [signatureEmployee, setSignatureEmployee] = useState<Employee | null>(null);
+  const [distributionEmployee, setDistributionEmployee] = useState<Employee | null>(null);
+  const [galleryOpen, setGalleryOpen] = useState(false);
 
   const filteredEmployees = employees.filter((emp) => {
     const matchesSearch =
@@ -88,13 +94,23 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
           </p>
         </div>
 
-        <button
-          onClick={onAddEmployee}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#141413] text-[#FAF9F5] hover:bg-[#252320] transition-colors text-xs font-medium tracking-wide uppercase cursor-pointer self-start sm:self-auto shadow-xs"
-        >
-          <Plus size={16} />
-          <span>Add Card / Pass</span>
-        </button>
+        <div className="flex items-center gap-2.5 self-start sm:self-auto flex-wrap">
+          <button
+            onClick={() => setGalleryOpen(true)}
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#CC785C]/30 bg-[#CC785C]/10 text-[#CC785C] hover:bg-[#CC785C]/20 transition-colors text-xs font-mono tracking-wide cursor-pointer shadow-2xs"
+          >
+            <Sparkles size={14} />
+            <span>Template Studio (9 Styles)</span>
+          </button>
+
+          <button
+            onClick={onAddEmployee}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#141413] text-[#FAF9F5] hover:bg-[#252320] transition-colors text-xs font-medium tracking-wide uppercase cursor-pointer shadow-xs"
+          >
+            <Plus size={16} />
+            <span>Add Card / Pass</span>
+          </button>
+        </div>
       </div>
 
       {/* Filter / Search Bar */}
@@ -305,6 +321,15 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                             <Edit3 size={15} />
                           </button>
 
+                          {/* Distribute Hub (QR, Wallet, NFC, Widget) */}
+                          <button
+                            onClick={() => setDistributionEmployee(emp)}
+                            className="p-1.5 rounded-lg text-[#CC785C] hover:text-[#141413] hover:bg-[#F5EBE6] transition-colors cursor-pointer"
+                            title="Distribute Card (QR, Apple/Google Wallet, NFC, Widget)"
+                          >
+                            <Share2 size={15} />
+                          </button>
+
                           {/* Email Signature Generator */}
                           <button
                             onClick={() => setSignatureEmployee(emp)}
@@ -363,6 +388,29 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
         employee={signatureEmployee}
         company={company}
       />
+
+      {/* Card Multi-Channel Distribution Hub Modal (QR, Wallet Pass, NFC, Widget) */}
+      <CardDistributionModal
+        isOpen={Boolean(distributionEmployee)}
+        onClose={() => setDistributionEmployee(null)}
+        employee={distributionEmployee}
+        company={company}
+        qrDataUrl=""
+      />
+
+      {/* 9-Template Gallery & Live Simulator */}
+      {employees.length > 0 && (
+        <TemplateGalleryModal
+          isOpen={galleryOpen}
+          onClose={() => setGalleryOpen(false)}
+          selectedTemplate={employees[0].card_template || 'minimal'}
+          onSelectTemplate={() => {
+            onAddEmployee();
+          }}
+          currentEmployee={employees[0]}
+          company={company}
+        />
+      )}
     </div>
   );
 };

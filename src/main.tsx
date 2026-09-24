@@ -4,7 +4,7 @@ import { App } from './App';
 import { initStore } from './lib/store';
 import './index.css';
 
-// Initialize pre-seeded stores and mock database
+// Initialize empty local storage and remove legacy sample records
 initStore();
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

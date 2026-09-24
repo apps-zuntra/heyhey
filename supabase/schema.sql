@@ -96,9 +96,9 @@ CREATE INDEX idx_card_events_created_at ON card_events(created_at);
 -- COMPANY SETTINGS TABLE
 CREATE TABLE company_settings (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    company_name TEXT NOT NULL DEFAULT 'Zuntra Digital',
+    company_name TEXT NOT NULL DEFAULT '',
     logo_url TEXT,
-    website TEXT DEFAULT 'https://zuntradigital.com',
+    website TEXT DEFAULT '',
     primary_color TEXT DEFAULT '#CC785C',
     secondary_color TEXT DEFAULT '#D97706',
     default_bio TEXT DEFAULT 'Building next-generation digital experiences and enterprise platforms.',
@@ -146,22 +146,6 @@ CREATE POLICY "Admins can insert company settings" ON company_settings FOR INSER
 -- 4. CLEAN STARTER CONFIGURATION (Zero Employees)
 -- ==============================================================================
 
--- Base Company Configuration
-INSERT INTO company_settings (id, company_name, logo_url, website, primary_color, secondary_color, default_bio)
-VALUES (
-    'a0000000-0000-0000-0000-000000000001',
-    'Zuntra Digital',
-    'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=200&auto=format&fit=crop',
-    'https://zuntradigital.com',
-    '#CC785C',
-    '#D97706',
-    'Building next-generation digital experiences and enterprise platforms.'
-) ON CONFLICT (id) DO NOTHING;
 
--- Standard Departments
-INSERT INTO departments (name) VALUES
-    ('Engineering'),
-    ('Product & Design'),
-    ('Go-To-Market & Sales'),
-    ('Operations & Strategy')
-ON CONFLICT (name) DO NOTHING;
+
+

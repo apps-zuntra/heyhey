@@ -12,11 +12,13 @@ import {
   Department, 
   CompanySettings, 
   CardTheme, 
-  CardType
+  CardType,
+  CardTemplateId,
 } from '../../types';
 import { PublicCard } from '../card/PublicCard';
 import { ImageUpload } from '../common/ImageUpload';
 import { THEMES } from '../../utils/themes';
+import { TemplateGalleryModal, TEMPLATES_CATALOG } from '../card/gallery/TemplateGalleryModal';
 
 interface EmployeeEditorModalProps {
   isOpen: boolean;
@@ -55,12 +57,14 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
   const [whatsappNumber, setWhatsappNumber] = useState('');
   const [calendarUrl, setCalendarUrl] = useState('');
   const [themePreference, setThemePreference] = useState<CardTheme>('ivory');
+  const [cardTemplate, setCardTemplate] = useState<CardTemplateId>('minimal');
+  const [isGalleryOpen, setIsGalleryOpen] = useState(false);
   const [location, setLocation] = useState('');
   const [isActive, setIsActive] = useState(true);
 
   // Event Pass details
   const [eventName, setEventName] = useState('');
-  const [passRole, setPassRole] = useState('Keynote Speaker');
+  const [passRole, setPassRole] = useState('');
   const [ticketCode, setTicketCode] = useState('');
   const [eventDates, setEventDates] = useState('');
   const [venue, setVenue] = useState('');
@@ -112,6 +116,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
       setWhatsappNumber(employee.whatsapp_number || '');
       setCalendarUrl(employee.calendar_url || '');
       setThemePreference((employee.theme_preference as CardTheme) || 'ivory');
+      setCardTemplate((employee.card_template as CardTemplateId) || 'minimal');
       setLocation(employee.location || '');
       setIsActive(employee.is_active ?? true);
       setSlugManuallyEdited(true);
@@ -119,7 +124,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
       // Event details
       if (employee.event_details) {
         setEventName(employee.event_details.event_name || '');
-        setPassRole(employee.event_details.pass_role || 'Keynote Speaker');
+        setPassRole(employee.event_details.pass_role || '');
         setTicketCode(employee.event_details.ticket_code || '');
         setEventDates(employee.event_details.event_dates || '');
         setVenue(employee.event_details.venue || '');
@@ -169,28 +174,29 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
       setWhatsappNumber('');
       setCalendarUrl('');
       setThemePreference(company.default_theme || 'ivory');
-      setLocation('San Francisco, CA');
+      setCardTemplate('minimal');
+      setLocation('');
       setIsActive(true);
       setSlugManuallyEdited(false);
 
       // Event defaults
-      setEventName(company.company_name || 'Apex Summit 2026');
-      setPassRole('VIP Delegate');
+      setEventName(company.company_name || '');
+      setPassRole('');
       setTicketCode(`PASS-${Math.floor(1000 + Math.random() * 9000)}`);
-      setEventDates('Oct 14-16, 2026');
-      setVenue('Moscone Center, SF');
+      setEventDates('');
+      setVenue('');
       setScheduleUrl('');
 
       // Product defaults
       setItemName('');
       setTagline('');
-      setPriceLabel('$4,850,000');
-      setHighlightsText('Panoramic Views, Private Pool, Helipad');
+      setPriceLabel('');
+      setHighlightsText('');
       setBrochureUrl('');
       setCtaLabel('Inquire & Book Tour');
 
       // Creator defaults
-      setCreatorBadge('Designer & Technologist');
+      setCreatorBadge('');
       setFeaturedProjectTitle('');
       setFeaturedProjectUrl('');
       setPortfolioUrl('');
@@ -273,6 +279,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
         whatsapp_number: whatsappNumber.trim(),
         calendar_url: calendarUrl.trim(),
         theme_preference: themePreference,
+        card_template: cardTemplate,
         channel_visibility: {
           email: shareEmail,
           phone: sharePhone,
@@ -328,22 +335,23 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
   // Real-time preview employee object
   const previewData: Employee = {
     id: employee?.id || 'temp-id',
-    employee_id: employeeId || 'ZD-PREVIEW',
+    employee_id: employeeId || '',
     card_type: cardType,
-    full_name: fullName || (cardType === 'product_showcase' ? 'Villa Bellagio Penthouse' : 'Card Title'),
+    full_name: fullName,
     slug: slug || 'preview-card',
-    profile_photo_url: profilePhotoUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=600&auto=format&fit=crop',
-    job_title: jobTitle || (cardType === 'product_showcase' ? 'Panoramic Waterfront Residence' : 'Title / Role'),
+    profile_photo_url: profilePhotoUrl || '',
+    job_title: jobTitle,
     department_id: departmentId,
     department_name: departments.find(d => d.id === departmentId)?.name || 'General',
-    bio: bio || company.default_bio || 'A short description of this card.',
-    email: email || 'contact@example.com',
-    phone: phone || '+1 (415) 000-0000',
-    linkedin_url: linkedinUrl || 'https://linkedin.com',
-    website_url: websiteUrl || company.website || 'https://example.com',
+    bio: bio || company.default_bio || '',
+    email: email || '',
+    phone: phone || '',
+    linkedin_url: linkedinUrl || '',
+    website_url: websiteUrl || company.website || '',
     whatsapp_number: whatsappNumber,
     calendar_url: calendarUrl,
     theme_preference: themePreference,
+    card_template: cardTemplate,
     channel_visibility: {
       email: shareEmail,
       phone: sharePhone,
@@ -352,27 +360,27 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
       calendar: shareCalendar,
       website: shareWebsite,
     },
-    location: location || 'Global',
+    location: location || '',
     is_active: isActive,
     event_details: {
       event_name: eventName || company.company_name,
-      pass_role: passRole || 'Keynote Speaker',
-      ticket_code: ticketCode || 'PASS-PREVIEW',
-      event_dates: eventDates || 'Oct 14-16, 2026',
-      venue: venue || 'Moscone Center, SF',
+      pass_role: passRole || '',
+      ticket_code: ticketCode || '',
+      event_dates: eventDates || '',
+      venue: venue || '',
       schedule_url: scheduleUrl,
     },
     product_details: {
-      item_name: itemName || fullName || 'Product Showcase',
-      tagline: tagline || jobTitle || 'Luxury Edition',
-      price_label: priceLabel || '$4,850,000',
-      highlights: highlightsText ? highlightsText.split(',').map(s => s.trim()).filter(Boolean) : ['Oceanfront', 'Private Pool', 'Helipad'],
+      item_name: itemName || fullName || '',
+      tagline: tagline || jobTitle || '',
+      price_label: priceLabel || '',
+      highlights: highlightsText ? highlightsText.split(',').map(s => s.trim()).filter(Boolean) : [],
       brochure_url: brochureUrl,
       cta_label: ctaLabel || 'Inquire & Book Tour',
     },
     creator_details: {
-      creator_badge: creatorBadge || 'Spatial Designer & 3D Artist',
-      featured_project_title: featuredProjectTitle || 'Aura Spatial Design System',
+      creator_badge: creatorBadge || '',
+      featured_project_title: featuredProjectTitle || '',
       featured_project_url: featuredProjectUrl || '#',
       portfolio_url: portfolioUrl,
       github_url: githubUrl,
@@ -635,7 +643,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                     required
                     value={fullName}
                     onChange={(e) => handleNameChange(e.target.value)}
-                    placeholder={cardType === 'product_showcase' ? 'e.g. Villa Bellagio Penthouse' : 'e.g. Praneeth Sivala'}
+                    placeholder={cardType === 'product_showcase' ? 'Enter product name' : 'Enter full name'}
                     className="w-full h-10 px-3.5 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
                   />
                 </div>
@@ -880,6 +888,82 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
               <h3 className="text-xs font-mono uppercase tracking-wider text-[#8E8B82] mb-3">
                 3. Theme & Status
               </h3>
+
+              {/* ── Card Template Picker ─────────────────────────── */}
+              <div className="mb-4">
+                <div className="flex items-center justify-between mb-2">
+                  <label className="block text-xs font-medium text-[#3D3D3A]">
+                    Card Layout Template
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setIsGalleryOpen(true)}
+                    className="inline-flex items-center gap-1 text-xs font-mono font-medium text-[#CC785C] hover:underline cursor-pointer"
+                  >
+                    <span>Browse All 9 Styles</span>
+                    <span>✨</span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {([
+                    {
+                      id: 'minimal' as const,
+                      label: 'Aurora Classic',
+                      desc: 'Flagship · Glowing soft orbs',
+                      icon: '◎',
+                    },
+                    {
+                      id: 'banner' as const,
+                      label: 'Signature Banner',
+                      desc: 'Cover banner · Overlapping avatar',
+                      icon: '▬',
+                    },
+                    {
+                      id: 'event_pass' as const,
+                      label: 'Event Pass',
+                      desc: 'Conference badge · Gate QR pass',
+                      icon: '🎟️',
+                    },
+                  ] as const).map((tpl) => (
+                    <button
+                      key={tpl.id}
+                      type="button"
+                      onClick={() => setCardTemplate(tpl.id)}
+                      className={`relative flex flex-col items-start gap-1 p-3 rounded-xl border-2 text-left transition-all cursor-pointer ${
+                        cardTemplate === tpl.id
+                          ? 'border-[#CC785C] bg-[#FDF5EF]'
+                          : 'border-[#E6DFD8] bg-[#FAF9F5] hover:border-[#D4B896]'
+                      }`}
+                    >
+                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold ${cardTemplate === tpl.id ? 'bg-[#CC785C]/10 text-[#CC785C]' : 'bg-[#EAE4DC] text-[#8E8B82]'}`}>
+                        {tpl.icon}
+                      </div>
+                      <span className={`text-xs font-semibold ${cardTemplate === tpl.id ? 'text-[#CC785C]' : 'text-[#141413]'}`}>{tpl.label}</span>
+                      <span className="text-[10px] text-[#8E8B82] leading-tight">{tpl.desc}</span>
+                      {cardTemplate === tpl.id && (
+                        <span className="absolute top-2 right-2 w-4 h-4 rounded-full bg-[#CC785C] flex items-center justify-center">
+                          <svg className="w-2.5 h-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Gallery trigger banner */}
+                <button
+                  type="button"
+                  onClick={() => setIsGalleryOpen(true)}
+                  className="w-full mt-2.5 py-2 px-3 rounded-xl border border-dashed border-[#CC785C]/40 bg-[#CC785C]/5 hover:bg-[#CC785C]/10 transition-colors flex items-center justify-between text-xs font-mono text-[#CC785C] cursor-pointer"
+                >
+                  <span className="flex items-center gap-1.5">
+                    <span>✨</span>
+                    <span>Active: <strong>{TEMPLATES_CATALOG.find(t => t.id === cardTemplate)?.name || cardTemplate}</strong></span>
+                  </span>
+                  <span className="font-semibold underline">Explore All 9 Styles & Live Simulator →</span>
+                </button>
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
                 <div>
                   <label className="block text-xs font-medium text-[#3D3D3A] mb-1.5">
@@ -958,6 +1042,19 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
           </div>
         </div>
       </div>
+
+      {/* 9-Template Gallery Modal with Live Viewport Simulator */}
+      <TemplateGalleryModal
+        isOpen={isGalleryOpen}
+        onClose={() => setIsGalleryOpen(false)}
+        selectedTemplate={cardTemplate}
+        onSelectTemplate={(tplId, defTheme) => {
+          setCardTemplate(tplId);
+          if (defTheme) setThemePreference(defTheme);
+        }}
+        currentEmployee={previewData}
+        company={company}
+      />
     </div>
   );
 };

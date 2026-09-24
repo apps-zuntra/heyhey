@@ -1,0 +1,371 @@
+# Product Requirements Document
+
+## Digital Business Card & Networking Platform (Blinq-style SaaS)
+
+**Version:** 3.0 **Status:** Draft **Owner:** Praneeth
+
+---
+
+## 1. Overview
+
+A SaaS platform that lets individuals, teams, and enterprise organizations create digital business cards, share them via QR/NFC/link, generate supporting assets (email signatures, virtual meeting backgrounds, event passes/badges, embeddable widgets), and capture/manage the contacts they collect from those interactions. The platform also supports running full events — registration, digital/physical passes, check-in, and on-site lead capture — and scales up to enterprise org management with departments, SSO/SCIM, and lifecycle automation.
+
+The product has four sides:
+
+- **The Sharer** — creates a profile/card and distributes it.
+- **The Receiver** — scans/taps/clicks the card, saves the contact, and optionally shares their own info back (lead capture).
+- **The Event Organizer** — runs an event, issues passes to attendees, checks them in, and collects networking/lead data afterward.
+- **The Enterprise Admin** — governs branding, provisions/deprovisions cards at scale, and reports across departments.
+
+---
+
+## 2. Goals
+
+- Let a user go from signup to a shareable, working digital card in under 5 minutes.
+- Support individual users and team/org accounts with centralized branding and card issuance.
+- Turn every card share into a trackable interaction (view, save, tap) and, for event/lead use cases, a captured contact.
+- Let an organizer run a full event lifecycle — registration → pass issuance → check-in → post-event contact/analytics export — on the same profile/card infrastructure.
+- Scale cleanly from a single individual to a multi-department enterprise with SSO, automated lifecycle management, and audit-grade governance.
+- Be extensible: one profile data model powers cards, signatures, badges, passes, and widgets — not separate systems.
+
+## 3. Non-Goals (v1)
+
+- Native mobile apps (v1 is responsive web; wallet pass support covers the "native" feel).
+- Deep CRM replacement — integrations (HubSpot/Salesforce/Zapier) handle that, not a built-in CRM.
+- White-label/reseller infrastructure.
+- Full event-ticketing/payments platform (e.g., paid ticket sales, seating charts) — v1 assumes registration is free or handled externally; passes are the focus, not commerce.
+- Full HRIS replacement — the platform syncs from an HRIS, it doesn't replace one.
+
+---
+
+## 4. Personas
+
+| Persona | Needs |
+| --- | --- |
+| **Individual professional** | A personal card to replace paper cards, shareable via QR/link, minimal setup |
+| **Sales/event rep** | Fast lead capture at conferences, NFC cards, follow-up export to CRM |
+| **Team admin** | Issue on-brand cards to the whole team, lock templates, see aggregate analytics |
+| **Card recipient** | Save a contact instantly without typing, no account required |
+| **Event organizer** | Register attendees, issue passes, check people in, capture leads across the event, export results |
+| **Event attendee** | Get a pass easily, use it to check in and to network via badge tap/scan |
+| **Enterprise admin** | Govern brand, provision/deprovision at scale, manage departments, report to leadership, meet security/compliance requirements |
+| **Department manager** | Manage own team's cards within org brand guardrails, view department-level analytics |
+
+---
+
+## 5. Core Modules
+
+### 5.1 Digital Business Card
+
+- Template gallery (grid layouts, filter by style)
+- Profile fields: photo, name, title, company, department, phone(s), email(s), social links, custom links, bio, video/portfolio embed
+- Branding: primary/secondary color, logo, font choice, button style
+- Live preview while editing
+- Unique public URL slug (`app.com/p/slug`)
+- Multiple cards per account (e.g., personal + company role)
+
+### 5.2 Distribution Layer
+
+- Auto-generated QR code (downloadable PNG/SVG, embeddable)
+- Apple Wallet / Google Wallet pass generation
+- NFC card/tag pairing — write profile URL to physical NFC card/sticker
+- Shareable direct link
+- Embeddable widget (`<script>`/iframe snippet for personal or company websites)
+
+### 5.3 Email Signature Generator
+
+- Layout picker, auto-filled from existing card profile data
+- Exports as HTML snippet with setup instructions for Gmail/Outlook/Apple Mail
+
+### 5.4 Virtual Meeting Backgrounds
+
+- Branded background image generator (logo + name overlay on template backgrounds)
+- Downloadable as PNG for Zoom/Meet/Teams
+
+### 5.5 Event & Conference Badges
+
+- Badge template with QR/NFC code tied to the card
+- Bulk generation for team/event registrants
+- Print-ready export (PDF)
+
+### 5.6 Event Lead Capture
+
+- Scan-to-capture flow at booths/events: visitor scans host's QR → optionally fills a short form → becomes a contact in host's dashboard
+- Offline mode consideration for poor venue connectivity (queue and sync)
+
+### 5.7 Contact Enrichment
+
+- When a lead is captured with partial info (e.g., just email), auto-enrich with company/title from public data sources (via a third-party enrichment API)
+
+### 5.8 AI Notetaker
+
+- Post-meeting: attach notes/voice memo to a captured contact
+- Optional AI summarization of notes into structured fields (follow-up date, key topics)
+
+### 5.9 Contacts Dashboard
+
+- List of all captured/saved contacts with tags, notes, source (which card/event)
+- Export to CSV / sync to CRM
+
+### 5.10 Team/Org Accounts
+
+- Admin panel: manage members, assign/lock templates, brand guardrails (approved colors/logo)
+- Bulk card issuance for new hires
+- Org-level analytics rollup
+
+### 5.11 Integrations
+
+- CRM sync (HubSpot, Salesforce)
+- Zapier/webhooks for custom flows
+- Calendar booking link field on the card
+
+### 5.12 Event Management (Passes, Registration, Check-in)
+
+**Event setup (organizer)**
+
+- Create Event: name, date, venue, expected attendee count, event-level branding (overrides personal card branding on passes)
+- Registration: public self-serve event page, or bulk CSV import of pre-registered attendees
+- Ticket types: Attendee / Speaker / VIP / Staff, each optionally gating access or badge style
+
+**Pass issuance**
+
+- Pass template: attendee name, optional photo, QR/NFC code, ticket type, event branding
+- Digital pass delivered via email: Apple/Google Wallet pass + PDF
+- Physical badge: bulk print-ready PDF export, or NFC card issuance at check-in
+
+**Check-in**
+
+- Staff-facing check-in app/web view: scan QR/NFC → mark checked-in, timestamped, logged by gate/staff member
+- Walk-in/on-the-spot registration support
+- Duplicate-scan prevention and ticket-type gating for restricted areas
+
+**On-site networking & lead capture**
+
+- Attendee passes double as personal cards — badge-to-badge tap/scan exchanges contact info between attendees directly, no app required on the receiving side
+- Sponsors/booths run **Event Mode** on their own card to capture leads from anyone scanning their booth
+
+**Post-event**
+
+- Check-in rate vs. total registrations
+- Full attendee list export (CSV/CRM sync)
+- Per-sponsor/booth lead lists
+- Engagement stats: badge-to-badge exchange counts, top-networked attendees
+
+### 5.13 Enterprise Organization Management
+
+**Org hierarchy**
+
+- Departments/business units nested under one org, each inheriting org-level master brand with limited, admin-approved customization
+- Role tiers: Org Owner → Department Admin → Member → Viewer (read-only analytics)
+
+**Identity & provisioning**
+
+- SSO login (Okta / Azure AD / Google Workspace)
+- SCIM auto-provisioning: new hire in HRIS → card auto-created from department template; termination in HRIS → card auto-deactivated/redirected instantly
+- Role/title/department changes sync automatically from HRIS to the card, no manual edit
+
+**Brand governance**
+
+- Org-level master brand kit (approved colors, fonts, logo variants)
+- Optional approval workflow: member-requested custom fields/images route to admin before going live
+
+**Reporting**
+
+- Rollup analytics: org → department → individual, drill-down
+- Exportable leadership reports (adoption rate, total contacts captured org-wide, top-performing reps)
+- Multi-event calendar view for orgs running recurring events
+
+**Security & compliance**
+
+- SOC 2 compliance target, data residency options
+- Audit log of admin actions (template edits, contact list exports, provisioning changes)
+- Configurable data retention policy for captured contacts
+- Dedicated support tier / custom SLA
+
+---
+
+## 6. Primary User Flows
+
+### 6.1 First card creation (new user)
+
+1. Sign up (email or Google OAuth)
+2. Choose individual or team account
+3. Pick a template
+4. Fill profile fields with live preview
+5. Set branding
+6. Publish → get slug + QR code
+7. Prompted to: add to wallet, download QR, set up NFC card, or generate signature
+
+### 6.2 Card exchange (receiver side)
+
+1. Receiver scans QR / taps NFC / opens link
+2. Lands on public card page (fast-loading, mobile-first)
+3. Taps "Save Contact" → vCard download → native contacts app prompt
+4. Optionally prompted: "Share your info back with \[Name\]?" → lead capture form
+
+### 6.3 Event lead capture (booth/host side)
+
+1. Host opens "Event Mode" on their card/dashboard
+2. Visitor scans → fills short form (or just confirms auto-detected info)
+3. Contact appears in host's dashboard in real time, tagged with event name
+4. Host adds notes/tags post-conversation
+
+### 6.4 Team card issuance (admin side)
+
+1. Admin creates a locked template (logo, colors, layout fixed; name/title/contact editable per member)
+2. Admin invites team members or bulk-imports via CSV
+3. Each member's card auto-generates from the locked template
+4. Admin views org-wide analytics (total views, saves, top performers)
+
+### 6.5 Running an event (organizer side)
+
+1. Organizer creates Event, sets branding and ticket types
+2. Opens registration (self-serve page) or imports attendee CSV
+3. System generates a pass per registrant, emails digital pass (wallet + PDF); organizer optionally bulk-exports physical badges to print
+4. Day-of: staff check attendees in via scan at entrance
+5. During event: attendees network via badge taps; sponsor booths run Event Mode
+6. Post-event: organizer pulls check-in report, attendee export, and per-sponsor lead lists
+
+### 6.6 Attending an event (attendee side)
+
+1. Registers on event page (or is pre-registered via CSV import)
+2. Receives confirmation email with digital pass attached
+3. Optionally edits their linked personal profile (name, title, socials) that the badge shares when tapped
+4. Checks in at venue by presenting QR/NFC
+5. Uses badge to tap/exchange contact with other attendees and sponsors throughout the event
+
+### 6.7 Enterprise onboarding (new hire, automated)
+
+1. HR adds new hire in HRIS/SSO provider
+2. SCIM sync creates the user's account and auto-generates their card from their department's locked template
+3. Day-one email sent with wallet pass + (if applicable) physical NFC card shipped
+4. Card is immediately live and correctly branded, with no manual admin work
+
+### 6.8 Enterprise offboarding
+
+1. HR marks the employee terminated in HRIS
+2. SCIM sync deactivates the account and redirects the card's public URL to a "no longer with company" page
+3. Card removed from department analytics rollups going forward; historical data retained per org's retention policy
+
+### 6.9 Department-level admin flow
+
+1. Department manager logs in via SSO, lands on department-scoped dashboard (not full org)
+2. Views/edits their department's locked template within org brand guardrails (submits customization requests to org admin if outside guardrails)
+3. Reviews department analytics (adoption, contacts captured, event participation)
+
+---
+
+## 7. Data Model (high level)
+
+```
+User
+ ├─ id, email, auth_provider, role (owner/admin/member)
+ └─ org_id (nullable, for individual accounts)
+
+Organization
+ ├─ id, name, brand_settings (colors, logo, locked_template_id)
+ └─ members[] (User)
+
+Department
+ ├─ id, org_id, name, parent_department_id (nullable, for nesting)
+ └─ brand_settings (jsonb, inherits org defaults, can override within limits)
+
+Role
+ ├─ id, user_id, org_id, department_id (nullable), level (owner/dept_admin/member/viewer)
+
+Card
+ ├─ id, user_id, org_id (nullable), department_id (nullable), slug, template_id
+ ├─ profile_fields (jsonb: name, title, company, phone, email, socials, links, bio)
+ ├─ branding (jsonb: color, font, logo_url)
+ ├─ status (draft/published/deactivated)
+ └─ created_at, updated_at
+
+DistributionAsset
+ ├─ id, card_id, type (qr | wallet_pass | nfc | widget | signature | background | badge)
+ └─ metadata (jsonb, type-specific)
+
+Contact
+ ├─ id, owner_user_id, source_card_id, source_type (scan/tap/manual/event)
+ ├─ captured_fields (jsonb)
+ ├─ tags[], notes
+ └─ created_at
+
+Interaction (analytics)
+ ├─ id, card_id, type (view/save/tap/qr_scan)
+ ├─ geo (optional), device_type
+ └─ timestamp
+
+Event
+ ├─ id, org_id, name, date, venue, branding (jsonb)
+ └─ created_at
+
+EventRegistration
+ ├─ id, event_id, attendee_profile (jsonb: name, email, company, ticket_type)
+ ├─ pass_asset_id (→ DistributionAsset: qr/nfc/wallet)
+ ├─ linked_card_id (nullable — attendee's personal card, if they set one up)
+ └─ checked_in_at (nullable)
+
+CheckIn
+ ├─ id, event_registration_id, scanned_by (staff user_id), timestamp, gate/location
+
+HRISSync (integration record)
+ ├─ id, org_id, provider (Okta/Workday/etc), last_synced_at, status
+
+AuditLog
+ ├─ id, org_id, actor_user_id, action, target_type, target_id, timestamp
+```
+
+---
+
+## 8. Architecture
+
+- **Frontend:** Next.js (React) — SSR for public card/pass pages (fast load, good SEO/link previews)
+- **Backend/DB:** Supabase/PostgreSQL — auth, row-level security for org/department/event data isolation
+- **Storage:** Supabase Storage (photos, logos, generated assets, printable badge PDFs)
+- **Card/pass rendering:** JSON profile + template ID → rendered through a shared template engine (single source of truth used by card page, badge PDF, pass, and signature HTML)
+- **QR generation:** server-side (`qrcode` npm package)
+- **vCard export:** server-side vCard (.vcf) formatting
+- **Wallet passes:** Apple PassKit + Google Wallet API
+- **NFC writing:** Web NFC API (Android Chrome); iOS requires a companion app/App Clip since Safari doesn't expose Web NFC
+- **PDF badges/passes:** server-side PDF generation from the same template engine
+- **Check-in app:** lightweight scanner web view (camera-based QR read + NFC read where supported), real-time write to `CheckIn` table, live dashboard via Supabase realtime subscriptions
+- **Enrichment/AI notetaker:** third-party enrichment API + LLM summarization for notes
+- **SSO/SCIM:** standards-based (SAML/OIDC for SSO, SCIM 2.0 for provisioning) against Okta/Azure AD/Google Workspace
+- **Audit logging:** append-only log table, admin-facing filterable viewer
+
+---
+
+## 9. Success Metrics
+
+- Time from signup → published first card (target: \< 5 min)
+- % of shared cards resulting in a "Save Contact" action
+- Team accounts: cards issued per admin, analytics dashboard weekly active use
+- Event mode: contacts captured per event, form completion rate
+- Event management: check-in rate vs. registrations, pass delivery success rate, badge-to-badge exchange count per attendee
+- Enterprise: time from HRIS change to card update (target: near-instant), % of org with SSO enabled, department admin weekly active use
+
+---
+
+## 10. Roadmap
+
+**Phase 1 — MVP** Auth, single card builder, public card page, QR code, vCard save, basic view analytics
+
+**Phase 2** Wallet pass, NFC pairing, email signature generator, contacts dashboard
+
+**Phase 3** Event lead capture, contact enrichment, virtual backgrounds, badges, full Event Management (registration, pass issuance, check-in)
+
+**Phase 4** Team/org accounts, bulk issuance, CRM integrations, AI notetaker
+
+**Phase 5 — Enterprise** Departments, SSO/SCIM, automated onboarding/offboarding, audit logs, compliance (SOC 2), leadership reporting
+
+---
+
+## 11. Open Questions
+
+- Enrichment data provider — build vs. buy (Clearbit-style API cost at scale)?
+- iOS NFC: companion app vs. accepting QR-only on iOS for v1?
+- Pricing model: per-seat (team) vs. per-card vs. per-event vs. enterprise annual contract?
+- Event registration/payments: fully out of scope for v1, or a lightweight paid-ticket option via Stripe later?
+- Check-in offline resilience: how long should the check-in app queue scans without connectivity before syncing?
+- Enterprise: which HRIS/SSO providers to prioritize for launch (Okta + Azure AD likely first, Workday sync as a stretch)?
+- Data retention default: how long are captured contacts kept after an event/org relationship ends, before enterprise customers configure their own policy?

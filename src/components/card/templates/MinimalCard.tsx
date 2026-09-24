@@ -1,0 +1,326 @@
+import React from 'react';
+import { Download, UserPlus, Radio, Share2, Phone, Mail, MessageSquare, Calendar, Globe } from 'lucide-react';
+import { Employee, CompanySettings } from '../../../types';
+import { CardShell } from '../CardShell';
+import { EventPassBadge } from '../widgets/EventPassBadge';
+import { ProductShowcaseWidget } from '../widgets/ProductShowcaseWidget';
+import { CreatorPortfolioWidget } from '../widgets/CreatorPortfolioWidget';
+import { dataStore } from '../../../lib/store';
+
+const LinkedinIcon = () => (
+  <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+    <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
+  </svg>
+);
+
+interface MinimalCardProps {
+  employee: Employee;
+  company: CompanySettings | null;
+  theme: string;
+  qrDataUrl: string;
+  isPreview?: boolean;
+}
+
+export const MinimalCard: React.FC<MinimalCardProps> = ({
+  employee,
+  company,
+  theme,
+  qrDataUrl,
+  isPreview = false,
+}) => {
+  const initials = employee.full_name
+    .split(' ')
+    .filter(Boolean)
+    .map((p) => p[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
+
+  const handleShare = async (showToast: (msg: string) => void) => {
+    const cardUrl = `${window.location.origin}/card/${employee.slug}`;
+    if (!isPreview) dataStore.logEvent(employee.id, 'share');
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: `${employee.full_name}'s Digital Card`,
+          text: `Connect with ${employee.full_name}`,
+          url: cardUrl,
+        });
+        showToast('Shared');
+        return;
+      } catch (err: unknown) {
+        if ((err as Error)?.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(cardUrl);
+      showToast('Card link copied');
+    } catch {
+      showToast('Unable to copy');
+    }
+  };
+
+  const logChannel = (channel: 'email' | 'phone' | 'linkedin' | 'website' | 'calendar') => {
+    if (isPreview) return;
+    const map = {
+      email: 'email_click',
+      phone: 'phone_click',
+      linkedin: 'linkedin_click',
+      website: 'website_click',
+      calendar: 'calendar_click',
+    } as const;
+    dataStore.logEvent(employee.id, map[channel]);
+  };
+
+  const vis = employee.channel_visibility || {};
+  const cleanPhone = (employee.phone || '').replace(/\s+/g, '');
+  const cleanWa = (employee.whatsapp_number || employee.phone || '').replace(/\D/g, '');
+  const waUrl = cleanWa
+    ? `https://wa.me/${cleanWa}?text=${encodeURIComponent(`Hi ${employee.full_name}, I just viewed your digital card!`)}`
+    : '';
+
+  const channels = [
+    {
+      id: 'email',
+      visible: vis.email !== false && !!employee.email,
+      icon: <Mail size={17} />,
+      label: 'Email',
+      href: `mailto:${employee.email}`,
+      onClick: () => logChannel('email'),
+    },
+    {
+      id: 'linkedin',
+      visible: vis.linkedin !== false && !!employee.linkedin_url,
+      icon: <LinkedinIcon />,
+      label: 'LinkedIn',
+      href: employee.linkedin_url,
+      target: '_blank',
+      onClick: () => logChannel('linkedin'),
+    },
+    {
+      id: 'phone',
+      visible: vis.phone !== false && !!employee.phone,
+      icon: <Phone size={17} />,
+      label: 'Call',
+      href: `tel:${cleanPhone}`,
+      onClick: () => logChannel('phone'),
+    },
+    {
+      id: 'whatsapp',
+      visible: vis.whatsapp !== false && !!(employee.whatsapp_number || employee.phone),
+      icon: <MessageSquare size={17} />,
+      label: 'WhatsApp',
+      href: waUrl,
+      target: '_blank',
+      onClick: () => logChannel('phone'),
+    },
+    {
+      id: 'calendar',
+      visible: vis.calendar !== false && !!employee.calendar_url,
+      icon: <Calendar size={17} />,
+      label: 'Meeting',
+      href: employee.calendar_url,
+      target: '_blank',
+      onClick: () => logChannel('calendar'),
+    },
+    {
+      id: 'website',
+      visible: vis.website !== false && !!employee.website_url,
+      icon: <Globe size={17} />,
+      label: 'Website',
+      href: employee.website_url,
+      target: '_blank',
+      onClick: () => logChannel('website'),
+    },
+  ].filter(c => c.visible);
+
+  return (
+    <CardShell
+      employee={employee}
+      company={company}
+      themeName={theme}
+      qrDataUrl={qrDataUrl}
+      isPreview={isPreview}
+      hasAuroraBackground={true}
+      primaryActionLabel="SAVE CONTACT"
+      secondaryActionLabel="CONNECT"
+    >
+      {({ theme: t, openExchangeModal, openQrModal, showToast }) => (
+        <div className="p-6 sm:p-7 space-y-6">
+          {/* Top Brand & Utility Header (Matching Screenshot) */}
+          <div className="flex items-center justify-between">
+            {/* Logo */}
+            <div className="flex items-center gap-2">
+              {company?.logo_url ? (
+                <img src={company.logo_url} alt="Logo" className="h-6 w-auto object-contain" />
+              ) : (
+                <div className="flex items-center gap-2">
+                  <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-[#CC785C] via-[#D97706] to-[#3B82F6] p-[1.5px] shadow-xs">
+                    <div className="w-full h-full bg-white dark:bg-[#141413] rounded-full flex items-center justify-center">
+                      <div className="w-2.5 h-2.5 rounded-full bg-gradient-to-br from-[#CC785C] to-[#3B82F6]" />
+                    </div>
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="font-sans font-extrabold text-xs tracking-wider text-[#141413] dark:text-[#FAF9F5] leading-none">
+                      ZUNTRA
+                    </span>
+                    <span className="font-sans text-[8px] tracking-widest text-[#8E8B82] uppercase leading-tight">
+                      DIGITAL
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Top Right: NFC & Share */}
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => showToast('NFC active — tap phone to transfer')}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono border border-black/10 dark:border-white/10 bg-white/70 dark:bg-black/30 backdrop-blur-sm text-[#55534E] dark:text-[#CCC8C0] shadow-2xs hover:bg-white transition-colors"
+                title="NFC Tap Enabled"
+              >
+                <Radio size={12} className="text-[#CC785C]" />
+                <span>NFC</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleShare(showToast)}
+                className="w-8 h-8 rounded-full border border-black/10 dark:border-white/10 bg-white/70 dark:bg-black/30 backdrop-blur-sm flex items-center justify-center text-[#55534E] dark:text-[#CCC8C0] hover:bg-white dark:hover:bg-[#252320] transition-colors shadow-2xs"
+                aria-label="Share card"
+              >
+                <Share2 size={13} />
+              </button>
+            </div>
+          </div>
+
+          {/* Profile Identity (Centered Portrait & Serif Typography) */}
+          <div className="text-center pt-1">
+            <div className="relative inline-block mb-3.5">
+              <div 
+                className="w-28 h-28 sm:w-32 sm:h-32 rounded-full p-1.5 bg-white/60 dark:bg-[#181715]/60 backdrop-blur-md shadow-lg border mx-auto transition-transform"
+                style={{ borderColor: 'rgba(255, 255, 255, 0.4)' }}
+              >
+                {employee.profile_photo_url ? (
+                  <img
+                    src={employee.profile_photo_url}
+                    alt={employee.full_name}
+                    className="w-full h-full rounded-full object-cover shadow-inner"
+                  />
+                ) : (
+                  <div className="w-full h-full rounded-full bg-[#EFECE6] dark:bg-[#252320] flex items-center justify-center font-serif text-3xl font-light text-[#8E8B82]">
+                    {initials}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <h1 className="font-serif text-3xl font-medium text-[#141413] dark:text-[#FAF9F5] tracking-tight">
+              {employee.full_name}
+            </h1>
+
+            <p className="font-sans font-semibold text-sm text-[#141413] dark:text-[#FAF9F5] mt-1.5">
+              {employee.job_title}
+            </p>
+
+            <p className="font-mono text-[10px] tracking-wider text-[#8E8B82] uppercase mt-1">
+              {company?.company_name || ''}
+              {employee.department_name ? ` • ${employee.department_name.toUpperCase()}` : ''}
+            </p>
+
+            {employee.bio && (
+              <p className="text-xs text-[#6C6A64] dark:text-[#A8A49C] leading-relaxed mt-3 max-w-[320px] mx-auto">
+                {employee.bio}
+              </p>
+            )}
+          </div>
+
+          {/* Action Pills: [ SAVE CONTACT ] and [ CONNECT ] Side by Side */}
+          <div className="grid grid-cols-2 gap-3 pt-1">
+            <button
+              type="button"
+              onClick={() => {
+                const saveBtn = document.querySelector('[aria-label="Save Contact"]') as HTMLButtonElement;
+                if (saveBtn) saveBtn.click();
+                else {
+                  showToast('Contact file downloaded (.vcf)');
+                }
+              }}
+              className="flex items-center justify-center gap-2 py-3.5 px-4 rounded-full text-xs font-semibold uppercase tracking-wider bg-[#141413] hover:bg-[#252320] text-white shadow-md active:scale-[0.98] transition-all"
+            >
+              <Download size={15} className="stroke-[2.5]" />
+              <span>SAVE CONTACT</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={openExchangeModal}
+              className="flex items-center justify-center gap-2 py-3.5 px-4 rounded-full text-xs font-semibold uppercase tracking-wider bg-white dark:bg-[#22201D] text-[#141413] dark:text-[#FAF9F5] border border-black/10 dark:border-white/10 hover:border-black/30 shadow-md active:scale-[0.98] transition-all"
+            >
+              <UserPlus size={15} />
+              <span>CONNECT</span>
+            </button>
+          </div>
+
+          {/* Circular Channels with labels underneath */}
+          {channels.length > 0 && (
+            <div className="flex items-center justify-center gap-7 pt-2 flex-wrap">
+              {channels.map((c) => (
+                <a
+                  key={c.id}
+                  href={c.href}
+                  target={c.target}
+                  rel={c.target ? 'noopener noreferrer' : undefined}
+                  onClick={c.onClick}
+                  className="flex flex-col items-center gap-1.5 group cursor-pointer"
+                >
+                  <div className="w-12 h-12 rounded-full bg-white dark:bg-[#22201D] border border-black/10 dark:border-white/10 shadow-sm flex items-center justify-center text-[#141413] dark:text-[#FAF9F5] group-hover:scale-105 transition-all group-hover:border-[#CC785C]">
+                    {c.icon}
+                  </div>
+                  <span className="text-[11px] font-sans text-[#6C6A64] dark:text-[#A8A49C] group-hover:text-black dark:group-hover:text-white transition-colors">
+                    {c.label}
+                  </span>
+                </a>
+              ))}
+            </div>
+          )}
+
+          {/* Large Centered QR Code Card (Matching Screenshot) */}
+          <div className="pt-2 text-center">
+            <div 
+              onClick={openQrModal}
+              className="bg-white dark:bg-[#1E1C19] rounded-[28px] p-5 sm:p-6 border border-black/10 dark:border-white/10 shadow-lg inline-block mx-auto cursor-pointer hover:scale-[1.02] transition-transform"
+              title="Click to expand QR"
+            >
+              {qrDataUrl ? (
+                <img
+                  src={qrDataUrl}
+                  alt={`QR code for ${employee.full_name}`}
+                  className="w-44 h-44 sm:w-48 sm:h-48 object-contain block mx-auto rounded-lg"
+                />
+              ) : (
+                <div className="w-44 h-44 flex items-center justify-center text-xs text-gray-400 font-mono">
+                  Loading QR...
+                </div>
+              )}
+            </div>
+
+            <div className="mt-3.5 space-y-1">
+              <span className="text-[10px] font-mono tracking-[0.25em] uppercase text-[#8E8B82] block font-medium">
+                S C A N &nbsp; T O &nbsp; C O N N E C T
+              </span>
+              <span className="text-[9px] font-mono tracking-widest uppercase text-[#8E8B82]/70 block">
+                ZUNTRA DIGITAL CARDS
+              </span>
+            </div>
+          </div>
+
+          {/* Multi-purpose additions if configured */}
+          <EventPassBadge details={employee.event_details} theme={t} onToast={showToast} />
+          <ProductShowcaseWidget details={employee.product_details} theme={t} onEnquire={openExchangeModal} />
+          <CreatorPortfolioWidget details={employee.creator_details} theme={t} />
+        </div>
+      )}
+    </CardShell>
+  );
+};

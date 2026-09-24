@@ -1,0 +1,264 @@
+import React, { useState } from 'react';
+import { X, Send, CheckCircle2, User, Mail, Phone, Building2, MessageSquare, Loader2 } from 'lucide-react';
+import { Employee } from '../../../types';
+import { dataStore } from '../../../lib/store';
+import { ThemeConfig } from '../../../utils/themes';
+
+interface ExchangeDetailsModalProps {
+  employee: Employee;
+  isOpen: boolean;
+  onClose: () => void;
+  theme: ThemeConfig;
+  onSuccess: (message: string) => void;
+  isPreview?: boolean;
+}
+
+export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
+  employee,
+  isOpen,
+  onClose,
+  theme,
+  onSuccess,
+  isPreview = false,
+}) => {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [company, setCompany] = useState('');
+  const [note, setNote] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (!isOpen) return null;
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) {
+      setError('Please provide your name.');
+      return;
+    }
+    if (!email.trim() || !email.includes('@')) {
+      setError('Please provide a valid email address.');
+      return;
+    }
+
+    setError(null);
+    setSubmitting(true);
+
+    try {
+      if (!isPreview) {
+        await dataStore.exchangeContact(employee.id, {
+          employee_id: employee.id,
+          name: name.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
+          company: company.trim(),
+          note: note.trim(),
+        });
+      }
+      setSubmitted(true);
+      onSuccess(`Sent your details to ${employee.full_name}!`);
+      setTimeout(() => {
+        setSubmitted(false);
+        setName('');
+        setEmail('');
+        setPhone('');
+        setCompany('');
+        setNote('');
+        onClose();
+      }, 1400);
+    } catch (err) {
+      console.error('Failed to submit exchange details:', err);
+      setError('Something went wrong. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+      <div 
+        className={`w-full max-w-md rounded-t-3xl sm:rounded-2xl p-6 sm:p-7 shadow-2xl relative border ${
+          theme.isDark 
+            ? 'bg-[#181715] text-[#FAF9F5] border-[#2E2B26]' 
+            : 'bg-white text-[#141413] border-[#E6DFD8]'
+        } max-h-[92vh] overflow-y-auto`}
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between pb-4 border-b border-black/5 dark:border-white/10">
+          <div>
+            <span className="text-[10px] font-mono tracking-widest uppercase text-[#8E8B82] block">
+              2-Way Contact Exchange
+            </span>
+            <h3 className="font-serif text-lg font-normal mt-0.5">
+              Connect with {employee.full_name.split(' ')[0]}
+            </h3>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-8 h-8 rounded-full flex items-center justify-center text-[#8E8B82] hover:text-black dark:hover:text-white transition-colors bg-black/5 dark:bg-white/5"
+            aria-label="Close modal"
+          >
+            <X size={16} />
+          </button>
+        </div>
+
+        {submitted ? (
+          <div className="py-12 flex flex-col items-center justify-center text-center animate-fade-in">
+            <div className="w-14 h-14 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center mb-3">
+              <CheckCircle2 size={32} />
+            </div>
+            <h4 className="font-serif text-lg text-emerald-600 dark:text-emerald-400 font-medium">
+              Details Exchanged!
+            </h4>
+            <p className="text-xs text-[#8E8B82] mt-1 max-w-xs">
+              {employee.full_name} has received your contact info and will follow up shortly.
+            </p>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
+            <p className="text-xs text-[#8E8B82] leading-relaxed">
+              Drop your details below to exchange cards. Your info goes directly to {employee.full_name}&apos;s verified lead dashboard.
+            </p>
+
+            {error && (
+              <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-500 text-xs font-mono">
+                {error}
+              </div>
+            )}
+
+            <div>
+              <label className="text-[10px] font-mono uppercase tracking-wider text-[#8E8B82] block mb-1">
+                Your Name <span className="text-red-400">*</span>
+              </label>
+              <div className="relative">
+                <User size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8E8B82]" />
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Alex Morgan"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className={`w-full text-xs pl-8 pr-3 py-2.5 rounded-xl border focus:outline-none transition-all ${
+                    theme.isDark
+                      ? 'bg-[#22201D] border-[#33302A] text-white focus:border-[#CC785C]'
+                      : 'bg-[#FAF9F5] border-[#E6DFD8] text-black focus:border-[#141413]'
+                  }`}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="text-[10px] font-mono uppercase tracking-wider text-[#8E8B82] block mb-1">
+                  Email <span className="text-red-400">*</span>
+                </label>
+                <div className="relative">
+                  <Mail size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8E8B82]" />
+                  <input
+                    type="email"
+                    required
+                    placeholder="alex@domain.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className={`w-full text-xs pl-8 pr-3 py-2.5 rounded-xl border focus:outline-none transition-all ${
+                      theme.isDark
+                        ? 'bg-[#22201D] border-[#33302A] text-white focus:border-[#CC785C]'
+                        : 'bg-[#FAF9F5] border-[#E6DFD8] text-black focus:border-[#141413]'
+                    }`}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-[10px] font-mono uppercase tracking-wider text-[#8E8B82] block mb-1">
+                  Phone (Optional)
+                </label>
+                <div className="relative">
+                  <Phone size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8E8B82]" />
+                  <input
+                    type="tel"
+                    placeholder="+1 (555) 000-0000"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    className={`w-full text-xs pl-8 pr-3 py-2.5 rounded-xl border focus:outline-none transition-all ${
+                      theme.isDark
+                        ? 'bg-[#22201D] border-[#33302A] text-white focus:border-[#CC785C]'
+                        : 'bg-[#FAF9F5] border-[#E6DFD8] text-black focus:border-[#141413]'
+                    }`}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label className="text-[10px] font-mono uppercase tracking-wider text-[#8E8B82] block mb-1">
+                Company or Project (Optional)
+              </label>
+              <div className="relative">
+                <Building2 size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8E8B82]" />
+                <input
+                  type="text"
+                  placeholder="e.g. Acme AI, Stealth Startup"
+                  value={company}
+                  onChange={(e) => setCompany(e.target.value)}
+                  className={`w-full text-xs pl-8 pr-3 py-2.5 rounded-xl border focus:outline-none transition-all ${
+                    theme.isDark
+                      ? 'bg-[#22201D] border-[#33302A] text-white focus:border-[#CC785C]'
+                      : 'bg-[#FAF9F5] border-[#E6DFD8] text-black focus:border-[#141413]'
+                  }`}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="text-[10px] font-mono uppercase tracking-wider text-[#8E8B82] block mb-1">
+                Note or Event Context (Optional)
+              </label>
+              <div className="relative">
+                <MessageSquare size={14} className="absolute left-3 top-3 text-[#8E8B82]" />
+                <textarea
+                  rows={2}
+                  placeholder="Met at keynote session, interested in partnership..."
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  className={`w-full text-xs pl-8 pr-3 py-2 rounded-xl border focus:outline-none resize-none transition-all ${
+                    theme.isDark
+                      ? 'bg-[#22201D] border-[#33302A] text-white focus:border-[#CC785C]'
+                      : 'bg-[#FAF9F5] border-[#E6DFD8] text-black focus:border-[#141413]'
+                  }`}
+                />
+              </div>
+            </div>
+
+            <div className="pt-2">
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs font-medium uppercase tracking-wider transition-all shadow-md disabled:opacity-50"
+                style={{
+                  backgroundColor: theme.accent,
+                  color: '#FFFFFF',
+                }}
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 size={14} className="animate-spin" />
+                    Sending Details...
+                  </>
+                ) : (
+                  <>
+                    <Send size={13} />
+                    Exchange Information
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+};

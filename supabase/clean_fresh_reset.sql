@@ -13,4 +13,7 @@ TRUNCATE TABLE workspace_members CASCADE;
 TRUNCATE TABLE organizations CASCADE;
 TRUNCATE TABLE profiles CASCADE;
 
+-- Delete all registered auth accounts from Supabase Auth
+DELETE FROM auth.users CASCADE;
+
 NOTIFY pgrst, 'reload schema';

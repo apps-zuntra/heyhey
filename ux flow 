@@ -1,0 +1,273 @@
+# UI/UX Flow Report
+
+## Digital Business Card & Event Platform (including Enterprise)
+
+**Version:** 2.0 **Companion to:** PRD — Digital Business Card & Networking Platform v3.0
+
+---
+
+## 1. Purpose
+
+This document maps every screen a user touches, in sequence, for each major flow in the product — individual, team, event, and enterprise organization use cases. It's meant to be handed to a designer/frontend dev as the blueprint for wireframes and component structure.
+
+---
+
+## 2. Navigation Structure
+
+**Individual / Team member (once logged in)**
+
+```
+ ├─ Home / Dashboard
+ ├─ My Cards
+ ├─ Contacts
+ ├─ Events               (organizer-facing)
+ ├─ Signature & Assets    (email sig, backgrounds, badges, widgets)
+ ├─ Team                  (org accounts only)
+ ├─ Integrations
+ └─ Settings / Profile
+```
+
+**Enterprise admin (additional nav, scoped by role)**
+
+```
+ ├─ Org Overview          (Org Owner only — full rollup)
+ ├─ Departments           (create/manage departments, nested structure)
+ ├─ Provisioning          (SSO/SCIM status, HRIS sync log)
+ ├─ Brand Governance       (master brand kit, approval queue)
+ ├─ Audit Log
+ └─ Reports & Compliance  (leadership exports, retention policy, SOC 2 status)
+```
+
+**Department admin (scoped nav — sees only their department)**
+
+```
+ ├─ Department Dashboard
+ ├─ Team Cards (within dept template)
+ ├─ Department Contacts/Analytics
+ └─ Customization Requests (submit to org admin)
+```
+
+Public-facing (no login) surfaces: `/p/[slug]` card page, `/event/[eventSlug]` registration page, `/checkin/[eventId]` staff scanner view.
+
+---
+
+## 3. Flow: Onboarding → First Card (individual)
+
+| Step | Screen | Key elements | User action |
+| --- | --- | --- | --- |
+| 1 | **Sign up** | Email/Google OAuth toggle, minimal form | Creates account |
+| 2 | **Account type** | Two cards: "Just me" vs "My team" | Picks individual or org path |
+| 3 | **Template picker** | Grid of card templates, filter chips (Minimal / Bold / Classic) | Selects a template |
+| 4 | **Card editor** (core screen) | Split view: left = form fields (photo, name, title, company, phone, email, socials, links, bio), right = live phone-frame preview updating in real time | Fills profile |
+| 5 | **Branding step** | Color picker, logo upload, font dropdown, button style toggle | Sets brand |
+| 6 | **Publish confirmation** | Success state, big QR code preview, slug/link shown | Publishes card |
+| 7 | **"What's next" panel** | Cards: Add to Wallet / Download QR / Pair NFC / Create Signature | Picks next distribution step (optional, can skip to dashboard) |
+
+**Design notes:** Step 4 is the most-used screen in the product — the live preview must never lag behind typing. Autosave on every field blur so nothing is lost.
+
+---
+
+## 4. Flow: Card Distribution
+
+| Step | Screen | Key elements | User action |
+| --- | --- | --- | --- |
+| 1 | **Distribution hub** (tab on card detail page) | Cards for: QR, Wallet Pass, NFC, Widget, Link | Picks a channel |
+| 2a | **QR panel** | Large QR preview, download PNG/SVG, "copy link" button | Downloads/copies |
+| 2b | **NFC pairing** | Instructions + "Tap to write" button (Web NFC prompt), status indicator (writing.../success) | Taps NFC card against phone |
+| 2c | **Wallet pass** | Preview of pass card, "Add to Apple Wallet" / "Add to Google Wallet" buttons | Adds pass |
+| 2d | **Widget embed** | Code snippet box (copy button), live preview of embedded widget, size/style options | Copies snippet |
+
+---
+
+## 5. Flow: Receiver Experience (public card page)
+
+| Step | Screen | Key elements | User action |
+| --- | --- | --- | --- |
+| 1 | **Public card page** (`/p/slug`) | Mobile-first, photo, name, title, company, tappable contact icons, social icons, prominent "Save Contact" button | Views card |
+| 2 | **Save action** | Tap "Save Contact" → triggers `.vcf` download → OS native "Add Contact" sheet | Saves to phone |
+| 3 | **Reciprocal share prompt** (optional, owner-configurable) | Small inline card: "Share your info back with \[Name\]?" — name, email, one-tap | Shares back or dismisses |
+
+**Design notes:** This page must load fast (sub-1s) since it's reached mid-conversation at a networking event — no login wall, no heavy JS before first paint.
+
+---
+
+## 6. Flow: Contacts Dashboard
+
+| Step | Screen | Key elements | User action |
+| --- | --- | --- | --- |
+| 1 | **Contacts list** | Table/card list: name, company, source (card/event), date captured, tags | Browses/searches/filters |
+| 2 | **Contact detail (drawer/modal)** | Full captured fields, notes field, tag chips, AI notetaker attach button, "Sync to CRM" action | Adds notes/tags |
+| 3 | **Export** | Button → CSV download or CRM sync modal (pick target: HubSpot/Salesforce) | Exports |
+
+---
+
+## 7. Flow: Team/Org Admin (small team, non-enterprise)
+
+| Step | Screen | Key elements | User action |
+| --- | --- | --- | --- |
+| 1 | **Team overview** | Member list, cards-issued count, aggregate analytics summary | Views team |
+| 2 | **Template lock editor** | Same card editor as individual flow, but with "lock" toggles per field (logo/color locked, name/title editable) | Defines locked template |
+| 3 | **Bulk invite/import** | CSV upload or email-invite form | Invites members |
+| 4 | **Member row detail** | Per-member card preview, view/save stats | Reviews individual performance |
+
+---
+
+## 8. Flow: Event Management (Organizer)
+
+| Step | Screen | Key elements | User action |
+| --- | --- | --- | --- |
+| 1 | **Events list** | List of events (upcoming/past), "Create Event" button | Starts new event |
+| 2 | **Create event — basics** | Name, date, venue, expected attendees, event branding upload | Fills event info |
+| 3 | **Ticket types setup** | Add rows: type name (Attendee/Speaker/VIP/Staff), badge style per type | Defines ticket types |
+| 4 | **Registration setup** | Toggle: public self-serve page vs CSV import; if public, preview of the registration page | Configures intake |
+| 5 | **Registration page** (`/event/slug`, public) | Event branding banner, short form (name, email, company, ticket type if applicable) | Attendee registers |
+| 6 | **Pass template editor** | Badge layout picker, field placement (name/photo/QR/ticket type), event branding applied | Designs pass |
+| 7 | **Attendee list** | Table: name, ticket type, registered date, checked-in status, pass sent status | Monitors registrations |
+| 8 | **Bulk actions** | "Send passes" / "Export badges as PDF" / "Resend pass" buttons | Issues passes |
+| 9 | **Live event dashboard** (day-of) | Real-time counters: registered / checked-in / no-show rate, feed of recent check-ins | Monitors live |
+| 10 | **Post-event report** | Check-in rate chart, attendee export, per-sponsor lead list downloads, badge-exchange stats | Reviews results |
+
+---
+
+## 9. Flow: Event Check-in (Staff)
+
+| Step | Screen | Key elements | User action |
+| --- | --- | --- | --- |
+| 1 | **Staff login/gate select** | Simple PIN or link-based access, pick gate/location label | Enters check-in mode |
+| 2 | **Scanner view** (`/checkin/eventId`) | Full-screen camera viewfinder, NFC-read fallback button, last-scanned result banner (green = success, red = already checked in / invalid) | Scans attendee QR/NFC |
+| 3 | **Manual lookup fallback** | Search box by name/email for walk-ins without a pass | Finds/checks in manually |
+| 4 | **On-the-spot registration** | Mini form (name, email, ticket type) → generates pass instantly | Registers walk-in |
+
+---
+
+## 10. Flow: Attendee Experience (Event)
+
+| Step | Screen | Key elements | User action |
+| --- | --- | --- | --- |
+| 1 | **Registration confirmation email** | Wallet pass attachment + PDF, event details, link to edit linked profile | Opens pass |
+| 2 | **Linked profile editor** (optional) | Same card-editor pattern, pre-filled from registration data | Personalizes badge |
+| 3 | **At venue: check-in** | Presents QR/NFC pass to staff scanner | Gets checked in |
+| 4 | **During event: badge exchange** | Taps badge against another attendee's badge/phone → both save each other's contact | Networks |
+| 5 | **Sponsor booth scan** | Scans booth's QR (Event Mode) → optional quick form | Leaves contact info |
+
+---
+
+## 11. Flow: Supporting Asset Generators
+
+| Asset | Screen pattern |
+| --- | --- |
+| **Email signature** | Layout picker → auto-filled preview from card data → "Copy HTML" / "Install guide" (Gmail/Outlook tabs) |
+| **Virtual background** | Template gallery → preview with name/logo overlay → download PNG |
+| **Badge (standalone, non-event)** | Same badge editor as Event Management pass template, minus event/ticket fields |
+
+---
+
+## 12. Flow: Enterprise Org Setup (Org Owner)
+
+| Step | Screen | Key elements | User action |
+| --- | --- | --- | --- |
+| 1 | **Org creation wizard** | Org name, industry, expected headcount | Creates org |
+| 2 | **Master brand kit** | Approved color palette, logo variants, font, "lock level" settings (what departments can/can't override) | Defines governance rules |
+| 3 | **SSO setup** | Provider picker (Okta/Azure AD/Google Workspace), metadata/config fields, test-login button | Connects SSO |
+| 4 | **SCIM/HRIS sync setup** | Connect HRIS, field mapping (HRIS field → card field), sync frequency | Enables auto-provisioning |
+| 5 | **Department builder** | Tree view — add departments, nest sub-departments, assign department admins | Builds org structure |
+| 6 | **Org Overview dashboard** | Rollup analytics by department, adoption %, provisioning status feed | Monitors org health |
+
+---
+
+## 13. Flow: Automated Onboarding (new hire, enterprise)
+
+| Step | Screen / touchpoint | Key elements | User action |
+| --- | --- | --- | --- |
+| 1 | *(background)* HR adds hire in HRIS | — | HR action (outside platform) |
+| 2 | *(background)* SCIM sync creates account + card | Card auto-generated from department's locked template | System action, no user input |
+| 3 | **Day-one email** | Wallet pass attached, welcome message, link to "personalize your card" (within locked field limits) | New hire opens pass |
+| 4 | **Card editor (limited)** | Same editor UI, but locked fields are visibly greyed/badged "Set by your organization" | Fills only unlocked fields |
+
+---
+
+## 14. Flow: Automated Offboarding (enterprise)
+
+| Step | Screen / touchpoint | Key elements | User action |
+| --- | --- | --- | --- |
+| 1 | *(background)* HR marks termination in HRIS | — | HR action |
+| 2 | *(background)* SCIM sync deactivates account | Card status → deactivated | System action |
+| 3 | **Public card page (post-deactivation)** | Redirects visitors to a neutral "This person is no longer with \[Org\]" page instead of 404 | Any future visitor sees this |
+| 4 | **Org Overview dashboard** | Departed employee removed from active-adoption metrics; historical interaction data retained per retention policy | Admin sees updated rollup |
+
+---
+
+## 15. Flow: Department Admin (scoped)
+
+| Step | Screen | Key elements | User action |
+| --- | --- | --- | --- |
+| 1 | **Department dashboard** | Scoped view — only their department's members/cards/analytics | Logs in via SSO, lands here (not full org view) |
+| 2 | **Department template editor** | Card editor with org-locked fields greyed out, department-level fields editable | Adjusts department template within guardrails |
+| 3 | **Customization request** | Form: field/asset requested, reason → submits to org admin queue | Requests exception to brand guardrails |
+| 4 | **Department analytics** | Adoption rate, contacts captured, event participation — scoped to department | Reviews performance |
+
+---
+
+## 16. Flow: Brand Governance Approval (Org Admin)
+
+| Step | Screen | Key elements | User action |
+| --- | --- | --- | --- |
+| 1 | **Approval queue** | List of pending customization requests from department admins, with preview of requested change | Reviews requests |
+| 2 | **Request detail** | Side-by-side: current locked template vs requested change, requester's reason | Approves/rejects |
+| 3 | **Decision confirmation** | Approve → change applied to department template; Reject → requester notified with optional comment | Finalizes decision |
+
+---
+
+## 17. Flow: Audit Log & Compliance (Org Admin)
+
+| Step | Screen | Key elements | User action |
+| --- | --- | --- | --- |
+| 1 | **Audit log viewer** | Filterable table: actor, action type, target, timestamp; filters by department/date range/action type | Investigates activity |
+| 2 | **Reports & Compliance** | SOC 2 status indicator, data residency setting, retention policy configuration (days/months contacts are kept) | Configures compliance settings |
+| 3 | **Leadership export** | Button → generates PDF/CSV summary report (adoption, engagement, event stats) for executive review | Exports report |
+
+---
+
+## 18. Cross-cutting UX Principles
+
+- **Live preview everywhere**: any editor (card, signature, background, badge, pass) shows a real-time preview pane — never a "save then see" pattern.
+- **No login for receivers**: public card pages, registration pages, and reciprocal-share forms never require an account.
+- **Mobile-first for public pages**: card pages, registration pages, and check-in scanner are used on phones in the field — desktop is secondary for these three.
+- **Progressive disclosure for event setup**: organizer flow is a wizard (basics → tickets → registration → pass design), not one long form.
+- **Offline resilience on check-in**: scanner view queues scans locally and syncs when connectivity returns, with a visible "pending sync" indicator.
+- **Scoped visibility by role**: department admins never see other departments' data; the nav itself changes based on role, not just permission checks buried in settings.
+- **Visible governance, not silent restriction**: locked fields in enterprise card editors are clearly labeled ("Set by your organization") rather than simply disabled with no explanation.
+
+---
+
+## 19. Screen Inventory (quick reference)
+
+```
+Authenticated app (individual / team):
+  /dashboard
+  /cards, /cards/[id]/edit, /cards/[id]/distribute
+  /contacts, /contacts/[id]
+  /team, /team/template, /team/invite
+  /events, /events/new, /events/[id]/{basics,tickets,registration,pass,attendees,live,report}
+  /assets/signature, /assets/background, /assets/badge
+  /settings
+
+Enterprise admin:
+  /org/overview
+  /org/departments, /org/departments/[id]
+  /org/provisioning        (SSO + SCIM/HRIS status)
+  /org/brand               (master brand kit + approval queue)
+  /org/audit-log
+  /org/reports
+
+Department admin:
+  /department/dashboard
+  /department/template
+  /department/requests
+  /department/analytics
+
+Public (no auth):
+  /p/[slug]                    — card page (incl. deactivated-employee redirect state)
+  /event/[eventSlug]           — registration page
+  /checkin/[eventId]           — staff scanner
+```

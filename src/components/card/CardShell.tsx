@@ -1,0 +1,137 @@
+import React, { useState } from 'react';
+import { Check } from 'lucide-react';
+import { Employee, CompanySettings } from '../../types';
+import { ThemeConfig, resolveTheme } from '../../utils/themes';
+import { downloadVCard } from '../../utils/vcard';
+import { dataStore } from '../../lib/store';
+import { CardActionDock } from './CardActionDock';
+import { ExchangeDetailsModal } from './modals/ExchangeDetailsModal';
+import { ShareQrModal } from './modals/ShareQrModal';
+import { AuroraBackground } from './AuroraBackground';
+
+interface CardShellProps {
+  employee: Employee;
+  company: CompanySettings | null;
+  themeName: string;
+  qrDataUrl: string;
+  isPreview?: boolean;
+  hasAuroraBackground?: boolean;
+  primaryActionLabel?: string;
+  secondaryActionLabel?: string;
+  children: (props: {
+    theme: ThemeConfig;
+    openExchangeModal: () => void;
+    openQrModal: () => void;
+    showToast: (msg: string) => void;
+  }) => React.ReactNode;
+}
+
+export const CardShell: React.FC<CardShellProps> = ({
+  employee,
+  company,
+  themeName,
+  qrDataUrl,
+  isPreview = false,
+  hasAuroraBackground = false,
+  primaryActionLabel = 'Save Contact',
+  secondaryActionLabel = 'Exchange Info',
+  children,
+}) => {
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [isExchangeModalOpen, setIsExchangeModalOpen] = useState(false);
+  const [isQrModalOpen, setIsQrModalOpen] = useState(false);
+
+  const theme = resolveTheme(themeName);
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 2400);
+  };
+
+  const handleSaveContact = () => {
+    if (!company) return;
+    downloadVCard(employee, company);
+    if (!isPreview) {
+      dataStore.logEvent(employee.id, 'save_contact');
+    }
+    showToast('Contact file downloaded (.vcf)');
+  };
+
+  const handleOpenExchange = () => {
+    setIsExchangeModalOpen(true);
+  };
+
+  const handleOpenQr = () => {
+    setIsQrModalOpen(true);
+  };
+
+  /* Shell styling following Blueprint §5 */
+  const outerContainerClass = isPreview
+    ? 'w-full h-full relative flex flex-col overflow-hidden'
+    : `min-h-[100dvh] w-full ${theme.bgBase} flex items-center justify-center p-0 sm:py-8 sm:px-4 transition-colors duration-500 relative`;
+
+  const cardInnerClass = isPreview
+    ? `w-full max-w-[390px] h-full mx-auto ${theme.cardBg} border rounded-2xl flex flex-col overflow-hidden relative shadow-sm`
+    : `w-full sm:max-w-[440px] min-h-[100dvh] sm:min-h-0 sm:max-h-[92vh] sm:h-auto mx-auto ${theme.cardBg} border sm:rounded-[28px] sm:shadow-2xl flex flex-col overflow-hidden relative transition-all`;
+
+  return (
+    <div className={outerContainerClass}>
+      {hasAuroraBackground && <AuroraBackground theme={themeName} />}
+
+      {/* Floating Toast Notification */}
+      {toastMessage && (
+        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-[#141413] text-[#FAF9F5] text-xs font-medium px-4 py-2 rounded-full shadow-lg border border-[#252320] flex items-center gap-2 animate-fade-in pointer-events-none">
+          <Check size={13} className="text-[#CC785C]" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
+      {/* Card Card Box */}
+      <div 
+        className={cardInnerClass}
+        style={{
+          borderColor: theme.isDark ? 'rgba(255, 255, 255, 0.10)' : 'rgba(0, 0, 0, 0.08)',
+        }}
+      >
+        {/* Scrollable content area */}
+        <div className="flex-1 overflow-y-auto overscroll-contain">
+          {children({
+            theme,
+            openExchangeModal: handleOpenExchange,
+            openQrModal: handleOpenQr,
+            showToast,
+          })}
+        </div>
+
+        {/* Sticky Action Dock */}
+        <CardActionDock
+          theme={theme}
+          onSaveContact={handleSaveContact}
+          onExchangeDetails={handleOpenExchange}
+          onOpenQrModal={handleOpenQr}
+          primaryLabel={primaryActionLabel}
+          secondaryLabel={secondaryActionLabel}
+        />
+      </div>
+
+      {/* Modals */}
+      <ExchangeDetailsModal
+        employee={employee}
+        isOpen={isExchangeModalOpen}
+        onClose={() => setIsExchangeModalOpen(false)}
+        theme={theme}
+        onSuccess={showToast}
+        isPreview={isPreview}
+      />
+
+      <ShareQrModal
+        employee={employee}
+        isOpen={isQrModalOpen}
+        onClose={() => setIsQrModalOpen(false)}
+        theme={theme}
+        qrDataUrl={qrDataUrl}
+        onSuccess={showToast}
+      />
+    </div>
+  );
+};
