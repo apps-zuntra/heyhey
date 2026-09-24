@@ -351,12 +351,19 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
                   value={departmentId}
                   onChange={(e) => setDepartmentId(e.target.value)}
                 >
+                  <option value="">— Select a department —</option>
                   {departments.map((d) => (
                     <option key={d.id} value={d.id}>
                       {d.name}
                     </option>
                   ))}
                 </Input>
+                {departments.length === 0 && (
+                  <p className="text-[10px] text-steel mt-1 col-span-full">
+                    No departments yet. Create them in{' '}
+                    <span className="text-brand-blue font-medium">Departments / Groups</span> tab first.
+                  </p>
+                )}
                 <Input
                   label="Location / Office"
                   type="text"
