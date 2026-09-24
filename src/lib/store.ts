@@ -7,7 +7,10 @@ import {
   AnalyticsSummary, 
   LeadContact, 
   type ChannelVisibility,
-  type Organization
+  type Organization,
+  type UserProfile,
+  type WorkspaceMember,
+  type MemberRole
 } from '../types';
 import { supabase, isSupabaseConfigured } from './supabase';
 
@@ -19,13 +22,42 @@ const STORAGE_KEYS = {
   VISIBILITY: 'zuntra_channel_visibilities',
   ORGANIZATIONS: 'zuntra_organizations',
   ACTIVE_ORG_ID: 'zuntra_active_org_id',
+  USERS: 'zuntra_users',
+  CURRENT_USER_ID: 'zuntra_current_user_id',
+  MEMBERS: 'zuntra_workspace_members',
 };
+
+export const INITIAL_USERS: UserProfile[] = [
+  {
+    id: 'usr-praneeth',
+    email: 'praneeth@zuntradigital.com',
+    full_name: 'Praneeth Sivala',
+    avatar_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop',
+    created_at: new Date(Date.now() - 60 * 86400000).toISOString(),
+  },
+  {
+    id: 'usr-samantha',
+    email: 'samantha@horizonluxuryestates.com',
+    full_name: 'Samantha Vance',
+    avatar_url: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=200&auto=format&fit=crop',
+    created_at: new Date(Date.now() - 40 * 86400000).toISOString(),
+  },
+  {
+    id: 'usr-julian',
+    email: 'julian@studioprism.design',
+    full_name: 'Julian Reed',
+    avatar_url: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?q=80&w=200&auto=format&fit=crop',
+    created_at: new Date(Date.now() - 30 * 86400000).toISOString(),
+  }
+];
 
 export const INITIAL_ORGANIZATIONS: Organization[] = [
   {
     id: 'org-zuntra',
+    owner_id: 'usr-praneeth',
     name: 'Zuntra Digital',
     slug: 'zuntra',
+    purpose: 'business',
     logo_url: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=200&auto=format&fit=crop',
     website: 'https://zuntradigital.com',
     primary_color: '#CC785C',
@@ -38,8 +70,10 @@ export const INITIAL_ORGANIZATIONS: Organization[] = [
   },
   {
     id: 'org-apex-summit',
+    owner_id: 'usr-praneeth',
     name: 'Apex AI Summit 2026',
     slug: 'apex-summit',
+    purpose: 'event',
     logo_url: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=200&auto=format&fit=crop',
     website: 'https://apexsummit2026.ai',
     primary_color: '#D97706',
@@ -52,8 +86,10 @@ export const INITIAL_ORGANIZATIONS: Organization[] = [
   },
   {
     id: 'org-horizon-estates',
+    owner_id: 'usr-samantha',
     name: 'Horizon Luxury Estates',
     slug: 'horizon-estates',
+    purpose: 'product',
     logo_url: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=200&auto=format&fit=crop',
     website: 'https://horizonluxuryestates.com',
     primary_color: '#059669',
@@ -66,8 +102,10 @@ export const INITIAL_ORGANIZATIONS: Organization[] = [
   },
   {
     id: 'org-studio-prism',
+    owner_id: 'usr-julian',
     name: 'Studio Prism & Creators',
     slug: 'studio-prism',
+    purpose: 'creator',
     logo_url: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=200&auto=format&fit=crop',
     website: 'https://studioprism.design',
     primary_color: '#6366F1',
@@ -78,6 +116,73 @@ export const INITIAL_ORGANIZATIONS: Organization[] = [
     card_limit: 10,
     created_at: new Date(Date.now() - 15 * 86400000).toISOString(),
   },
+];
+
+export const INITIAL_MEMBERS: WorkspaceMember[] = [
+  // Zuntra Digital: Praneeth (Owner), Samantha (Admin)
+  {
+    id: 'mem-1',
+    workspace_id: 'org-zuntra',
+    user_id: 'usr-praneeth',
+    user_email: 'praneeth@zuntradigital.com',
+    user_name: 'Praneeth Sivala',
+    user_avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop',
+    role: 'owner',
+    invited_at: new Date(Date.now() - 60 * 86400000).toISOString(),
+  },
+  {
+    id: 'mem-2',
+    workspace_id: 'org-zuntra',
+    user_id: 'usr-samantha',
+    user_email: 'samantha@horizonluxuryestates.com',
+    user_name: 'Samantha Vance',
+    user_avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=200&auto=format&fit=crop',
+    role: 'admin',
+    invited_at: new Date(Date.now() - 30 * 86400000).toISOString(),
+  },
+  // Apex AI Summit: Praneeth (Owner)
+  {
+    id: 'mem-3',
+    workspace_id: 'org-apex-summit',
+    user_id: 'usr-praneeth',
+    user_email: 'praneeth@zuntradigital.com',
+    user_name: 'Praneeth Sivala',
+    user_avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop',
+    role: 'owner',
+    invited_at: new Date(Date.now() - 40 * 86400000).toISOString(),
+  },
+  // Horizon Luxury Estates: Samantha (Owner), Praneeth (Member)
+  {
+    id: 'mem-4',
+    workspace_id: 'org-horizon-estates',
+    user_id: 'usr-samantha',
+    user_email: 'samantha@horizonluxuryestates.com',
+    user_name: 'Samantha Vance',
+    user_avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=200&auto=format&fit=crop',
+    role: 'owner',
+    invited_at: new Date(Date.now() - 30 * 86400000).toISOString(),
+  },
+  {
+    id: 'mem-5',
+    workspace_id: 'org-horizon-estates',
+    user_id: 'usr-praneeth',
+    user_email: 'praneeth@zuntradigital.com',
+    user_name: 'Praneeth Sivala',
+    user_avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop',
+    role: 'member',
+    invited_at: new Date(Date.now() - 15 * 86400000).toISOString(),
+  },
+  // Studio Prism: Julian (Owner)
+  {
+    id: 'mem-6',
+    workspace_id: 'org-studio-prism',
+    user_id: 'usr-julian',
+    user_email: 'julian@studioprism.design',
+    user_name: 'Julian Reed',
+    user_avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?q=80&w=200&auto=format&fit=crop',
+    role: 'owner',
+    invited_at: new Date(Date.now() - 15 * 86400000).toISOString(),
+  }
 ];
 
 export const INITIAL_COMPANY_SETTINGS: CompanySettings = {
@@ -226,36 +331,6 @@ const INITIAL_EMPLOYEES: Employee[] = [
     created_at: new Date(Date.now() - 10 * 86400000).toISOString(),
     updated_at: new Date().toISOString(),
   },
-  {
-    id: 'c0000000-0000-0000-0000-000000000011',
-    organization_id: 'org-apex-summit',
-    employee_id: 'APEX-VIP-02',
-    card_type: 'event_pass',
-    full_name: 'Maya Lin',
-    slug: 'maya-lin',
-    profile_photo_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=600&auto=format&fit=crop',
-    job_title: 'Founding Partner, Synapse Capital',
-    department_id: 'b0000000-0000-0000-0000-000000000006',
-    bio: 'VIP Delegate focusing on Series A/B frontier infrastructure and enterprise foundational models.',
-    email: 'maya@synapsecap.vc',
-    phone: '+1 (650) 412-8820',
-    linkedin_url: 'https://linkedin.com',
-    website_url: 'https://synapsecap.vc',
-    whatsapp_number: '+16504128820',
-    theme_preference: 'sunset',
-    location: 'San Francisco, CA',
-    is_active: true,
-    event_details: {
-      event_name: 'Apex AI Summit 2026',
-      pass_role: 'VIP Delegate',
-      ticket_code: 'APEX-VIP-4412',
-      event_dates: 'Oct 14-16, 2026',
-      venue: 'Moscone Center, San Francisco',
-      schedule_url: 'https://apexsummit2026.ai',
-    },
-    created_at: new Date(Date.now() - 8 * 86400000).toISOString(),
-    updated_at: new Date().toISOString(),
-  },
 
   // Horizon Luxury Estates: Product / Property Showcase Cards
   {
@@ -369,7 +444,7 @@ function generateInitialEvents(): CardEvent[] {
     {
       id: 'lead-seed-2',
       organization_id: 'org-horizon-estates',
-      employee_id: INITIAL_EMPLOYEES[5].id, // Villa Bellagio
+      employee_id: INITIAL_EMPLOYEES[4].id, // Villa Bellagio
       event_type: 'exchange_contact',
       created_at: new Date(Date.now() - 1 * 86400000).toISOString(),
       metadata: {
@@ -406,6 +481,15 @@ function setLocal<T>(key: string, data: T): void {
 
 // Initialize store if empty
 export function initStore() {
+  if (!localStorage.getItem(STORAGE_KEYS.USERS)) {
+    setLocal(STORAGE_KEYS.USERS, INITIAL_USERS);
+  }
+  if (!localStorage.getItem(STORAGE_KEYS.CURRENT_USER_ID)) {
+    setLocal(STORAGE_KEYS.CURRENT_USER_ID, 'usr-praneeth');
+  }
+  if (!localStorage.getItem(STORAGE_KEYS.MEMBERS)) {
+    setLocal(STORAGE_KEYS.MEMBERS, INITIAL_MEMBERS);
+  }
   if (!localStorage.getItem(STORAGE_KEYS.ORGANIZATIONS)) {
     setLocal(STORAGE_KEYS.ORGANIZATIONS, INITIAL_ORGANIZATIONS);
   }
@@ -430,14 +514,87 @@ export function initStore() {
 initStore();
 
 // ============================================================================
-// DATA STORE REPOSITORY API (Multi-Tenant SaaS)
+// DATA STORE REPOSITORY API (User & Multi-Workspace SaaS)
 // ============================================================================
 
 export const dataStore = {
-  // --- Multi-Tenant Organizations / Workspaces ---
+  // --- User Profiles & Session ---
+  async getUsers(): Promise<UserProfile[]> {
+    return getLocal<UserProfile[]>(STORAGE_KEYS.USERS, INITIAL_USERS);
+  },
+
+  async getCurrentUser(): Promise<UserProfile> {
+    const users = await this.getUsers();
+    const currentId = getLocal<string>(STORAGE_KEYS.CURRENT_USER_ID, 'usr-praneeth');
+    return users.find(u => u.id === currentId) || users[0] || INITIAL_USERS[0];
+  },
+
+  async setCurrentUser(userId: string): Promise<UserProfile> {
+    const users = await this.getUsers();
+    const user = users.find(u => u.id === userId);
+    if (!user) throw new Error('User not found');
+    setLocal(STORAGE_KEYS.CURRENT_USER_ID, userId);
+
+    // Switch active workspace to one the user has access to
+    const userWorkspaces = await this.getWorkspacesForUser(userId);
+    if (userWorkspaces.length > 0) {
+      setLocal(STORAGE_KEYS.ACTIVE_ORG_ID, userWorkspaces[0].id);
+    }
+
+    return user;
+  },
+
+  async registerOrLogin(email: string, fullName?: string): Promise<UserProfile> {
+    const trimmedEmail = email.trim().toLowerCase();
+    const users = await this.getUsers();
+    let user = users.find(u => u.email.toLowerCase() === trimmedEmail);
+
+    if (!user) {
+      user = {
+        id: `usr-${Date.now()}`,
+        email: trimmedEmail,
+        full_name: fullName?.trim() || trimmedEmail.split('@')[0],
+        avatar_url: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(trimmedEmail)}`,
+        created_at: new Date().toISOString(),
+      };
+      users.push(user);
+      setLocal(STORAGE_KEYS.USERS, users);
+
+      // Create default personal workspace for the new user
+      const slug = user.full_name.toLowerCase().replace(/[^a-z0-9]/g, '-') || `workspace-${Date.now()}`;
+      await this.createWorkspace({
+        name: `${user.full_name}'s Workspace`,
+        slug,
+        purpose: 'business',
+        logo_url: '',
+        website: 'https://example.com',
+        primary_color: '#CC785C',
+        secondary_color: '#D97706',
+        plan_tier: 'starter',
+        card_limit: 10,
+      }, user.id);
+    }
+
+    await this.setCurrentUser(user.id);
+    return user;
+  },
+
+  // --- Workspaces & Multi-Tenancy ---
   async getOrganizations(): Promise<Organization[]> {
-    const list = getLocal<Organization[]>(STORAGE_KEYS.ORGANIZATIONS, INITIAL_ORGANIZATIONS);
-    return list;
+    return getLocal<Organization[]>(STORAGE_KEYS.ORGANIZATIONS, INITIAL_ORGANIZATIONS);
+  },
+
+  async getWorkspacesForUser(userId?: string): Promise<Organization[]> {
+    const targetUserId = userId || (await this.getCurrentUser()).id;
+    const allWorkspaces = await this.getOrganizations();
+    const allMembers = getLocal<WorkspaceMember[]>(STORAGE_KEYS.MEMBERS, INITIAL_MEMBERS);
+
+    // Find workspace IDs where user is member or owner
+    const memberWorkspaceIds = new Set(
+      allMembers.filter(m => m.user_id === targetUserId).map(m => m.workspace_id)
+    );
+
+    return allWorkspaces.filter(w => w.owner_id === targetUserId || memberWorkspaceIds.has(w.id));
   },
 
   async getActiveOrganizationId(): Promise<string> {
@@ -445,29 +602,38 @@ export const dataStore = {
   },
 
   async getActiveOrganization(): Promise<Organization> {
-    const orgs = await this.getOrganizations();
     const activeId = await this.getActiveOrganizationId();
+    const orgs = await this.getOrganizations();
     return orgs.find(o => o.id === activeId) || orgs[0] || INITIAL_ORGANIZATIONS[0];
   },
 
   async setActiveOrganization(orgId: string): Promise<Organization> {
     const orgs = await this.getOrganizations();
     const target = orgs.find(o => o.id === orgId);
-    if (!target) throw new Error('Organization not found');
+    if (!target) throw new Error('Workspace not found');
     setLocal(STORAGE_KEYS.ACTIVE_ORG_ID, orgId);
     return target;
   },
 
-  async createOrganization(orgData: Omit<Organization, 'id' | 'created_at'>): Promise<Organization> {
+  async createWorkspace(
+    workspaceData: Omit<Organization, 'id' | 'created_at'>, 
+    creatorUserId?: string
+  ): Promise<Organization> {
     const orgs = await this.getOrganizations();
-    const slug = orgData.slug.toLowerCase().trim().replace(/[^a-z0-9-]/g, '');
+    const slug = workspaceData.slug.toLowerCase().trim().replace(/[^a-z0-9-]/g, '');
     if (orgs.some(o => o.slug === slug)) {
       throw new Error(`The workspace slug "${slug}" is already taken.`);
     }
 
+    const currentUser = creatorUserId 
+      ? (await this.getUsers()).find(u => u.id === creatorUserId) || (await this.getCurrentUser())
+      : await this.getCurrentUser();
+
     const newOrg: Organization = {
-      ...orgData,
+      ...workspaceData,
       slug,
+      owner_id: currentUser.id,
+      purpose: workspaceData.purpose || 'business',
       id: `org-${Date.now()}`,
       created_at: new Date().toISOString(),
     };
@@ -476,16 +642,35 @@ export const dataStore = {
     setLocal(STORAGE_KEYS.ORGANIZATIONS, orgs);
     setLocal(STORAGE_KEYS.ACTIVE_ORG_ID, newOrg.id);
 
-    // Create default department for the new organization
+    // Add creator as Workspace Owner in members table
+    const members = getLocal<WorkspaceMember[]>(STORAGE_KEYS.MEMBERS, INITIAL_MEMBERS);
+    members.push({
+      id: `mem-${Date.now()}`,
+      workspace_id: newOrg.id,
+      user_id: currentUser.id,
+      user_email: currentUser.email,
+      user_name: currentUser.full_name,
+      user_avatar: currentUser.avatar_url,
+      role: 'owner',
+      invited_at: new Date().toISOString(),
+    });
+    setLocal(STORAGE_KEYS.MEMBERS, members);
+
+    // Create default category
     await this.createDepartment('General', newOrg.id);
 
     return newOrg;
   },
 
+  // Alias for backward compatibility
+  async createOrganization(orgData: Omit<Organization, 'id' | 'created_at'>): Promise<Organization> {
+    return this.createWorkspace(orgData);
+  },
+
   async updateOrganization(id: string, updates: Partial<Organization>): Promise<Organization> {
     const orgs = await this.getOrganizations();
     const idx = orgs.findIndex(o => o.id === id);
-    if (idx === -1) throw new Error('Organization not found');
+    if (idx === -1) throw new Error('Workspace not found');
     
     const updated: Organization = {
       ...orgs[idx],
@@ -494,7 +679,6 @@ export const dataStore = {
     orgs[idx] = updated;
     setLocal(STORAGE_KEYS.ORGANIZATIONS, orgs);
 
-    // If updating current company settings
     const activeId = await this.getActiveOrganizationId();
     if (activeId === id) {
       await this.updateCompanySettings({
@@ -524,7 +708,76 @@ export const dataStore = {
     }
   },
 
-  // --- Company Settings (Mapped to Organization) ---
+  // --- Team Members & Collaboration ---
+  async getWorkspaceMembers(workspaceId?: string): Promise<WorkspaceMember[]> {
+    const targetId = workspaceId || await this.getActiveOrganizationId();
+    const allMembers = getLocal<WorkspaceMember[]>(STORAGE_KEYS.MEMBERS, INITIAL_MEMBERS);
+    return allMembers.filter(m => m.workspace_id === targetId);
+  },
+
+  async inviteWorkspaceMember(
+    workspaceId: string, 
+    email: string, 
+    role: MemberRole = 'member',
+    name?: string
+  ): Promise<WorkspaceMember> {
+    const trimmedEmail = email.trim().toLowerCase();
+    const members = getLocal<WorkspaceMember[]>(STORAGE_KEYS.MEMBERS, INITIAL_MEMBERS);
+
+    if (members.some(m => m.workspace_id === workspaceId && m.user_email.toLowerCase() === trimmedEmail)) {
+      throw new Error(`User with email "${trimmedEmail}" is already a member of this workspace.`);
+    }
+
+    // Check if user already exists
+    const users = await this.getUsers();
+    let user = users.find(u => u.email.toLowerCase() === trimmedEmail);
+    if (!user) {
+      user = {
+        id: `usr-${Date.now()}`,
+        email: trimmedEmail,
+        full_name: name?.trim() || trimmedEmail.split('@')[0],
+        avatar_url: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(trimmedEmail)}`,
+        created_at: new Date().toISOString(),
+      };
+      users.push(user);
+      setLocal(STORAGE_KEYS.USERS, users);
+    }
+
+    const newMember: WorkspaceMember = {
+      id: `mem-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+      workspace_id: workspaceId,
+      user_id: user.id,
+      user_email: user.email,
+      user_name: user.full_name,
+      user_avatar: user.avatar_url,
+      role,
+      invited_at: new Date().toISOString(),
+    };
+
+    members.push(newMember);
+    setLocal(STORAGE_KEYS.MEMBERS, members);
+    return newMember;
+  },
+
+  async updateWorkspaceMemberRole(memberId: string, role: MemberRole): Promise<void> {
+    const members = getLocal<WorkspaceMember[]>(STORAGE_KEYS.MEMBERS, INITIAL_MEMBERS);
+    const idx = members.findIndex(m => m.id === memberId);
+    if (idx === -1) throw new Error('Member not found');
+    members[idx].role = role;
+    setLocal(STORAGE_KEYS.MEMBERS, members);
+  },
+
+  async removeWorkspaceMember(memberId: string): Promise<void> {
+    const members = getLocal<WorkspaceMember[]>(STORAGE_KEYS.MEMBERS, INITIAL_MEMBERS);
+    const target = members.find(m => m.id === memberId);
+    if (target?.role === 'owner') {
+      throw new Error('Cannot remove the workspace owner.');
+    }
+    const filtered = members.filter(m => m.id !== memberId);
+    setLocal(STORAGE_KEYS.MEMBERS, filtered);
+  },
+
+  // --- Company Settings (Mapped to Active Organization) ---
   async getCompanySettings(orgId?: string): Promise<CompanySettings> {
     const targetOrgId = orgId || await this.getActiveOrganizationId();
     const orgs = await this.getOrganizations();
@@ -581,10 +834,7 @@ export const dataStore = {
       depts = getLocal<Department[]>(STORAGE_KEYS.DEPARTMENTS, INITIAL_DEPARTMENTS);
     }
 
-    // Filter by organization (or include those without org for backward compatibility)
     const filtered = depts.filter(d => !d.organization_id || d.organization_id === targetOrgId);
-
-    // Determine employee count per department
     const localEmps = getLocal<Employee[]>(STORAGE_KEYS.EMPLOYEES, INITIAL_EMPLOYEES);
     const empDeptIds = localEmps
       .filter(e => !e.organization_id || e.organization_id === targetOrgId)
@@ -622,7 +872,7 @@ export const dataStore = {
     setLocal(STORAGE_KEYS.DEPARTMENTS, depts.filter(d => d.id !== id));
   },
 
-  // --- Employees / Cards (Scoped by Organization or Global by Slug) ---
+  // --- Employees / Cards (Scoped by Workspace) ---
   async getEmployees(orgId?: string): Promise<Employee[]> {
     const targetOrgId = orgId || await this.getActiveOrganizationId();
     let list: Employee[] = [];
@@ -637,7 +887,6 @@ export const dataStore = {
       list = getLocal<Employee[]>(STORAGE_KEYS.EMPLOYEES, INITIAL_EMPLOYEES);
     }
 
-    // Filter to active organization (defaulting to org-zuntra if missing)
     const orgFiltered = list.filter(e => {
       const empOrg = e.organization_id || 'org-zuntra';
       return empOrg === targetOrgId;

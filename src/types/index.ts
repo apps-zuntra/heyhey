@@ -17,6 +17,10 @@ export type CardType = 'business' | 'event_pass' | 'product_showcase' | 'creator
 
 export type PlanTier = 'starter' | 'pro' | 'enterprise';
 
+export type MemberRole = 'owner' | 'admin' | 'member';
+
+export type WorkspacePurpose = 'business' | 'event' | 'product' | 'creator';
+
 export interface ChannelVisibility {
   email?: boolean;
   phone?: boolean;
@@ -53,10 +57,31 @@ export interface CreatorDetails {
   youtube_url?: string;
 }
 
+export interface UserProfile {
+  id: string;
+  email: string;
+  full_name: string;
+  avatar_url?: string;
+  created_at: string;
+}
+
+export interface WorkspaceMember {
+  id: string;
+  workspace_id: string;
+  user_id: string;
+  user_email: string;
+  user_name: string;
+  user_avatar?: string;
+  role: MemberRole;
+  invited_at: string;
+}
+
 export interface Organization {
   id: string;
   name: string;
   slug: string;
+  purpose?: WorkspacePurpose;
+  owner_id?: string;
   logo_url: string;
   website: string;
   primary_color: string;
@@ -67,6 +92,8 @@ export interface Organization {
   card_limit?: number;
   created_at: string;
 }
+
+export type Workspace = Organization;
 
 export interface Employee {
   id: string;
