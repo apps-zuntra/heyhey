@@ -132,62 +132,62 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF9F5] text-[#141413] flex flex-col justify-between font-sans selection:bg-[#CC785C]/20 selection:text-[#CC785C]">
+    <div className="min-h-screen bg-[#f7f8fa] text-[#0a0a0a] flex flex-col justify-between font-sans selection:bg-[#ff5530]/20 selection:text-[#0a0a0a]">
       {/* Top Header */}
-      <header className="border-b border-[#E6DFD8] bg-white/70 backdrop-blur-xs py-4 px-6 lg:px-12 flex items-center justify-between">
+      <header className="border-b border-[#e5e7eb] bg-white py-4 px-6 lg:px-12 flex items-center justify-between">
         <a 
           href="/" 
-          className="flex items-center gap-2.5 text-xs text-[#6C6A64] hover:text-[#141413] transition-colors"
+          className="flex items-center gap-2.5 text-xs font-medium text-[#45515e] hover:text-[#0a0a0a] transition-colors"
         >
           <ArrowLeft size={14} />
           <span>Back to Home</span>
         </a>
 
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-[#141413] text-[#FAF9F5] flex items-center justify-center font-serif text-xs font-bold">
+          <div className="w-7 h-7 rounded-full bg-[#0a0a0a] text-white flex items-center justify-center font-bold text-xs">
             Z
           </div>
-          <span className="font-serif text-sm font-semibold tracking-tight text-[#141413]">
-            Zuntra Digital Cards
+          <span className="text-sm font-bold tracking-tight text-[#0a0a0a]">
+            Zuntra Cards OS
           </span>
         </div>
 
-        <div className="text-[11px] font-mono text-[#8E8B82] uppercase tracking-wider hidden sm:flex items-center gap-1.5">
-          <ShieldCheck size={13} className="text-[#059669]" />
-          <span>Secure Auth</span>
+        <div className="text-[11px] font-mono text-[#5f5f5f] uppercase tracking-wider hidden sm:flex items-center gap-1.5">
+          <ShieldCheck size={13} className="text-[#1ba673]" />
+          <span>Supabase Auth</span>
         </div>
       </header>
 
       {/* Main Login / Signup Card */}
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8">
-        <div className="w-full max-w-md bg-white border border-[#E6DFD8] rounded-3xl shadow-xl p-6 sm:p-8 space-y-6 animate-fade-in">
+        <div className="w-full max-w-md bg-white border border-[#e5e7eb] rounded-[32px] shadow-xl p-8 sm:p-10 space-y-6 animate-fade-in">
           {/* Headline */}
-          <div className="text-center space-y-1.5">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-[#CC785C] font-semibold">
-              {mode === 'forgot' ? 'Account Recovery' : 'Production SaaS Platform'}
+          <div className="text-center space-y-2">
+            <span className="text-[10px] font-mono uppercase tracking-widest text-[#ff5530] font-bold">
+              {mode === 'forgot' ? 'Account Recovery' : 'Platform Identity'}
             </span>
-            <h1 className="font-serif text-2xl sm:text-3xl text-[#141413] font-normal">
-              {mode === 'signin' && 'Sign in to your account'}
+            <h1 className="text-3xl text-[#0a0a0a] font-semibold tracking-tight">
+              {mode === 'signin' && 'Sign in to workspace'}
               {mode === 'signup' && 'Create your account'}
               {mode === 'forgot' && 'Reset your password'}
             </h1>
-            <p className="text-xs text-[#6C6A64] max-w-xs mx-auto">
-              {mode === 'signin' && 'Access your digital business cards, analytics, leads, and team workspaces.'}
-              {mode === 'signup' && 'Sign up once to launch unlimited workspaces for team cards, event passes, or showcases.'}
+            <p className="text-xs text-[#45515e] max-w-xs mx-auto leading-relaxed">
+              {mode === 'signin' && 'Access your digital smart cards, analytics, leads, and workspaces.'}
+              {mode === 'signup' && 'Sign up once to launch unlimited workspaces for team cards, passes, or showcases.'}
               {mode === 'forgot' && 'Enter your email address and we will send you a secure password reset link.'}
             </p>
           </div>
 
-          {/* Mode Switcher Tabs (when not in forgot password mode) */}
+          {/* Mode Switcher Tabs (Minimax Pill Tabs) */}
           {mode !== 'forgot' && (
-            <div className="grid grid-cols-2 p-1 bg-[#FAF9F5] border border-[#E6DFD8] rounded-xl text-xs font-medium">
+            <div className="grid grid-cols-2 p-1 bg-[#f2f3f5] rounded-full text-xs font-semibold">
               <button
                 type="button"
                 onClick={() => { setMode('signin'); setError(null); setSuccessInfo(null); }}
-                className={`py-2 rounded-lg transition-all cursor-pointer ${
+                className={`py-2 rounded-full transition-all cursor-pointer ${
                   mode === 'signin'
-                    ? 'bg-white text-[#141413] shadow-2xs font-semibold'
-                    : 'text-[#6C6A64] hover:text-[#141413]'
+                    ? 'bg-[#0a0a0a] text-white shadow-xs'
+                    : 'text-[#5f5f5f] hover:text-[#0a0a0a]'
                 }`}
               >
                 Sign In
@@ -195,10 +195,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
               <button
                 type="button"
                 onClick={() => { setMode('signup'); setError(null); setSuccessInfo(null); }}
-                className={`py-2 rounded-lg transition-all cursor-pointer ${
+                className={`py-2 rounded-full transition-all cursor-pointer ${
                   mode === 'signup'
-                    ? 'bg-white text-[#141413] shadow-2xs font-semibold'
-                    : 'text-[#6C6A64] hover:text-[#141413]'
+                    ? 'bg-[#0a0a0a] text-white shadow-xs'
+                    : 'text-[#5f5f5f] hover:text-[#0a0a0a]'
                 }`}
               >
                 Create Account
@@ -374,11 +374,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
               </>
             )}
 
-            {/* Submit Button */}
+            {/* Submit Button (Minimax Pill CTA) */}
             <button
               type="submit"
               disabled={submitting}
-              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[#141413] hover:bg-[#252320] text-[#FAF9F5] text-xs font-semibold uppercase tracking-wider transition-all shadow-xs cursor-pointer disabled:opacity-50"
+              className="w-full flex items-center justify-center gap-2 py-3 rounded-full bg-[#0a0a0a] hover:bg-[#222222] text-white text-xs font-semibold uppercase tracking-wider transition-all shadow-md cursor-pointer disabled:opacity-50 mt-2"
             >
               <span>
                 {submitting
