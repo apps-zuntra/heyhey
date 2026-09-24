@@ -520,6 +520,13 @@ initStore();
 export const dataStore = {
   // --- User Profiles & Session ---
   async getUsers(): Promise<UserProfile[]> {
+    if (isSupabaseConfigured && supabase) {
+      const { data, error } = await supabase.from('profiles').select('*').order('created_at', { ascending: true });
+      if (!error && data && data.length > 0) {
+        setLocal(STORAGE_KEYS.USERS, data);
+        return data;
+      }
+    }
     return getLocal<UserProfile[]>(STORAGE_KEYS.USERS, INITIAL_USERS);
   },
 
@@ -581,6 +588,13 @@ export const dataStore = {
 
   // --- Workspaces & Multi-Tenancy ---
   async getOrganizations(): Promise<Organization[]> {
+    if (isSupabaseConfigured && supabase) {
+      const { data, error } = await supabase.from('organizations').select('*').order('created_at', { ascending: true });
+      if (!error && data && data.length > 0) {
+        setLocal(STORAGE_KEYS.ORGANIZATIONS, data);
+        return data;
+      }
+    }
     return getLocal<Organization[]>(STORAGE_KEYS.ORGANIZATIONS, INITIAL_ORGANIZATIONS);
   },
 
@@ -711,6 +725,13 @@ export const dataStore = {
   // --- Team Members & Collaboration ---
   async getWorkspaceMembers(workspaceId?: string): Promise<WorkspaceMember[]> {
     const targetId = workspaceId || await this.getActiveOrganizationId();
+    if (isSupabaseConfigured && supabase) {
+      const { data, error } = await supabase.from('workspace_members').select('*');
+      if (!error && data && data.length > 0) {
+        setLocal(STORAGE_KEYS.MEMBERS, data);
+        return data.filter(m => m.workspace_id === targetId);
+      }
+    }
     const allMembers = getLocal<WorkspaceMember[]>(STORAGE_KEYS.MEMBERS, INITIAL_MEMBERS);
     return allMembers.filter(m => m.workspace_id === targetId);
   },
@@ -1179,16 +1200,47 @@ export const dataStore = {
 
   async getEvents(orgId?: string): Promise<CardEvent[]> {
     const targetOrgId = orgId || await this.getActiveOrganizationId();
+    if (isSupabaseConfigured && supabase) {
+      const { data, error } = await supabase.from('card_events').select('*').order('created_at', { ascending: false });
+      if (!error && data && data.length > 0) {
+        setLocal(STORAGE_KEYS.EVENTS, data);
+        return data.filter(e => !e.organization_id || e.organization_id === targetOrgId);
+      }
+    }
     const allEvents = getLocal<CardEvent[]>(STORAGE_KEYS.EVENTS, generateInitialEvents());
     return allEvents.filter(e => !e.organization_id || e.organization_id === targetOrgId);
   },
 
   async getLeads(orgId?: string): Promise<LeadContact[]> {
     const targetOrgId = orgId || await this.getActiveOrganizationId();
-    const events = await this.getEvents(targetOrgId);
     const emps = await this.getEmployees(targetOrgId);
     const empMap = new Map(emps.map(e => [e.id, e]));
 
+    if (isSupabaseConfigured && supabase) {
+      const { data, error } = await supabase.from('leads').select('*').order('created_at', { ascending: false });
+      if (!error && data && data.length > 0) {
+        return data
+          .filter(l => !l.organization_id || l.organization_id === targetOrgId)
+          .map(l => {
+            const emp = empMap.get(l.employee_id);
+            return {
+              id: l.id,
+              organization_id: l.organization_id || targetOrgId,
+              employee_id: l.employee_id,
+              employee_name: emp?.full_name || 'Team Member',
+              card_type: l.card_type || emp?.card_type || 'business',
+              name: l.full_name || 'Anonymous Contact',
+              email: l.email || '',
+              phone: l.phone || '',
+              company: l.company || '',
+              note: l.note || '',
+              created_at: l.created_at,
+            };
+          });
+      }
+    }
+
+    const events = await this.getEvents(targetOrgId);
     return events
       .filter(e => e.event_type === 'exchange_contact' && e.metadata)
       .map(e => {
