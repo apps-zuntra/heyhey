@@ -1,11 +1,12 @@
 import React from 'react';
-import { Download, UserPlus, Radio, Share2, Phone, Mail, MessageSquare, Calendar, Globe } from 'lucide-react';
+import { Download, UserPlus, Radio, Share2, Phone, Mail, MessageSquare, Calendar, Globe, QrCode } from 'lucide-react';
 import { Employee, CompanySettings } from '../../../types';
 import { CardShell } from '../CardShell';
 import { EventPassBadge } from '../widgets/EventPassBadge';
 import { ProductShowcaseWidget } from '../widgets/ProductShowcaseWidget';
 import { CreatorPortfolioWidget } from '../widgets/CreatorPortfolioWidget';
 import { dataStore } from '../../../lib/store';
+import { downloadVCard } from '../../../utils/vcard';
 import Button from '../../common/Button';
 
 const LinkedinIcon = () => (
@@ -135,6 +136,13 @@ export const MinimalCard: React.FC<MinimalCardProps> = ({
     },
   ].filter(c => c.visible);
 
+  const handleSaveContact = (showToast: (msg: string) => void) => {
+    if (!company) return;
+    downloadVCard(employee, company);
+    if (!isPreview) dataStore.logEvent(employee.id, 'save_contact');
+    showToast('Contact file downloaded (.vcf)');
+  };
+
   return (
     <CardShell
       employee={employee}
@@ -143,12 +151,13 @@ export const MinimalCard: React.FC<MinimalCardProps> = ({
       qrDataUrl={qrDataUrl}
       isPreview={isPreview}
       hasAuroraBackground={true}
+      hideActionDock={true}
       primaryActionLabel="SAVE CONTACT"
       secondaryActionLabel="CONNECT"
     >
       {({ theme: t, openExchangeModal, openQrModal, showToast }) => (
-        <div className="p-6 sm:p-7 space-y-6">
-          {/* Top Brand & Utility Header (Matching Screenshot) */}
+        <div className="p-5 sm:p-6 space-y-4 sm:space-y-5 pb-8">
+          {/* Top Brand & Utility Header */}
           <div className="flex items-center justify-between">
             {/* Logo */}
             <div className="flex items-center gap-2">
@@ -173,21 +182,30 @@ export const MinimalCard: React.FC<MinimalCardProps> = ({
               )}
             </div>
 
-            {/* Top Right: NFC & Share */}
-            <div className="flex items-center gap-2">
+            {/* Top Right: NFC, QR Modal, Share */}
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <Button variant="ghost"
                 type="button"
                 onClick={() => showToast('NFC active — tap phone to transfer')}
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono border border-black/10 dark:border-white/10 bg-white/70 dark:bg-black/30 backdrop-blur-sm text-[#55534E] dark:text-[#CCC8C0] shadow-2xs hover:bg-white transition-colors"
                 title="NFC Tap Enabled"
               >
-                <Radio size={12} className="text-brand-blue" />
+                <Radio size={12} style={{ color: t.accent }} />
                 <span>NFC</span>
               </Button>
               <Button variant="ghost"
                 type="button"
+                onClick={openQrModal}
+                className="w-8 h-8 rounded-full border border-black/10 dark:border-white/10 bg-white/70 dark:bg-black/30 backdrop-blur-sm flex items-center justify-center text-[#55534E] dark:text-[#CCC8C0] hover:bg-white dark:hover:bg-charcoal transition-colors shadow-2xs cursor-pointer"
+                title="View Full QR Code"
+                aria-label="View QR Code"
+              >
+                <QrCode size={13} />
+              </Button>
+              <Button variant="ghost"
+                type="button"
                 onClick={() => handleShare(showToast)}
-                className="w-8 h-8 rounded-full border border-black/10 dark:border-white/10 bg-white/70 dark:bg-black/30 backdrop-blur-sm flex items-center justify-center text-[#55534E] dark:text-[#CCC8C0] hover:bg-white dark:hover:bg-charcoal transition-colors shadow-2xs"
+                className="w-8 h-8 rounded-full border border-black/10 dark:border-white/10 bg-white/70 dark:bg-black/30 backdrop-blur-sm flex items-center justify-center text-[#55534E] dark:text-[#CCC8C0] hover:bg-white dark:hover:bg-charcoal transition-colors shadow-2xs cursor-pointer"
                 aria-label="Share card"
               >
                 <Share2 size={13} />
@@ -195,11 +213,11 @@ export const MinimalCard: React.FC<MinimalCardProps> = ({
             </div>
           </div>
 
-          {/* Profile Identity (Centered Portrait & Serif Typography) */}
-          <div className="text-center pt-1">
-            <div className="relative inline-block mb-3.5">
+          {/* Profile Identity (Centered Portrait & Clean Typography) */}
+          <div className="text-center pt-0.5">
+            <div className="relative inline-block mb-2.5">
               <div
-                className="w-28 h-28 sm:w-32 sm:h-32 rounded-full p-1.5 bg-white/60 dark:bg-[#181715]/60 backdrop-blur-md shadow-lg border mx-auto transition-transform"
+                className="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1 bg-white/60 dark:bg-[#181715]/60 backdrop-blur-md shadow-lg border mx-auto transition-transform"
                 style={{ borderColor: 'rgba(255, 255, 255, 0.4)' }}
               >
                 {employee.profile_photo_url ? (
@@ -209,67 +227,61 @@ export const MinimalCard: React.FC<MinimalCardProps> = ({
                     className="w-full h-full rounded-full object-cover shadow-inner"
                   />
                 ) : (
-                  <div className="w-full h-full rounded-full bg-[#EFECE6] dark:bg-charcoal flex items-center justify-center font-sans text-3xl font-light text-steel">
+                  <div className="w-full h-full rounded-full bg-[#EFECE6] dark:bg-charcoal flex items-center justify-center font-sans text-2xl font-light text-steel">
                     {initials}
                   </div>
                 )}
               </div>
             </div>
 
-            <h1 className="font-sans text-3xl font-medium text-ink dark:text-surface tracking-tight">
+            <h1 className="font-sans text-2xl sm:text-3xl font-medium text-ink dark:text-surface tracking-tight">
               {employee.full_name}
             </h1>
 
-            <p className="font-sans font-semibold text-sm text-ink dark:text-surface mt-1.5">
+            <p className="font-sans font-semibold text-xs sm:text-sm text-ink dark:text-surface mt-1">
               {employee.job_title}
             </p>
 
-            <p className="font-mono text-[10px] tracking-wider text-steel uppercase mt-1">
+            <p className="font-mono text-[10px] tracking-wider text-steel uppercase mt-0.5">
               {company?.company_name || ''}
               {employee.department_name ? ` • ${employee.department_name.toUpperCase()}` : ''}
             </p>
 
             {employee.bio && (
-              <p className="text-xs text-slate dark:text-[#A8A49C] leading-relaxed mt-3 max-w-[320px] mx-auto">
+              <p className="text-xs text-slate dark:text-[#A8A49C] leading-relaxed mt-2 max-w-[320px] mx-auto">
                 {employee.bio}
               </p>
             )}
           </div>
 
           {/* Action Pills: [ SAVE CONTACT ] and [ CONNECT ] Side by Side */}
-          <div className="grid grid-cols-2 gap-3 pt-1">
+          <div className="grid grid-cols-2 gap-2.5 pt-0.5">
             <Button
               type="button"
-              onClick={() => {
-                const saveBtn = document.querySelector('[aria-label="Save Contact"]') as HTMLButtonElement;
-                if (saveBtn) saveBtn.click();
-                else {
-                  showToast('Contact file downloaded (.vcf)');
-                }
-              }}
+              onClick={() => handleSaveContact(showToast)}
               style={{
                 backgroundColor: t.accent || '#141413',
                 color: '#FFFFFF',
               }}
-              className="flex items-center justify-center gap-2 py-3.5 px-4 rounded-full text-xs font-semibold uppercase tracking-wider shadow-md active:scale-[0.98] transition-all hover:opacity-90"
+              className="flex items-center justify-center gap-2 py-3 px-3 rounded-full text-xs font-semibold uppercase tracking-wider shadow-md active:scale-[0.98] transition-all hover:opacity-90 cursor-pointer"
             >
-              <Download size={15} className="stroke-[2.5]" />
+              <Download size={14} className="stroke-[2.5]" />
               <span>SAVE CONTACT</span>
             </Button>
 
             <Button variant="ghost"
               type="button"
               onClick={openExchangeModal}
-              className="flex items-center justify-center gap-2 py-3.5 px-4 rounded-full text-xs font-semibold uppercase tracking-wider bg-white dark:bg-[#22201D] text-ink dark:text-surface border border-black/10 dark:border-white/10 hover:border-black/30 shadow-md active:scale-[0.98] transition-all"
+              className="flex items-center justify-center gap-2 py-3 px-3 rounded-full text-xs font-semibold uppercase tracking-wider bg-white dark:bg-[#22201D] text-ink dark:text-surface border border-black/10 dark:border-white/10 hover:border-black/30 shadow-md active:scale-[0.98] transition-all cursor-pointer"
             >
-              <UserPlus size={15} />
+              <UserPlus size={14} />
               <span>CONNECT</span>
             </Button>
           </div>
 
           {/* Circular Channels with labels underneath */}
           {channels.length > 0 && (
-            <div className="flex items-center justify-center gap-7 pt-2 flex-wrap">
+            <div className="flex items-center justify-center gap-5 sm:gap-6 pt-1 flex-wrap">
               {channels.map((c) => (
                 <a
                   key={c.id}
@@ -279,10 +291,10 @@ export const MinimalCard: React.FC<MinimalCardProps> = ({
                   onClick={c.onClick}
                   className="flex flex-col items-center gap-1.5 group cursor-pointer"
                 >
-                  <div className="w-12 h-12 rounded-full bg-white dark:bg-[#22201D] border border-black/10 dark:border-white/10 shadow-sm flex items-center justify-center text-ink dark:text-surface group-hover:scale-105 transition-all group-hover:border-brand-blue">
+                  <div className="w-11 h-11 rounded-full bg-white dark:bg-[#22201D] border border-black/10 dark:border-white/10 shadow-sm flex items-center justify-center text-ink dark:text-surface group-hover:scale-105 transition-all group-hover:border-brand-blue">
                     {c.icon}
                   </div>
-                  <span className="text-[11px] font-sans text-slate dark:text-[#A8A49C] group-hover:text-black dark:group-hover:text-white transition-colors">
+                  <span className="text-[10px] sm:text-[11px] font-sans text-slate dark:text-[#A8A49C] group-hover:text-black dark:group-hover:text-white transition-colors">
                     {c.label}
                   </span>
                 </a>
@@ -290,28 +302,28 @@ export const MinimalCard: React.FC<MinimalCardProps> = ({
             </div>
           )}
 
-          {/* Large Centered QR Code Card (Matching Screenshot) */}
-          <div className="pt-2 text-center">
+          {/* Centered QR Code Card */}
+          <div className="pt-1 text-center">
             <div
               onClick={openQrModal}
-              className="bg-white dark:bg-[#1E1C19] rounded-[28px] p-5 sm:p-6 border border-black/10 dark:border-white/10 shadow-lg inline-block mx-auto cursor-pointer hover:scale-[1.02] transition-transform"
-              title="Click to expand QR"
+              className="bg-white dark:bg-[#1E1C19] rounded-[24px] p-3.5 sm:p-4 border border-black/10 dark:border-white/10 shadow-md inline-block mx-auto cursor-pointer hover:scale-[1.02] transition-transform"
+              title="Click to expand QR full screen"
             >
               {qrDataUrl ? (
                 <img
                   src={qrDataUrl}
                   alt={`QR code for ${employee.full_name}`}
-                  className="w-44 h-44 sm:w-48 sm:h-48 object-contain block mx-auto rounded-lg"
+                  className="w-36 h-36 sm:w-44 sm:h-44 object-contain block mx-auto rounded-lg"
                 />
               ) : (
-                <div className="w-44 h-44 flex items-center justify-center text-xs text-gray-400 font-mono">
+                <div className="w-36 h-36 flex items-center justify-center text-xs text-gray-400 font-mono">
                   Loading QR...
                 </div>
               )}
             </div>
 
-            <div className="mt-3.5 space-y-1">
-              <span className="text-[10px] font-mono tracking-[0.25em] uppercase text-steel block font-medium">
+            <div className="mt-2.5 space-y-0.5">
+              <span className="text-[10px] font-mono tracking-[0.2em] uppercase text-steel block font-medium">
                 S C A N &nbsp; T O &nbsp; C O N N E C T
               </span>
               <span className="text-[9px] font-mono tracking-widest uppercase text-steel/70 block">

@@ -664,22 +664,23 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
 
           {/* Right Column: Live Real-Time Card Preview (5 cols) */}
           <div className="lg:col-span-5 bg-surface p-6 sm:p-8 flex flex-col items-center justify-start overflow-y-auto">
-            <div className="w-full max-w-sm sticky top-6">
+            <div className="w-full max-w-[390px] sticky top-6">
               <div className="flex items-center justify-between mb-3">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-slate">
-                  Live Real-Time Preview
+                  Live Mobile Preview
                 </span>
                 <span className="text-[10px] font-mono text-brand-blue bg-brand-blue/10 px-2 py-0.5 rounded">
                   {themePreference} theme
                 </span>
               </div>
 
-              {/* Scaled Preview Frame */}
+              {/* Scaled Mobile Phone Frame */}
               <div
-                className={`w-full rounded-2xl shadow-xl border border-hairline overflow-hidden transition-colors duration-300 ${
+                className={`w-full max-h-[720px] rounded-[32px] shadow-2xl border-[6px] border-[#E2E8F0] dark:border-[#27272A] overflow-y-auto transition-colors duration-300 flex flex-col ${
                   resolveTheme(themePreference).isDark ? 'dark' : ''
                 }`}
                 style={{
+                  height: '720px',
                   backgroundColor: resolveTheme(themePreference).isDark
                     ? resolveTheme(themePreference).id === 'emerald'
                       ? '#081811'

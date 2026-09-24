@@ -18,6 +18,7 @@ interface CardShellProps {
   hasAuroraBackground?: boolean;
   primaryActionLabel?: string;
   secondaryActionLabel?: string;
+  hideActionDock?: boolean;
   children: (props: {
     theme: ThemeConfig;
     openExchangeModal: () => void;
@@ -35,6 +36,7 @@ export const CardShell: React.FC<CardShellProps> = ({
   hasAuroraBackground = false,
   primaryActionLabel = 'Save Contact',
   secondaryActionLabel = 'Exchange Info',
+  hideActionDock = false,
   children,
 }) => {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -104,14 +106,16 @@ export const CardShell: React.FC<CardShellProps> = ({
         </div>
 
         {/* Sticky Action Dock */}
-        <CardActionDock
-          theme={theme}
-          onSaveContact={handleSaveContact}
-          onExchangeDetails={handleOpenExchange}
-          onOpenQrModal={handleOpenQr}
-          primaryLabel={primaryActionLabel}
-          secondaryLabel={secondaryActionLabel}
-        />
+        {!hideActionDock && (
+          <CardActionDock
+            theme={theme}
+            onSaveContact={handleSaveContact}
+            onExchangeDetails={handleOpenExchange}
+            onOpenQrModal={handleOpenQr}
+            primaryLabel={primaryActionLabel}
+            secondaryLabel={secondaryActionLabel}
+          />
+        )}
       </div>
 
       {/* Modals */}
