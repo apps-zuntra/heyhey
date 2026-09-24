@@ -28,6 +28,85 @@
   --color-success-text: #1ba673;
 }
 
+/* ----------------------------------------------------
+ * Minimax-inspired base component tokens & utilities
+ * - Button variants
+ * - Input / form controls
+ * - Card surface and sidebar nav
+ * ---------------------------------------------------- */
+
+:root {
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --shadow-xs: 0 1px 2px rgba(10,10,10,0.04);
+  --shadow-sm: 0 6px 18px rgba(10,10,10,0.06);
+  --surface-elev-1: linear-gradient(180deg, rgba(255,255,255,0.5), rgba(255,255,255,0.3));
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.95rem;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all .14s ease;
+}
+
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.btn-primary {
+  background: var(--color-brand-blue);
+  color: white;
+  box-shadow: var(--shadow-xs);
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+
+.btn-ghost {
+  background: transparent;
+  border-color: rgba(10,10,10,0.06);
+  color: var(--color-ink);
+}
+
+.btn-danger {
+  background: #ef4444;
+  color: white;
+}
+
+/* Inputs */
+.input {
+  display: inline-block;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-hairline-soft);
+  background: white;
+  color: var(--color-ink);
+  font-size: 0.95rem;
+  transition: border-color .12s ease, box-shadow .12s ease;
+}
+.input:focus { outline: none; border-color: var(--color-brand-blue-deep); box-shadow: 0 6px 20px rgba(29,78,216,0.08); }
+
+.form-label { display: block; font-size: 0.85rem; color: var(--color-slate); margin-bottom: 0.35rem; }
+
+/* Cards & surfaces */
+.card { background: var(--color-canvas); border-radius: var(--radius-md); box-shadow: var(--shadow-xs); border: 1px solid var(--color-hairline); padding: 1rem; }
+
+/* Sidebar / Nav */
+.sidebar { background: white; border-right: 1px solid var(--color-hairline); }
+.sidebar .nav-item { display:flex; align-items:center; justify-content:space-between; padding:0.6rem 0.75rem; border-radius:8px; }
+.sidebar .nav-item .label { color: var(--color-slate); font-weight:600; font-size:0.95rem; }
+.sidebar .nav-item.active { background: linear-gradient(180deg, rgba(20,20,20,0.98), rgba(20,20,20,0.98)); color: white; }
+
+/* Utility helpers used by components */
+.muted { color: var(--color-muted); }
+.small { font-size: 0.85rem; }
+
+
 @layer base {
   body {
     background-color: #ffffff;
