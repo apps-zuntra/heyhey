@@ -23,6 +23,23 @@ export const INITIAL_COMPANY_SETTINGS: CompanySettings = {
   default_theme: 'ivory',
 };
 
+export const DEFAULT_ORGANIZATION: Organization = {
+  id: 'org-default',
+  name: 'Default Organization',
+  slug: 'default-organization',
+  purpose: undefined,
+  owner_id: 'usr-default',
+  logo_url: '',
+  website: '',
+  primary_color: '#CC785C',
+  secondary_color: '#D97706',
+  default_bio: '',
+  default_theme: 'ivory',
+  plan_tier: 'starter',
+  card_limit: 10,
+  created_at: new Date().toISOString(),
+};
+
 export const INITIAL_ANALYTICS: AnalyticsSummary = {
   totalViews: 0,
   totalQrScans: 0,
@@ -57,7 +74,7 @@ export const dataStore = {
     };
   },
   async getActiveOrganization(): Promise<Organization | null> {
-    return null;
+    return DEFAULT_ORGANIZATION;
   },
 
   // Workspace members
@@ -107,7 +124,43 @@ export const dataStore = {
   async initStore(): Promise<void> { /* noop, used by app bootstrap */ },
 };
 
+export default DEFAULT_ORGANIZATION;
+
 // Named export used by app bootstrap
 export async function initStore(): Promise<void> {
-  return dataStore.initStore();
+  try {
+    // Try to pick up current user id from local storage (set by auth on sign-in)
+    const CURRENT_USER_KEY = 'zuntra_current_user_id';
+    const SESSION_KEY = 'zuntra_auth_session';
+    const ACTIVE_ORG_KEY = 'zuntra_active_org_id';
+
+    let currentUserId = localStorage.getItem(CURRENT_USER_KEY) || '';
+    if (!currentUserId) {
+      const sessRaw = localStorage.getItem(SESSION_KEY);
+      if (sessRaw) {
+        try {
+          const sess = JSON.parse(sessRaw);
+          if (sess && sess.user && sess.user.id) currentUserId = sess.user.id;
+        } catch (e) {
+          // ignore parse errors
+        }
+      }
+    }
+
+    if (currentUserId) DEFAULT_ORGANIZATION.owner_id = currentUserId;
+    try {
+      localStorage.setItem(ACTIVE_ORG_KEY, DEFAULT_ORGANIZATION.id);
+    } catch (e) {
+      // ignore storage set errors in restrictive environments
+    }
+  } catch (err) {
+    console.warn('initStore failed:', err);
+  }
+
+  // allow any internal store init behavior as well
+  if (typeof dataStore.initStore === 'function') {
+    try { await dataStore.initStore(); } catch (_) { /* noop */ }
+  }
+
+  return Promise.resolve();
 }

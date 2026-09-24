@@ -30,11 +30,7 @@ import {
   EventRegistration
 } from '../../types';
 import { CardEvent } from '../../types';
-import { 
-  dataStore, 
-  INITIAL_COMPANY_SETTINGS, 
-  INITIAL_ANALYTICS
-} from '../../lib/store';
+import { dataStore, INITIAL_COMPANY_SETTINGS, INITIAL_ANALYTICS, DEFAULT_ORGANIZATION } from '../../lib/store';
 import { useAuth } from '../../lib/auth';
 import { OverviewView } from './OverviewView';
 import { EmployeesView } from './EmployeesView';
@@ -170,7 +166,7 @@ export const AdminLayout: React.FC = () => {
     } else {
       await dataStore.createEmployee({
         ...data,
-        organization_id: currentOrg?.id,
+        organization_id: DEFAULT_ORGANIZATION.id,
       } as Omit<Employee, 'id' | 'created_at' | 'updated_at'>);
     }
     await refreshData();
@@ -192,6 +188,7 @@ export const AdminLayout: React.FC = () => {
 
   const handleCreateDepartment = async (name: string) => {
     await dataStore.createDepartment(name, currentOrg?.id);
+    await dataStore.createDepartment(name, DEFAULT_ORGANIZATION.id);
     await refreshData();
   };
 
@@ -204,13 +201,14 @@ export const AdminLayout: React.FC = () => {
 
   const handleSaveCompanySettings = async (updates: Partial<CompanySettings>) => {
     await dataStore.updateCompanySettings(updates, currentOrg?.id);
+    await dataStore.updateCompanySettings(updates, DEFAULT_ORGANIZATION.id);
     await refreshData();
   };
 
   const handleCreateEvent = async (data: Omit<EventItem, 'id' | 'created_at'>) => {
     await dataStore.createEventItem({
       ...data,
-      organization_id: currentOrg?.id,
+      organization_id: DEFAULT_ORGANIZATION.id,
     });
     setCreateEventModalOpen(false);
     await refreshData();
