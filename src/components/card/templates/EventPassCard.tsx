@@ -44,7 +44,8 @@ export const EventPassCard: React.FC<EventPassCardProps> = ({
       secondaryActionLabel="Exchange Info"
     >
       {({ theme: t, openExchangeModal, openQrModal, showToast }) => (
-        <div className="p-5 space-y-4">
+        <div className="product-card card-base">
+          <div className="p-5 space-y-4">
           {/* Lanyard / Badge Slot Visual */}
           <div className="flex justify-center -mt-2 mb-1">
             <div 
@@ -195,6 +196,7 @@ export const EventPassCard: React.FC<EventPassCardProps> = ({
             <span className="text-[10px] font-mono tracking-widest uppercase text-[#8E8B82]/70">
               Powered by Zuntra Pass
             </span>
+          </div>
           </div>
         </div>
       )}

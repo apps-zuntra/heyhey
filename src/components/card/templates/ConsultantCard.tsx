@@ -37,7 +37,8 @@ export const ConsultantCard: React.FC<ConsultantCardProps> = ({
       secondaryActionLabel="Ask Question"
     >
       {({ theme: t }) => (
-        <div className="p-6 sm:p-7 space-y-6">
+        <div className="product-card card-base">
+          <div className="p-6 sm:p-7 space-y-6">
           {/* Identity Header */}
           <div className="flex items-center gap-4">
             <div 
@@ -82,6 +83,7 @@ export const ConsultantCard: React.FC<ConsultantCardProps> = ({
             </p>
           </div>
 
+          </div>
         </div>
       )}
     </CardShell>

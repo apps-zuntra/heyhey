@@ -60,7 +60,8 @@ export const ExecutiveCard: React.FC<ExecutiveCardProps> = ({
       secondaryActionLabel="Save Contact"
     >
       {({ showToast }) => (
-        <div className="p-7 sm:p-8 space-y-6">
+        <div className="product-card card-base">
+          <div className="p-7 sm:p-8 space-y-6">
           {/* Top Wordmark & Share */}
           <div className="flex items-center justify-between">
             <span className="font-serif text-sm tracking-widest uppercase text-[#8E8B82]">
@@ -152,6 +153,7 @@ export const ExecutiveCard: React.FC<ExecutiveCardProps> = ({
                 <ExternalLink size={10} />
               </a>
             )}
+          </div>
           </div>
         </div>
       )}

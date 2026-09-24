@@ -72,7 +72,8 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
       secondaryActionLabel="WhatsApp"
     >
       {({ theme: t, openExchangeModal, showToast }) => (
-        <div className="p-5 space-y-5">
+        <div className="product-card card-base">
+          <div className="p-5 space-y-5">
           {/* Header Row: Compact identity + Share action */}
           <div className="flex items-center justify-between pb-3 border-b border-black/5 dark:border-white/5">
             <div className="flex items-center gap-3">
@@ -254,6 +255,7 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
               <ChevronRight size={14} className="text-[#8E8B82]" />
             </a>
           )}
+          </div>
         </div>
       )}
     </CardShell>

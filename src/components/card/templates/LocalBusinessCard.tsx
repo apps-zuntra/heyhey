@@ -32,7 +32,8 @@ export const LocalBusinessCard: React.FC<LocalBusinessCardProps> = ({
       secondaryActionLabel="Get Directions"
     >
       {() => (
-        <div>
+        <div className="product-card card-base">
+          <div>
           {/* Storefront 16:9 Cover Image */}
           <div className="w-full aspect-[16/9] relative overflow-hidden bg-black/10">
             {employee.cover_photo_url && <img
@@ -99,6 +100,7 @@ export const LocalBusinessCard: React.FC<LocalBusinessCardProps> = ({
                 </p>
               </div>
             )}
+          </div>
           </div>
         </div>
       )}

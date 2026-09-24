@@ -54,7 +54,8 @@ export const BannerCard: React.FC<BannerCardProps> = ({
       secondaryActionLabel="Exchange Info"
     >
       {({ theme: t, openExchangeModal, openQrModal, showToast }) => (
-        <div>
+        <div className="product-card card-base">
+          <div>
           {/* Cover Banner with QR Button */}
           <div
             className="w-full h-32 sm:h-36 relative flex items-start justify-end p-3 transition-all"
@@ -182,6 +183,7 @@ export const BannerCard: React.FC<BannerCardProps> = ({
                 Powered by Zuntra
               </span>
             </div>
+          </div>
           </div>
         </div>
       )}
