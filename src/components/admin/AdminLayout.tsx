@@ -38,6 +38,12 @@ import { AnalyticsView } from './AnalyticsView';
 import { CompanySettingsView } from './CompanySettingsView';
 import { CardSettingsView } from './CardSettingsView';
 import { EmployeeEditorModal } from './EmployeeEditorModal';
+import { BusinessCardEditorModal } from './creation/BusinessCardEditorModal';
+import { EventPassEditorModal } from './creation/EventPassEditorModal';
+import { WidgetEditorModal } from './creation/WidgetEditorModal';
+import { BannerEditorModal } from './creation/BannerEditorModal';
+import { SignatureBannerEditorModal } from './creation/SignatureBannerEditorModal';
+import { CreateMenuDropdown } from './creation/CreateMenuDropdown';
 import { LeadsView } from './LeadsView';
 import { BillingView } from './BillingView';
 import { EventsView } from '../events/EventsView';
@@ -79,9 +85,20 @@ export const AdminLayout: React.FC = () => {
   const [selectedEventForDetail, setSelectedEventForDetail] = useState<EventItem | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Editor Modal State
+  // Legacy Editor Modal State
   const [modalOpen, setModalOpen] = useState(false);
-  const [editingEmployee, setEditingEmployee] = useState<Employee | null>(null);
+  const [editingEmployee] = useState<Employee | null>(null);
+
+  // Dedicated Separate Creation Modals State
+  const [businessCardModalOpen, setBusinessCardModalOpen] = useState(false);
+  const [editingBusinessCard, setEditingBusinessCard] = useState<Employee | null>(null);
+
+  const [eventPassModalOpen, setEventPassModalOpen] = useState(false);
+  const [editingEventPass, setEditingEventPass] = useState<Employee | null>(null);
+
+  const [widgetModalOpen, setWidgetModalOpen] = useState(false);
+  const [bannerModalOpen, setBannerModalOpen] = useState(false);
+  const [signatureBannerModalOpen, setSignatureBannerModalOpen] = useState(false);
 
   // Load all admin data for the active organization & user
   const refreshData = async () => {
@@ -149,13 +166,64 @@ export const AdminLayout: React.FC = () => {
   };
 
   const handleOpenAdd = () => {
-    setEditingEmployee(null);
-    setModalOpen(true);
+    setEditingBusinessCard(null);
+    setBusinessCardModalOpen(true);
+  };
+
+  const handleOpenAddBusinessCard = () => {
+    setEditingBusinessCard(null);
+    setBusinessCardModalOpen(true);
+  };
+
+  const handleOpenAddEventPass = () => {
+    setEditingEventPass(null);
+    setEventPassModalOpen(true);
+  };
+
+  const handleOpenWidget = () => {
+    setWidgetModalOpen(true);
+  };
+
+  const handleOpenBanner = () => {
+    setBannerModalOpen(true);
+  };
+
+  const handleOpenSignatureBanner = () => {
+    setSignatureBannerModalOpen(true);
   };
 
   const handleOpenEdit = (emp: Employee) => {
-    setEditingEmployee(emp);
-    setModalOpen(true);
+    if (emp.card_type === 'event_pass') {
+      setEditingEventPass(emp);
+      setEventPassModalOpen(true);
+    } else {
+      setEditingBusinessCard(emp);
+      setBusinessCardModalOpen(true);
+    }
+  };
+
+  const handleSaveBusinessCard = async (data: Partial<Employee>) => {
+    if (editingBusinessCard) {
+      await dataStore.updateEmployee(editingBusinessCard.id, data);
+    } else {
+      await dataStore.createEmployee({
+        ...data,
+        organization_id: DEFAULT_ORGANIZATION.id,
+      } as Omit<Employee, 'id' | 'created_at' | 'updated_at'>);
+    }
+    await refreshData();
+  };
+
+  const handleSaveEventPass = async (data: Partial<Employee>) => {
+    if (editingEventPass) {
+      await dataStore.updateEmployee(editingEventPass.id, data);
+    } else {
+      await dataStore.createEmployee({
+        ...data,
+        organization_id: DEFAULT_ORGANIZATION.id,
+      } as Omit<Employee, 'id' | 'created_at' | 'updated_at'>);
+    }
+    await refreshData();
   };
 
   const handleSaveEmployee = async (data: Partial<Employee>) => {
@@ -284,12 +352,21 @@ export const AdminLayout: React.FC = () => {
             Zuntra Digital Cards
           </span>
         </div>
-        <Button variant="ghost"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="p-2 rounded-lg border border-hairline text-ink hover:bg-surface"
-        >
-          {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-        </Button>
+        <div className="flex items-center gap-2">
+          <CreateMenuDropdown
+            onOpenBusinessCard={handleOpenAddBusinessCard}
+            onOpenEventPass={handleOpenAddEventPass}
+            onOpenWidget={handleOpenWidget}
+            onOpenBanner={handleOpenBanner}
+            onOpenSignatureBanner={handleOpenSignatureBanner}
+          />
+          <Button variant="ghost"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="p-2 rounded-lg border border-hairline text-ink hover:bg-surface"
+          >
+            {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+          </Button>
+        </div>
       </div>
 
       {/* Sidebar Navigation */}
@@ -300,7 +377,7 @@ export const AdminLayout: React.FC = () => {
       >
         <div>
           {/* Clean Brand Header */}
-          <div className="pb-5 mb-5 border-b border-hairline flex items-center gap-3">
+          <div className="pb-4 mb-4 border-b border-hairline flex items-center gap-3">
             <div className="brand-mark w-9 h-9 flex items-center justify-center font-sans text-base font-bold shadow-xs shrink-0">
               Z
             </div>
@@ -312,6 +389,18 @@ export const AdminLayout: React.FC = () => {
                 Digital Cards
               </span>
             </div>
+          </div>
+
+          {/* Quick Create Action Launcher */}
+          <div className="mb-4">
+            <CreateMenuDropdown
+              className="w-full"
+              onOpenBusinessCard={handleOpenAddBusinessCard}
+              onOpenEventPass={handleOpenAddEventPass}
+              onOpenWidget={handleOpenWidget}
+              onOpenBanner={handleOpenBanner}
+              onOpenSignatureBanner={handleOpenSignatureBanner}
+            />
           </div>
 
           {/* Navigation Links */}
@@ -414,6 +503,11 @@ export const AdminLayout: React.FC = () => {
             company={company}
             onNavigate={(tab) => setActiveTab(tab)}
             onAddEmployee={handleOpenAdd}
+            onAddBusinessCard={handleOpenAddBusinessCard}
+            onAddEventPass={handleOpenAddEventPass}
+            onOpenWidget={handleOpenWidget}
+            onOpenBanner={handleOpenBanner}
+            onOpenSignatureBanner={handleOpenSignatureBanner}
           />
         )}
 
@@ -424,6 +518,11 @@ export const AdminLayout: React.FC = () => {
             company={company}
             eventCounts={eventCounts}
             onAddEmployee={handleOpenAdd}
+            onAddBusinessCard={handleOpenAddBusinessCard}
+            onAddEventPass={handleOpenAddEventPass}
+            onOpenWidget={handleOpenWidget}
+            onOpenBanner={handleOpenBanner}
+            onOpenSignatureBanner={handleOpenSignatureBanner}
             onEditEmployee={handleOpenEdit}
             onToggleStatus={handleToggleStatus}
             onDeleteEmployee={handleDeleteEmployee}
@@ -458,6 +557,9 @@ export const AdminLayout: React.FC = () => {
           <AssetsHubView
             employees={employees}
             company={company}
+            onOpenWidgetStudio={handleOpenWidget}
+            onOpenBannerStudio={handleOpenBanner}
+            onOpenSignatureStudio={handleOpenSignatureBanner}
           />
         )}
 
@@ -489,7 +591,58 @@ export const AdminLayout: React.FC = () => {
         )}
       </main>
 
-      {/* Add / Edit Card Modal with Real-time Card Archetypes Preview */}
+      {/* 1. Dedicated Business Card Creation / Edit Modal */}
+      <BusinessCardEditorModal
+        isOpen={businessCardModalOpen}
+        onClose={() => {
+          setBusinessCardModalOpen(false);
+          setEditingBusinessCard(null);
+        }}
+        onSave={handleSaveBusinessCard}
+        employee={editingBusinessCard}
+        departments={departments}
+        company={company}
+      />
+
+      {/* 2. Dedicated Event Pass Creation / Edit Modal */}
+      <EventPassEditorModal
+        isOpen={eventPassModalOpen}
+        onClose={() => {
+          setEventPassModalOpen(false);
+          setEditingEventPass(null);
+        }}
+        onSave={handleSaveEventPass}
+        employee={editingEventPass}
+        events={eventItems}
+        departments={departments}
+        company={company}
+      />
+
+      {/* 3. Dedicated Web Widget Studio Modal */}
+      <WidgetEditorModal
+        isOpen={widgetModalOpen}
+        onClose={() => setWidgetModalOpen(false)}
+        employees={employees}
+        company={company}
+      />
+
+      {/* 4. Dedicated Virtual Meeting & Social Banners Modal */}
+      <BannerEditorModal
+        isOpen={bannerModalOpen}
+        onClose={() => setBannerModalOpen(false)}
+        employees={employees}
+        company={company}
+      />
+
+      {/* 5. Dedicated Signature Banner Studio Modal */}
+      <SignatureBannerEditorModal
+        isOpen={signatureBannerModalOpen}
+        onClose={() => setSignatureBannerModalOpen(false)}
+        employees={employees}
+        company={company}
+      />
+
+      {/* Legacy Archetype Modal (Fallback) */}
       <EmployeeEditorModal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}

@@ -15,9 +15,18 @@ import Input from '../common/Input';
 interface AssetsHubViewProps {
   employees: Employee[];
   company: CompanySettings;
+  onOpenWidgetStudio?: () => void;
+  onOpenBannerStudio?: () => void;
+  onOpenSignatureStudio?: () => void;
 }
 
-export const AssetsHubView: React.FC<AssetsHubViewProps> = ({ employees, company }) => {
+export const AssetsHubView: React.FC<AssetsHubViewProps> = ({
+  employees,
+  company,
+  onOpenWidgetStudio,
+  onOpenBannerStudio,
+  onOpenSignatureStudio,
+}) => {
   const [activeTab, setActiveTab] = useState<'signature' | 'background' | 'badge' | 'widget'>('signature');
   const [selectedEmpId, setSelectedEmpId] = useState<string>(employees[0]?.id || '');
   const [copiedSignature, setCopiedSignature] = useState(false);
@@ -85,23 +94,55 @@ export const AssetsHubView: React.FC<AssetsHubViewProps> = ({ employees, company
           </p>
         </div>
 
-        {/* Card Selector Dropdown */}
-        {employees.length > 0 && (
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-mono text-steel hidden sm:inline">Active Card:</span>
-            <Input as="select"
-              value={selectedEmpId}
-              onChange={(e) => setSelectedEmpId(e.target.value)}
-              className="h-10 px-3 text-xs sm:text-sm bg-white border border-hairline rounded-xl focus:outline-none focus:border-brand-blue text-ink"
+        {/* Card Selector Dropdown & Studio Launcher */}
+        <div className="flex items-center gap-2.5 flex-wrap">
+          {employees.length > 0 && (
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-mono text-steel hidden sm:inline">Active Card:</span>
+              <Input as="select"
+                value={selectedEmpId}
+                onChange={(e) => setSelectedEmpId(e.target.value)}
+                className="h-10 px-3 text-xs sm:text-sm bg-white border border-hairline rounded-xl focus:outline-none focus:border-brand-blue text-ink"
+              >
+                {employees.map((emp) => (
+                  <option key={emp.id} value={emp.id}>
+                    {emp.full_name} ({emp.job_title})
+                  </option>
+                ))}
+              </Input>
+            </div>
+          )}
+
+          {activeTab === 'signature' && onOpenSignatureStudio && (
+            <Button
+              variant="primary"
+              onClick={onOpenSignatureStudio}
+              className="text-xs py-2 px-3.5 rounded-xl uppercase font-mono tracking-wide"
             >
-              {employees.map((emp) => (
-                <option key={emp.id} value={emp.id}>
-                  {emp.full_name} ({emp.job_title})
-                </option>
-              ))}
-            </Input>
-          </div>
-        )}
+              Open Signature Studio &rarr;
+            </Button>
+          )}
+
+          {activeTab === 'background' && onOpenBannerStudio && (
+            <Button
+              variant="primary"
+              onClick={onOpenBannerStudio}
+              className="text-xs py-2 px-3.5 rounded-xl uppercase font-mono tracking-wide"
+            >
+              Open Banner Studio &rarr;
+            </Button>
+          )}
+
+          {activeTab === 'widget' && onOpenWidgetStudio && (
+            <Button
+              variant="primary"
+              onClick={onOpenWidgetStudio}
+              className="text-xs py-2 px-3.5 rounded-xl uppercase font-mono tracking-wide"
+            >
+              Open Widget Studio &rarr;
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Tabs */}

@@ -1,0 +1,543 @@
+import React, { useState, useEffect } from 'react';
+import {
+  X,
+  AlertCircle,
+  Ticket,
+  RefreshCw
+} from 'lucide-react';
+import {
+  Employee,
+  Department,
+  CompanySettings,
+  EventItem,
+} from '../../../types';
+import { PublicCard } from '../../card/PublicCard';
+import { ImageUpload } from '../../common/ImageUpload';
+import { THEMES, CardThemeId } from '../../../utils/themes';
+import Button from '../../common/Button';
+import Input from '../../common/Input';
+
+interface EventPassEditorModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onSave: (employeeData: Partial<Employee>) => Promise<void>;
+  employee: Employee | null;
+  events?: EventItem[];
+  departments: Department[];
+  company: CompanySettings;
+}
+
+export const EventPassEditorModal: React.FC<EventPassEditorModalProps> = ({
+  isOpen,
+  onClose,
+  onSave,
+  employee,
+  events = [],
+  departments,
+  company,
+}) => {
+  const isEditing = Boolean(employee);
+
+  // Attendee Info
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [linkedinUrl, setLinkedinUrl] = useState('');
+  const [slug, setSlug] = useState('');
+  const [profilePhotoUrl, setProfilePhotoUrl] = useState('');
+  const [departmentId, setDepartmentId] = useState('');
+
+  // Event Pass Specific Details
+  const [eventName, setEventName] = useState('');
+  const [passRole, setPassRole] = useState('VIP Delegate');
+  const [ticketCode, setTicketCode] = useState('');
+  const [eventDates, setEventDates] = useState('');
+  const [venue, setVenue] = useState('');
+  const [scheduleUrl, setScheduleUrl] = useState('');
+  const [themePreference, setThemePreference] = useState<CardThemeId>('obsidian');
+  const [isActive, setIsActive] = useState(true);
+
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
+
+  const generateTicketCode = () => {
+    const code = `PASS-${Math.floor(1000 + Math.random() * 9000)}`;
+    setTicketCode(code);
+  };
+
+  useEffect(() => {
+    if (employee) {
+      setFullName(employee.full_name || '');
+      setEmail(employee.email || '');
+      setPhone(employee.phone || '');
+      setLinkedinUrl(employee.linkedin_url || '');
+      setSlug(employee.slug || '');
+      setProfilePhotoUrl(employee.profile_photo_url || '');
+      setDepartmentId(employee.department_id || (departments[0]?.id ?? ''));
+      setThemePreference((employee.theme_preference as CardThemeId) || 'obsidian');
+      setIsActive(employee.is_active ?? true);
+
+      if (employee.event_details) {
+        setEventName(employee.event_details.event_name || '');
+        setPassRole(employee.event_details.pass_role || employee.job_title || 'VIP Delegate');
+        setTicketCode(employee.event_details.ticket_code || employee.employee_id || '');
+        setEventDates(employee.event_details.event_dates || '');
+        setVenue(employee.event_details.venue || '');
+        setScheduleUrl(employee.event_details.schedule_url || '');
+      } else {
+        setEventName(company.company_name || 'Global Summit');
+        setPassRole(employee.job_title || 'VIP Delegate');
+        setTicketCode(employee.employee_id || `PASS-${Math.floor(1000 + Math.random() * 9000)}`);
+      }
+      setSlugManuallyEdited(true);
+    } else {
+      const defaultEvent = events[0];
+      setFullName('');
+      setEmail('');
+      setPhone('');
+      setLinkedinUrl('');
+      setSlug('');
+      setProfilePhotoUrl('');
+      setDepartmentId(departments[0]?.id ?? '');
+      setEventName(defaultEvent ? defaultEvent.name : `${company.company_name} Conference 2026`);
+      setPassRole('VIP Delegate');
+      setTicketCode(`PASS-${Math.floor(1000 + Math.random() * 9000)}`);
+      setEventDates(defaultEvent ? defaultEvent.date : 'Oct 14-16, 2026');
+      setVenue(defaultEvent ? defaultEvent.venue : 'Grand Hall, Moscone Convention Center');
+      setScheduleUrl('');
+      setThemePreference('obsidian');
+      setIsActive(true);
+      setSlugManuallyEdited(false);
+    }
+    setError(null);
+  }, [employee, isOpen, events, departments, company]);
+
+  const handleNameChange = (val: string) => {
+    setFullName(val);
+    if (!slugManuallyEdited && !isEditing) {
+      const generated = `pass-${val
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9\s-]/g, '')
+        .replace(/\s+/g, '-')}`;
+      setSlug(generated);
+    }
+  };
+
+  const handleSlugChange = (val: string) => {
+    setSlugManuallyEdited(true);
+    setSlug(
+      val
+        .toLowerCase()
+        .replace(/[^a-z0-9-]/g, '')
+        .replace(/\s+/g, '-')
+    );
+  };
+
+  const handleSelectEvent = (eventTitle: string) => {
+    setEventName(eventTitle);
+    const matched = events.find((e) => e.name === eventTitle);
+    if (matched) {
+      if (matched.date) setEventDates(matched.date);
+      if (matched.venue) setVenue(matched.venue);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+
+    if (!fullName.trim()) {
+      setError('Please provide the attendee / pass holder full name');
+      return;
+    }
+    if (!eventName.trim()) {
+      setError('Please specify the event name');
+      return;
+    }
+    if (!slug.trim()) {
+      setError('Please specify a unique URL slug for this event pass');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const payload: Partial<Employee> = {
+        card_type: 'event_pass',
+        card_template: 'event_pass',
+        full_name: fullName.trim(),
+        employee_id: ticketCode.trim() || `PASS-${Math.floor(1000 + Math.random() * 9000)}`,
+        job_title: passRole.trim() || 'Attendee',
+        slug: slug.trim().toLowerCase(),
+        profile_photo_url: profilePhotoUrl.trim(),
+        department_id: departmentId || (departments[0]?.id ?? ''),
+        email: email.trim() || 'attendee@event.org',
+        phone: phone.trim(),
+        linkedin_url: linkedinUrl.trim(),
+        website_url: scheduleUrl.trim() || company.website || '',
+        theme_preference: themePreference,
+        location: venue.trim(),
+        is_active: isActive,
+        event_details: {
+          event_name: eventName.trim(),
+          pass_role: passRole.trim(),
+          ticket_code: ticketCode.trim(),
+          event_dates: eventDates.trim(),
+          venue: venue.trim(),
+          schedule_url: scheduleUrl.trim(),
+        },
+      };
+
+      await onSave(payload);
+      onClose();
+    } catch (err: unknown) {
+      setError((err as Error)?.message || 'Failed to save event pass');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (!isOpen) return null;
+
+  // Real-time preview data
+  const previewData: Employee = {
+    id: employee?.id || 'preview-pass-id',
+    employee_id: ticketCode || 'PASS-9821',
+    card_type: 'event_pass',
+    card_template: 'event_pass',
+    full_name: fullName || 'David Kim',
+    slug: slug || 'pass-david-kim',
+    profile_photo_url: profilePhotoUrl || '',
+    job_title: passRole || 'Keynote Speaker',
+    department_id: departmentId,
+    department_name: 'Events & Conferences',
+    bio: `Verified attendee pass for ${eventName || 'Global Tech Summit 2026'}.`,
+    email: email || 'david.kim@summit.org',
+    phone: phone || '+1 (415) 800-9281',
+    whatsapp_number: '',
+    linkedin_url: linkedinUrl || 'https://linkedin.com',
+    website_url: scheduleUrl || company.website || 'https://summit.org',
+    theme_preference: themePreference,
+    location: venue || 'Moscone Center, SF',
+    is_active: isActive,
+    event_details: {
+      event_name: eventName || 'Global Summit 2026',
+      pass_role: passRole || 'VIP Delegate',
+      ticket_code: ticketCode || 'PASS-9821',
+      event_dates: eventDates || 'Oct 14-16, 2026',
+      venue: venue || 'Convention Center, Hall A',
+      schedule_url: scheduleUrl,
+    },
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  };
+
+  const rolePresets = [
+    'VIP Delegate',
+    'Keynote Speaker',
+    'Exhibitor / Sponsor',
+    'All-Access Attendee',
+    'Media / Press',
+    'Staff / Crew',
+  ];
+
+  return (
+    <div className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+      <div className="bg-white border border-hairline rounded-2xl w-full max-w-6xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-scale-up">
+        {/* Modal Header */}
+        <div className="flex items-center justify-between px-6 py-4 border-b border-hairline bg-surface">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-brand-blue text-white flex items-center justify-center">
+              <Ticket size={18} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="font-sans text-xl text-ink font-normal">
+                  {isEditing ? `Edit Event Pass: ${employee?.full_name}` : 'Create Event Pass & Badge'}
+                </h2>
+                <span className="text-[10px] font-mono uppercase bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded font-semibold">
+                  EVENT PASS
+                </span>
+              </div>
+              <p className="text-xs text-slate mt-0.5">
+                Generate an official digital conference pass with scannable QR ticket code, lanyard badge, and venue info.
+              </p>
+            </div>
+          </div>
+          <Button
+            variant="ghost"
+            onClick={onClose}
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-slate hover:text-ink hover:bg-black/5 transition-colors cursor-pointer"
+          >
+            <X size={18} />
+          </Button>
+        </div>
+
+        {/* Modal Body: Split Form + Live Card Preview */}
+        <div className="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-hairline">
+          {/* Left Column: Form Fields (7 cols) */}
+          <form onSubmit={handleSubmit} className="lg:col-span-7 p-6 sm:p-8 space-y-6">
+            {error && (
+              <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 flex items-center gap-2">
+                <AlertCircle size={16} />
+                <span>{error}</span>
+              </div>
+            )}
+
+            {/* Section 1: Attendee Info */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between pb-1 border-b border-hairline">
+                <span className="text-xs font-mono uppercase tracking-wider text-slate font-medium">
+                  1. Pass Holder / Attendee Info
+                </span>
+                <span className="text-[11px] text-slate font-sans">* Required fields</span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Input
+                  label="Attendee Full Name *"
+                  type="text"
+                  required
+                  value={fullName}
+                  onChange={(e) => handleNameChange(e.target.value)}
+                  placeholder="e.g. David Kim"
+                />
+
+                <Input
+                  label="Contact Email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="david.kim@attendee.org"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="form-label">Digital Pass URL Slug *</label>
+                  <div className="flex items-center">
+                    <span className="inline-flex items-center px-3 py-2 text-xs font-mono bg-surface border border-r-0 border-hairline rounded-l-lg text-slate select-none">
+                      /card/
+                    </span>
+                    <input
+                      type="text"
+                      required
+                      value={slug}
+                      onChange={(e) => handleSlugChange(e.target.value)}
+                      placeholder="pass-david-kim"
+                      className="input rounded-l-none font-mono text-xs"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="form-label">Ticket / Gate Code</label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={ticketCode}
+                      onChange={(e) => setTicketCode(e.target.value)}
+                      placeholder="PASS-8921"
+                      className="input font-mono text-xs"
+                    />
+                    <Button
+                      variant="ghost"
+                      type="button"
+                      onClick={generateTicketCode}
+                      className="px-3 py-2 border border-hairline rounded-lg text-xs font-mono hover:bg-surface text-slate flex items-center gap-1 shrink-0"
+                      title="Generate new ticket code"
+                    >
+                      <RefreshCw size={12} />
+                      <span>Gen</span>
+                    </Button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Photo Upload */}
+              <ImageUpload
+                label="Pass Badge Portrait / Headshot"
+                description="Upload attendee portrait for instant visual gate check-in verification."
+                value={profilePhotoUrl}
+                onChange={(url: string) => setProfilePhotoUrl(url)}
+                shape="circle"
+              />
+            </div>
+
+            {/* Section 2: Event Details */}
+            <div className="space-y-4 pt-2">
+              <div className="flex items-center justify-between pb-1 border-b border-hairline">
+                <span className="text-xs font-mono uppercase tracking-wider text-slate font-medium">
+                  2. Conference & Event Parameters
+                </span>
+              </div>
+
+              {/* Event Name */}
+              <div>
+                <label className="form-label">Event Name *</label>
+                {events.length > 0 ? (
+                  <div className="space-y-2">
+                    <Input
+                      as="select"
+                      value={eventName}
+                      onChange={(e) => handleSelectEvent(e.target.value)}
+                    >
+                      <option value="">-- Choose Existing Event or Type Below --</option>
+                      {events.map((ev) => (
+                        <option key={ev.id} value={ev.name}>
+                          {ev.name} ({ev.venue})
+                        </option>
+                      ))}
+                    </Input>
+                    <input
+                      type="text"
+                      value={eventName}
+                      onChange={(e) => setEventName(e.target.value)}
+                      placeholder="Or enter custom event title..."
+                      className="input text-xs"
+                    />
+                  </div>
+                ) : (
+                  <input
+                    type="text"
+                    required
+                    value={eventName}
+                    onChange={(e) => setEventName(e.target.value)}
+                    placeholder="e.g. NextGen AI Summit 2026"
+                    className="input"
+                  />
+                )}
+              </div>
+
+              {/* Role Presets */}
+              <div>
+                <label className="form-label mb-1.5">Pass Role / Access Tier</label>
+                <div className="flex flex-wrap gap-1.5 mb-2">
+                  {rolePresets.map((r) => (
+                    <Button
+                      variant="ghost"
+                      key={r}
+                      type="button"
+                      onClick={() => setPassRole(r)}
+                      className={`px-2.5 py-1 rounded-lg text-xs font-mono border transition-all ${
+                        passRole === r
+                          ? 'bg-ink text-white border-ink'
+                          : 'bg-surface text-slate border-hairline hover:border-slate'
+                      }`}
+                    >
+                      {r}
+                    </Button>
+                  ))}
+                </div>
+                <input
+                  type="text"
+                  value={passRole}
+                  onChange={(e) => setPassRole(e.target.value)}
+                  placeholder="Custom pass role..."
+                  className="input text-xs"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Input
+                  label="Event Dates"
+                  type="text"
+                  value={eventDates}
+                  onChange={(e) => setEventDates(e.target.value)}
+                  placeholder="e.g. October 14 - 16, 2026"
+                />
+                <Input
+                  label="Venue / Hall / Gate"
+                  type="text"
+                  value={venue}
+                  onChange={(e) => setVenue(e.target.value)}
+                  placeholder="e.g. Moscone Convention Center, Hall B"
+                />
+              </div>
+
+              <Input
+                label="Event Schedule / Agenda URL"
+                type="url"
+                value={scheduleUrl}
+                onChange={(e) => setScheduleUrl(e.target.value)}
+                placeholder="https://summit.org/agenda"
+              />
+            </div>
+
+            {/* Section 3: Pass Color Theme */}
+            <div className="space-y-4 pt-2">
+              <div className="pb-1 border-b border-hairline">
+                <span className="text-xs font-mono uppercase tracking-wider text-slate font-medium">
+                  3. Badge Color Theme
+                </span>
+              </div>
+
+              <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                {(Object.keys(THEMES) as CardThemeId[]).map((themeKey) => {
+                  const t = THEMES[themeKey];
+                  const isSelected = themePreference === themeKey;
+                  return (
+                    <Button
+                      variant="ghost"
+                      key={themeKey}
+                      type="button"
+                      onClick={() => setThemePreference(themeKey)}
+                      className={`p-2 rounded-xl border text-center transition-all ${
+                        isSelected ? 'border-ink ring-2 ring-ink/20 shadow-xs' : 'border-hairline hover:border-slate'
+                      }`}
+                    >
+                      <div
+                        className="w-full h-7 rounded-lg mb-1.5 border border-black/10 flex items-center justify-center"
+                        style={{ background: t.previewColor }}
+                      >
+                        <div className="w-2.5 h-2.5 rounded-full" style={{ background: t.accent }} />
+                      </div>
+                      <span className="text-[10px] font-mono capitalize text-ink block truncate">{t.name}</span>
+                    </Button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Bottom Actions */}
+            <div className="pt-4 border-t border-hairline flex items-center justify-end gap-3 sticky bottom-0 bg-white py-3">
+              <Button variant="ghost" type="button" onClick={onClose} disabled={saving}>
+                Cancel
+              </Button>
+              <Button variant="primary" type="submit" disabled={saving}>
+                {saving ? 'Generating...' : isEditing ? 'Save Pass Changes' : 'Create Event Pass'}
+              </Button>
+            </div>
+          </form>
+
+          {/* Right Column: Live Pass Preview */}
+          <div className="lg:col-span-5 bg-surface p-6 sm:p-8 flex flex-col items-center justify-start overflow-y-auto">
+            <div className="w-full max-w-sm sticky top-6">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-[11px] font-mono uppercase tracking-widest text-slate">
+                  Live Event Pass Preview
+                </span>
+                <span className="text-[10px] font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                  {ticketCode || 'PASS-0000'}
+                </span>
+              </div>
+
+              {/* Scaled Pass Frame */}
+              <div className="w-full rounded-2xl shadow-xl border border-hairline overflow-hidden bg-white">
+                <PublicCard
+                  slug={previewData.slug}
+                  isPreview={true}
+                  previewEmployee={previewData}
+                  previewCompany={company}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default EventPassEditorModal;

@@ -10,13 +10,19 @@ import {
 } from 'lucide-react';
 import { Employee, AnalyticsSummary, CompanySettings } from '../../types';
 import Button from '../common/Button';
+import { CreateMenuDropdown } from './creation/CreateMenuDropdown';
 
 interface OverviewViewProps {
   employees: Employee[];
   analytics: AnalyticsSummary;
   company: CompanySettings;
   onNavigate: (tab: string) => void;
-  onAddEmployee: () => void;
+  onAddEmployee?: () => void;
+  onAddBusinessCard?: () => void;
+  onAddEventPass?: () => void;
+  onOpenWidget?: () => void;
+  onOpenBanner?: () => void;
+  onOpenSignatureBanner?: () => void;
 }
 
 export const OverviewView: React.FC<OverviewViewProps> = ({
@@ -25,6 +31,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   company,
   onNavigate,
   onAddEmployee,
+  onAddBusinessCard,
+  onAddEventPass,
+  onOpenWidget,
+  onOpenBanner,
+  onOpenSignatureBanner,
 }) => {
   const totalEmployees = employees.length;
   const activeCards = employees.filter((e) => e.is_active).length;
@@ -57,13 +68,23 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           >
             Manage Cards
           </Button>
-          <Button
-            onClick={onAddEmployee}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium uppercase tracking-wider text-surface bg-ink hover:bg-charcoal rounded-lg transition-colors cursor-pointer"
-          >
-            <Plus size={14} />
-            <span>New Card</span>
-          </Button>
+          {onAddBusinessCard && onAddEventPass ? (
+            <CreateMenuDropdown
+              onOpenBusinessCard={onAddBusinessCard}
+              onOpenEventPass={onAddEventPass}
+              onOpenWidget={onOpenWidget || (() => {})}
+              onOpenBanner={onOpenBanner || (() => {})}
+              onOpenSignatureBanner={onOpenSignatureBanner || (() => {})}
+            />
+          ) : (
+            <Button
+              onClick={onAddEmployee}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium uppercase tracking-wider text-surface bg-ink hover:bg-charcoal rounded-lg transition-colors cursor-pointer"
+            >
+              <Plus size={14} />
+              <span>New Card</span>
+            </Button>
+          )}
         </div>
       </div>
 

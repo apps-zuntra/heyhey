@@ -1,0 +1,694 @@
+import React, { useState, useEffect } from 'react';
+import {
+  X,
+  AlertCircle,
+  CreditCard,
+  Mail,
+  Phone,
+  Share2,
+  Globe,
+  Calendar,
+  MessageSquare,
+  Eye,
+  EyeOff
+} from 'lucide-react';
+import {
+  Employee,
+  Department,
+  CompanySettings,
+  CardTemplateId,
+} from '../../../types';
+import { PublicCard } from '../../card/PublicCard';
+import { ImageUpload } from '../../common/ImageUpload';
+import { THEMES, CardThemeId } from '../../../utils/themes';
+import Button from '../../common/Button';
+import Input from '../../common/Input';
+
+interface BusinessCardEditorModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onSave: (employeeData: Partial<Employee>) => Promise<void>;
+  employee: Employee | null;
+  departments: Department[];
+  company: CompanySettings;
+}
+
+export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = ({
+  isOpen,
+  onClose,
+  onSave,
+  employee,
+  departments,
+  company,
+}) => {
+  const isEditing = Boolean(employee);
+
+  // Form states
+  const [fullName, setFullName] = useState('');
+  const [employeeId, setEmployeeId] = useState('');
+  const [slug, setSlug] = useState('');
+  const [profilePhotoUrl, setProfilePhotoUrl] = useState('');
+  const [coverPhotoUrl, setCoverPhotoUrl] = useState('');
+  const [jobTitle, setJobTitle] = useState('');
+  const [departmentId, setDepartmentId] = useState('');
+  const [bio, setBio] = useState('');
+  const [location, setLocation] = useState('');
+  const [isActive, setIsActive] = useState(true);
+
+  // Contact Channels
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [linkedinUrl, setLinkedinUrl] = useState('');
+  const [websiteUrl, setWebsiteUrl] = useState('');
+  const [whatsappNumber, setWhatsappNumber] = useState('');
+  const [calendarUrl, setCalendarUrl] = useState('');
+
+  // Privacy / Visibility Toggles
+  const [shareEmail, setShareEmail] = useState(true);
+  const [sharePhone, setSharePhone] = useState(true);
+  const [shareLinkedin, setShareLinkedin] = useState(true);
+  const [shareWhatsapp, setShareWhatsapp] = useState(true);
+  const [shareCalendar, setShareCalendar] = useState(true);
+  const [shareWebsite, setShareWebsite] = useState(true);
+
+  // Styling & Themes
+  const [themePreference, setThemePreference] = useState<CardThemeId>('ivory');
+  const [cardTemplate, setCardTemplate] = useState<CardTemplateId>('minimal');
+
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
+
+  useEffect(() => {
+    if (employee) {
+      setFullName(employee.full_name || '');
+      setEmployeeId(employee.employee_id || '');
+      setSlug(employee.slug || '');
+      setProfilePhotoUrl(employee.profile_photo_url || '');
+      setCoverPhotoUrl(employee.cover_photo_url || '');
+      setJobTitle(employee.job_title || '');
+      setDepartmentId(employee.department_id || (departments[0]?.id ?? ''));
+      setBio(employee.bio || '');
+      setLocation(employee.location || '');
+      setIsActive(employee.is_active ?? true);
+
+      setEmail(employee.email || '');
+      setPhone(employee.phone || '');
+      setLinkedinUrl(employee.linkedin_url || '');
+      setWebsiteUrl(employee.website_url || '');
+      setWhatsappNumber(employee.whatsapp_number || '');
+      setCalendarUrl(employee.calendar_url || '');
+
+      setThemePreference((employee.theme_preference as CardThemeId) || 'ivory');
+      setCardTemplate((employee.card_template as CardTemplateId) || 'minimal');
+
+      const vis = employee.channel_visibility || {};
+      setShareEmail(vis.email !== false);
+      setSharePhone(vis.phone !== false);
+      setShareLinkedin(vis.linkedin !== false);
+      setShareWhatsapp(vis.whatsapp !== false);
+      setShareCalendar(vis.calendar !== false);
+      setShareWebsite(vis.website !== false);
+
+      setSlugManuallyEdited(true);
+    } else {
+      setFullName('');
+      setEmployeeId(`BC-${Math.floor(1000 + Math.random() * 9000)}`);
+      setSlug('');
+      setProfilePhotoUrl('');
+      setCoverPhotoUrl('');
+      setJobTitle('');
+      setDepartmentId(departments[0]?.id ?? '');
+      setBio(company.default_bio || 'Building the future of connected digital identity.');
+      setLocation('');
+      setIsActive(true);
+
+      setEmail('');
+      setPhone('');
+      setLinkedinUrl('');
+      setWebsiteUrl(company.website || '');
+      setWhatsappNumber('');
+      setCalendarUrl('');
+
+      setThemePreference((company.default_theme as CardThemeId) || 'ivory');
+      setCardTemplate('minimal');
+
+      setShareEmail(true);
+      setSharePhone(true);
+      setShareLinkedin(true);
+      setShareWhatsapp(true);
+      setShareCalendar(true);
+      setShareWebsite(true);
+
+      setSlugManuallyEdited(false);
+    }
+    setError(null);
+  }, [employee, isOpen, departments, company]);
+
+  const handleNameChange = (val: string) => {
+    setFullName(val);
+    if (!slugManuallyEdited && !isEditing) {
+      const generated = val
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9\s-]/g, '')
+        .replace(/\s+/g, '-');
+      setSlug(generated);
+    }
+  };
+
+  const handleSlugChange = (val: string) => {
+    setSlugManuallyEdited(true);
+    setSlug(
+      val
+        .toLowerCase()
+        .replace(/[^a-z0-9-]/g, '')
+        .replace(/\s+/g, '-')
+    );
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+
+    if (!fullName.trim()) {
+      setError('Please provide full name for the card');
+      return;
+    }
+    if (!jobTitle.trim()) {
+      setError('Please provide a job title or role');
+      return;
+    }
+    if (!email.trim()) {
+      setError('Please provide a contact email');
+      return;
+    }
+    if (!slug.trim()) {
+      setError('Please provide a unique card URL slug');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const payload: Partial<Employee> = {
+        card_type: 'business',
+        full_name: fullName.trim(),
+        employee_id: employeeId.trim() || `BC-${Math.floor(1000 + Math.random() * 9000)}`,
+        slug: slug.trim().toLowerCase(),
+        profile_photo_url: profilePhotoUrl.trim(),
+        cover_photo_url: coverPhotoUrl.trim(),
+        job_title: jobTitle.trim(),
+        department_id: departmentId || (departments[0]?.id ?? ''),
+        bio: bio.trim(),
+        location: location.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+        linkedin_url: linkedinUrl.trim(),
+        website_url: websiteUrl.trim(),
+        whatsapp_number: whatsappNumber.trim(),
+        calendar_url: calendarUrl.trim(),
+        theme_preference: themePreference,
+        card_template: cardTemplate,
+        channel_visibility: {
+          email: shareEmail,
+          phone: sharePhone,
+          linkedin: shareLinkedin,
+          whatsapp: shareWhatsapp,
+          calendar: shareCalendar,
+          website: shareWebsite,
+        },
+        is_active: isActive,
+      };
+
+      await onSave(payload);
+      onClose();
+    } catch (err: unknown) {
+      setError((err as Error)?.message || 'Failed to save business card');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (!isOpen) return null;
+
+  // Real-time preview data
+  const previewData: Employee = {
+    id: employee?.id || 'preview-id',
+    employee_id: employeeId || 'BC-0001',
+    card_type: 'business',
+    full_name: fullName || 'Jane Doe',
+    slug: slug || 'jane-doe',
+    profile_photo_url: profilePhotoUrl || '',
+    cover_photo_url: coverPhotoUrl || '',
+    job_title: jobTitle || 'Head of Product',
+    department_id: departmentId,
+    department_name: departments.find((d) => d.id === departmentId)?.name || 'General',
+    bio: bio || company.default_bio || '',
+    email: email || 'jane.doe@company.com',
+    phone: phone || '+1 (555) 234-5678',
+    linkedin_url: linkedinUrl || 'https://linkedin.com',
+    website_url: websiteUrl || company.website || 'https://company.com',
+    whatsapp_number: whatsappNumber,
+    calendar_url: calendarUrl,
+    theme_preference: themePreference,
+    card_template: cardTemplate,
+    channel_visibility: {
+      email: shareEmail,
+      phone: sharePhone,
+      linkedin: shareLinkedin,
+      whatsapp: shareWhatsapp,
+      calendar: shareCalendar,
+      website: shareWebsite,
+    },
+    location: location || 'San Francisco, CA',
+    is_active: isActive,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  };
+
+  const businessTemplates: { id: CardTemplateId; name: string; desc: string }[] = [
+    { id: 'minimal', name: 'Minimal Modern', desc: 'Clean frosted glass with aurora glow' },
+    { id: 'executive', name: 'Executive Dark', desc: 'Obsidian luxury for corporate leadership' },
+    { id: 'consultant', name: 'Consultant', desc: 'Trust-first design with bio & credentials' },
+    { id: 'agency', name: 'Agency Bold', desc: 'Contemporary grid for creative pros' },
+  ];
+
+  return (
+    <div className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+      <div className="bg-white border border-hairline rounded-2xl w-full max-w-6xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-scale-up">
+        {/* Modal Header */}
+        <div className="flex items-center justify-between px-6 py-4 border-b border-hairline bg-surface">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-ink text-white flex items-center justify-center">
+              <CreditCard size={18} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="font-sans text-xl text-ink font-normal">
+                  {isEditing ? `Edit Business Card: ${employee?.full_name}` : 'Create Digital Business Card'}
+                </h2>
+                <span className="text-[10px] font-mono uppercase bg-brand-blue/10 text-brand-blue border border-brand-blue/20 px-2 py-0.5 rounded font-semibold">
+                  BUSINESS CARD
+                </span>
+              </div>
+              <p className="text-xs text-slate mt-0.5">
+                Build a verified executive contact card for networking, NFC tapping, and QR sharing.
+              </p>
+            </div>
+          </div>
+          <Button
+            variant="ghost"
+            onClick={onClose}
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-slate hover:text-ink hover:bg-black/5 transition-colors cursor-pointer"
+          >
+            <X size={18} />
+          </Button>
+        </div>
+
+        {/* Modal Body: Split Form + Live Card Preview */}
+        <div className="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-hairline">
+          {/* Left Column: Form Fields (7 cols) */}
+          <form onSubmit={handleSubmit} className="lg:col-span-7 p-6 sm:p-8 space-y-6">
+            {error && (
+              <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 flex items-center gap-2">
+                <AlertCircle size={16} />
+                <span>{error}</span>
+              </div>
+            )}
+
+            {/* Section 1: Core Identity */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between pb-1 border-b border-hairline">
+                <span className="text-xs font-mono uppercase tracking-wider text-slate font-medium">
+                  1. Cardholder Identity
+                </span>
+                <span className="text-[11px] text-slate font-sans">* Required fields</span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Input
+                  label="Full Name *"
+                  type="text"
+                  required
+                  value={fullName}
+                  onChange={(e) => handleNameChange(e.target.value)}
+                  placeholder="e.g. Alex Morgan"
+                />
+                <Input
+                  label="Job Title / Role *"
+                  type="text"
+                  required
+                  value={jobTitle}
+                  onChange={(e) => setJobTitle(e.target.value)}
+                  placeholder="e.g. VP of Operations"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Input
+                  as="select"
+                  label="Department / Team"
+                  value={departmentId}
+                  onChange={(e) => setDepartmentId(e.target.value)}
+                >
+                  {departments.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.name}
+                    </option>
+                  ))}
+                </Input>
+                <Input
+                  label="Location / Office"
+                  type="text"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  placeholder="e.g. San Francisco, CA"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="form-label">Card URL Slug *</label>
+                  <div className="flex items-center">
+                    <span className="inline-flex items-center px-3 py-2 text-xs font-mono bg-surface border border-r-0 border-hairline rounded-l-lg text-slate select-none">
+                      /card/
+                    </span>
+                    <input
+                      type="text"
+                      required
+                      value={slug}
+                      onChange={(e) => handleSlugChange(e.target.value)}
+                      placeholder="alex-morgan"
+                      className="input rounded-l-none font-mono text-xs"
+                    />
+                  </div>
+                </div>
+
+                <Input
+                  label="Card / Identifier Code"
+                  type="text"
+                  value={employeeId}
+                  onChange={(e) => setEmployeeId(e.target.value)}
+                  placeholder="BC-1092"
+                />
+              </div>
+
+              {/* Photo Upload */}
+              <ImageUpload
+                label="Profile Photo / Portrait"
+                description="Upload a crisp square photo (JPG, PNG, or WebP) for the digital card and QR."
+                value={profilePhotoUrl}
+                onChange={(url: string) => setProfilePhotoUrl(url)}
+                shape="circle"
+              />
+
+              <Input
+                as="textarea"
+                label="Executive Bio / Summary"
+                rows={3}
+                value={bio}
+                onChange={(e) => setBio(e.target.value)}
+                placeholder="Brief introduction or executive profile..."
+              />
+            </div>
+
+            {/* Section 2: Contact Channels & Privacy */}
+            <div className="space-y-4 pt-2">
+              <div className="flex items-center justify-between pb-1 border-b border-hairline">
+                <span className="text-xs font-mono uppercase tracking-wider text-slate font-medium">
+                  2. Contact Channels & Share Visibility
+                </span>
+                <span className="text-[11px] text-slate font-sans">Toggle eye to hide/show channel</span>
+              </div>
+
+              <div className="space-y-3">
+                {/* Email */}
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-surface border border-hairline flex items-center justify-center shrink-0">
+                    <Mail size={15} className="text-slate" />
+                  </div>
+                  <div className="flex-1">
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="alex.morgan@company.com"
+                      className="input"
+                    />
+                  </div>
+                  <Button
+                    variant="ghost"
+                    type="button"
+                    onClick={() => setShareEmail(!shareEmail)}
+                    className={`p-2 rounded-lg border transition-colors ${
+                      shareEmail ? 'border-hairline text-brand-blue bg-blue-50/40' : 'border-hairline text-slate/50 bg-surface'
+                    }`}
+                    title={shareEmail ? 'Visible on card' : 'Hidden from public card'}
+                  >
+                    {shareEmail ? <Eye size={16} /> : <EyeOff size={16} />}
+                  </Button>
+                </div>
+
+                {/* Phone */}
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-surface border border-hairline flex items-center justify-center shrink-0">
+                    <Phone size={15} className="text-slate" />
+                  </div>
+                  <div className="flex-1">
+                    <input
+                      type="tel"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="+1 (555) 019-2834"
+                      className="input"
+                    />
+                  </div>
+                  <Button
+                    variant="ghost"
+                    type="button"
+                    onClick={() => setSharePhone(!sharePhone)}
+                    className={`p-2 rounded-lg border transition-colors ${
+                      sharePhone ? 'border-hairline text-brand-blue bg-blue-50/40' : 'border-hairline text-slate/50 bg-surface'
+                    }`}
+                    title={sharePhone ? 'Visible on card' : 'Hidden'}
+                  >
+                    {sharePhone ? <Eye size={16} /> : <EyeOff size={16} />}
+                  </Button>
+                </div>
+
+                {/* LinkedIn */}
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-surface border border-hairline flex items-center justify-center shrink-0">
+                    <Share2 size={15} className="text-slate" />
+                  </div>
+                  <div className="flex-1">
+                    <input
+                      type="url"
+                      value={linkedinUrl}
+                      onChange={(e) => setLinkedinUrl(e.target.value)}
+                      placeholder="https://linkedin.com/in/alexmorgan"
+                      className="input"
+                    />
+                  </div>
+                  <Button
+                    variant="ghost"
+                    type="button"
+                    onClick={() => setShareLinkedin(!shareLinkedin)}
+                    className={`p-2 rounded-lg border transition-colors ${
+                      shareLinkedin ? 'border-hairline text-brand-blue bg-blue-50/40' : 'border-hairline text-slate/50 bg-surface'
+                    }`}
+                    title={shareLinkedin ? 'Visible' : 'Hidden'}
+                  >
+                    {shareLinkedin ? <Eye size={16} /> : <EyeOff size={16} />}
+                  </Button>
+                </div>
+
+                {/* WhatsApp */}
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-surface border border-hairline flex items-center justify-center shrink-0">
+                    <MessageSquare size={15} className="text-slate" />
+                  </div>
+                  <div className="flex-1">
+                    <input
+                      type="tel"
+                      value={whatsappNumber}
+                      onChange={(e) => setWhatsappNumber(e.target.value)}
+                      placeholder="WhatsApp: +15550192834"
+                      className="input"
+                    />
+                  </div>
+                  <Button
+                    variant="ghost"
+                    type="button"
+                    onClick={() => setShareWhatsapp(!shareWhatsapp)}
+                    className={`p-2 rounded-lg border transition-colors ${
+                      shareWhatsapp ? 'border-hairline text-brand-blue bg-blue-50/40' : 'border-hairline text-slate/50 bg-surface'
+                    }`}
+                    title={shareWhatsapp ? 'Visible' : 'Hidden'}
+                  >
+                    {shareWhatsapp ? <Eye size={16} /> : <EyeOff size={16} />}
+                  </Button>
+                </div>
+
+                {/* Calendar / Booking */}
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-surface border border-hairline flex items-center justify-center shrink-0">
+                    <Calendar size={15} className="text-slate" />
+                  </div>
+                  <div className="flex-1">
+                    <input
+                      type="url"
+                      value={calendarUrl}
+                      onChange={(e) => setCalendarUrl(e.target.value)}
+                      placeholder="https://calendly.com/alex-morgan"
+                      className="input"
+                    />
+                  </div>
+                  <Button
+                    variant="ghost"
+                    type="button"
+                    onClick={() => setShareCalendar(!shareCalendar)}
+                    className={`p-2 rounded-lg border transition-colors ${
+                      shareCalendar ? 'border-hairline text-brand-blue bg-blue-50/40' : 'border-hairline text-slate/50 bg-surface'
+                    }`}
+                    title={shareCalendar ? 'Visible' : 'Hidden'}
+                  >
+                    {shareCalendar ? <Eye size={16} /> : <EyeOff size={16} />}
+                  </Button>
+                </div>
+
+                {/* Website */}
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-surface border border-hairline flex items-center justify-center shrink-0">
+                    <Globe size={15} className="text-slate" />
+                  </div>
+                  <div className="flex-1">
+                    <input
+                      type="url"
+                      value={websiteUrl}
+                      onChange={(e) => setWebsiteUrl(e.target.value)}
+                      placeholder="https://company.com"
+                      className="input"
+                    />
+                  </div>
+                  <Button
+                    variant="ghost"
+                    type="button"
+                    onClick={() => setShareWebsite(!shareWebsite)}
+                    className={`p-2 rounded-lg border transition-colors ${
+                      shareWebsite ? 'border-hairline text-brand-blue bg-blue-50/40' : 'border-hairline text-slate/50 bg-surface'
+                    }`}
+                    title={shareWebsite ? 'Visible' : 'Hidden'}
+                  >
+                    {shareWebsite ? <Eye size={16} /> : <EyeOff size={16} />}
+                  </Button>
+                </div>
+              </div>
+            </div>
+
+            {/* Section 3: Template & Theme Palette */}
+            <div className="space-y-4 pt-2">
+              <div className="pb-1 border-b border-hairline">
+                <span className="text-xs font-mono uppercase tracking-wider text-slate font-medium">
+                  3. Theme & Card Layout Style
+                </span>
+              </div>
+
+              {/* Template Style */}
+              <div>
+                <label className="form-label mb-2">Card Template Style</label>
+                <div className="grid grid-cols-2 gap-2">
+                  {businessTemplates.map((t) => (
+                    <Button
+                      variant="ghost"
+                      key={t.id}
+                      type="button"
+                      onClick={() => setCardTemplate(t.id)}
+                      className={`p-3 rounded-xl border text-left transition-all ${
+                        cardTemplate === t.id
+                          ? 'bg-ink text-white border-ink shadow-sm'
+                          : 'bg-surface text-ink border-hairline hover:border-brand-blue'
+                      }`}
+                    >
+                      <div className="font-sans text-xs font-semibold">{t.name}</div>
+                      <div className={`text-[10px] mt-0.5 ${cardTemplate === t.id ? 'text-white/70' : 'text-slate'}`}>
+                        {t.desc}
+                      </div>
+                    </Button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Color Theme Selector */}
+              <div>
+                <label className="form-label mb-2">Color Theme Palette</label>
+                <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                  {(Object.keys(THEMES) as CardThemeId[]).map((themeKey) => {
+                    const t = THEMES[themeKey];
+                    const isSelected = themePreference === themeKey;
+                    return (
+                      <Button
+                        variant="ghost"
+                        key={themeKey}
+                        type="button"
+                        onClick={() => setThemePreference(themeKey)}
+                        className={`p-2 rounded-xl border text-center transition-all ${
+                          isSelected ? 'border-ink ring-2 ring-ink/20 shadow-xs' : 'border-hairline hover:border-slate'
+                        }`}
+                      >
+                        <div
+                          className="w-full h-7 rounded-lg mb-1.5 border border-black/10 flex items-center justify-center"
+                          style={{ background: t.previewColor }}
+                        >
+                          <div className="w-2.5 h-2.5 rounded-full" style={{ background: t.accent }} />
+                        </div>
+                        <span className="text-[10px] font-mono capitalize text-ink block truncate">{t.name}</span>
+                      </Button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Actions */}
+            <div className="pt-4 border-t border-hairline flex items-center justify-end gap-3 sticky bottom-0 bg-white py-3">
+              <Button variant="ghost" type="button" onClick={onClose} disabled={saving}>
+                Cancel
+              </Button>
+              <Button variant="primary" type="submit" disabled={saving}>
+                {saving ? 'Saving...' : isEditing ? 'Save Changes' : 'Create Business Card'}
+              </Button>
+            </div>
+          </form>
+
+          {/* Right Column: Live Real-Time Card Preview (5 cols) */}
+          <div className="lg:col-span-5 bg-surface p-6 sm:p-8 flex flex-col items-center justify-start overflow-y-auto">
+            <div className="w-full max-w-sm sticky top-6">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-[11px] font-mono uppercase tracking-widest text-slate">
+                  Live Real-Time Preview
+                </span>
+                <span className="text-[10px] font-mono text-brand-blue bg-brand-blue/10 px-2 py-0.5 rounded">
+                  {themePreference} theme
+                </span>
+              </div>
+
+              {/* Scaled Preview Frame */}
+              <div className="w-full rounded-2xl shadow-xl border border-hairline overflow-hidden bg-white">
+                <PublicCard
+                  slug={previewData.slug}
+                  isPreview={true}
+                  previewEmployee={previewData}
+                  previewCompany={company}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default BusinessCardEditorModal;
