@@ -44,9 +44,9 @@ export const PublicCard: React.FC<PublicCardProps> = ({
   useEffect(() => {
     if (isPreview && previewEmployee) {
       setEmployee(previewEmployee);
-      if (previewEmployee.theme_preference) setTheme(previewEmployee.theme_preference);
+      setTheme(previewEmployee.theme_preference || 'ivory');
     }
-  }, [isPreview, previewEmployee]);
+  }, [isPreview, previewEmployee?.theme_preference, previewEmployee?.card_template, previewEmployee]);
 
   useEffect(() => {
     if (isPreview && previewCompany) setCompany(previewCompany);

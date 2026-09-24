@@ -1,31 +1,41 @@
 import React, { useState } from 'react';
-import { Plus, Trash2, Building2, Users, AlertCircle } from 'lucide-react';
-import { Department } from '../../types';
+import { Plus, Trash2, Building2, Users, AlertCircle, Check } from 'lucide-react';
+import { Department, Employee } from '../../types';
 import Button from '../common/Button';
 
 interface DepartmentsViewProps {
   departments: Department[];
+  employees?: Employee[];
   onCreateDepartment: (name: string) => Promise<void>;
   onDeleteDepartment: (id: string) => Promise<void>;
 }
 
 export const DepartmentsView: React.FC<DepartmentsViewProps> = ({
   departments,
+  employees = [],
   onCreateDepartment,
   onDeleteDepartment,
 }) => {
   const [newDeptName, setNewDeptName] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newDeptName.trim()) return;
+    const trimmed = newDeptName.trim();
+    if (!trimmed) {
+      setError('Please enter a department name');
+      return;
+    }
     setError(null);
+    setSuccess(null);
     setSubmitting(true);
     try {
-      await onCreateDepartment(newDeptName.trim());
+      await onCreateDepartment(trimmed);
       setNewDeptName('');
+      setSuccess(`Department "${trimmed}" added successfully`);
+      setTimeout(() => setSuccess(null), 3000);
     } catch (err: unknown) {
       setError((err as Error)?.message || 'Failed to add department');
     } finally {
@@ -55,14 +65,24 @@ export const DepartmentsView: React.FC<DepartmentsViewProps> = ({
         </div>
       )}
 
+      {success && (
+        <div className="p-3 bg-[#F0FDF4] border border-[#BBF7D0] rounded-xl text-xs text-[#15803D] flex items-center gap-2">
+          <Check size={15} />
+          <span>{success}</span>
+        </div>
+      )}
+
       {/* Add Department Form */}
       <form onSubmit={handleSubmit} className="bg-[#FFFFFF] p-4 rounded-xl border border-hairline shadow-2xs flex flex-col sm:flex-row gap-3">
         <div className="flex-1">
           <input
             type="text"
             value={newDeptName}
-            onChange={(e) => setNewDeptName(e.target.value)}
-            placeholder="e.g. Artificial Intelligence Research"
+            onChange={(e) => {
+              setNewDeptName(e.target.value);
+              if (error) setError(null);
+            }}
+            placeholder="e.g. Engineering, Sales & Growth, Design, Operations"
             className="w-full h-10 px-3.5 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
           />
         </div>
@@ -87,35 +107,49 @@ export const DepartmentsView: React.FC<DepartmentsViewProps> = ({
             </tr>
           </thead>
           <tbody className="divide-y divide-hairline text-xs sm:text-sm text-ink">
-            {departments.map((dept) => (
-              <tr key={dept.id} className="hover:bg-surface transition-colors">
-                <td className="py-3 px-4">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-7 h-7 rounded bg-surface-yellow border border-hairline flex items-center justify-center text-slate">
-                      <Building2 size={14} />
-                    </div>
-                    <span className="font-medium text-ink">{dept.name}</span>
-                  </div>
-                </td>
-
-                <td className="py-3 px-4 text-center">
-                  <span className="inline-flex items-center gap-1 font-mono text-xs bg-surface border border-hairline px-2 py-0.5 rounded-full text-slate">
-                    <Users size={12} />
-                    <span>{dept.employee_count || 0}</span>
-                  </span>
-                </td>
-
-                <td className="py-3 px-4 text-right">
-                  <Button variant="ghost"
-                    onClick={() => onDeleteDepartment(dept.id)}
-                    className="p-1.5 rounded-lg text-steel hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors cursor-pointer"
-                    title="Delete Department"
-                  >
-                    <Trash2 size={15} />
-                  </Button>
+            {departments.length === 0 ? (
+              <tr>
+                <td colSpan={3} className="py-8 text-center text-xs text-slate">
+                  No departments created yet. Enter a name above to create your first department.
                 </td>
               </tr>
-            ))}
+            ) : (
+              departments.map((dept) => {
+                const count = employees.filter(
+                  (e) => e.department_id === dept.id || e.department_name?.toLowerCase() === dept.name.toLowerCase()
+                ).length || dept.employee_count || 0;
+
+                return (
+                  <tr key={dept.id} className="hover:bg-surface transition-colors">
+                    <td className="py-3 px-4">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-7 h-7 rounded bg-surface-yellow border border-hairline flex items-center justify-center text-slate">
+                          <Building2 size={14} />
+                        </div>
+                        <span className="font-medium text-ink">{dept.name}</span>
+                      </div>
+                    </td>
+
+                    <td className="py-3 px-4 text-center">
+                      <span className="inline-flex items-center gap-1 font-mono text-xs bg-surface border border-hairline px-2 py-0.5 rounded-full text-slate">
+                        <Users size={12} />
+                        <span>{count}</span>
+                      </span>
+                    </td>
+
+                    <td className="py-3 px-4 text-right">
+                      <Button variant="ghost"
+                        onClick={() => onDeleteDepartment(dept.id)}
+                        className="p-1.5 rounded-lg text-steel hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors cursor-pointer"
+                        title="Delete Department"
+                      >
+                        <Trash2 size={15} />
+                      </Button>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
           </tbody>
         </table>
       </div>

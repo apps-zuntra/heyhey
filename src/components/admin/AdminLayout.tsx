@@ -295,8 +295,7 @@ export const AdminLayout: React.FC = () => {
   };
 
   const handleCreateDepartment = async (name: string) => {
-    await dataStore.createDepartment(name, currentOrg?.id);
-    await dataStore.createDepartment(name, DEFAULT_ORGANIZATION.id);
+    await dataStore.createDepartment(name, currentOrg?.id || DEFAULT_ORGANIZATION.id);
     await refreshData();
   };
 
@@ -339,7 +338,7 @@ export const AdminLayout: React.FC = () => {
     { id: 'events', label: 'Events Hub', icon: Calendar, badge: eventItems.length },
     { id: 'assets', label: 'Signature & Assets', icon: Share2 },
     // Team Members nav removed for single-tenant
-    { id: 'departments', label: 'Departments / Groups', icon: Building2, badge: departments.length },
+    { id: 'departments', label: 'Departments', icon: Building2, badge: departments.length },
     { id: 'card-settings', label: 'Card Themes & Styling', icon: Sparkles },
     { id: 'analytics', label: 'Analytics & Insights', icon: BarChart3 },
     { id: 'enterprise', label: 'Enterprise Governance', icon: ShieldCheck },
@@ -433,17 +432,6 @@ export const AdminLayout: React.FC = () => {
             </div>
           </div>
 
-          {/* Quick Create Action Launcher */}
-          <div className="mb-4">
-            <CreateMenuDropdown
-              className="w-full"
-              onOpenBusinessCard={handleOpenAddBusinessCard}
-              onOpenEventPass={handleOpenAddEventPass}
-              onOpenWidget={handleOpenWidget}
-              onOpenBanner={handleOpenBanner}
-              onOpenSignatureBanner={handleOpenSignatureBanner}
-            />
-          </div>
 
           {/* Navigation Links */}
           <nav className="space-y-1">
@@ -580,6 +568,7 @@ export const AdminLayout: React.FC = () => {
         {activeTab === 'departments' && (
           <DepartmentsView
             departments={departments}
+            employees={employees}
             onCreateDepartment={handleCreateDepartment}
             onDeleteDepartment={handleDeleteDepartment}
           />

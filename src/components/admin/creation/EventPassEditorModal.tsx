@@ -13,7 +13,7 @@ import {
 } from '../../../types';
 import { PublicCard } from '../../card/PublicCard';
 import { ImageUpload } from '../../common/ImageUpload';
-import { THEMES, CardThemeId } from '../../../utils/themes';
+import { THEMES, CardThemeId, resolveTheme } from '../../../utils/themes';
 import Button from '../../common/Button';
 import Input from '../../common/Input';
 
@@ -524,8 +524,26 @@ export const EventPassEditorModal: React.FC<EventPassEditorModalProps> = ({
               </div>
 
               {/* Scaled Pass Frame */}
-              <div className="w-full rounded-2xl shadow-xl border border-hairline overflow-hidden bg-white">
+              <div
+                className={`w-full rounded-2xl shadow-xl border border-hairline overflow-hidden transition-colors duration-300 ${
+                  resolveTheme(themePreference).isDark ? 'dark' : ''
+                }`}
+                style={{
+                  backgroundColor: resolveTheme(themePreference).isDark
+                    ? resolveTheme(themePreference).id === 'emerald'
+                      ? '#081811'
+                      : resolveTheme(themePreference).id === 'indigo'
+                      ? '#090D16'
+                      : resolveTheme(themePreference).id === 'sunset'
+                      ? '#140A10'
+                      : '#0E0D0C'
+                    : resolveTheme(themePreference).id === 'frost'
+                    ? '#F8FAFC'
+                    : '#FAF9F6'
+                }}
+              >
                 <PublicCard
+                  key={`${themePreference}-${ticketCode}`}
                   slug={previewData.slug}
                   isPreview={true}
                   previewEmployee={previewData}

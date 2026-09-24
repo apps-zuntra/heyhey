@@ -229,17 +229,34 @@ export const dataStore = {
 
   // ── Departments ─────────────────────────────────────────────────
   async getDepartments(): Promise<Department[]> {
-    return ls_get<Department>(KEYS.DEPARTMENTS);
+    const list = ls_get<Department>(KEYS.DEPARTMENTS);
+    if (list.length === 0) {
+      const initial: Department[] = [
+        { id: 'dept-eng', organization_id: DEFAULT_ORGANIZATION.id, name: 'Engineering', created_at: new Date().toISOString() },
+        { id: 'dept-exec', organization_id: DEFAULT_ORGANIZATION.id, name: 'Executive Leadership', created_at: new Date().toISOString() },
+        { id: 'dept-sales', organization_id: DEFAULT_ORGANIZATION.id, name: 'Sales & Growth', created_at: new Date().toISOString() },
+        { id: 'dept-design', organization_id: DEFAULT_ORGANIZATION.id, name: 'Product & Design', created_at: new Date().toISOString() },
+      ];
+      ls_set(KEYS.DEPARTMENTS, initial);
+      return initial;
+    }
+    return list;
   },
 
   async createDepartment(name: string, orgId?: string): Promise<void> {
-    const list = ls_get<Department>(KEYS.DEPARTMENTS);
-    // Avoid duplicate names
-    if (list.some((d) => d.name.toLowerCase() === name.trim().toLowerCase())) return;
+    const trimmed = name.trim();
+    if (!trimmed) {
+      throw new Error('Please enter a department name');
+    }
+    const list = await dataStore.getDepartments();
+    // Check duplicate
+    if (list.some((d) => d.name.toLowerCase() === trimmed.toLowerCase())) {
+      throw new Error(`Department "${trimmed}" already exists.`);
+    }
     list.push({
       id: `dept-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       organization_id: orgId || DEFAULT_ORGANIZATION.id,
-      name: name.trim(),
+      name: trimmed,
       created_at: new Date().toISOString(),
     });
     ls_set(KEYS.DEPARTMENTS, list);

@@ -247,7 +247,11 @@ export const MinimalCard: React.FC<MinimalCardProps> = ({
                   showToast('Contact file downloaded (.vcf)');
                 }
               }}
-              className="flex items-center justify-center gap-2 py-3.5 px-4 rounded-full text-xs font-semibold uppercase tracking-wider bg-ink hover:bg-charcoal text-white shadow-md active:scale-[0.98] transition-all"
+              style={{
+                backgroundColor: t.accent || '#141413',
+                color: '#FFFFFF',
+              }}
+              className="flex items-center justify-center gap-2 py-3.5 px-4 rounded-full text-xs font-semibold uppercase tracking-wider shadow-md active:scale-[0.98] transition-all hover:opacity-90"
             >
               <Download size={15} className="stroke-[2.5]" />
               <span>SAVE CONTACT</span>
