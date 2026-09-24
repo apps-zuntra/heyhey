@@ -11,6 +11,7 @@ import {
   MessageSquare
 } from 'lucide-react';
 import { LeadContact, Employee } from '../../types';
+import Button from '../common/Button';
 
 interface LeadsViewProps {
   leads: LeadContact[];
@@ -78,14 +79,14 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees }) => {
           </p>
         </div>
 
-        <button
+        <Button
           onClick={handleExportCsv}
           disabled={filteredLeads.length === 0}
           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FFFFFF] border border-[#E6DFD8] hover:border-[#141413] text-xs font-medium text-[#141413] transition-colors cursor-pointer disabled:opacity-50 self-start sm:self-auto"
         >
           <Download size={14} />
           <span>Export CSV</span>
-        </button>
+        </Button>
       </div>
 
       {/* Filter / Search Bar */}
@@ -187,7 +188,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees }) => {
                     })}
                   </div>
 
-                  <button
+                  <Button
                     onClick={() => handleCopy(lead)}
                     className="p-1.5 rounded-lg border border-[#E6DFD8] text-[#6C6A64] hover:text-[#141413] hover:bg-[#FFFFFF] transition-colors cursor-pointer text-xs flex items-center gap-1 mt-1"
                     title="Copy lead contact info"
@@ -203,7 +204,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees }) => {
                         <span className="text-[11px]">Copy Info</span>
                       </>
                     )}
-                  </button>
+                  </Button>
                 </div>
               </div>
             ))}

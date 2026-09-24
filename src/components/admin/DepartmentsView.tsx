@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Plus, Trash2, Building2, Users, AlertCircle } from 'lucide-react';
 import { Department } from '../../types';
+import Button from '../common/Button';
 
 interface DepartmentsViewProps {
   departments: Department[];
@@ -65,14 +66,14 @@ export const DepartmentsView: React.FC<DepartmentsViewProps> = ({
             className="w-full h-10 px-3.5 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
           />
         </div>
-        <button
+        <Button
           type="submit"
           disabled={submitting || !newDeptName.trim()}
           className="h-10 px-4 rounded-lg bg-[#141413] text-[#FAF9F5] hover:bg-[#252320] transition-colors text-xs font-medium uppercase tracking-wider disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1.5"
         >
           <Plus size={15} />
           <span>{submitting ? 'Adding...' : 'Add Department'}</span>
-        </button>
+        </Button>
       </form>
 
       {/* Department List Table */}
@@ -105,13 +106,13 @@ export const DepartmentsView: React.FC<DepartmentsViewProps> = ({
                 </td>
 
                 <td className="py-3 px-4 text-right">
-                  <button
+                  <Button
                     onClick={() => onDeleteDepartment(dept.id)}
                     className="p-1.5 rounded-lg text-[#8E8B82] hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors cursor-pointer"
                     title="Delete Department"
                   >
                     <Trash2 size={15} />
-                  </button>
+                  </Button>
                 </td>
               </tr>
             ))}

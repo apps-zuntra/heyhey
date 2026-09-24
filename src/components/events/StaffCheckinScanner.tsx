@@ -8,6 +8,7 @@ import {
   Radio
 } from 'lucide-react';
 import { EventItem, EventRegistration } from '../../types';
+import Button from '../common/Button';
 
 interface StaffCheckinScannerProps {
   eventId: string;
@@ -61,13 +62,13 @@ export const StaffCheckinScanner: React.FC<StaffCheckinScannerProps> = ({
       {/* Top Staff Navigation Header */}
       <div className="p-4 px-6 border-b border-white/10 flex items-center justify-between bg-[#1C1A17]">
         <div className="flex items-center gap-3">
-          <button
+          <Button
             type="button"
             onClick={onBackToAdmin}
             className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors cursor-pointer"
           >
             <ArrowLeft size={15} />
-          </button>
+          </Button>
           <div>
             <span className="text-[10px] font-mono tracking-widest uppercase text-[#CC785C] block">
               Staff Door Scanner Mode
@@ -148,12 +149,12 @@ export const StaffCheckinScanner: React.FC<StaffCheckinScannerProps> = ({
             />
           </div>
 
-          <button
+          <Button
             type="submit"
             className="w-full py-3 px-4 rounded-xl text-xs font-semibold uppercase tracking-wider text-white bg-[#CC785C] hover:opacity-95 shadow-md transition-all cursor-pointer"
           >
             Verify & Check In
-          </button>
+          </Button>
         </form>
 
         <div className="text-[11px] font-mono text-[#8E8B82] flex items-center justify-center gap-2">

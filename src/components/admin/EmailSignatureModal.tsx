@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Copy, Check, Mail } from 'lucide-react';
 import { Employee, CompanySettings } from '../../types';
+import Button from '../common/Button';
 
 interface EmailSignatureModalProps {
   isOpen: boolean;
@@ -65,12 +66,12 @@ export const EmailSignatureModal: React.FC<EmailSignatureModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 bg-[#141413]/40 backdrop-blur-xs flex items-center justify-center p-4">
       <div className="bg-[#FFFFFF] border border-[#E6DFD8] rounded-2xl w-full max-w-lg p-6 shadow-xl relative animate-fade-in">
-        <button
+        <Button
           onClick={onClose}
           className="absolute top-4 right-4 p-1 rounded-lg text-[#8E8B82] hover:text-[#141413] hover:bg-[#FAF9F5] transition-colors"
         >
           <X size={18} />
-        </button>
+        </Button>
 
         <div className="flex items-center gap-2 mb-1 text-xs font-mono uppercase tracking-wider text-[#8E8B82]">
           <Mail size={14} className="text-[#CC785C]" />
@@ -122,19 +123,19 @@ export const EmailSignatureModal: React.FC<EmailSignatureModalProps> = ({
 
         {/* Action Buttons */}
         <div className="flex items-center justify-end gap-2.5">
-          <button
+          <Button
             onClick={onClose}
             className="px-3.5 py-2 text-xs font-medium text-[#6C6A64] hover:text-[#141413] bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg transition-colors cursor-pointer"
           >
             Close
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleCopySignature}
             className="px-4 py-2 text-xs font-medium uppercase tracking-wider text-[#FAF9F5] bg-[#141413] hover:bg-[#252320] rounded-lg transition-colors cursor-pointer flex items-center gap-1.5"
           >
             {copied ? <Check size={14} className="text-[#5DB872]" /> : <Copy size={14} />}
             <span>{copied ? 'Copied HTML Signature' : 'Copy HTML Signature'}</span>
-          </button>
+          </Button>
         </div>
       </div>
     </div>

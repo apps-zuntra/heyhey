@@ -3,6 +3,7 @@ import { X, Send, CheckCircle2, User, Mail, Phone, Building2, MessageSquare, Loa
 import { Employee } from '../../../types';
 import { dataStore } from '../../../lib/store';
 import { ThemeConfig } from '../../../utils/themes';
+import Button from '../../common/Button';
 
 interface ExchangeDetailsModalProps {
   employee: Employee;
@@ -95,14 +96,14 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
               Connect with {employee.full_name.split(' ')[0]}
             </h3>
           </div>
-          <button
+          <Button
             type="button"
             onClick={onClose}
             className="w-8 h-8 rounded-full flex items-center justify-center text-[#8E8B82] hover:text-black dark:hover:text-white transition-colors bg-black/5 dark:bg-white/5"
             aria-label="Close modal"
           >
             <X size={16} />
-          </button>
+          </Button>
         </div>
 
         {submitted ? (
@@ -234,7 +235,7 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
             </div>
 
             <div className="pt-2">
-              <button
+              <Button
                 type="submit"
                 disabled={submitting}
                 className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs font-medium uppercase tracking-wider transition-all shadow-md disabled:opacity-50"
@@ -254,7 +255,7 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
                     Exchange Information
                   </>
                 )}
-              </button>
+              </Button>
             </div>
           </form>
         )}

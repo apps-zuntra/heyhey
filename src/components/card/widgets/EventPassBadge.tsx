@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Ticket, Calendar, MapPin, ExternalLink, Copy, Check, Sparkles } from 'lucide-react';
 import { EventPassDetails } from '../../../types';
 import { ThemeConfig } from '../../../utils/themes';
+import Button from '../../common/Button';
 
 interface EventPassBadgeProps {
   details?: EventPassDetails;
@@ -63,7 +64,7 @@ export const EventPassBadge: React.FC<EventPassBadgeProps> = ({
         </span>
 
         {details.ticket_code && (
-          <button
+          <Button
             type="button"
             onClick={handleCopyTicket}
             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono border transition-all ${
@@ -78,7 +79,7 @@ export const EventPassBadge: React.FC<EventPassBadgeProps> = ({
             <Ticket size={11} />
             <span>{details.ticket_code}</span>
             {copiedCode ? <Check size={10} /> : <Copy size={10} />}
-          </button>
+          </Button>
         )}
       </div>
 

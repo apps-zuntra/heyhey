@@ -1,6 +1,7 @@
 import React from 'react';
 import { Download, UserPlus, QrCode } from 'lucide-react';
 import { ThemeConfig } from '../../utils/themes';
+import Button from '../common/Button';
 
 interface CardActionDockProps {
   theme: ThemeConfig;
@@ -29,7 +30,7 @@ export const CardActionDock: React.FC<CardActionDockProps> = ({
     >
       <div className="flex items-center gap-2 max-w-[420px] mx-auto">
         {/* Primary Action: Save Contact */}
-        <button
+        <Button
           type="button"
           onClick={onSaveContact}
           className="flex-1 flex items-center justify-center gap-2 py-3 px-3 rounded-2xl text-xs font-medium uppercase tracking-wider transition-all shadow-sm hover:opacity-95 active:scale-[0.98] min-h-[44px]"
@@ -40,10 +41,10 @@ export const CardActionDock: React.FC<CardActionDockProps> = ({
         >
           <Download size={14} className="stroke-[2.5]" />
           <span>{primaryLabel}</span>
-        </button>
+        </Button>
 
         {/* Secondary Action: Exchange Info / Connect */}
-        <button
+        <Button
           type="button"
           onClick={onExchangeDetails}
           className={`flex-1 flex items-center justify-center gap-1.5 py-3 px-3 rounded-2xl text-xs font-mono uppercase tracking-wider border transition-all active:scale-[0.98] min-h-[44px] ${
@@ -54,10 +55,10 @@ export const CardActionDock: React.FC<CardActionDockProps> = ({
         >
           <UserPlus size={14} />
           <span>{secondaryLabel}</span>
-        </button>
+        </Button>
 
         {/* Quick Action: Share / QR */}
-        <button
+        <Button
           type="button"
           onClick={onOpenQrModal}
           className={`w-11 h-11 flex-shrink-0 flex items-center justify-center rounded-2xl border transition-all active:scale-[0.98] ${
@@ -68,7 +69,7 @@ export const CardActionDock: React.FC<CardActionDockProps> = ({
           aria-label="View QR code and share options"
         >
           <QrCode size={17} />
-        </button>
+        </Button>
       </div>
     </div>
   );

@@ -6,6 +6,7 @@ import { ContactActionsRow } from '../widgets/ContactActionsRow';
 import { EventPassBadge } from '../widgets/EventPassBadge';
 import { ProductShowcaseWidget } from '../widgets/ProductShowcaseWidget';
 import { CreatorPortfolioWidget } from '../widgets/CreatorPortfolioWidget';
+import Button from '../../common/Button';
 
 const BANNER_GRADIENTS: Record<string, string> = {
   ivory:    'linear-gradient(135deg, #e8d9c8 0%, #d4b896 50%, #c9a882 100%)',
@@ -60,14 +61,14 @@ export const BannerCard: React.FC<BannerCardProps> = ({
             style={{ background: bannerGradient }}
           >
             {/* Direct QR button on top-right of banner */}
-            <button
+            <Button
               type="button"
               onClick={openQrModal}
               className="w-8 h-8 rounded-full bg-black/30 hover:bg-black/50 text-white backdrop-blur-sm flex items-center justify-center transition-all shadow-sm active:scale-95"
               aria-label="Enlarge QR Code"
             >
               <QrCode size={15} />
-            </button>
+            </Button>
           </div>
 
           {/* Profile Avatar overlapping banner */}

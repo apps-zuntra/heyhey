@@ -19,6 +19,7 @@ import { PublicCard } from '../card/PublicCard';
 import { ImageUpload } from '../common/ImageUpload';
 import { THEMES } from '../../utils/themes';
 import { TemplateGalleryModal, TEMPLATES_CATALOG } from '../card/gallery/TemplateGalleryModal';
+import Button from '../common/Button';
 
 interface EmployeeEditorModalProps {
   isOpen: boolean;
@@ -430,12 +431,12 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
               {cardType.replace('_', ' ')}
             </span>
           </div>
-          <button
+          <Button
             onClick={onClose}
             className="w-8 h-8 rounded-lg flex items-center justify-center text-[#6C6A64] hover:text-[#141413] hover:bg-[#EFE9DE] transition-colors cursor-pointer"
           >
             <X size={18} />
-          </button>
+          </Button>
         </div>
 
         {/* Modal Body: Split Form + Live Card Preview */}
@@ -459,7 +460,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                   const Icon = opt.icon;
                   const isSelected = cardType === opt.id;
                   return (
-                    <button
+                    <Button
                       key={opt.id}
                       type="button"
                       onClick={() => setCardType(opt.id)}
@@ -476,7 +477,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                           {opt.desc}
                         </div>
                       </div>
-                    </button>
+                    </Button>
                   );
                 })}
               </div>
@@ -736,7 +737,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                     <label className="text-xs font-medium text-[#3D3D3A]">
                       Contact Email *
                     </label>
-                    <button
+                    <Button
                       type="button"
                       onClick={() => setShareEmail(!shareEmail)}
                       className={`text-[10px] font-mono px-2 py-0.5 rounded cursor-pointer transition-colors ${
@@ -744,7 +745,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                       }`}
                     >
                       {shareEmail ? '✓ Visible' : 'Hidden'}
-                    </button>
+                    </Button>
                   </div>
                   <input
                     type="email"
@@ -762,7 +763,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                     <label className="text-xs font-medium text-[#3D3D3A]">
                       Phone Number
                     </label>
-                    <button
+                    <Button
                       type="button"
                       onClick={() => setSharePhone(!sharePhone)}
                       className={`text-[10px] font-mono px-2 py-0.5 rounded cursor-pointer transition-colors ${
@@ -770,7 +771,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                       }`}
                     >
                       {sharePhone ? '✓ Visible' : 'Hidden'}
-                    </button>
+                    </Button>
                   </div>
                   <input
                     type="tel"
@@ -787,7 +788,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                     <label className="text-xs font-medium text-[#3D3D3A]">
                       LinkedIn URL
                     </label>
-                    <button
+                    <Button
                       type="button"
                       onClick={() => setShareLinkedin(!shareLinkedin)}
                       className={`text-[10px] font-mono px-2 py-0.5 rounded cursor-pointer transition-colors ${
@@ -795,7 +796,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                       }`}
                     >
                       {shareLinkedin ? '✓ Visible' : 'Hidden'}
-                    </button>
+                    </Button>
                   </div>
                   <input
                     type="url"
@@ -812,7 +813,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                     <label className="text-xs font-medium text-[#3D3D3A]">
                       WhatsApp
                     </label>
-                    <button
+                    <Button
                       type="button"
                       onClick={() => setShareWhatsapp(!shareWhatsapp)}
                       className={`text-[10px] font-mono px-2 py-0.5 rounded cursor-pointer transition-colors ${
@@ -820,7 +821,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                       }`}
                     >
                       {shareWhatsapp ? '✓ Visible' : 'Hidden'}
-                    </button>
+                    </Button>
                   </div>
                   <input
                     type="text"
@@ -837,7 +838,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                     <label className="text-xs font-medium text-[#3D3D3A]">
                       Website URL
                     </label>
-                    <button
+                    <Button
                       type="button"
                       onClick={() => setShareWebsite(!shareWebsite)}
                       className={`text-[10px] font-mono px-2 py-0.5 rounded cursor-pointer transition-colors ${
@@ -845,7 +846,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                       }`}
                     >
                       {shareWebsite ? '✓ Visible' : 'Hidden'}
-                    </button>
+                    </Button>
                   </div>
                   <input
                     type="url"
@@ -862,7 +863,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                     <label className="text-xs font-medium text-[#3D3D3A]">
                       Meeting Scheduler
                     </label>
-                    <button
+                    <Button
                       type="button"
                       onClick={() => setShareCalendar(!shareCalendar)}
                       className={`text-[10px] font-mono px-2 py-0.5 rounded cursor-pointer transition-colors ${
@@ -870,7 +871,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                       }`}
                     >
                       {shareCalendar ? '✓ Visible' : 'Hidden'}
-                    </button>
+                    </Button>
                   </div>
                   <input
                     type="url"
@@ -895,14 +896,14 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                   <label className="block text-xs font-medium text-[#3D3D3A]">
                     Card Layout Template
                   </label>
-                  <button
+                  <Button
                     type="button"
                     onClick={() => setIsGalleryOpen(true)}
                     className="inline-flex items-center gap-1 text-xs font-mono font-medium text-[#CC785C] hover:underline cursor-pointer"
                   >
                     <span>Browse All 9 Styles</span>
                     <span>✨</span>
-                  </button>
+                  </Button>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -926,7 +927,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                       icon: '🎟️',
                     },
                   ] as const).map((tpl) => (
-                    <button
+                    <Button
                       key={tpl.id}
                       type="button"
                       onClick={() => setCardTemplate(tpl.id)}
@@ -946,12 +947,12 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                           <svg className="w-2.5 h-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
                         </span>
                       )}
-                    </button>
+                    </Button>
                   ))}
                 </div>
 
                 {/* Gallery trigger banner */}
-                <button
+                <Button
                   type="button"
                   onClick={() => setIsGalleryOpen(true)}
                   className="w-full mt-2.5 py-2 px-3 rounded-xl border border-dashed border-[#CC785C]/40 bg-[#CC785C]/5 hover:bg-[#CC785C]/10 transition-colors flex items-center justify-between text-xs font-mono text-[#CC785C] cursor-pointer"
@@ -961,7 +962,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                     <span>Active: <strong>{TEMPLATES_CATALOG.find(t => t.id === cardTemplate)?.name || cardTemplate}</strong></span>
                   </span>
                   <span className="font-semibold underline">Explore All 9 Styles & Live Simulator →</span>
-                </button>
+                </Button>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
@@ -1003,20 +1004,20 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
 
             {/* Actions */}
             <div className="pt-4 border-t border-[#E6DFD8] flex items-center justify-end gap-3">
-              <button
+              <Button
                 type="button"
                 onClick={onClose}
                 className="px-4 py-2 text-xs font-medium text-[#6C6A64] hover:text-[#141413] transition-colors cursor-pointer"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 type="submit"
                 disabled={saving}
                 className="px-6 py-2.5 rounded-xl bg-[#141413] text-[#FAF9F5] hover:bg-[#252320] text-xs font-semibold uppercase tracking-wider transition-colors shadow-xs cursor-pointer disabled:opacity-50"
               >
                 {saving ? 'Saving...' : isEditing ? 'Save Changes' : 'Publish Card'}
-              </button>
+              </Button>
             </div>
           </form>
 

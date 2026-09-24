@@ -3,6 +3,7 @@ import { Share2, ArrowRight, FileText, Check, ChevronRight } from 'lucide-react'
 import { Employee, CompanySettings } from '../../../types';
 import { CardShell } from '../CardShell';
 import { dataStore } from '../../../lib/store';
+import Button from '../../common/Button';
 
 interface ShowcaseCardProps {
   employee: Employee;
@@ -101,13 +102,13 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
               </div>
             </div>
 
-            <button
+            <Button
               type="button"
               onClick={() => handleShare(showToast)}
               className="w-8 h-8 rounded-full border border-black/10 dark:border-white/10 flex items-center justify-center text-[#8E8B82] hover:text-black dark:hover:text-white transition-colors"
             >
               <Share2 size={13} />
-            </button>
+            </Button>
           </div>
 
           {/* Headline hook */}
@@ -200,7 +201,7 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
                       </div>
 
                       <div className="pt-4 border-t border-black/5 dark:border-white/10 grid grid-cols-2 gap-2">
-                        <button
+                        <Button
                           type="button"
                           onClick={() => {
                             setSelectedOffering(null);
@@ -210,14 +211,14 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
                           style={{ backgroundColor: t.accent }}
                         >
                           Enquire About This
-                        </button>
-                        <button
+                        </Button>
+                        <Button
                           type="button"
                           onClick={() => setSelectedOffering(null)}
                           className="py-2.5 px-3 rounded-xl text-xs font-mono uppercase tracking-wider border border-black/10 dark:border-white/10 text-center hover:bg-black/5"
                         >
                           Close
-                        </button>
+                        </Button>
                       </div>
                     </div>
                   );

@@ -3,6 +3,7 @@ import { X, Check, Smartphone, Eye, ArrowRight } from 'lucide-react';
 import { CardTemplateId, Employee, CompanySettings, CardTheme } from '../../../types';
 import { THEMES } from '../../../utils/themes';
 import { PublicCard } from '../PublicCard';
+import Button from '../../common/Button';
 
 interface TemplateDef {
   id: CardTemplateId;
@@ -164,7 +165,7 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
           </div>
 
           <div className="flex items-center gap-3">
-            <button
+            <Button
               type="button"
               onClick={() => setShowSimulator(!showSimulator)}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono border transition-all ${
@@ -176,16 +177,16 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
               <Smartphone size={14} />
               <span className="hidden sm:inline">{showSimulator ? 'Close Live Simulator' : 'Open Live Simulator'}</span>
               <span className="sm:hidden">Simulator</span>
-            </button>
+            </Button>
 
-            <button
+            <Button
               type="button"
               onClick={onClose}
               className="w-9 h-9 rounded-full bg-black/5 dark:bg-white/5 flex items-center justify-center text-[#8E8B82] hover:text-black dark:hover:text-white transition-colors"
               aria-label="Close"
             >
               <X size={17} />
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -203,7 +204,7 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
                 { id: 'events', label: 'Events & Passes' },
                 { id: 'local', label: 'Local Business' },
               ].map((tab) => (
-                <button
+                <Button
                   key={tab.id}
                   type="button"
                   onClick={() => setFilter(tab.id as typeof filter)}
@@ -214,7 +215,7 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
                   }`}
                 >
                   {tab.label}
-                </button>
+                </Button>
               ))}
             </div>
 
@@ -276,7 +277,7 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
 
                     {/* Actions */}
                     <div className="pt-5 mt-4 border-t border-black/5 dark:border-white/5 flex items-center gap-2">
-                      <button
+                      <Button
                         type="button"
                         onClick={() => {
                           setPreviewTemplate(tpl.id);
@@ -286,9 +287,9 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
                       >
                         <Eye size={13} />
                         <span>Preview</span>
-                      </button>
+                      </Button>
 
-                      <button
+                      <Button
                         type="button"
                         onClick={() => handleApply(tpl)}
                         className="flex-1 py-2 px-3 rounded-xl text-xs font-medium uppercase tracking-wider text-white shadow-xs transition-all text-center flex items-center justify-center gap-1"
@@ -296,7 +297,7 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
                       >
                         <span>{isSelected ? 'Keep Active' : 'Use Style'}</span>
                         <ArrowRight size={12} />
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 );
@@ -319,19 +320,19 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
                     </h4>
                   </div>
 
-                  <button
+                  <Button
                     type="button"
                     onClick={() => handleApply(activeTemplateDef)}
                     className="py-1.5 px-3 rounded-xl text-xs font-semibold uppercase tracking-wider text-white bg-[#CC785C] shadow-xs hover:opacity-95"
                   >
                     Apply Template
-                  </button>
+                  </Button>
                 </div>
 
                 {/* Viewport Width Preset Buttons (Spec §15: 360 / 390 / 430px) */}
                 <div className="flex items-center gap-1.5">
                   {(['360px', '390px', '430px'] as const).map((w) => (
-                    <button
+                    <Button
                       key={w}
                       type="button"
                       onClick={() => setPreviewWidth(w)}
@@ -342,14 +343,14 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
                       }`}
                     >
                       {w}
-                    </button>
+                    </Button>
                   ))}
                 </div>
 
                 {/* Theme Swatches */}
                 <div className="flex items-center gap-1.5 pt-1">
                   {Object.values(THEMES).map((t) => (
-                    <button
+                    <Button
                       key={t.id}
                       type="button"
                       onClick={() => setPreviewTheme(t.id as CardTheme)}

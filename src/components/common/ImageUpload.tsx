@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { UploadCloud, X, RefreshCw, Link as LinkIcon, AlertCircle } from 'lucide-react';
 import { processImageFile, processLogoFile } from '../../utils/image';
+import Button from './Button';
 
 interface ImageUploadProps {
   value: string;
@@ -92,14 +93,14 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
         <label className="block text-xs font-medium text-[#3D3D3A]">
           {label}
         </label>
-        <button
+        <Button
           type="button"
           onClick={() => setShowUrlInput(!showUrlInput)}
           className="text-[11px] font-mono text-[#CC785C] hover:underline inline-flex items-center gap-1 cursor-pointer"
         >
           <LinkIcon size={11} />
           <span>{showUrlInput ? 'Hide URL input' : 'Or paste URL'}</span>
-        </button>
+        </Button>
       </div>
 
       {showUrlInput && (
@@ -111,13 +112,13 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
             placeholder="https://example.com/photo.jpg"
             className="flex-1 h-9 px-3 text-xs bg-[#FFFFFF] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
           />
-          <button
+          <Button
             type="button"
             onClick={handleApplyUrl}
             className="px-3 h-9 bg-[#141413] text-[#FAF9F5] rounded-lg text-xs font-medium hover:bg-[#252320] transition-colors cursor-pointer"
           >
             Apply
-          </button>
+          </Button>
         </div>
       )}
 
@@ -167,7 +168,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
             </p>
 
             <div className="flex items-center gap-2 mt-2">
-              <button
+              <Button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={processing}
@@ -175,15 +176,15 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
               >
                 <RefreshCw size={11} className={processing ? 'animate-spin' : ''} />
                 <span>Change</span>
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 onClick={handleRemove}
                 className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#DC2626] hover:bg-[#FEF2F2] rounded-lg transition-colors cursor-pointer"
               >
                 <X size={11} />
                 <span>Remove</span>
-              </button>
+              </Button>
             </div>
           </div>
         </div>

@@ -10,6 +10,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { EventItem, EventRegistration, CompanySettings } from '../../types';
+import Button from '../common/Button';
 
 interface EventsViewProps {
   company: CompanySettings;
@@ -54,13 +55,13 @@ export const EventsView: React.FC<EventsViewProps> = ({
           </p>
         </div>
 
-        <button
+        <Button
           onClick={onOpenCreateModal}
           className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#141413] text-[#FAF9F5] hover:bg-[#252320] transition-colors text-xs font-medium tracking-wide uppercase cursor-pointer self-start sm:self-auto shadow-xs"
         >
           <Plus size={16} />
           <span>Create New Event</span>
-        </button>
+        </Button>
       </div>
 
       {/* Metrics Row */}
@@ -191,14 +192,14 @@ export const EventsView: React.FC<EventsViewProps> = ({
                     </a>
                   </div>
 
-                  <button
+                  <Button
                     type="button"
                     onClick={() => onSelectEvent(evt)}
                     className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-medium uppercase tracking-wider text-white bg-[#141413] hover:bg-[#252320] shadow-xs cursor-pointer"
                   >
                     <span>Manage Attendees & Passes ({evtRegs.length})</span>
                     <ArrowRight size={13} />
-                  </button>
+                  </Button>
                 </div>
               </div>
             );

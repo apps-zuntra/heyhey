@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ShieldCheck, Building2 } from 'lucide-react';
 import { CompanySettings, Department } from '../../types';
+import Button from '../common/Button';
 
 interface EnterpriseGovernanceViewProps {
   company: CompanySettings;
@@ -21,9 +22,9 @@ export const EnterpriseGovernanceView: React.FC<EnterpriseGovernanceViewProps> =
       </div>
       <div className="flex gap-2 overflow-x-auto">
         {sections.map(section => (
-          <button key={section} onClick={() => setActiveTab(section)} className={`px-4 py-2 rounded-lg text-sm whitespace-nowrap ${activeTab === section ? 'bg-[#141413] text-white' : 'bg-white border border-[#E6DFD8]'}`}>
+          <Button key={section} onClick={() => setActiveTab(section)} className={`px-4 py-2 rounded-lg text-sm whitespace-nowrap ${activeTab === section ? 'bg-[#141413] text-white' : 'bg-white border border-[#E6DFD8]'}`}>
             {section}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="bg-white border border-[#E6DFD8] rounded-2xl p-6 space-y-4">

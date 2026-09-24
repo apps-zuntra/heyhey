@@ -2,6 +2,7 @@ import React from 'react';
 import { FileText, ArrowRight, Check } from 'lucide-react';
 import { ProductShowcaseDetails } from '../../../types';
 import { ThemeConfig } from '../../../utils/themes';
+import Button from '../../common/Button';
 
 interface ProductShowcaseWidgetProps {
   details?: ProductShowcaseDetails;
@@ -91,7 +92,7 @@ export const ProductShowcaseWidget: React.FC<ProductShowcaseWidgetProps> = ({
         ) : <div />}
 
         {onEnquire && (
-          <button
+          <Button
             type="button"
             onClick={onEnquire}
             className="inline-flex items-center gap-1 text-xs font-mono font-medium hover:underline"
@@ -99,7 +100,7 @@ export const ProductShowcaseWidget: React.FC<ProductShowcaseWidgetProps> = ({
           >
             <span>{details.cta_label || 'Inquire Now'}</span>
             <ArrowRight size={12} />
-          </button>
+          </Button>
         )}
       </div>
     </div>

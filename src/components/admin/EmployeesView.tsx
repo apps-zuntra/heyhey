@@ -21,6 +21,7 @@ import { downloadQrCode } from '../../utils/qr';
 import { EmailSignatureModal } from './EmailSignatureModal';
 import { TemplateGalleryModal } from '../card/gallery/TemplateGalleryModal';
 import { CardDistributionModal } from '../card/distribution/CardDistributionModal';
+import Button from '../common/Button';
 
 interface EmployeesViewProps {
   employees: Employee[];
@@ -95,21 +96,21 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
         </div>
 
         <div className="flex items-center gap-2.5 self-start sm:self-auto flex-wrap">
-          <button
+          <Button
             onClick={() => setGalleryOpen(true)}
             className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#CC785C]/30 bg-[#CC785C]/10 text-[#CC785C] hover:bg-[#CC785C]/20 transition-colors text-xs font-mono tracking-wide cursor-pointer shadow-2xs"
           >
             <Sparkles size={14} />
             <span>Template Studio (9 Styles)</span>
-          </button>
+          </Button>
 
-          <button
+          <Button
             onClick={onAddEmployee}
             className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#141413] text-[#FAF9F5] hover:bg-[#252320] transition-colors text-xs font-medium tracking-wide uppercase cursor-pointer shadow-xs"
           >
             <Plus size={16} />
             <span>Add Card / Pass</span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -171,13 +172,13 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
               Create employee business cards, conference speaker passes, real estate showcase listings, or creator links.
             </p>
           </div>
-          <button
+          <Button
             onClick={onAddEmployee}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#141413] hover:bg-[#252320] text-[#FAF9F5] text-xs font-semibold uppercase tracking-wider transition-all shadow-xs cursor-pointer"
           >
             <Plus size={15} />
             <span>Create Your First Card</span>
-          </button>
+          </Button>
         </div>
       ) : (
         /* Employee Management Table */
@@ -265,7 +266,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                       <td className="py-3 px-4 hidden lg:table-cell">
                         <div className="flex items-center gap-1.5 font-mono text-xs text-[#6C6A64]">
                           <span className="truncate max-w-[150px]">/card/{emp.slug}</span>
-                          <button
+                          <Button
                             onClick={() => handleCopyLink(emp.slug)}
                             className="p-1 rounded hover:bg-[#EFE9DE] text-[#8E8B82] hover:text-[#141413] transition-colors"
                             title="Copy link"
@@ -275,7 +276,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                             ) : (
                               <Copy size={12} />
                             )}
-                          </button>
+                          </Button>
                         </div>
                       </td>
 
@@ -313,43 +314,43 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                           </a>
 
                           {/* Edit */}
-                          <button
+                          <Button
                             onClick={() => onEditEmployee(emp)}
                             className="p-1.5 rounded-lg text-[#6C6A64] hover:text-[#141413] hover:bg-[#F5F0E8] transition-colors cursor-pointer"
                             title="Edit Card"
                           >
                             <Edit3 size={15} />
-                          </button>
+                          </Button>
 
                           {/* Distribute Hub (QR, Wallet, NFC, Widget) */}
-                          <button
+                          <Button
                             onClick={() => setDistributionEmployee(emp)}
                             className="p-1.5 rounded-lg text-[#CC785C] hover:text-[#141413] hover:bg-[#F5EBE6] transition-colors cursor-pointer"
                             title="Distribute Card (QR, Apple/Google Wallet, NFC, Widget)"
                           >
                             <Share2 size={15} />
-                          </button>
+                          </Button>
 
                           {/* Email Signature Generator */}
-                          <button
+                          <Button
                             onClick={() => setSignatureEmployee(emp)}
                             className="p-1.5 rounded-lg text-[#6C6A64] hover:text-[#141413] hover:bg-[#F5F0E8] transition-colors cursor-pointer hidden md:inline-block"
                             title="Generate Corporate Email Signature"
                           >
                             <Mail size={15} />
-                          </button>
+                          </Button>
 
                           {/* Download QR */}
-                          <button
+                          <Button
                             onClick={() => handleDownloadQr(emp)}
                             className="p-1.5 rounded-lg text-[#6C6A64] hover:text-[#141413] hover:bg-[#F5F0E8] transition-colors cursor-pointer hidden sm:inline-block"
                             title="Download QR Code"
                           >
                             <Download size={15} />
-                          </button>
+                          </Button>
 
                           {/* Toggle Active/Inactive */}
-                          <button
+                          <Button
                             onClick={() => onToggleStatus(emp)}
                             className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                               emp.is_active
@@ -359,16 +360,16 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                             title={emp.is_active ? 'Deactivate Card' : 'Activate Card'}
                           >
                             <Power size={15} />
-                          </button>
+                          </Button>
 
                           {/* Delete */}
-                          <button
+                          <Button
                             onClick={() => onDeleteEmployee(emp)}
                             className="p-1.5 rounded-lg text-[#8E8B82] hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors cursor-pointer"
                             title="Delete Card"
                           >
                             <Trash2 size={15} />
-                          </button>
+                          </Button>
                         </div>
                       </td>
                     </tr>

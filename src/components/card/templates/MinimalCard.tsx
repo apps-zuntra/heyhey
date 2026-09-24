@@ -6,6 +6,7 @@ import { EventPassBadge } from '../widgets/EventPassBadge';
 import { ProductShowcaseWidget } from '../widgets/ProductShowcaseWidget';
 import { CreatorPortfolioWidget } from '../widgets/CreatorPortfolioWidget';
 import { dataStore } from '../../../lib/store';
+import Button from '../../common/Button';
 
 const LinkedinIcon = () => (
   <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -174,7 +175,7 @@ export const MinimalCard: React.FC<MinimalCardProps> = ({
 
             {/* Top Right: NFC & Share */}
             <div className="flex items-center gap-2">
-              <button
+              <Button
                 type="button"
                 onClick={() => showToast('NFC active — tap phone to transfer')}
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono border border-black/10 dark:border-white/10 bg-white/70 dark:bg-black/30 backdrop-blur-sm text-[#55534E] dark:text-[#CCC8C0] shadow-2xs hover:bg-white transition-colors"
@@ -182,15 +183,15 @@ export const MinimalCard: React.FC<MinimalCardProps> = ({
               >
                 <Radio size={12} className="text-[#CC785C]" />
                 <span>NFC</span>
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 onClick={() => handleShare(showToast)}
                 className="w-8 h-8 rounded-full border border-black/10 dark:border-white/10 bg-white/70 dark:bg-black/30 backdrop-blur-sm flex items-center justify-center text-[#55534E] dark:text-[#CCC8C0] hover:bg-white dark:hover:bg-[#252320] transition-colors shadow-2xs"
                 aria-label="Share card"
               >
                 <Share2 size={13} />
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -237,7 +238,7 @@ export const MinimalCard: React.FC<MinimalCardProps> = ({
 
           {/* Action Pills: [ SAVE CONTACT ] and [ CONNECT ] Side by Side */}
           <div className="grid grid-cols-2 gap-3 pt-1">
-            <button
+            <Button
               type="button"
               onClick={() => {
                 const saveBtn = document.querySelector('[aria-label="Save Contact"]') as HTMLButtonElement;
@@ -250,16 +251,16 @@ export const MinimalCard: React.FC<MinimalCardProps> = ({
             >
               <Download size={15} className="stroke-[2.5]" />
               <span>SAVE CONTACT</span>
-            </button>
+            </Button>
 
-            <button
+            <Button
               type="button"
               onClick={openExchangeModal}
               className="flex items-center justify-center gap-2 py-3.5 px-4 rounded-full text-xs font-semibold uppercase tracking-wider bg-white dark:bg-[#22201D] text-[#141413] dark:text-[#FAF9F5] border border-black/10 dark:border-white/10 hover:border-black/30 shadow-md active:scale-[0.98] transition-all"
             >
               <UserPlus size={15} />
               <span>CONNECT</span>
-            </button>
+            </Button>
           </div>
 
           {/* Circular Channels with labels underneath */}

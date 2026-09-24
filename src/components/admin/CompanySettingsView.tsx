@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Save, Check, Building2, Palette, FileText, Sparkles } from 'lucide-react';
 import { CompanySettings, CardTheme } from '../../types';
 import { THEMES } from '../../utils/themes';
+import Button from '../common/Button';
 
 interface CompanySettingsViewProps {
   settings: CompanySettings;
@@ -195,7 +196,7 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             {Object.values(THEMES).map((t) => (
-              <button
+              <Button
                 key={t.id}
                 type="button"
                 onClick={() => setDefaultTheme(t.id)}
@@ -213,7 +214,7 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
                   <p className="text-xs font-medium text-[#141413] truncate">{t.name}</p>
                   <p className="text-[10px] text-[#8E8B82] truncate">{t.subtitle}</p>
                 </div>
-              </button>
+              </Button>
             ))}
           </div>
         </div>
@@ -250,14 +251,14 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
               <span>Settings updated successfully</span>
             </span>
           )}
-          <button
+          <Button
             type="submit"
             disabled={saving}
             className="px-5 py-2.5 rounded-xl bg-[#141413] text-[#FAF9F5] hover:bg-[#252320] transition-colors text-xs font-medium uppercase tracking-wider disabled:opacity-50 cursor-pointer flex items-center gap-2"
           >
             <Save size={15} />
             <span>{saving ? 'Saving...' : 'Save Settings'}</span>
-          </button>
+          </Button>
         </div>
       </form>
     </div>

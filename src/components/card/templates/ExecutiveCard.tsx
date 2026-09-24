@@ -3,6 +3,7 @@ import { Calendar, Share2, Mail, Phone, ExternalLink } from 'lucide-react';
 import { Employee, CompanySettings } from '../../../types';
 import { CardShell } from '../CardShell';
 import { dataStore } from '../../../lib/store';
+import Button from '../../common/Button';
 
 interface ExecutiveCardProps {
   employee: Employee;
@@ -65,13 +66,13 @@ export const ExecutiveCard: React.FC<ExecutiveCardProps> = ({
             <span className="font-serif text-sm tracking-widest uppercase text-[#8E8B82]">
               {company?.company_name}
             </span>
-            <button
+            <Button
               type="button"
               onClick={() => handleShare(showToast)}
               className="w-8 h-8 rounded-lg border border-white/10 flex items-center justify-center text-[#8E8B82] hover:text-white transition-colors"
             >
               <Share2 size={13} />
-            </button>
+            </Button>
           </div>
 
           {/* Name & Title (Editorial Serif Typography) */}

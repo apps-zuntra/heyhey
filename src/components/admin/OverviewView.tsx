@@ -9,6 +9,7 @@ import {
   Plus
 } from 'lucide-react';
 import { Employee, AnalyticsSummary, CompanySettings } from '../../types';
+import Button from '../common/Button';
 
 interface OverviewViewProps {
   employees: Employee[];
@@ -50,19 +51,19 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         </div>
 
         <div className="flex items-center gap-2.5">
-          <button
+          <Button
             onClick={() => onNavigate('employees')}
             className="px-3.5 py-2 text-xs font-medium text-[#141413] bg-[#FFFFFF] border border-[#E6DFD8] hover:border-[#141413] rounded-lg transition-colors cursor-pointer"
           >
             Manage Cards
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={onAddEmployee}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium uppercase tracking-wider text-[#FAF9F5] bg-[#141413] hover:bg-[#252320] rounded-lg transition-colors cursor-pointer"
           >
             <Plus size={14} />
             <span>New Card</span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -135,13 +136,13 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         <div className="lg:col-span-2 bg-[#FFFFFF] rounded-xl border border-[#E6DFD8] p-5 shadow-2xs">
           <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#E6DFD8]">
             <h2 className="font-serif text-lg text-[#141413]">Recent Employee Cards</h2>
-            <button
+            <Button
               onClick={() => onNavigate('employees')}
               className="text-xs text-[#CC785C] hover:text-[#A9583E] font-medium flex items-center gap-1 cursor-pointer"
             >
               <span>View all ({employees.length})</span>
               <ArrowUpRight size={13} />
-            </button>
+            </Button>
           </div>
 
           <div className="divide-y divide-[#E6DFD8]">
@@ -229,12 +230,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           </div>
 
           <div className="mt-6 pt-4 border-t border-[#E6DFD8] bg-[#FAF9F5] -mx-5 -mb-5 p-4 rounded-b-xl">
-            <button
+            <Button
               onClick={() => onNavigate('analytics')}
               className="w-full py-2 px-3 text-xs font-medium text-[#141413] bg-[#FFFFFF] border border-[#E6DFD8] hover:border-[#141413] rounded-lg transition-colors cursor-pointer text-center"
             >
               Open Full Analytics
-            </button>
+            </Button>
           </div>
         </div>
       </div>

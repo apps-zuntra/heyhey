@@ -3,6 +3,7 @@ import { X, Copy, Check, Share2, Download, Radio } from 'lucide-react';
 import { Employee } from '../../../types';
 import { ThemeConfig } from '../../../utils/themes';
 import { downloadQrCode } from '../../../utils/qr';
+import Button from '../../common/Button';
 
 interface ShareQrModalProps {
   employee: Employee;
@@ -70,14 +71,14 @@ export const ShareQrModal: React.FC<ShareQrModalProps> = ({
             : 'bg-white text-[#141413] border-[#E6DFD8]'
         }`}
       >
-        <button
+        <Button
           type="button"
           onClick={onClose}
           className="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center text-[#8E8B82] hover:text-black dark:hover:text-white transition-colors bg-black/5 dark:bg-white/5"
           aria-label="Close modal"
         >
           <X size={16} />
-        </button>
+        </Button>
 
         <span className="text-[10px] font-mono tracking-widest uppercase text-[#8E8B82] block mb-1">
           Share & Scan
@@ -107,7 +108,7 @@ export const ShareQrModal: React.FC<ShareQrModalProps> = ({
 
         {/* Action Buttons */}
         <div className="space-y-2">
-          <button
+          <Button
             type="button"
             onClick={handleCopyLink}
             className={`w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-mono tracking-wider uppercase border transition-all ${
@@ -120,10 +121,10 @@ export const ShareQrModal: React.FC<ShareQrModalProps> = ({
           >
             {copied ? <Check size={14} /> : <Copy size={14} />}
             {copied ? 'Link Copied!' : 'Copy Card Link'}
-          </button>
+          </Button>
 
           <div className="grid grid-cols-2 gap-2">
-            <button
+            <Button
               type="button"
               onClick={handleNativeShare}
               className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-mono uppercase tracking-wider border transition-all ${
@@ -134,9 +135,9 @@ export const ShareQrModal: React.FC<ShareQrModalProps> = ({
             >
               <Share2 size={13} />
               Share
-            </button>
+            </Button>
 
-            <button
+            <Button
               type="button"
               onClick={handleDownloadQr}
               className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-mono uppercase tracking-wider border transition-all ${
@@ -147,7 +148,7 @@ export const ShareQrModal: React.FC<ShareQrModalProps> = ({
             >
               <Download size={13} />
               Save QR
-            </button>
+            </Button>
           </div>
         </div>
 

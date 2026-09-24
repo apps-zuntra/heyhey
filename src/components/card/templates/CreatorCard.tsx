@@ -2,6 +2,7 @@ import { Share2, ExternalLink, FolderGit2, Globe } from 'lucide-react';
 import { Employee, CompanySettings } from '../../../types';
 import { CardShell } from '../CardShell';
 import { dataStore } from '../../../lib/store';
+import Button from '../../common/Button';
 
 interface CreatorCardProps {
   employee: Employee;
@@ -96,13 +97,13 @@ export const CreatorCard: React.FC<CreatorCardProps> = ({
               </div>
             </div>
 
-            <button
+            <Button
               type="button"
               onClick={() => handleShare(showToast)}
               className="w-9 h-9 rounded-xl border border-black/10 dark:border-white/10 flex items-center justify-center text-[#8E8B82] hover:text-black dark:hover:text-white transition-colors"
             >
               <Share2 size={14} />
-            </button>
+            </Button>
           </div>
 
           {/* Large Introduction Hook (Spec §8) */}

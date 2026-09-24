@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { Organization, PlanTier } from '../../types';
 import { dataStore } from '../../lib/store';
+import Button from '../common/Button';
 
 interface BillingViewProps {
   currentOrg: Organization;
@@ -234,7 +235,7 @@ export const BillingView: React.FC<BillingViewProps> = ({
                 </div>
 
                 <div className="pt-6 mt-6 border-t border-[#E6DFD8]">
-                  <button
+                  <Button
                     type="button"
                     disabled={updating || isCurrent}
                     onClick={() => handlePlanChange(p.id)}
@@ -247,7 +248,7 @@ export const BillingView: React.FC<BillingViewProps> = ({
                     }`}
                   >
                     {isCurrent ? 'Current Plan' : updating ? 'Updating...' : `Select ${p.name}`}
-                  </button>
+                  </Button>
                 </div>
               </div>
             );
@@ -288,14 +289,14 @@ export const BillingView: React.FC<BillingViewProps> = ({
                 <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-[#F0FDF4] text-[#15803D] border border-[#86EFAC]">
                   {inv.status}
                 </span>
-                <button
+                <Button
                   type="button"
                   onClick={() => alert(`Downloading receipt ${inv.id}...`)}
                   className="p-1.5 rounded-lg text-[#8E8B82] hover:text-[#141413] hover:bg-[#FAF9F5] transition-colors cursor-pointer"
                   title="Download receipt"
                 >
                   <Download size={14} />
-                </button>
+                </Button>
               </div>
             </div>
           ))}

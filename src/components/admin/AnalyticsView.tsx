@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { AnalyticsSummary, Employee } from '../../types';
 import { dataStore } from '../../lib/store';
+import Button from '../common/Button';
 
 interface AnalyticsViewProps {
   employees: Employee[];
@@ -78,7 +79,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ employees }) => {
           {/* Timeframe selector */}
           <div className="flex items-center bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg p-0.5">
             {(['7d', '30d', '90d', 'all'] as const).map((tf) => (
-              <button
+              <Button
                 key={tf}
                 onClick={() => setTimeframe(tf)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
@@ -88,7 +89,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ employees }) => {
                 }`}
               >
                 {tf === '7d' ? '7 Days' : tf === '30d' ? '30 Days' : tf === '90d' ? '90 Days' : 'All Time'}
-              </button>
+              </Button>
             ))}
           </div>
         </div>

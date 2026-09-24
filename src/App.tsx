@@ -18,6 +18,7 @@ import { AuthProvider, useAuth } from './lib/auth';
 import { Employee, EventItem, EventRegistration } from './types';
 import { PublicEventRegistration } from './components/events/PublicEventRegistration';
 import { StaffCheckinScanner } from './components/events/StaffCheckinScanner';
+import Button from './components/common/Button';
 
 const MainRouter: React.FC = () => {
   const { user, loading } = useAuth();
@@ -552,7 +553,7 @@ const MainRouter: React.FC = () => {
 
               {/* Minimax Pill Tabs */}
               <div className="flex flex-wrap items-center gap-1 bg-white p-1 rounded-full border border-[#e5e7eb] shadow-2xs">
-                <button
+                <Button
                   onClick={() => setActiveArchetype('all')}
                   className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                     activeArchetype === 'all'
@@ -561,8 +562,8 @@ const MainRouter: React.FC = () => {
                   }`}
                 >
                   All Models
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={() => setActiveArchetype('business')}
                   className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                     activeArchetype === 'business'
@@ -571,8 +572,8 @@ const MainRouter: React.FC = () => {
                   }`}
                 >
                   Corporate
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={() => setActiveArchetype('event_pass')}
                   className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                     activeArchetype === 'event_pass'
@@ -581,8 +582,8 @@ const MainRouter: React.FC = () => {
                   }`}
                 >
                   Event Passes
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={() => setActiveArchetype('product_showcase')}
                   className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                     activeArchetype === 'product_showcase'
@@ -591,8 +592,8 @@ const MainRouter: React.FC = () => {
                   }`}
                 >
                   Showcase
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={() => setActiveArchetype('creator')}
                   className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                     activeArchetype === 'creator'
@@ -601,7 +602,7 @@ const MainRouter: React.FC = () => {
                   }`}
                 >
                   Creators
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -777,7 +778,7 @@ const MainRouter: React.FC = () => {
                 const isOpen = openFaq === i;
                 return (
                   <div key={i} className="bg-white border border-[#e5e7eb] rounded-[20px] overflow-hidden shadow-2xs">
-                    <button
+                    <Button
                       onClick={() => setOpenFaq(isOpen ? null : i)}
                       className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 cursor-pointer"
                     >
@@ -788,7 +789,7 @@ const MainRouter: React.FC = () => {
                         size={18}
                         className={`text-[#8e8e93] transition-transform duration-200 shrink-0 ${isOpen ? 'rotate-180 text-[#0a0a0a]' : ''}`}
                       />
-                    </button>
+                    </Button>
                     {isOpen && (
                       <div className="px-6 pb-6 text-sm text-[#45515e] leading-relaxed border-t border-[#f7f8fa] pt-4 animate-fade-in">
                         {faq.a}

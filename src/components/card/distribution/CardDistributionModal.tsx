@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Employee, CompanySettings } from '../../../types';
 import { downloadQrCode } from '../../../utils/qr';
+import Button from '../../common/Button';
 
 interface CardDistributionModalProps {
   isOpen: boolean;
@@ -114,13 +115,13 @@ export const CardDistributionModal: React.FC<CardDistributionModalProps> = ({
             </h2>
           </div>
 
-          <button
+          <Button
             type="button"
             onClick={onClose}
             className="w-9 h-9 rounded-full bg-black/5 dark:bg-white/5 flex items-center justify-center text-[#8E8B82] hover:text-black dark:hover:text-white transition-colors"
           >
             <X size={17} />
-          </button>
+          </Button>
         </div>
 
         {/* Channel Navigation Tabs (UX Flow Section 4) */}
@@ -134,7 +135,7 @@ export const CardDistributionModal: React.FC<CardDistributionModalProps> = ({
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
             return (
-              <button
+              <Button
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id as typeof activeTab)}
@@ -146,7 +147,7 @@ export const CardDistributionModal: React.FC<CardDistributionModalProps> = ({
               >
                 <Icon size={14} />
                 <span>{tab.label}</span>
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -179,25 +180,25 @@ export const CardDistributionModal: React.FC<CardDistributionModalProps> = ({
                   <span className="text-xs font-mono text-[#8E8B82] truncate flex-1 pl-1">
                     {cardUrl}
                   </span>
-                  <button
+                  <Button
                     type="button"
                     onClick={handleCopyLink}
                     className="px-3 py-1.5 rounded-lg text-xs font-mono bg-[#FAF9F5] dark:bg-[#2E2B26] text-[#141413] dark:text-white border border-[#E6DFD8] dark:border-[#3E3A34] hover:bg-black/5 flex items-center gap-1.5"
                   >
                     {copiedLink ? <Check size={13} className="text-emerald-500" /> : <Copy size={13} />}
                     <span>{copiedLink ? 'Copied' : 'Copy'}</span>
-                  </button>
+                  </Button>
                 </div>
 
                 <div className="pt-2 space-y-2">
-                  <button
+                  <Button
                     type="button"
                     onClick={handleDownloadQrPng}
                     className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs font-medium uppercase tracking-wider text-white bg-[#141413] hover:bg-[#252320] shadow-sm transition-all"
                   >
                     <Download size={14} />
                     <span>Download QR Code (PNG)</span>
-                  </button>
+                  </Button>
 
                   <a
                     href={cardUrl}
@@ -270,23 +271,23 @@ export const CardDistributionModal: React.FC<CardDistributionModalProps> = ({
 
               {/* Wallet Buttons */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-md mx-auto pt-2">
-                <button
+                <Button
                   type="button"
                   onClick={() => alert(`Apple Wallet pass generated for ${employee.full_name}! Download starting (.pkpass)`)}
                   className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs font-semibold bg-black text-white hover:bg-neutral-800 shadow-md transition-all cursor-pointer"
                 >
                   <Wallet size={15} />
                   <span>Add to Apple Wallet</span>
-                </button>
+                </Button>
 
-                <button
+                <Button
                   type="button"
                   onClick={() => alert(`Google Wallet generic pass generated for ${employee.full_name}! Opening Google Pay pass URL.`)}
                   className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs font-semibold bg-white text-black border border-neutral-300 hover:bg-neutral-50 shadow-md transition-all cursor-pointer"
                 >
                   <Smartphone size={15} />
                   <span>Add to Google Wallet</span>
-                </button>
+                </Button>
               </div>
             </div>
           )}
@@ -321,7 +322,7 @@ export const CardDistributionModal: React.FC<CardDistributionModalProps> = ({
               )}
 
               <div className="space-y-2">
-                <button
+                <Button
                   type="button"
                   onClick={handleWriteNfc}
                   disabled={nfcWriting}
@@ -329,7 +330,7 @@ export const CardDistributionModal: React.FC<CardDistributionModalProps> = ({
                 >
                   <Radio size={14} />
                   <span>{nfcWriting ? 'Hold Card Near Device...' : 'Tap to Write to Physical Card'}</span>
-                </button>
+                </Button>
                 <p className="text-[11px] font-mono text-[#8E8B82]">
                   Direct browser write powered by Web NFC standard (Android Chrome) or NXP TagWriter.
                 </p>
@@ -363,14 +364,14 @@ export const CardDistributionModal: React.FC<CardDistributionModalProps> = ({
                   <span className="text-[10px] font-mono tracking-wider uppercase text-[#8E8B82]">
                     HTML iFrame Snippet
                   </span>
-                  <button
+                  <Button
                     type="button"
                     onClick={handleCopySnippet}
                     className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono bg-[#FAF9F5] dark:bg-[#2E2B26] text-[#141413] dark:text-white border border-[#E6DFD8] dark:border-[#3E3A34] hover:bg-black/5"
                   >
                     {copiedSnippet ? <Check size={12} className="text-emerald-500" /> : <Copy size={12} />}
                     <span>{copiedSnippet ? 'Copied' : 'Copy Code'}</span>
-                  </button>
+                  </Button>
                 </div>
                 <pre className="p-3.5 rounded-xl bg-[#141413] text-[#FAF9F5] font-mono text-xs overflow-x-auto border border-black/10">
                   <code>{embedSnippet}</code>

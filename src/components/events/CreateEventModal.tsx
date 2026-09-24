@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
 import { EventItem, EventTicketType } from '../../types';
+import Button from '../common/Button';
 
 interface CreateEventModalProps {
   isOpen: boolean;
@@ -57,13 +58,13 @@ export const CreateEventModal: React.FC<CreateEventModalProps> = ({
               Create New Event & Digital Passes
             </h2>
           </div>
-          <button
+          <Button
             type="button"
             onClick={onClose}
             className="w-9 h-9 rounded-full bg-black/5 flex items-center justify-center text-[#8E8B82] hover:text-black transition-colors"
           >
             <X size={17} />
-          </button>
+          </Button>
         </div>
 
         {/* Form Body */}
@@ -169,19 +170,19 @@ export const CreateEventModal: React.FC<CreateEventModalProps> = ({
           </div>
 
           <div className="pt-4 border-t border-[#E6DFD8] flex items-center justify-end gap-2">
-            <button
+            <Button
               type="button"
               onClick={onClose}
               className="px-4 py-2.5 rounded-xl border border-[#E6DFD8] text-xs font-mono"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               className="px-5 py-2.5 rounded-xl bg-[#141413] text-white text-xs font-semibold uppercase tracking-wider shadow-sm hover:bg-[#252320]"
             >
               Create & Publish Event
-            </button>
+            </Button>
           </div>
         </form>
       </div>

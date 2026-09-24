@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { CreditCard, Shield, Globe, Check } from 'lucide-react';
+import Button from '../common/Button';
 
 export const CardSettingsView: React.FC = () => {
   const [indexable, setIndexable] = useState(true);
@@ -46,7 +47,7 @@ export const CardSettingsView: React.FC = () => {
                 Include meta robots tags allowing Google and other search engines to index public cards.
               </p>
             </div>
-            <button
+            <Button
               onClick={() => setIndexable(!indexable)}
               className={`w-11 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors ${
                 indexable ? 'bg-[#5DB872]' : 'bg-[#E6DFD8]'
@@ -57,7 +58,7 @@ export const CardSettingsView: React.FC = () => {
                   indexable ? 'translate-x-5' : 'translate-x-0'
                 }`}
               />
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -78,7 +79,7 @@ export const CardSettingsView: React.FC = () => {
                   Immediately hide contact info and bio when an employee card is set to Inactive.
                 </p>
               </div>
-              <button
+              <Button
                 onClick={() => setRequireActiveStatus(!requireActiveStatus)}
                 className={`w-11 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors ${
                   requireActiveStatus ? 'bg-[#5DB872]' : 'bg-[#E6DFD8]'
@@ -89,7 +90,7 @@ export const CardSettingsView: React.FC = () => {
                     requireActiveStatus ? 'translate-x-5' : 'translate-x-0'
                   }`}
                 />
-              </button>
+              </Button>
             </div>
 
             <div className="pt-3 border-t border-[#FAF9F5] flex items-center justify-between">
@@ -101,7 +102,7 @@ export const CardSettingsView: React.FC = () => {
                   Allow visitors to download high-resolution PNG copies of the card's QR code.
                 </p>
               </div>
-              <button
+              <Button
                 onClick={() => setAllowPublicQrDownload(!allowPublicQrDownload)}
                 className={`w-11 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors ${
                   allowPublicQrDownload ? 'bg-[#5DB872]' : 'bg-[#E6DFD8]'
@@ -112,7 +113,7 @@ export const CardSettingsView: React.FC = () => {
                     allowPublicQrDownload ? 'translate-x-5' : 'translate-x-0'
                   }`}
                 />
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -134,7 +135,7 @@ export const CardSettingsView: React.FC = () => {
                   Renders standard tel: protocol for instant dialing on iOS & Android.
                 </p>
               </div>
-              <button
+              <Button
                 onClick={() => setShowDirectCall(!showDirectCall)}
                 className={`w-11 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors ${
                   showDirectCall ? 'bg-[#5DB872]' : 'bg-[#E6DFD8]'
@@ -145,7 +146,7 @@ export const CardSettingsView: React.FC = () => {
                     showDirectCall ? 'translate-x-5' : 'translate-x-0'
                   }`}
                 />
-              </button>
+              </Button>
             </div>
 
             <div className="pt-3 border-t border-[#FAF9F5] flex items-center justify-between">
@@ -157,7 +158,7 @@ export const CardSettingsView: React.FC = () => {
                   Renders WhatsApp link when mobile number is populated.
                 </p>
               </div>
-              <button
+              <Button
                 onClick={() => setShowWhatsApp(!showWhatsApp)}
                 className={`w-11 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors ${
                   showWhatsApp ? 'bg-[#5DB872]' : 'bg-[#E6DFD8]'
@@ -168,7 +169,7 @@ export const CardSettingsView: React.FC = () => {
                     showWhatsApp ? 'translate-x-5' : 'translate-x-0'
                   }`}
                 />
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -181,12 +182,12 @@ export const CardSettingsView: React.FC = () => {
             <span>Card policies saved</span>
           </span>
         )}
-        <button
+        <Button
           onClick={handleSave}
           className="px-5 py-2.5 rounded-xl bg-[#141413] text-[#FAF9F5] hover:bg-[#252320] transition-colors text-xs font-medium uppercase tracking-wider cursor-pointer"
         >
           Save Configuration
-        </button>
+        </Button>
       </div>
     </div>
   );

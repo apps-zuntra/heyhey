@@ -11,6 +11,7 @@ import {
   MapPin
 } from 'lucide-react';
 import { EventItem, EventRegistration } from '../../types';
+import Button from '../common/Button';
 
 interface EventDetailModalProps {
   isOpen: boolean;
@@ -110,13 +111,13 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
             </div>
           </div>
 
-          <button
+          <Button
             type="button"
             onClick={onClose}
             className="w-9 h-9 rounded-full bg-black/5 flex items-center justify-center text-[#8E8B82] hover:text-black transition-colors"
           >
             <X size={17} />
-          </button>
+          </Button>
         </div>
 
         {/* Action bar */}
@@ -143,16 +144,16 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
           </div>
 
           <div className="flex items-center gap-2">
-            <button
+            <Button
               type="button"
               onClick={() => setShowWalkinForm(!showWalkinForm)}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#141413] text-white text-xs font-mono cursor-pointer"
             >
               <Plus size={13} />
               <span>Register Walk-in</span>
-            </button>
+            </Button>
 
-            <button
+            <Button
               type="button"
               onClick={handleExportCsv}
               disabled={filteredRegs.length === 0}
@@ -160,7 +161,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
             >
               <Download size={13} />
               <span>Export CSV</span>
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -201,12 +202,12 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                 ))}
               </select>
             </div>
-            <button
+            <Button
               type="submit"
               className="py-2 px-3 rounded-lg bg-[#CC785C] text-white text-xs font-mono uppercase font-semibold cursor-pointer"
             >
               Issue Pass
-            </button>
+            </Button>
           </form>
         )}
 
@@ -275,7 +276,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                         )}
                       </td>
                       <td className="p-3 text-right pr-4">
-                        <button
+                        <Button
                           type="button"
                           onClick={() => onToggleCheckIn(reg.id)}
                           className={`px-2.5 py-1 rounded-lg text-[11px] font-mono transition-all cursor-pointer ${
@@ -285,7 +286,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                           }`}
                         >
                           {reg.checked_in ? 'Undo Check-in' : 'Mark Checked In'}
-                        </button>
+                        </Button>
                       </td>
                     </tr>
                   ))

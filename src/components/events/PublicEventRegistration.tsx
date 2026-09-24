@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { EventItem, EventRegistration } from '../../types';
 import { generateQrDataUrl } from '../../utils/qr';
+import Button from '../common/Button';
 
 interface PublicEventRegistrationProps {
   eventSlug: string;
@@ -142,23 +143,23 @@ export const PublicEventRegistration: React.FC<PublicEventRegistrationProps> = (
 
             {/* Pass Actions */}
             <div className="pt-2 space-y-2 max-w-sm mx-auto">
-              <button
+              <Button
                 type="button"
                 onClick={() => alert('Pass downloaded! Check your downloads folder.')}
                 className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs font-semibold uppercase tracking-wider text-white bg-[#141413] hover:bg-[#252320] shadow-sm transition-all"
               >
                 <Download size={14} />
                 <span>Save Pass to Device</span>
-              </button>
+              </Button>
 
-              <button
+              <Button
                 type="button"
                 onClick={() => alert('Pass added to Wallet! Ready on lockscreen.')}
                 className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-mono border border-[#E6DFD8] text-[#141413] hover:bg-black/5 transition-all"
               >
                 <Wallet size={14} />
                 <span>Add to Apple / Google Wallet</span>
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
@@ -226,13 +227,13 @@ export const PublicEventRegistration: React.FC<PublicEventRegistrationProps> = (
             </div>
 
             <div className="pt-3">
-              <button
+              <Button
                 type="submit"
                 className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl text-xs font-semibold uppercase tracking-wider text-white bg-[#CC785C] hover:opacity-95 shadow-md transition-all cursor-pointer"
               >
                 <Ticket size={15} />
                 <span>Claim Official Event Pass</span>
-              </button>
+              </Button>
             </div>
           </form>
         )}

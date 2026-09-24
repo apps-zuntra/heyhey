@@ -9,6 +9,7 @@ import {
   Download
 } from 'lucide-react';
 import { Employee, CompanySettings } from '../../types';
+import Button from '../common/Button';
 
 interface AssetsHubViewProps {
   employees: Employee[];
@@ -113,7 +114,7 @@ export const AssetsHubView: React.FC<AssetsHubViewProps> = ({ employees, company
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
           return (
-            <button
+            <Button
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id as typeof activeTab)}
@@ -125,7 +126,7 @@ export const AssetsHubView: React.FC<AssetsHubViewProps> = ({ employees, company
             >
               <Icon size={14} />
               <span>{tab.label}</span>
-            </button>
+            </Button>
           );
         })}
       </div>
@@ -168,14 +169,14 @@ export const AssetsHubView: React.FC<AssetsHubViewProps> = ({ employees, company
               </div>
 
               <div className="pt-2 flex items-center justify-between gap-3">
-                <button
+                <Button
                   type="button"
                   onClick={handleCopySignatureHtml}
                   className="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs font-semibold uppercase tracking-wider text-white bg-[#141413] hover:bg-[#252320] shadow-sm transition-all cursor-pointer"
                 >
                   {copiedSignature ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
                   <span>{copiedSignature ? 'HTML Signature Copied!' : 'Copy HTML Signature'}</span>
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -200,7 +201,7 @@ export const AssetsHubView: React.FC<AssetsHubViewProps> = ({ employees, company
         <div className="space-y-6">
           <div className="flex items-center gap-2">
             {(['dark', 'blur', 'warm'] as const).map((s) => (
-              <button
+              <Button
                 key={s}
                 type="button"
                 onClick={() => setBgStyle(s)}
@@ -211,7 +212,7 @@ export const AssetsHubView: React.FC<AssetsHubViewProps> = ({ employees, company
                 }`}
               >
                 {s === 'dark' ? 'Executive Slate' : s === 'blur' ? 'Modern Studio' : 'Warm Ambient'}
-              </button>
+              </Button>
             ))}
           </div>
 
@@ -250,14 +251,14 @@ export const AssetsHubView: React.FC<AssetsHubViewProps> = ({ employees, company
             </div>
           </div>
 
-          <button
+          <Button
             type="button"
             onClick={() => alert(`Downloading high-resolution 1920x1080 virtual background for ${selectedEmp?.full_name}!`)}
             className="inline-flex items-center gap-2 py-3 px-5 rounded-xl text-xs font-semibold uppercase tracking-wider text-white bg-[#141413] hover:bg-[#252320] shadow-sm transition-all cursor-pointer"
           >
             <Download size={14} />
             <span>Download Background for Zoom / Meet / Teams (PNG)</span>
-          </button>
+          </Button>
         </div>
       )}
 
@@ -314,14 +315,14 @@ export const AssetsHubView: React.FC<AssetsHubViewProps> = ({ employees, company
             </div>
 
             <div className="pt-6 flex items-center justify-center gap-3">
-              <button
+              <Button
                 type="button"
                 onClick={() => alert(`Exporting print-ready PDF badge for ${selectedEmp?.full_name}!`)}
                 className="inline-flex items-center gap-2 py-3 px-5 rounded-xl text-xs font-semibold uppercase tracking-wider text-white bg-[#141413] hover:bg-[#252320] shadow-sm transition-all cursor-pointer"
               >
                 <Download size={14} />
                 <span>Export Print-Ready Badge (PDF)</span>
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -344,14 +345,14 @@ export const AssetsHubView: React.FC<AssetsHubViewProps> = ({ employees, company
               <span className="text-[10px] font-mono tracking-wider uppercase text-[#8E8B82]">
                 Web Script Snippet
               </span>
-              <button
+              <Button
                 type="button"
                 onClick={handleCopyWidget}
                 className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-mono bg-[#FAF9F5] border border-[#E6DFD8] hover:bg-black/5"
               >
                 {copiedWidget ? <Check size={12} className="text-emerald-500" /> : <Copy size={12} />}
                 <span>{copiedWidget ? 'Copied' : 'Copy Snippet'}</span>
-              </button>
+              </Button>
             </div>
             <pre className="p-3.5 rounded-xl bg-[#141413] text-[#FAF9F5] font-mono text-xs overflow-x-auto border border-black/10">
               <code>{widgetSnippet}</code>

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../lib/auth';
 import { WorkspacePurpose } from '../../types';
+import Button from '../common/Button';
 
 interface LoginPageProps {
   onSuccess?: () => void;
@@ -185,7 +186,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
           {/* Mode Switcher Tabs (Minimax Pill Tabs) */}
           {mode !== 'forgot' && (
             <div className="grid grid-cols-2 p-1 bg-[#f2f3f5] rounded-full text-xs font-semibold">
-              <button
+              <Button
                 type="button"
                 onClick={() => { setMode('signin'); setError(null); setSuccessInfo(null); }}
                 className={`py-2 rounded-full transition-all cursor-pointer ${
@@ -195,8 +196,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
                 }`}
               >
                 Sign In
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 onClick={() => { setMode('signup'); setError(null); setSuccessInfo(null); }}
                 className={`py-2 rounded-full transition-all cursor-pointer ${
@@ -206,7 +207,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
                 }`}
               >
                 Create Account
-              </button>
+              </Button>
             </div>
           )}
 
@@ -273,13 +274,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
                   {mode === 'forgot' ? 'New Password *' : 'Password *'}
                 </label>
                 {mode === 'signin' && (
-                  <button
+                  <Button
                     type="button"
                     onClick={() => { setMode('forgot'); setError(null); setSuccessInfo(null); }}
                     className="text-[11px] text-[#5f5f5f] hover:text-[#ff5530] transition-colors cursor-pointer"
                   >
                     Forgot password?
-                  </button>
+                  </Button>
                 )}
               </div>
               <div className="relative">
@@ -293,13 +294,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
                   className="w-full h-11 pl-9 pr-10 text-xs bg-white border border-[#e5e7eb] rounded-xl focus:outline-hidden focus:border-[#0a0a0a] text-[#0a0a0a]"
                 />
                 <Lock size={14} className="absolute left-3 top-3.5 text-[#8e8e93]" />
-                <button
+                <Button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-3 text-[#8e8e93] hover:text-[#0a0a0a] transition-colors"
                 >
                   {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -327,7 +328,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
                     Workspace Purpose
                   </label>
                   <div className="grid grid-cols-2 gap-1.5 text-[11px]">
-                    <button
+                    <Button
                       type="button"
                       onClick={() => setWorkspacePurpose('business')}
                       className={`p-2 rounded-lg border text-left cursor-pointer transition-colors ${
@@ -337,8 +338,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
                       }`}
                     >
                       B2B Team Cards
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
                       onClick={() => setWorkspacePurpose('event')}
                       className={`p-2 rounded-lg border text-left cursor-pointer transition-colors ${
@@ -348,8 +349,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
                       }`}
                     >
                       Event Passes
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
                       onClick={() => setWorkspacePurpose('product')}
                       className={`p-2 rounded-lg border text-left cursor-pointer transition-colors ${
@@ -359,8 +360,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
                       }`}
                     >
                       Showcase / Realty
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
                       onClick={() => setWorkspacePurpose('creator')}
                       className={`p-2 rounded-lg border text-left cursor-pointer transition-colors ${
@@ -370,14 +371,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
                       }`}
                     >
                       Creator & Portfolio
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </>
             )}
 
             {/* Submit Button (Minimax Pill CTA) */}
-            <button
+            <Button
               type="submit"
               disabled={submitting}
               className="w-full flex items-center justify-center gap-2 py-3 rounded-full bg-[#0a0a0a] hover:bg-[#222222] text-white text-xs font-semibold uppercase tracking-wider transition-all shadow-md cursor-pointer disabled:opacity-50 mt-2"
@@ -392,17 +393,17 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
                   : 'Send Reset Link'}
               </span>
               <ArrowRight size={14} />
-            </button>
+            </Button>
 
             {/* Back to sign in button from forgot password */}
             {mode === 'forgot' && (
-              <button
+              <Button
                 type="button"
                 onClick={() => { setMode('signin'); setError(null); setSuccessInfo(null); }}
                 className="w-full text-center text-xs text-[#6C6A64] hover:text-[#141413] transition-colors cursor-pointer pt-2"
               >
                 ← Back to Sign In
-              </button>
+              </Button>
             )}
           </form>
         </div>

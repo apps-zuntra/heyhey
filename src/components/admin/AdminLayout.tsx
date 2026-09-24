@@ -284,12 +284,12 @@ export const AdminLayout: React.FC = () => {
             Zuntra Digital Cards
           </span>
         </div>
-        <button
+        <Button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           className="p-2 rounded-lg border border-[#E6DFD8] text-[#141413] hover:bg-[#FAF9F5]"
         >
           {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-        </button>
+        </Button>
       </div>
 
       {/* Sidebar Navigation */}
@@ -320,7 +320,7 @@ export const AdminLayout: React.FC = () => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
               return (
-                <button
+                <Button
                   key={item.id}
                   onClick={() => {
                     setActiveTab(item.id);
@@ -347,7 +347,7 @@ export const AdminLayout: React.FC = () => {
                       {item.badge}
                     </span>
                   )}
-                </button>
+                </Button>
               );
             })}
           </nav>
@@ -392,13 +392,13 @@ export const AdminLayout: React.FC = () => {
               </div>
             </div>
 
-            <button
+            <Button
               onClick={handleSignOut}
               className="p-1.5 rounded-lg text-[#8E8B82] hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors cursor-pointer shrink-0"
               title="Sign Out"
             >
               <LogOut size={16} />
-            </button>
+            </Button>
           </div>
         </div>
       </aside>
