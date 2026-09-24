@@ -1179,7 +1179,7 @@ export const dataStore = {
 
   async getEvents(orgId?: string): Promise<CardEvent[]> {
     const targetOrgId = orgId || await this.getActiveOrganizationId();
-    const allEvents = getLocal<CardEvent[]>(STORAGE_KEYS.EVENTS, []);
+    const allEvents = getLocal<CardEvent[]>(STORAGE_KEYS.EVENTS, generateInitialEvents());
     return allEvents.filter(e => !e.organization_id || e.organization_id === targetOrgId);
   },
 
