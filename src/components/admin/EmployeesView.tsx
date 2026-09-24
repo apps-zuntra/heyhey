@@ -12,7 +12,6 @@ import {
   UserX,
   Mail,
   CreditCard,
-  Sparkles,
   Share2,
   Ticket
 } from 'lucide-react';
@@ -117,39 +116,8 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
           </p>
         </div>
 
-        {/* Separate Action Buttons */}
-        <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
-          {/* Template Gallery */}
-          <Button
-            variant="ghost"
-            onClick={() => setGalleryOpen(true)}
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-brand-blue/30 bg-brand-blue/10 text-brand-blue hover:bg-brand-blue/20 transition-colors text-xs font-mono tracking-wide cursor-pointer shadow-2xs"
-          >
-            <Sparkles size={14} />
-            <span>Templates</span>
-          </Button>
-
-          {/* Dedicated + Business Card button */}
-          <Button
-            variant="primary"
-            onClick={onAddBusinessCard}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium uppercase tracking-wide cursor-pointer shadow-xs"
-          >
-            <CreditCard size={15} />
-            <span>+ Business Card</span>
-          </Button>
-
-          {/* Dedicated + Event Pass button */}
-          <Button
-            variant="ghost"
-            onClick={onAddEventPass}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition-colors text-xs font-medium uppercase tracking-wide cursor-pointer shadow-xs"
-          >
-            <Ticket size={15} />
-            <span>+ Event Pass</span>
-          </Button>
-
-          {/* Quick Create Dropdown Menu */}
+        {/* Action Buttons — only the dropdown */}
+        <div className="flex items-center gap-2 self-start sm:self-auto">
           <CreateMenuDropdown
             onOpenBusinessCard={onAddBusinessCard}
             onOpenEventPass={onAddEventPass}
