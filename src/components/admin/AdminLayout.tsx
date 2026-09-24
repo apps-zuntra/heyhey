@@ -60,13 +60,49 @@ const DEFAULT_USER: UserProfile = {
   created_at: new Date().toISOString()
 };
 
+const getInitialUser = (authUser: UserProfile | null): UserProfile => {
+  if (authUser) return authUser;
+  try {
+    const sessRaw = localStorage.getItem('zuntra_auth_session');
+    if (sessRaw) {
+      const sess = JSON.parse(sessRaw);
+      if (sess?.user?.email) return sess.user;
+    }
+    const currentUserId = localStorage.getItem('zuntra_current_user_id');
+    const accountsRaw = localStorage.getItem('zuntra_db_user_accounts');
+    if (accountsRaw) {
+      const accounts = JSON.parse(accountsRaw);
+      if (Array.isArray(accounts) && accounts.length > 0) {
+        const match = currentUserId ? accounts.find((a: any) => a.id === currentUserId) : accounts[0];
+        if (match) {
+          return {
+            id: match.id,
+            email: match.email,
+            full_name: match.full_name,
+            avatar_url: match.avatar_url,
+            created_at: match.created_at || new Date().toISOString(),
+          };
+        }
+      }
+    }
+  } catch {}
+  return DEFAULT_USER;
+};
+
 export const AdminLayout: React.FC = () => {
   const { user: authUser, signOut: authSignOut } = useAuth();
   const [activeTab, setActiveTab] = useState<string>('overview');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // User Identity & Session State
-  const [currentUser, setCurrentUser] = useState<UserProfile>(authUser || DEFAULT_USER);
+  const [currentUser, setCurrentUser] = useState<UserProfile>(() => getInitialUser(authUser));
+
+  // Keep currentUser in sync whenever authUser updates or loads
+  useEffect(() => {
+    if (authUser) {
+      setCurrentUser(authUser);
+    }
+  }, [authUser]);
 
   // Scoped Organization State
   const [currentOrg, setCurrentOrg] = useState<Organization | null>(null);
@@ -103,8 +139,14 @@ export const AdminLayout: React.FC = () => {
   // Load all admin data for the active organization & user
   const refreshData = async () => {
     try {
-      const user = await dataStore.getCurrentUser();
-      setCurrentUser(user);
+      if (authUser) {
+        setCurrentUser(authUser);
+      } else {
+        const user = await dataStore.getCurrentUser();
+        if (user && user.email) {
+          setCurrentUser(user);
+        }
+      }
       setCurrentOrg(await dataStore.getActiveOrganization());
 
       const [
@@ -469,15 +511,15 @@ export const AdminLayout: React.FC = () => {
                   className="w-7 h-7 rounded-full object-cover border border-hairline shrink-0"
                 />
               ) : (
-                <div className="w-7 h-7 rounded-full bg-ink text-white flex items-center justify-center font-sans text-xs font-bold shrink-0">
-                  {currentUser.full_name.charAt(0)}
+                <div className="w-7 h-7 rounded-full bg-ink text-white flex items-center justify-center font-sans text-xs font-bold shrink-0 uppercase">
+                  {((currentUser.full_name || currentUser.email || 'U').charAt(0)).toUpperCase()}
                 </div>
               )}
               <div className="min-w-0">
-                <div className="text-xs font-semibold text-ink truncate">
-                  {currentUser.full_name}
+                <div className="text-xs font-semibold text-ink truncate" title={currentUser.full_name || currentUser.email}>
+                  {currentUser.full_name || (currentUser.email ? currentUser.email.split('@')[0] : 'Account')}
                 </div>
-                <div className="text-[10px] text-steel truncate font-mono">
+                <div className="text-[10px] text-steel truncate font-mono" title={currentUser.email}>
                   {currentUser.email}
                 </div>
               </div>

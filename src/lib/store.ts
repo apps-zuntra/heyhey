@@ -66,10 +66,40 @@ export const INITIAL_ANALYTICS: AnalyticsSummary = {
 export const dataStore = {
   // User & org
   async getCurrentUser(): Promise<UserProfile> {
+    try {
+      const sessRaw = localStorage.getItem('zuntra_auth_session');
+      if (sessRaw) {
+        const sess = JSON.parse(sessRaw);
+        if (sess && sess.user && sess.user.email) {
+          return sess.user;
+        }
+      }
+
+      const currentUserId = localStorage.getItem('zuntra_current_user_id');
+      const accountsRaw = localStorage.getItem('zuntra_db_user_accounts');
+      if (accountsRaw) {
+        const accounts = JSON.parse(accountsRaw);
+        if (Array.isArray(accounts) && accounts.length > 0) {
+          const match = currentUserId ? accounts.find((a: any) => a.id === currentUserId) : accounts[0];
+          if (match) {
+            return {
+              id: match.id,
+              email: match.email,
+              full_name: match.full_name,
+              avatar_url: match.avatar_url,
+              created_at: match.created_at || new Date().toISOString(),
+            };
+          }
+        }
+      }
+    } catch (e) {
+      console.warn('getCurrentUser resolution error:', e);
+    }
+
     return {
       id: 'usr-default',
-      email: 'admin@example.com',
-      full_name: 'Admin',
+      email: 'user@company.com',
+      full_name: 'Workspace User',
       created_at: new Date().toISOString(),
     };
   },
