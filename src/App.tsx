@@ -10,12 +10,15 @@ import {
   Check,
   ChevronDown,
   Users,
-  BarChart3
+  BarChart3,
+  Loader2
 } from 'lucide-react';
 import { dataStore } from './lib/store';
+import { AuthProvider, useAuth } from './lib/auth';
 import { Employee, CardType } from './types';
 
-export const App: React.FC = () => {
+const MainRouter: React.FC = () => {
+  const { user, loading } = useAuth();
   const [currentPath, setCurrentPath] = useState(window.location.pathname);
   const [sampleEmployees, setSampleEmployees] = useState<Employee[]>([]);
   const [activeArchetype, setActiveArchetype] = useState<string>('all');
@@ -33,16 +36,38 @@ export const App: React.FC = () => {
     dataStore.getEmployees().then(setSampleEmployees);
   }, []);
 
-  // Public Card Route: /card/:slug
+  // Public Card Route: /card/:slug (Always Public)
   if (currentPath.startsWith('/card/')) {
     const slug = currentPath.replace('/card/', '').split('/')[0];
     return <PublicCard slug={slug} />;
   }
 
+  // Loading Session Screen
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#FAF9F5] text-[#141413] flex flex-col items-center justify-center space-y-4 font-sans">
+        <div className="w-12 h-12 rounded-2xl bg-[#141413] text-[#FAF9F5] flex items-center justify-center font-serif text-xl font-bold shadow-md animate-pulse">
+          Z
+        </div>
+        <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-[#8E8B82]">
+          <Loader2 size={14} className="animate-spin text-[#CC785C]" />
+          <span>Authenticating Session...</span>
+        </div>
+      </div>
+    );
+  }
+
   // Account Authentication Route: /login or /signup
   if (currentPath === '/login' || currentPath === '/signup') {
+    // If user is already logged in, redirect straight to admin workspace
+    if (user) {
+      window.history.replaceState({}, '', '/admin');
+      return <AdminLayout />;
+    }
+
     return (
       <LoginPage 
+        defaultMode={currentPath === '/signup' ? 'signup' : 'signin'}
         onSuccess={() => {
           window.history.pushState({}, '', '/admin');
           setCurrentPath('/admin');
@@ -51,8 +76,21 @@ export const App: React.FC = () => {
     );
   }
 
-  // Admin Portal Route: /admin
+  // Protected Admin Portal Route: /admin (Guarded)
   if (currentPath === '/admin' || currentPath.startsWith('/admin/')) {
+    // If not authenticated, redirect to /login
+    if (!user) {
+      window.history.replaceState({}, '', '/login');
+      return (
+        <LoginPage 
+          defaultMode="signin"
+          onSuccess={() => {
+            window.history.pushState({}, '', '/admin');
+            setCurrentPath('/admin');
+          }} 
+        />
+      );
+    }
     return <AdminLayout />;
   }
 
@@ -157,19 +195,49 @@ export const App: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-3">
-            <a
-              href="/login"
-              className="px-3.5 py-2 text-xs font-medium text-[#141413] hover:text-[#CC785C] transition-colors cursor-pointer"
-            >
-              Log In
-            </a>
-            <a
-              href="/login"
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#FAF9F5] bg-[#141413] hover:bg-[#252320] rounded-xl transition-all shadow-xs cursor-pointer"
-            >
-              <span>Get Started Free</span>
-              <ArrowRight size={13} />
-            </a>
+            {user ? (
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2 pr-1">
+                  {user.avatar_url ? (
+                    <img
+                      src={user.avatar_url}
+                      alt={user.full_name}
+                      className="w-6 h-6 rounded-full object-cover border border-[#E6DFD8] shrink-0"
+                    />
+                  ) : (
+                    <div className="w-6 h-6 rounded-full bg-[#141413] text-white flex items-center justify-center font-serif text-[10px] font-bold shrink-0">
+                      {user.full_name.charAt(0)}
+                    </div>
+                  )}
+                  <span className="text-xs font-medium text-[#141413] hidden sm:inline truncate max-w-36">
+                    {user.full_name}
+                  </span>
+                </div>
+                <a
+                  href="/admin"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#FAF9F5] bg-[#141413] hover:bg-[#252320] rounded-xl transition-all shadow-xs cursor-pointer"
+                >
+                  <span>Dashboard</span>
+                  <ArrowRight size={13} />
+                </a>
+              </div>
+            ) : (
+              <div className="flex items-center gap-3">
+                <a
+                  href="/login"
+                  className="px-3.5 py-2 text-xs font-medium text-[#141413] hover:text-[#CC785C] transition-colors cursor-pointer"
+                >
+                  Log In
+                </a>
+                <a
+                  href="/signup"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#FAF9F5] bg-[#141413] hover:bg-[#252320] rounded-xl transition-all shadow-xs cursor-pointer"
+                >
+                  <span>Get Started Free</span>
+                  <ArrowRight size={13} />
+                </a>
+              </div>
+            )}
           </div>
         </div>
       </header>
@@ -194,10 +262,10 @@ export const App: React.FC = () => {
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
               <a
-                href="/login"
+                href={user ? "/admin" : "/signup"}
                 className="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-[#141413] hover:bg-[#252320] text-[#FAF9F5] text-xs font-semibold uppercase tracking-wider transition-all shadow-md inline-flex items-center justify-center gap-2 cursor-pointer"
               >
-                <span>Start Free Workspace</span>
+                <span>{user ? 'Open Workspace Dashboard' : 'Start Free Workspace'}</span>
                 <ArrowRight size={15} />
               </a>
               <a
@@ -638,5 +706,13 @@ export const App: React.FC = () => {
         </div>
       </footer>
     </div>
+  );
+};
+
+export const App: React.FC = () => {
+  return (
+    <AuthProvider>
+      <MainRouter />
+    </AuthProvider>
   );
 };

@@ -15,6 +15,7 @@ import {
   ChevronDown, 
   Check, 
   LogIn,
+  LogOut,
   Receipt
 } from 'lucide-react';
 import { 
@@ -34,6 +35,7 @@ import {
   INITIAL_ANALYTICS, 
   INITIAL_ORGANIZATIONS
 } from '../../lib/store';
+import { useAuth } from '../../lib/auth';
 import { OverviewView } from './OverviewView';
 import { EmployeesView } from './EmployeesView';
 import { DepartmentsView } from './DepartmentsView';
@@ -54,16 +56,14 @@ const DEFAULT_USER: UserProfile = {
 };
 
 export const AdminLayout: React.FC = () => {
+  const { user: authUser, signOut: authSignOut } = useAuth();
   const [activeTab, setActiveTab] = useState<string>('overview');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // User Identity & Session State
-  const [currentUser, setCurrentUser] = useState<UserProfile>(DEFAULT_USER);
+  const [currentUser, setCurrentUser] = useState<UserProfile>(authUser || DEFAULT_USER);
   const [usersList, setUsersList] = useState<UserProfile[]>([]);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const [loginModalOpen, setLoginModalOpen] = useState(false);
-  const [loginEmail, setLoginEmail] = useState('');
-  const [loginName, setLoginName] = useState('');
 
   // Multi-Tenant Workspaces (Scoped to Current User)
   const [organizations, setOrganizations] = useState<Organization[]>(INITIAL_ORGANIZATIONS);
@@ -164,20 +164,13 @@ export const AdminLayout: React.FC = () => {
     }
   };
 
-  const handleLoginOrRegister = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!loginEmail.trim()) return;
-    setLoading(true);
+  const handleSignOut = async () => {
     try {
-      await dataStore.registerOrLogin(loginEmail.trim(), loginName.trim() || undefined);
-      setLoginModalOpen(false);
-      setLoginEmail('');
-      setLoginName('');
-      await refreshData();
+      setUserMenuOpen(false);
+      await authSignOut();
+      window.location.href = '/login';
     } catch (err) {
-      console.error('Login error:', err);
-    } finally {
-      setLoading(false);
+      console.error('Sign out error:', err);
     }
   };
 
@@ -472,28 +465,25 @@ export const AdminLayout: React.FC = () => {
                     </div>
                   )}
 
-                  {/* Sign In / Register Another Account */}
+                  {/* Account Actions */}
                   <div className="p-1.5 bg-[#FAF9F5] space-y-1">
-                    <button
-                      onClick={() => {
-                        setUserMenuOpen(false);
-                        setLoginModalOpen(true);
-                      }}
-                      className="w-full flex items-center gap-2 p-2 rounded-xl text-xs font-medium text-[#141413] hover:bg-white transition-colors cursor-pointer"
-                    >
-                      <LogIn size={14} className="text-[#CC785C]" />
-                      <span>+ Quick Sign In Popover</span>
-                    </button>
                     <a
                       href="/login"
                       className="w-full flex items-center justify-between p-2 rounded-xl text-xs font-medium text-[#141413] hover:bg-white transition-colors cursor-pointer"
                     >
                       <div className="flex items-center gap-2">
                         <LogIn size={14} className="text-[#8E8B82]" />
-                        <span>Dedicated Login Page</span>
+                        <span>Switch Account</span>
                       </div>
                       <span className="text-[10px] font-mono text-[#8E8B82]">/login</span>
                     </a>
+                    <button
+                      onClick={handleSignOut}
+                      className="w-full flex items-center gap-2 p-2 rounded-xl text-xs font-medium text-[#B91C1C] hover:bg-[#FEF2F2] hover:text-[#DC2626] transition-colors cursor-pointer"
+                    >
+                      <LogOut size={14} />
+                      <span>Sign Out</span>
+                    </button>
                   </div>
                 </div>
               </>
@@ -576,77 +566,6 @@ export const AdminLayout: React.FC = () => {
         departments={departments}
         company={company}
       />
-
-      {/* Account Sign In / Create User Modal */}
-      {loginModalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#141413]/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white border border-[#E6DFD8] rounded-2xl w-full max-w-md shadow-2xl overflow-hidden animate-scale-up">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-[#E6DFD8] bg-[#FAF9F5]">
-              <div className="flex items-center gap-2">
-                <LogIn size={18} className="text-[#CC785C]" />
-                <h3 className="font-serif text-lg text-[#141413]">
-                  Sign In / Register Account
-                </h3>
-              </div>
-              <button
-                onClick={() => setLoginModalOpen(false)}
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-[#6C6A64] hover:text-[#141413] hover:bg-[#EFE9DE] transition-colors cursor-pointer"
-              >
-                <X size={16} />
-              </button>
-            </div>
-
-            <form onSubmit={handleLoginOrRegister} className="p-6 space-y-4">
-              <p className="text-xs text-[#6C6A64]">
-                Sign in with any email address. If this is your first time, we will automatically set up your account and personal workspace.
-              </p>
-
-              <div>
-                <label className="block text-xs font-medium text-[#3D3D3A] mb-1">
-                  Email Address *
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={loginEmail}
-                  onChange={(e) => setLoginEmail(e.target.value)}
-                  placeholder="alex@acme.com"
-                  className="w-full h-10 px-3 text-xs bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-[#3D3D3A] mb-1">
-                  Your Full Name
-                </label>
-                <input
-                  type="text"
-                  value={loginName}
-                  onChange={(e) => setLoginName(e.target.value)}
-                  placeholder="Alex Morgan"
-                  className="w-full h-10 px-3 text-xs bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
-                />
-              </div>
-
-              <div className="pt-3 border-t border-[#E6DFD8] flex items-center justify-end gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setLoginModalOpen(false)}
-                  className="px-4 py-2 text-xs font-medium text-[#6C6A64] hover:text-[#141413] cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-[#141413] text-[#FAF9F5] hover:bg-[#252320] text-xs font-semibold uppercase tracking-wider transition-all shadow-xs cursor-pointer"
-                >
-                  Continue
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
