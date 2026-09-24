@@ -453,37 +453,6 @@ export const TeamMembersView: React.FC<TeamMembersViewProps> = ({
                 </div>
               </div>
 
-              {/* Quick Demo Invite Helpers */}
-              <div className="p-3 bg-[#FAF9F5] border border-[#E6DFD8] rounded-xl">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-[#8E8B82] block mb-1.5">
-                  Quick Demo Colleague
-                </span>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setInviteEmail('samantha@horizonluxuryestates.com');
-                      setInviteName('Samantha Vance');
-                      setInviteRole('admin');
-                    }}
-                    className="text-[11px] px-2.5 py-1 rounded-md bg-white border border-[#E6DFD8] text-[#141413] hover:border-[#CC785C] transition-colors cursor-pointer"
-                  >
-                    + Samantha Vance
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setInviteEmail('julian@studioprism.design');
-                      setInviteName('Julian Reed');
-                      setInviteRole('member');
-                    }}
-                    className="text-[11px] px-2.5 py-1 rounded-md bg-white border border-[#E6DFD8] text-[#141413] hover:border-[#CC785C] transition-colors cursor-pointer"
-                  >
-                    + Julian Reed
-                  </button>
-                </div>
-              </div>
-
               <div className="pt-3 border-t border-[#E6DFD8] flex items-center justify-end gap-2.5">
                 <button
                   type="button"

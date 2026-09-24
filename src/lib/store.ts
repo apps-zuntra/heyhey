@@ -27,34 +27,19 @@ const STORAGE_KEYS = {
   MEMBERS: 'zuntra_workspace_members',
 };
 
-export const INITIAL_USERS: UserProfile[] = [
-  {
-    id: 'usr-praneeth',
-    email: 'praneeth@zuntradigital.com',
-    full_name: 'Praneeth Sivala',
-    avatar_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop',
-    created_at: new Date(Date.now() - 60 * 86400000).toISOString(),
-  },
-  {
-    id: 'usr-samantha',
-    email: 'samantha@horizonluxuryestates.com',
-    full_name: 'Samantha Vance',
-    avatar_url: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=200&auto=format&fit=crop',
-    created_at: new Date(Date.now() - 40 * 86400000).toISOString(),
-  },
-  {
-    id: 'usr-julian',
-    email: 'julian@studioprism.design',
-    full_name: 'Julian Reed',
-    avatar_url: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?q=80&w=200&auto=format&fit=crop',
-    created_at: new Date(Date.now() - 30 * 86400000).toISOString(),
-  }
-];
+export const DEFAULT_USER: UserProfile = {
+  id: 'usr-admin',
+  email: 'admin@company.com',
+  full_name: 'Workspace Admin',
+  created_at: new Date().toISOString()
+};
+
+export const INITIAL_USERS: UserProfile[] = [];
 
 export const INITIAL_ORGANIZATIONS: Organization[] = [
   {
     id: 'org-zuntra',
-    owner_id: 'usr-praneeth',
+    owner_id: 'usr-admin',
     name: 'Zuntra Digital',
     slug: 'zuntra',
     purpose: 'business',
@@ -70,7 +55,7 @@ export const INITIAL_ORGANIZATIONS: Organization[] = [
   },
   {
     id: 'org-apex-summit',
-    owner_id: 'usr-praneeth',
+    owner_id: 'usr-admin',
     name: 'Apex AI Summit 2026',
     slug: 'apex-summit',
     purpose: 'event',
@@ -86,7 +71,7 @@ export const INITIAL_ORGANIZATIONS: Organization[] = [
   },
   {
     id: 'org-horizon-estates',
-    owner_id: 'usr-samantha',
+    owner_id: 'usr-admin',
     name: 'Horizon Luxury Estates',
     slug: 'horizon-estates',
     purpose: 'product',
@@ -102,7 +87,7 @@ export const INITIAL_ORGANIZATIONS: Organization[] = [
   },
   {
     id: 'org-studio-prism',
-    owner_id: 'usr-julian',
+    owner_id: 'usr-admin',
     name: 'Studio Prism & Creators',
     slug: 'studio-prism',
     purpose: 'creator',
@@ -118,72 +103,7 @@ export const INITIAL_ORGANIZATIONS: Organization[] = [
   },
 ];
 
-export const INITIAL_MEMBERS: WorkspaceMember[] = [
-  // Zuntra Digital: Praneeth (Owner), Samantha (Admin)
-  {
-    id: 'mem-1',
-    workspace_id: 'org-zuntra',
-    user_id: 'usr-praneeth',
-    user_email: 'praneeth@zuntradigital.com',
-    user_name: 'Praneeth Sivala',
-    user_avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop',
-    role: 'owner',
-    invited_at: new Date(Date.now() - 60 * 86400000).toISOString(),
-  },
-  {
-    id: 'mem-2',
-    workspace_id: 'org-zuntra',
-    user_id: 'usr-samantha',
-    user_email: 'samantha@horizonluxuryestates.com',
-    user_name: 'Samantha Vance',
-    user_avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=200&auto=format&fit=crop',
-    role: 'admin',
-    invited_at: new Date(Date.now() - 30 * 86400000).toISOString(),
-  },
-  // Apex AI Summit: Praneeth (Owner)
-  {
-    id: 'mem-3',
-    workspace_id: 'org-apex-summit',
-    user_id: 'usr-praneeth',
-    user_email: 'praneeth@zuntradigital.com',
-    user_name: 'Praneeth Sivala',
-    user_avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop',
-    role: 'owner',
-    invited_at: new Date(Date.now() - 40 * 86400000).toISOString(),
-  },
-  // Horizon Luxury Estates: Samantha (Owner), Praneeth (Member)
-  {
-    id: 'mem-4',
-    workspace_id: 'org-horizon-estates',
-    user_id: 'usr-samantha',
-    user_email: 'samantha@horizonluxuryestates.com',
-    user_name: 'Samantha Vance',
-    user_avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=200&auto=format&fit=crop',
-    role: 'owner',
-    invited_at: new Date(Date.now() - 30 * 86400000).toISOString(),
-  },
-  {
-    id: 'mem-5',
-    workspace_id: 'org-horizon-estates',
-    user_id: 'usr-praneeth',
-    user_email: 'praneeth@zuntradigital.com',
-    user_name: 'Praneeth Sivala',
-    user_avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop',
-    role: 'member',
-    invited_at: new Date(Date.now() - 15 * 86400000).toISOString(),
-  },
-  // Studio Prism: Julian (Owner)
-  {
-    id: 'mem-6',
-    workspace_id: 'org-studio-prism',
-    user_id: 'usr-julian',
-    user_email: 'julian@studioprism.design',
-    user_name: 'Julian Reed',
-    user_avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?q=80&w=200&auto=format&fit=crop',
-    role: 'owner',
-    invited_at: new Date(Date.now() - 15 * 86400000).toISOString(),
-  }
-];
+export const INITIAL_MEMBERS: WorkspaceMember[] = [];
 
 export const INITIAL_COMPANY_SETTINGS: CompanySettings = {
   id: 'a0000000-0000-0000-0000-000000000001',
@@ -481,11 +401,42 @@ function setLocal<T>(key: string, data: T): void {
 
 // Initialize store if empty
 export function initStore() {
+  // Purge legacy demo users if present in localStorage
+  try {
+    const existingUsers = getLocal<UserProfile[]>(STORAGE_KEYS.USERS, []);
+    const hasDemo = existingUsers.some(u => 
+      u.id === 'usr-praneeth' || 
+      u.id === 'usr-samantha' || 
+      u.id === 'usr-julian' || 
+      u.email === 'praneeth@zuntradigital.com' ||
+      u.email === 'samantha@horizonluxuryestates.com' ||
+      u.email === 'julian@studioprism.design'
+    );
+    if (hasDemo) {
+      const cleanUsers = existingUsers.filter(u => 
+        u.id !== 'usr-praneeth' && 
+        u.id !== 'usr-samantha' && 
+        u.id !== 'usr-julian' &&
+        u.email !== 'praneeth@zuntradigital.com' &&
+        u.email !== 'samantha@horizonluxuryestates.com' &&
+        u.email !== 'julian@studioprism.design'
+      );
+      setLocal(STORAGE_KEYS.USERS, cleanUsers);
+    }
+
+    const currentUserId = getLocal<string>(STORAGE_KEYS.CURRENT_USER_ID, '');
+    if (currentUserId === 'usr-praneeth' || currentUserId === 'usr-samantha' || currentUserId === 'usr-julian') {
+      setLocal(STORAGE_KEYS.CURRENT_USER_ID, 'usr-admin');
+    }
+  } catch (err) {
+    // ignore
+  }
+
   if (!localStorage.getItem(STORAGE_KEYS.USERS)) {
     setLocal(STORAGE_KEYS.USERS, INITIAL_USERS);
   }
   if (!localStorage.getItem(STORAGE_KEYS.CURRENT_USER_ID)) {
-    setLocal(STORAGE_KEYS.CURRENT_USER_ID, 'usr-praneeth');
+    setLocal(STORAGE_KEYS.CURRENT_USER_ID, 'usr-admin');
   }
   if (!localStorage.getItem(STORAGE_KEYS.MEMBERS)) {
     setLocal(STORAGE_KEYS.MEMBERS, INITIAL_MEMBERS);
@@ -532,8 +483,8 @@ export const dataStore = {
 
   async getCurrentUser(): Promise<UserProfile> {
     const users = await this.getUsers();
-    const currentId = getLocal<string>(STORAGE_KEYS.CURRENT_USER_ID, 'usr-praneeth');
-    return users.find(u => u.id === currentId) || users[0] || INITIAL_USERS[0];
+    const currentId = getLocal<string>(STORAGE_KEYS.CURRENT_USER_ID, 'usr-admin');
+    return users.find(u => u.id === currentId) || users[0] || DEFAULT_USER;
   },
 
   async setCurrentUser(userId: string): Promise<UserProfile> {

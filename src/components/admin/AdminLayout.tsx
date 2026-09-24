@@ -32,8 +32,7 @@ import {
   dataStore, 
   INITIAL_COMPANY_SETTINGS, 
   INITIAL_ANALYTICS, 
-  INITIAL_ORGANIZATIONS,
-  INITIAL_USERS
+  INITIAL_ORGANIZATIONS
 } from '../../lib/store';
 import { OverviewView } from './OverviewView';
 import { EmployeesView } from './EmployeesView';
@@ -44,16 +43,23 @@ import { CardSettingsView } from './CardSettingsView';
 import { EmployeeEditorModal } from './EmployeeEditorModal';
 import { LeadsView } from './LeadsView';
 import { WorkspaceSwitcher } from './WorkspaceSwitcher';
-import { TeamMembersView } from './TeamMembersView';
 import { BillingView } from './BillingView';
+import { TeamMembersView } from './TeamMembersView';
+
+const DEFAULT_USER: UserProfile = {
+  id: 'usr-admin',
+  email: 'admin@company.com',
+  full_name: 'Workspace Admin',
+  created_at: new Date().toISOString()
+};
 
 export const AdminLayout: React.FC = () => {
   const [activeTab, setActiveTab] = useState<string>('overview');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // User Identity & Session State
-  const [currentUser, setCurrentUser] = useState<UserProfile>(INITIAL_USERS[0]);
-  const [usersList, setUsersList] = useState<UserProfile[]>(INITIAL_USERS);
+  const [currentUser, setCurrentUser] = useState<UserProfile>(DEFAULT_USER);
+  const [usersList, setUsersList] = useState<UserProfile[]>([]);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [loginEmail, setLoginEmail] = useState('');
@@ -418,51 +424,53 @@ export const AdminLayout: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Switch Account List */}
-                  <div className="p-1.5 space-y-1 max-h-56 overflow-y-auto">
-                    <div className="px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-[#8E8B82]">
-                      Switch Account
-                    </div>
-                    {usersList.map((user) => {
-                      const isCurrent = user.id === currentUser.id;
-                      return (
-                        <button
-                          key={user.id}
-                          onClick={() => handleSwitchUser(user.id)}
-                          className={`w-full flex items-center justify-between p-2 rounded-xl text-left transition-colors cursor-pointer ${
-                            isCurrent
-                              ? 'bg-[#F5F0E8] border border-[#E6DFD8]'
-                              : 'hover:bg-[#FAF9F5] border border-transparent'
-                          }`}
-                        >
-                          <div className="flex items-center gap-2 min-w-0">
-                            {user.avatar_url ? (
-                              <img
-                                src={user.avatar_url}
-                                alt={user.full_name}
-                                className="w-6 h-6 rounded-full object-cover shrink-0"
-                              />
-                            ) : (
-                              <div className="w-6 h-6 rounded-full bg-[#141413] text-white flex items-center justify-center text-[10px] font-bold shrink-0">
-                                {user.full_name.charAt(0)}
-                              </div>
-                            )}
-                            <div className="min-w-0">
-                              <div className="text-xs font-medium text-[#141413] truncate">
-                                {user.full_name}
-                              </div>
-                              <div className="text-[10px] text-[#8E8B82] truncate font-mono">
-                                {user.email}
+                  {/* Switch Account List (only if multiple accounts exist) */}
+                  {usersList.length > 1 && (
+                    <div className="p-1.5 space-y-1 max-h-56 overflow-y-auto">
+                      <div className="px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-[#8E8B82]">
+                        Switch Account
+                      </div>
+                      {usersList.map((user) => {
+                        const isCurrent = user.id === currentUser.id;
+                        return (
+                          <button
+                            key={user.id}
+                            onClick={() => handleSwitchUser(user.id)}
+                            className={`w-full flex items-center justify-between p-2 rounded-xl text-left transition-colors cursor-pointer ${
+                              isCurrent
+                                ? 'bg-[#F5F0E8] border border-[#E6DFD8]'
+                                : 'hover:bg-[#FAF9F5] border border-transparent'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              {user.avatar_url ? (
+                                <img
+                                  src={user.avatar_url}
+                                  alt={user.full_name}
+                                  className="w-6 h-6 rounded-full object-cover shrink-0"
+                                />
+                              ) : (
+                                <div className="w-6 h-6 rounded-full bg-[#141413] text-white flex items-center justify-center text-[10px] font-bold shrink-0">
+                                  {user.full_name.charAt(0)}
+                                </div>
+                              )}
+                              <div className="min-w-0">
+                                <div className="text-xs font-medium text-[#141413] truncate">
+                                  {user.full_name}
+                                </div>
+                                <div className="text-[10px] text-[#8E8B82] truncate font-mono">
+                                  {user.email}
+                                </div>
                               </div>
                             </div>
-                          </div>
-                          {isCurrent && (
-                            <Check size={13} className="text-[#CC785C] shrink-0" />
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
+                            {isCurrent && (
+                              <Check size={13} className="text-[#CC785C] shrink-0" />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
 
                   {/* Sign In / Register Another Account */}
                   <div className="p-1.5 bg-[#FAF9F5] space-y-1">

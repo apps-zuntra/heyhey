@@ -4,7 +4,7 @@ import {
   ArrowLeft,
   Mail
 } from 'lucide-react';
-import { dataStore, INITIAL_USERS } from '../../lib/store';
+import { dataStore } from '../../lib/store';
 import { WorkspacePurpose } from '../../types';
 
 interface LoginPageProps {
@@ -57,23 +57,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess }) => {
       }
     } catch (err: unknown) {
       setError((err as Error)?.message || 'Failed to sign in. Please try again.');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleQuickDemoLogin = async (userId: string) => {
-    setSubmitting(true);
-    setError(null);
-    try {
-      await dataStore.setCurrentUser(userId);
-      if (onSuccess) {
-        onSuccess();
-      } else {
-        window.location.href = '/admin';
-      }
-    } catch (err: unknown) {
-      setError((err as Error)?.message || 'Failed to switch demo account.');
     } finally {
       setSubmitting(false);
     }
@@ -267,52 +250,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess }) => {
               <ArrowRight size={14} />
             </button>
           </form>
-
-          {/* Quick 1-Click Demo Accounts (Notion / Slack Style) */}
-          <div className="pt-5 border-t border-[#E6DFD8] space-y-2.5">
-            <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[#8E8B82]">
-              <span>1-Click Demo Profiles</span>
-              <span className="text-[#CC785C]">Instant Access</span>
-            </div>
-
-            <div className="space-y-1.5">
-              {INITIAL_USERS.map((usr) => (
-                <button
-                  key={usr.id}
-                  type="button"
-                  onClick={() => handleQuickDemoLogin(usr.id)}
-                  disabled={submitting}
-                  className="w-full flex items-center justify-between p-2 rounded-xl border border-[#E6DFD8] hover:border-[#CC785C] hover:bg-[#FAF9F5] text-left transition-colors cursor-pointer group"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    {usr.avatar_url ? (
-                      <img
-                        src={usr.avatar_url}
-                        alt={usr.full_name}
-                        className="w-7 h-7 rounded-full object-cover border border-[#E6DFD8] shrink-0"
-                      />
-                    ) : (
-                      <div className="w-7 h-7 rounded-full bg-[#141413] text-white flex items-center justify-center text-xs font-bold shrink-0">
-                        {usr.full_name.charAt(0)}
-                      </div>
-                    )}
-                    <div className="min-w-0">
-                      <div className="text-xs font-semibold text-[#141413] group-hover:text-[#CC785C] transition-colors truncate">
-                        {usr.full_name}
-                      </div>
-                      <div className="text-[10px] font-mono text-[#8E8B82] truncate">
-                        {usr.email}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="text-[10px] font-mono text-[#8E8B82] group-hover:text-[#141413] flex items-center gap-1 shrink-0">
-                    <span>Login</span>
-                    <ArrowRight size={12} />
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
         </div>
       </main>
 
