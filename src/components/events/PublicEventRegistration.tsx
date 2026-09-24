@@ -10,6 +10,7 @@ import {
 import { EventItem, EventRegistration } from '../../types';
 import { generateQrDataUrl } from '../../utils/qr';
 import Button from '../common/Button';
+import Input from '../common/Input';
 
 interface PublicEventRegistrationProps {
   eventSlug: string;
@@ -213,7 +214,7 @@ export const PublicEventRegistration: React.FC<PublicEventRegistrationProps> = (
               <label className="text-[10px] font-mono uppercase tracking-wider text-[#8E8B82] block mb-1">
                 Ticket Tier / Pass Type
               </label>
-              <select
+              <Input as="select"
                 value={ticketType}
                 onChange={(e) => setTicketType(e.target.value)}
                 className="w-full text-xs sm:text-sm p-3 rounded-xl border border-[#E6DFD8] focus:outline-none focus:border-[#CC785C] bg-[#FAF9F5]"
@@ -223,7 +224,7 @@ export const PublicEventRegistration: React.FC<PublicEventRegistrationProps> = (
                     {t.name} {t.price_label ? `(${t.price_label})` : ''}
                   </option>
                 ))}
-              </select>
+              </Input>
             </div>
 
             <div className="pt-3">

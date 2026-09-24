@@ -22,6 +22,7 @@ import { EmailSignatureModal } from './EmailSignatureModal';
 import { TemplateGalleryModal } from '../card/gallery/TemplateGalleryModal';
 import { CardDistributionModal } from '../card/distribution/CardDistributionModal';
 import Button from '../common/Button';
+import Input from '../common/Input';
 
 interface EmployeesViewProps {
   employees: Employee[];
@@ -129,7 +130,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
           </div>
 
           <div className="sm:w-52">
-            <select
+            <Input as="select"
               value={selectedDept}
               onChange={(e) => setSelectedDept(e.target.value)}
               className="w-full py-2 px-3 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
@@ -140,11 +141,11 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                   {d.name}
                 </option>
               ))}
-            </select>
+            </Input>
           </div>
 
           <div className="sm:w-48">
-            <select
+            <Input as="select"
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
               className="w-full py-2 px-3 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
@@ -154,7 +155,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
               <option value="event_pass">🎫 Event Passes</option>
               <option value="product_showcase">🛍️ Products / Assets</option>
               <option value="creator">🎨 Creator Cards</option>
-            </select>
+            </Input>
           </div>
         </div>
       )}

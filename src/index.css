@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
 
 @theme {
   --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -37,6 +38,7 @@
 
 :root {
   --radius-sm: 6px;
+  --radius-full: 9999px;
   --radius-md: 10px;
   --shadow-xs: 0 1px 2px rgba(10,10,10,0.04);
   --shadow-sm: 0 6px 18px rgba(10,10,10,0.06);
@@ -48,10 +50,11 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.5rem 0.9rem;
-  border-radius: var(--radius-sm);
+  padding: 11px 24px;
+  border-radius: var(--radius-full);
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: 14px;
+  line-height: 1.4;
   border: 1px solid transparent;
   cursor: pointer;
   transition: all .14s ease;
@@ -60,11 +63,36 @@
 .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .btn-primary {
-  background: var(--color-brand-blue);
-  color: white;
+  background: var(--color-primary);
+  color: var(--color-canvas);
   box-shadow: var(--shadow-xs);
 }
-.btn-primary:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+.btn-primary:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); background: var(--color-charcoal); }
+
+.btn-secondary {
+  background: transparent;
+  color: var(--color-ink);
+  border: 1px solid var(--color-ink);
+}
+
+.btn-link {
+  background: transparent;
+  color: var(--color-ink);
+  padding: 8px 0;
+  border: none;
+}
+
+.btn-icon {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: var(--radius-full);
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--color-hairline);
+}
 
 .btn-ghost {
   background: transparent;
@@ -82,10 +110,10 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.5rem 0.9rem;
-  border-radius: var(--radius-sm);
+  padding: 11px 24px;
+  border-radius: var(--radius-full);
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: 14px;
   border: 1px solid transparent;
   cursor: pointer;
   transition: all .14s ease;

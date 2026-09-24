@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { LeadContact, Employee } from '../../types';
 import Button from '../common/Button';
+import Input from '../common/Input';
 
 interface LeadsViewProps {
   leads: LeadContact[];
@@ -103,7 +104,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees }) => {
         </div>
 
         <div className="sm:w-60">
-          <select
+          <Input as="select"
             value={selectedEmp}
             onChange={(e) => setSelectedEmp(e.target.value)}
             className="w-full py-2 px-3 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
@@ -114,7 +115,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees }) => {
                 {emp.full_name}
               </option>
             ))}
-          </select>
+          </Input>
         </div>
       </div>
 

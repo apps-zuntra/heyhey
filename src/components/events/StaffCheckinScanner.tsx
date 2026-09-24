@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { EventItem, EventRegistration } from '../../types';
 import Button from '../common/Button';
+import Input from '../common/Input';
 
 interface StaffCheckinScannerProps {
   eventId: string;
@@ -80,7 +81,7 @@ export const StaffCheckinScanner: React.FC<StaffCheckinScannerProps> = ({
         </div>
 
         <div className="flex items-center gap-3 text-xs font-mono">
-          <select
+          <Input as="select"
             value={selectedGate}
             onChange={(e) => setSelectedGate(e.target.value)}
             className="bg-[#2A2621] border border-white/10 text-white rounded-lg px-2.5 py-1 text-xs"
@@ -88,7 +89,7 @@ export const StaffCheckinScanner: React.FC<StaffCheckinScannerProps> = ({
             <option>Main Entrance — Gate A</option>
             <option>VIP & Speaker Desk — Gate B</option>
             <option>Staff Checkpoint</option>
-          </select>
+          </Input>
 
           <span className="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 font-semibold border border-emerald-500/30">
             {checkedInCount} / {eventRegs.length} Checked In

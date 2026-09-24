@@ -9,6 +9,7 @@ import {
 import { AnalyticsSummary, Employee } from '../../types';
 import { dataStore } from '../../lib/store';
 import Button from '../common/Button';
+import Input from '../common/Input';
 
 interface AnalyticsViewProps {
   employees: Employee[];
@@ -62,7 +63,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ employees }) => {
         <div className="flex flex-wrap items-center gap-2">
           {/* Employee filter */}
           <div className="relative">
-            <select
+            <Input as="select"
               value={selectedEmployeeId}
               onChange={(e) => setSelectedEmployeeId(e.target.value)}
               className="py-1.5 px-3 text-xs bg-[#FFFFFF] border border-[#E6DFD8] rounded-lg text-[#141413] focus:outline-hidden focus:border-[#CC785C]"
@@ -73,7 +74,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ employees }) => {
                   {emp.full_name}
                 </option>
               ))}
-            </select>
+            </Input>
           </div>
 
           {/* Timeframe selector */}

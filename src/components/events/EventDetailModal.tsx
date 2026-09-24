@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { EventItem, EventRegistration } from '../../types';
 import Button from '../common/Button';
+import Input from '../common/Input';
 
 interface EventDetailModalProps {
   isOpen: boolean;
@@ -192,7 +193,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
             </div>
             <div>
               <label className="text-[10px] font-mono uppercase text-[#8E8B82] block mb-1">Ticket Type</label>
-              <select
+              <Input as="select"
                 value={walkinType}
                 onChange={(e) => setWalkinType(e.target.value)}
                 className="w-full text-xs p-2 rounded-lg border bg-white focus:outline-none"
@@ -200,7 +201,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                 {event.ticket_types.map((t) => (
                   <option key={t.id} value={t.name}>{t.name}</option>
                 ))}
-              </select>
+              </Input>
             </div>
             <Button
               type="submit"

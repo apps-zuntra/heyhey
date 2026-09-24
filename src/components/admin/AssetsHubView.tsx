@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { Employee, CompanySettings } from '../../types';
 import Button from '../common/Button';
+import Input from '../common/Input';
 
 interface AssetsHubViewProps {
   employees: Employee[];
@@ -88,7 +89,7 @@ export const AssetsHubView: React.FC<AssetsHubViewProps> = ({ employees, company
         {employees.length > 0 && (
           <div className="flex items-center gap-2">
             <span className="text-xs font-mono text-[#8E8B82] hidden sm:inline">Active Card:</span>
-            <select
+            <Input as="select"
               value={selectedEmpId}
               onChange={(e) => setSelectedEmpId(e.target.value)}
               className="h-10 px-3 text-xs sm:text-sm bg-white border border-[#E6DFD8] rounded-xl focus:outline-none focus:border-[#CC785C] text-[#141413]"
@@ -98,7 +99,7 @@ export const AssetsHubView: React.FC<AssetsHubViewProps> = ({ employees, company
                   {emp.full_name} ({emp.job_title})
                 </option>
               ))}
-            </select>
+            </Input>
           </div>
         )}
       </div>

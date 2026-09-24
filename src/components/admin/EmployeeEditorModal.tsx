@@ -20,6 +20,7 @@ import { ImageUpload } from '../common/ImageUpload';
 import { THEMES } from '../../utils/themes';
 import { TemplateGalleryModal, TEMPLATES_CATALOG } from '../card/gallery/TemplateGalleryModal';
 import Button from '../common/Button';
+import Input from '../common/Input';
 
 interface EmployeeEditorModalProps {
   isOpen: boolean;
@@ -507,7 +508,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                     <label className="block text-[11px] font-medium text-[#3D3D3A] mb-1">
                       Pass Role / Tier
                     </label>
-                    <select
+                    <Input as="select"
                       value={passRole}
                       onChange={(e) => setPassRole(e.target.value)}
                       className="w-full h-9 px-3 text-xs bg-white border border-[#E6DFD8] rounded-lg"
@@ -517,7 +518,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                       <option value="Panelist">Panelist</option>
                       <option value="Exhibitor">Exhibitor</option>
                       <option value="General Attendee">General Attendee</option>
-                    </select>
+                    </Input>
                   </div>
                   <div>
                     <label className="block text-[11px] font-medium text-[#3D3D3A] mb-1">
@@ -970,7 +971,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                   <label className="block text-xs font-medium text-[#3D3D3A] mb-1.5">
                     Card Visual Theme
                   </label>
-                  <select
+                  <Input as="select"
                     value={themePreference}
                     onChange={(e) => setThemePreference(e.target.value as CardTheme)}
                     className="w-full h-10 px-3.5 text-xs sm:text-sm bg-[#FAF9F5] border border-[#E6DFD8] rounded-lg focus:outline-hidden focus:border-[#CC785C] text-[#141413]"
@@ -980,7 +981,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                         {t.name} ({t.isDark ? 'Dark' : 'Light'})
                       </option>
                     ))}
-                  </select>
+                  </Input>
                 </div>
 
                 <div>
