@@ -192,7 +192,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
           </div>
           <div className="max-w-md mx-auto space-y-1">
             <h3 className="font-sans text-lg font-medium text-ink">
-              No digital cards in this workspace yet
+              No digital cards created yet
             </h3>
             <p className="text-xs text-slate leading-relaxed">
               Start by creating a digital business card or conference event pass for your team.

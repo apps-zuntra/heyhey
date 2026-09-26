@@ -90,6 +90,7 @@ export interface Organization {
   default_theme?: CardTheme;
   plan_tier: PlanTier;
   card_limit?: number;
+  account_mode?: 'company' | 'individual';
   created_at: string;
 }
 
@@ -179,6 +180,7 @@ export interface CompanySettings {
   secondary_color: string;
   default_bio: string;
   default_theme?: CardTheme;
+  account_mode?: 'company' | 'individual';
 }
 
 export interface AnalyticsSummary {

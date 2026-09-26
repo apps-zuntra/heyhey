@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Save, Check, Building2, Palette, FileText, Sparkles } from 'lucide-react';
+import { Save, Check, Building2, Palette, FileText, Sparkles, Users, UserCheck } from 'lucide-react';
 import { CompanySettings, CardTheme } from '../../types';
 import { THEMES } from '../../utils/themes';
 import Button from '../common/Button';
@@ -13,6 +13,7 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
   settings,
   onSave,
 }) => {
+  const [accountMode, setAccountMode] = useState<'company' | 'individual'>(settings.account_mode || 'company');
   const [companyName, setCompanyName] = useState(settings.company_name);
   const [logoUrl, setLogoUrl] = useState(settings.logo_url || '');
   const [website, setWebsite] = useState(settings.website || '');
@@ -37,6 +38,7 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
         secondary_color: secondaryColor.trim(),
         default_bio: defaultBio.trim(),
         default_theme: defaultTheme,
+        account_mode: accountMode,
       });
       setSavedSuccess(true);
       setTimeout(() => setSavedSuccess(false), 3000);
@@ -63,6 +65,66 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
+        {/* Account Operating Mode */}
+        <div className="bg-[#FFFFFF] p-6 rounded-xl border border-hairline shadow-2xs space-y-4">
+          <div className="flex items-center gap-2 pb-3 border-b border-hairline text-xs font-mono uppercase tracking-wider text-steel">
+            <UserCheck size={14} />
+            <span>Account Operating Mode</span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => setAccountMode('company')}
+              className={`p-4 rounded-xl border text-left transition-all cursor-pointer ${
+                accountMode === 'company'
+                  ? 'border-brand-blue bg-brand-blue/5 ring-1 ring-brand-blue'
+                  : 'border-hairline bg-surface hover:bg-white'
+              }`}
+            >
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="font-semibold text-xs text-ink flex items-center gap-1.5">
+                  <Building2 size={14} className="text-brand-blue" />
+                  🏢 Company & Team Mode
+                </span>
+                {accountMode === 'company' && (
+                  <span className="text-[10px] font-mono bg-brand-blue text-white px-1.5 py-0.5 rounded font-medium">
+                    ACTIVE
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] text-slate leading-relaxed">
+                Full enterprise hierarchy: manage departments, issue employee cards, and review centralized leads.
+              </p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setAccountMode('individual')}
+              className={`p-4 rounded-xl border text-left transition-all cursor-pointer ${
+                accountMode === 'individual'
+                  ? 'border-brand-blue bg-brand-blue/5 ring-1 ring-brand-blue'
+                  : 'border-hairline bg-surface hover:bg-white'
+              }`}
+            >
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="font-semibold text-xs text-ink flex items-center gap-1.5">
+                  <Users size={14} className="text-brand-blue" />
+                  👤 Solo / Individual Mode
+                </span>
+                {accountMode === 'individual' && (
+                  <span className="text-[10px] font-mono bg-brand-blue text-white px-1.5 py-0.5 rounded font-medium">
+                    ACTIVE
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] text-slate leading-relaxed">
+                Streamlined for solo professionals and freelancers: personal card, QR code, and direct contacts.
+              </p>
+            </button>
+          </div>
+        </div>
+
         {/* Brand Identity */}
         <div className="bg-[#FFFFFF] p-6 rounded-xl border border-hairline shadow-2xs space-y-4">
           <div className="flex items-center gap-2 pb-3 border-b border-hairline text-xs font-mono uppercase tracking-wider text-steel">

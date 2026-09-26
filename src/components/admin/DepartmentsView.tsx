@@ -97,6 +97,25 @@ export const DepartmentsView: React.FC<DepartmentsViewProps> = ({
         </Button>
       </form>
 
+      {/* Quick Suggestions */}
+      <div className="flex flex-wrap items-center gap-2 pt-0.5">
+        <span className="text-[11px] font-mono text-steel uppercase tracking-wider">Suggestions:</span>
+        {['Leadership & Exec', 'Sales & BD', 'Engineering', 'Marketing & Growth', 'Design & Product', 'Operations & HR'].map((preset) => {
+          const alreadyExists = departments.some(d => d.name.toLowerCase() === preset.toLowerCase());
+          if (alreadyExists) return null;
+          return (
+            <button
+              key={preset}
+              type="button"
+              onClick={() => setNewDeptName(preset)}
+              className="text-xs px-2.5 py-1 rounded-full bg-white border border-hairline hover:border-brand-blue hover:text-brand-blue text-slate transition-colors cursor-pointer"
+            >
+              + {preset}
+            </button>
+          );
+        })}
+      </div>
+
       {/* Department List Table */}
       <div className="bg-[#FFFFFF] border border-hairline rounded-xl shadow-2xs overflow-x-auto">
         <table className="min-w-[460px] w-full text-left border-collapse">

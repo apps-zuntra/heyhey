@@ -34,7 +34,23 @@ export function summarizeEvents(events: CardEvent[], timeframe = '30d', employee
 }
 
 function companyFromOrg(org: Organization): CompanySettings {
-  return { id: org.id, company_name: org.name, logo_url: org.logo_url, website: org.website, primary_color: org.primary_color, secondary_color: org.secondary_color, default_bio: org.default_bio || '', default_theme: org.default_theme };
+  let mode: 'company' | 'individual' = org.account_mode || 'company';
+  try {
+    const saved = localStorage.getItem(`zuntra_mode_${org.id}`);
+    if (saved === 'individual' || saved === 'company') mode = saved;
+  } catch { /* ignore */ }
+
+  return {
+    id: org.id,
+    company_name: org.name,
+    logo_url: org.logo_url,
+    website: org.website,
+    primary_color: org.primary_color,
+    secondary_color: org.secondary_color,
+    default_bio: org.default_bio || '',
+    default_theme: org.default_theme,
+    account_mode: mode,
+  };
 }
 
 /** Injectable client. All DB operations go through SECURITY DEFINER RPCs — no direct table access. */
@@ -160,8 +176,16 @@ export function createDataStore(getClient: () => SupabaseClient, storage: Pick<S
       return card.company;
     },
     async updateCompanySettings(changes: Partial<CompanySettings>): Promise<void> {
-      const { company_name, ...rest } = changes;
-      await store.updateOrganization(await orgId(), { ...rest, ...(company_name !== undefined ? { name: company_name } : {}) });
+      const { company_name, account_mode, ...rest } = changes;
+      const oid = await orgId();
+      if (account_mode !== undefined) {
+        try { localStorage.setItem(`zuntra_mode_${oid}`, account_mode); } catch { /* ignore */ }
+      }
+      await store.updateOrganization(oid, {
+        ...rest,
+        ...(company_name !== undefined ? { name: company_name } : {}),
+        ...(account_mode !== undefined ? { account_mode } : {}),
+      });
     },
     async updateOrganization(id: string, changes: Partial<Organization>): Promise<void> {
       if ('plan_tier' in changes || 'card_limit' in changes) throw new Error('Subscription changes require a billing integration. No plan change has been made.');

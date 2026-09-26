@@ -290,20 +290,30 @@ export const AdminLayout: React.FC = () => {
     await refreshData();
   };
 
-  const navItems = [
-    { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-    { id: 'employees', label: 'My Cards & Team', icon: CreditCard, badge: employees.length },
-    { id: 'leads', label: 'Contacts & Leads', icon: UserPlus, badge: leads.length },
-    { id: 'events', label: 'Events Hub', icon: Calendar, badge: eventItems.length },
-    { id: 'assets', label: 'Signature & Assets', icon: Share2 },
-    // Team Members nav removed for single-tenant
-    { id: 'departments', label: 'Departments', icon: Building2, badge: departments.length },
-    { id: 'card-settings', label: 'Card Themes & Styling', icon: Sparkles },
-    { id: 'analytics', label: 'Analytics & Insights', icon: BarChart3 },
-    { id: 'enterprise', label: 'Enterprise Governance', icon: ShieldCheck },
-    { id: 'billing', label: 'Billing & Plans', icon: Receipt },
-    { id: 'company-settings', label: 'Workspace Branding', icon: Settings },
-  ];
+  const isSoloMode = company?.account_mode === 'individual';
+
+  const navItems = isSoloMode
+    ? [
+        { id: 'employees', label: 'My Digital Card', icon: CreditCard, badge: employees.length },
+        { id: 'leads', label: 'Contacts & Leads', icon: UserPlus, badge: leads.length },
+        { id: 'assets', label: 'Signature & QR Assets', icon: Share2 },
+        { id: 'card-settings', label: 'Theme & Styling', icon: Sparkles },
+        { id: 'analytics', label: 'My Analytics', icon: BarChart3 },
+        { id: 'company-settings', label: 'Account Settings', icon: Settings },
+      ]
+    : [
+        { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+        { id: 'employees', label: 'My Cards & Team', icon: CreditCard, badge: employees.length },
+        { id: 'leads', label: 'Contacts & Leads', icon: UserPlus, badge: leads.length },
+        { id: 'events', label: 'Events Hub', icon: Calendar, badge: eventItems.length },
+        { id: 'assets', label: 'Signature & Assets', icon: Share2 },
+        { id: 'departments', label: 'Departments', icon: Building2, badge: departments.length },
+        { id: 'card-settings', label: 'Card Themes & Styling', icon: Sparkles },
+        { id: 'analytics', label: 'Analytics & Insights', icon: BarChart3 },
+        { id: 'enterprise', label: 'Enterprise Governance', icon: ShieldCheck },
+        { id: 'billing', label: 'Billing & Plans', icon: Receipt },
+        { id: 'company-settings', label: 'Company Settings', icon: Settings },
+      ];
 
   if (loading) {
     return (
@@ -406,12 +416,69 @@ export const AdminLayout: React.FC = () => {
           </div>
 
 
-          <label className="block text-xs text-slate mb-4">Workspace
-            <select className="block w-full mt-1" value={currentOrg.id} onChange={async e => {
-              try { await dataStore.selectOrganization(e.target.value); setLoading(true); await refreshData(); }
-              catch (error) { setLoadError(errorMessage(error)); }
-            }}>{organizations.map(org => <option key={org.id} value={org.id}>{org.name}</option>)}</select>
-          </label>
+          {/* Active Company / Organization Header Badge */}
+          <div className="mb-4 p-3 bg-surface rounded-xl border border-hairline">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0 flex-1">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-steel block">
+                  {isSoloMode ? 'Personal Profile' : 'Company / Organization'}
+                </span>
+                <span className="font-sans text-xs font-semibold text-ink truncate block mt-0.5" title={currentOrg.name}>
+                  {isSoloMode ? (currentUser.full_name || currentOrg.name) : currentOrg.name}
+                </span>
+              </div>
+              <span className="inline-flex items-center text-[10px] font-mono px-2 py-0.5 rounded-full bg-brand-blue/10 text-brand-blue font-medium shrink-0">
+                {employees.length} {employees.length === 1 ? 'Card' : 'Cards'}
+              </span>
+            </div>
+            {organizations.length > 1 && (
+              <div className="mt-2 pt-2 border-t border-hairline/60">
+                <select
+                  aria-label="Switch organization"
+                  className="w-full text-[11px] bg-transparent text-slate hover:text-ink focus:outline-hidden cursor-pointer"
+                  value={currentOrg.id}
+                  onChange={async e => {
+                    if (e.target.value === '__create_new__') {
+                      const name = window.prompt('Enter new company name:');
+                      if (!name?.trim()) return;
+                      try {
+                        await dataStore.createWorkspace({
+                          name: name.trim(),
+                          slug: `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now()}`,
+                          purpose: 'business',
+                          logo_url: '',
+                          website: '',
+                          primary_color: '#CC785C',
+                          secondary_color: '#D97706',
+                          plan_tier: 'starter',
+                          card_limit: 10,
+                        });
+                        setLoading(true);
+                        await refreshData();
+                      } catch (err) {
+                        setLoadError(errorMessage(err));
+                      }
+                      return;
+                    }
+                    try {
+                      await dataStore.selectOrganization(e.target.value);
+                      setLoading(true);
+                      await refreshData();
+                    } catch (error) {
+                      setLoadError(errorMessage(error));
+                    }
+                  }}
+                >
+                  {organizations.map(org => (
+                    <option key={org.id} value={org.id}>
+                      Switch to: {org.name}
+                    </option>
+                  ))}
+                  <option value="__create_new__">+ Create New Company...</option>
+                </select>
+              </div>
+            )}
+          </div>
           {/* Navigation Links */}
           <nav aria-label="Workspace navigation" className="workspace-nav space-y-1">
             {navItems.map((item) => {
@@ -451,6 +518,19 @@ export const AdminLayout: React.FC = () => {
               );
             })}
           </nav>
+
+          {isSoloMode && (
+            <button
+              type="button"
+              onClick={async () => {
+                await handleSaveCompanySettings({ account_mode: 'company' });
+              }}
+              className="w-full mt-3 p-2.5 rounded-xl border border-dashed border-brand-blue/40 bg-brand-blue/5 hover:bg-brand-blue/10 text-brand-blue text-xs font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <Building2 size={14} />
+              <span>Switch to Company Mode</span>
+            </button>
+          )}
         </div>
 
         {/* Sidebar Footer: Live Preview Link + User Account Switcher */}
