@@ -15,7 +15,7 @@ interface StaffCheckinScannerProps {
   eventId: string;
   events: EventItem[];
   registrations: EventRegistration[];
-  onCheckIn: (ticketCodeOrEmail: string) => { success: boolean; message: string; reg?: EventRegistration };
+  onCheckIn: (ticketCodeOrEmail: string) => Promise<{ success: boolean; message: string; reg?: EventRegistration }>;
   onBackToAdmin: () => void;
 }
 
@@ -26,6 +26,7 @@ export const StaffCheckinScanner: React.FC<StaffCheckinScannerProps> = ({
   onCheckIn,
   onBackToAdmin,
 }) => {
+  const [busy, setBusy] = useState(false);
   const [scanInput, setScanInput] = useState('');
   const [statusResult, setStatusResult] = useState<{
     success: boolean;
@@ -44,18 +45,15 @@ export const StaffCheckinScanner: React.FC<StaffCheckinScannerProps> = ({
   const eventRegs = registrations.filter((r) => r.event_id === event.id);
   const checkedInCount = eventRegs.filter((r) => r.checked_in).length;
 
-  const handleScanSubmit = (e: React.FormEvent) => {
+  const handleScanSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!scanInput.trim()) return;
 
-    const res = onCheckIn(scanInput.trim());
-    setStatusResult(res);
-    setScanInput('');
-
-    // Clear message after 4s
-    setTimeout(() => {
-      setStatusResult(null);
-    }, 4000);
+    if (busy) return;
+    setBusy(true);
+    try { const res = await onCheckIn(scanInput.trim()); setStatusResult(res); if(res.success) setScanInput(''); }
+    catch (error) { setStatusResult({success:false,message:error instanceof Error?error.message:'Check-in could not be saved. Try again.'}); }
+    finally { setBusy(false); }
   };
 
   return (
@@ -106,10 +104,10 @@ export const StaffCheckinScanner: React.FC<StaffCheckinScannerProps> = ({
 
           <Camera size={48} className="text-steel mb-3 opacity-60" />
           <span className="text-xs font-mono tracking-wider text-steel uppercase">
-            Point Camera at Attendee QR
+            Scan or paste a ticket code
           </span>
           <span className="text-[10px] font-mono text-white/40 mt-1">
-            Accepts Apple/Google Wallet Passes & Badges
+            Use a barcode scanner or enter the attendee’s email below
           </span>
         </div>
 
@@ -152,15 +150,16 @@ export const StaffCheckinScanner: React.FC<StaffCheckinScannerProps> = ({
 
           <Button
             type="submit"
+            disabled={busy}
             className="w-full py-3 px-4 rounded-xl text-xs font-semibold uppercase tracking-wider text-white bg-brand-blue hover:opacity-95 shadow-md transition-all cursor-pointer"
           >
-            Verify & Check In
+            {busy ? 'Verifying…' : 'Verify & Check In'}
           </Button>
         </form>
 
         <div className="text-[11px] font-mono text-steel flex items-center justify-center gap-2">
           <Radio size={13} className="text-brand-blue" />
-          <span>Offline Resilience Mode: Active (Local Queueing)</span>
+          <span>Cloud verification • Internet connection required</span>
         </div>
       </div>
     </div>

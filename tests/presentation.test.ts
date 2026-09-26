@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { signatureHtml } from '../src/utils/signature';
+import { bannerSvg } from '../src/utils/banner';
+import { safeWebUrl } from '../src/utils/presentation';
+import type { Employee, CompanySettings } from '../src/types';
+const employee = {full_name:'Alex <script>alert(1)</script>',job_title:'Director',email:'hidden@example.com',phone:'123456',profile_photo_url:'javascript:alert(1)',channel_visibility:{email:false,phone:false}} as Employee;
+const company = {company_name:'Brand & Co',primary_color:'#355c48'} as CompanySettings;
+test('signatures escape user content, reject unsafe images and honor privacy',()=>{
+ const html = signatureHtml(employee,company,{style:'executive_banner',cardUrl:'https://example.com/card/alex',promo:{text:'<img onerror=alert(1)>',url:'javascript:alert(1)',color:'#355c48'}});
+ assert.ok(!html.includes('<script>')); assert.ok(!html.includes('javascript:')); assert.ok(!html.includes('hidden@example.com')); assert.ok(!html.includes('123456')); assert.ok(html.includes('&lt;script&gt;'));
+});
+test('each signature style produces a different export',()=>{
+ const html = ['executive_banner','modern_compact','promo_strip'].map(style=>signatureHtml(employee,company,{style:style as any,cardUrl:'https://example.com',promo:{text:'Meet us',url:'https://example.com',color:'#355c48'}}));
+ assert.equal(new Set(html).size,3);
+});
+test('banner export contains its real QR image and honors toggles',()=>{
+ const options = {width:1584,height:396,name:'Alex & Co',role:'Director',brand:'Studio',url:'https://example.com/card/alex',preset:'slate',qr:'data:image/png;base64,abc',showRole:true,showLogo:true,showUrl:true,showQrCode:true};
+ const svg = bannerSvg(options); assert.ok(svg.includes('width="1584"'));assert.ok(svg.includes(options.qr));assert.ok(svg.includes('Alex &amp; Co'));
+ const hidden = bannerSvg({...options,showRole:false,showLogo:false,showUrl:false,showQrCode:false}); assert.ok(!hidden.includes(options.qr));assert.ok(!hidden.includes('Director'));assert.ok(!hidden.includes('https://'));
+});
+test('web destinations allow http and https only',()=>{assert.equal(safeWebUrl('javascript:alert(1)'),'');assert.equal(safeWebUrl('data:text/html,hi'),'');assert.equal(safeWebUrl('https://example.com'),'https://example.com/');});

@@ -21,6 +21,7 @@ interface CardShellProps {
   hideActionDock?: boolean;
   children: (props: {
     theme: ThemeConfig;
+    saveContact: () => void;
     openExchangeModal: () => void;
     openQrModal: () => void;
     showToast: (msg: string) => void;
@@ -74,7 +75,7 @@ export const CardShell: React.FC<CardShellProps> = ({
 
   const cardInnerClass = isPreview
     ? `w-full max-w-[390px] h-full mx-auto ${theme.cardBg} border rounded-2xl flex flex-col overflow-hidden relative shadow-sm ${theme.isDark ? 'dark text-surface' : 'text-ink'}`
-    : `w-full sm:max-w-[440px] min-h-[100dvh] sm:min-h-0 sm:max-h-[92vh] sm:h-auto mx-auto ${theme.cardBg} border sm:rounded-[28px] sm:shadow-2xl flex flex-col overflow-hidden relative transition-all ${theme.isDark ? 'dark text-surface' : 'text-ink'}`;
+    : `w-full sm:max-w-[440px] min-h-[100dvh] sm:min-h-0 sm:h-auto mx-auto ${theme.cardBg} border sm:rounded-[28px] sm:shadow-2xl flex flex-col overflow-hidden relative transition-all ${theme.isDark ? 'dark text-surface' : 'text-ink'}`;
 
   return (
     <div className={`public-card-shell ${outerContainerClass}`}>
@@ -99,6 +100,7 @@ export const CardShell: React.FC<CardShellProps> = ({
         <div className="flex-1 overflow-y-auto overscroll-contain">
           {children({
             theme,
+            saveContact: handleSaveContact,
             openExchangeModal: handleOpenExchange,
             openQrModal: handleOpenQr,
             showToast,
@@ -133,6 +135,7 @@ export const CardShell: React.FC<CardShellProps> = ({
         isOpen={isQrModalOpen}
         onClose={() => setIsQrModalOpen(false)}
         theme={theme}
+        allowDownload={company?.card_settings?.allowPublicQrDownload !== false}
         qrDataUrl={qrDataUrl}
         onSuccess={showToast}
       />

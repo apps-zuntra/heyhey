@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   LayoutDashboard,
   Building2,
@@ -24,12 +24,11 @@ import {
   AnalyticsSummary,
   LeadContact,
   Organization,
-  UserProfile,
   EventItem,
   EventRegistration
 } from '../../types';
 import { CardEvent } from '../../types';
-import { dataStore, INITIAL_COMPANY_SETTINGS, INITIAL_ANALYTICS, DEFAULT_ORGANIZATION } from '../../lib/store';
+import { dataStore, INITIAL_COMPANY_SETTINGS, INITIAL_ANALYTICS } from '../../lib/store';
 import { useAuth } from '../../lib/auth';
 import { OverviewView } from './OverviewView';
 import { EmployeesView } from './EmployeesView';
@@ -52,57 +51,18 @@ import { EventDetailModal } from '../events/EventDetailModal';
 import { AssetsHubView } from './AssetsHubView';
 import { EnterpriseGovernanceView } from './EnterpriseGovernanceView';
 import Button from '../common/Button';
-
-const DEFAULT_USER: UserProfile = {
-  id: 'usr-admin',
-  email: 'admin@company.com',
-  full_name: 'Workspace Admin',
-  created_at: new Date().toISOString()
-};
-
-const getInitialUser = (authUser: UserProfile | null): UserProfile => {
-  if (authUser) return authUser;
-  try {
-    const sessRaw = localStorage.getItem('zuntra_auth_session');
-    if (sessRaw) {
-      const sess = JSON.parse(sessRaw);
-      if (sess?.user?.email) return sess.user;
-    }
-    const currentUserId = localStorage.getItem('zuntra_current_user_id');
-    const accountsRaw = localStorage.getItem('zuntra_db_user_accounts');
-    if (accountsRaw) {
-      const accounts = JSON.parse(accountsRaw);
-      if (Array.isArray(accounts) && accounts.length > 0) {
-        const match = currentUserId ? accounts.find((a: any) => a.id === currentUserId) : accounts[0];
-        if (match) {
-          return {
-            id: match.id,
-            email: match.email,
-            full_name: match.full_name,
-            avatar_url: match.avatar_url,
-            created_at: match.created_at || new Date().toISOString(),
-          };
-        }
-      }
-    }
-  } catch {}
-  return DEFAULT_USER;
-};
+import { LegacyRecovery } from './LegacyRecovery';
+import { errorMessage } from '../../lib/errors';
 
 export const AdminLayout: React.FC = () => {
   const { user: authUser, signOut: authSignOut } = useAuth();
   const [activeTab, setActiveTab] = useState<string>('overview');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // User Identity & Session State
-  const [currentUser, setCurrentUser] = useState<UserProfile>(() => getInitialUser(authUser));
-
-  // Keep currentUser in sync whenever authUser updates or loads
-  useEffect(() => {
-    if (authUser) {
-      setCurrentUser(authUser);
-    }
-  }, [authUser]);
+  const currentUser = authUser;
+  const [loadError, setLoadError] = useState('');
+  const [organizations, setOrganizations] = useState<Organization[]>([]);
+  const loadVersion = useRef(0);
 
   // Scoped Organization State
   const [currentOrg, setCurrentOrg] = useState<Organization | null>(null);
@@ -123,7 +83,7 @@ export const AdminLayout: React.FC = () => {
 
   // Legacy Editor Modal State
   const [modalOpen, setModalOpen] = useState(false);
-  const [editingEmployee] = useState<Employee | null>(null);
+  const [editingEmployee, setEditingEmployee] = useState<Employee | null>(null);
 
   // Dedicated Separate Creation Modals State
   const [businessCardModalOpen, setBusinessCardModalOpen] = useState(false);
@@ -139,15 +99,14 @@ export const AdminLayout: React.FC = () => {
   // Load all admin data for the active organization & user
   const refreshData = async () => {
     try {
-      if (authUser) {
-        setCurrentUser(authUser);
-      } else {
-        const user = await dataStore.getCurrentUser();
-        if (user && user.email) {
-          setCurrentUser(user);
-        }
-      }
-      setCurrentOrg(await dataStore.getActiveOrganization());
+      const version = ++loadVersion.current;
+      setLoadError('');
+      const orgs = await dataStore.getOrganizations();
+      const org = await dataStore.getActiveOrganization();
+      if (version !== loadVersion.current) return;
+      setOrganizations(orgs);
+      setCurrentOrg(org);
+      if (!org) return;
 
       const [
         empList,
@@ -170,7 +129,8 @@ export const AdminLayout: React.FC = () => {
         dataStore.getEventRegistrations(),
       ]);
 
-      // no-op: workspace members removed
+      if (version !== loadVersion.current) return;
+      // Only replace rendered data once all cloud reads have succeeded.
       setEmployees(empList || []);
       setDepartments(deptList || []);
       setCompany(compSettings || INITIAL_COMPANY_SETTINGS);
@@ -188,15 +148,16 @@ export const AdminLayout: React.FC = () => {
       });
       setEventCounts(counts);
     } catch (err) {
-      console.error('Failed to load admin data:', err);
+      setLoadError(errorMessage(err));
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    refreshData();
-  }, []);
+    void refreshData();
+    return () => { loadVersion.current++; };
+  }, [authUser?.id]);
 
   const handleSignOut = async () => {
     try {
@@ -238,6 +199,9 @@ export const AdminLayout: React.FC = () => {
     if (emp.card_type === 'event_pass') {
       setEditingEventPass(emp);
       setEventPassModalOpen(true);
+    } else if (emp.card_type === 'creator' || emp.card_type === 'product_showcase') {
+      setEditingEmployee(emp);
+      setModalOpen(true);
     } else {
       setEditingBusinessCard(emp);
       setBusinessCardModalOpen(true);
@@ -250,7 +214,6 @@ export const AdminLayout: React.FC = () => {
     } else {
       await dataStore.createEmployee({
         ...data,
-        organization_id: DEFAULT_ORGANIZATION.id,
       } as Omit<Employee, 'id' | 'created_at' | 'updated_at'>);
     }
     await refreshData();
@@ -262,7 +225,6 @@ export const AdminLayout: React.FC = () => {
     } else {
       await dataStore.createEmployee({
         ...data,
-        organization_id: DEFAULT_ORGANIZATION.id,
       } as Omit<Employee, 'id' | 'created_at' | 'updated_at'>);
     }
     await refreshData();
@@ -274,7 +236,6 @@ export const AdminLayout: React.FC = () => {
     } else {
       await dataStore.createEmployee({
         ...data,
-        organization_id: DEFAULT_ORGANIZATION.id,
       } as Omit<Employee, 'id' | 'created_at' | 'updated_at'>);
     }
     await refreshData();
@@ -295,7 +256,7 @@ export const AdminLayout: React.FC = () => {
   };
 
   const handleCreateDepartment = async (name: string) => {
-    await dataStore.createDepartment(name, currentOrg?.id || DEFAULT_ORGANIZATION.id);
+    await dataStore.createDepartment(name);
     await refreshData();
   };
 
@@ -307,15 +268,13 @@ export const AdminLayout: React.FC = () => {
   };
 
   const handleSaveCompanySettings = async (updates: Partial<CompanySettings>) => {
-    await dataStore.updateCompanySettings(updates, currentOrg?.id);
-    await dataStore.updateCompanySettings(updates, DEFAULT_ORGANIZATION.id);
+    await dataStore.updateCompanySettings(updates);
     await refreshData();
   };
 
   const handleCreateEvent = async (data: Omit<EventItem, 'id' | 'created_at'>) => {
     await dataStore.createEventItem({
       ...data,
-      organization_id: DEFAULT_ORGANIZATION.id,
     });
     setCreateEventModalOpen(false);
     await refreshData();
@@ -357,11 +316,22 @@ export const AdminLayout: React.FC = () => {
     );
   }
 
+  if (!currentUser) return null;
+  if (loadError) return <main className="max-w-3xl mx-auto p-8 space-y-5">
+    <h1 className="text-3xl">Workspace could not be loaded</h1>
+    <p role="alert" className="text-red-700">{loadError}</p>
+    <p className="text-sm text-slate">A connection or configuration problem does not mean your records were deleted.</p>
+    <Button onClick={() => { setLoading(true); void refreshData(); }}>Retry cloud connection</Button>
+    <LegacyRecovery />
+    <Button variant="ghost" onClick={handleSignOut}>Sign out</Button>
+  </main>;
+
   if (!currentOrg) {
     return <div className="min-h-screen bg-surface flex items-center justify-center p-6">
       <div className="max-w-md space-y-4">
         <h1 className="text-2xl font-sans">Create your workspace</h1>
-        <p className="text-sm text-slate">No workspace is available for your account.</p>
+        <p className="text-sm text-slate">No cloud workspace is available for this account. Create one to save and access cards across devices.</p>
+        <LegacyRecovery />
         <div className="flex items-center gap-3">
           <Button variant="primary" onClick={async () => {
             const name = window.prompt('Workspace name');
@@ -371,7 +341,7 @@ export const AdminLayout: React.FC = () => {
                 name: name.trim(), slug: `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now()}`,
                 purpose: 'business', logo_url: '', website: '', primary_color: '#CC785C',
                 secondary_color: '#D97706', plan_tier: 'starter', card_limit: 10,
-              }, authUser.id);
+              });
               await refreshData();
             } catch (error) { alert((error as Error).message); }
           }}>Create workspace</Button>
@@ -390,7 +360,7 @@ export const AdminLayout: React.FC = () => {
             Z
           </div>
           <span className="font-sans text-base tracking-tight font-medium text-ink">
-            Zuntra Digital Cards
+            Zuntra
           </span>
         </div>
         <div className="flex items-center gap-2">
@@ -402,6 +372,9 @@ export const AdminLayout: React.FC = () => {
             onOpenSignatureBanner={handleOpenSignatureBanner}
           />
           <Button variant="ghost"
+            aria-label={mobileMenuOpen ? "Close navigation" : "Open navigation"}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="workspace-sidebar"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="p-2 rounded-lg border border-hairline text-ink hover:bg-surface"
           >
@@ -411,10 +384,10 @@ export const AdminLayout: React.FC = () => {
       </div>
 
       {/* Sidebar Navigation */}
-      <aside
+      <aside id="workspace-sidebar"
         className={`${
-          mobileMenuOpen ? 'block' : 'hidden'
-        } md:block w-full md:w-68 bg-white border-r border-hairline flex flex-col justify-between shrink-0 md:min-h-screen md:sticky md:top-0 p-5 z-20`}
+          mobileMenuOpen ? 'flex' : 'hidden'
+        } md:flex w-full md:w-64 bg-white border-r border-hairline flex flex-col justify-between shrink-0 md:sticky md:top-0 p-4 z-20 workspace-sidebar`}
       >
         <div>
           {/* Clean Brand Header */}
@@ -433,8 +406,14 @@ export const AdminLayout: React.FC = () => {
           </div>
 
 
+          <label className="block text-xs text-slate mb-4">Workspace
+            <select className="block w-full mt-1" value={currentOrg.id} onChange={async e => {
+              try { await dataStore.selectOrganization(e.target.value); setLoading(true); await refreshData(); }
+              catch (error) { setLoadError(errorMessage(error)); }
+            }}>{organizations.map(org => <option key={org.id} value={org.id}>{org.name}</option>)}</select>
+          </label>
           {/* Navigation Links */}
-          <nav className="space-y-1">
+          <nav aria-label="Workspace navigation" className="workspace-nav space-y-1">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
@@ -453,15 +432,15 @@ export const AdminLayout: React.FC = () => {
                       : 'text-slate hover:text-ink hover:bg-surface'
                   }`}
                 >
-                  <div className="flex items-center gap-2.5">
-                    <Icon size={16} className={isActive ? 'text-brand-blue' : 'text-steel'} />
+                  <div className="flex items-center gap-2.5 min-w-0 text-left">
+                    <Icon size={16} className={`shrink-0 ${isActive ? 'text-ink-deep' : 'text-steel'}`} />
                     <span>{item.label}</span>
                   </div>
                   {item.badge !== undefined && (
                     <span
-                      className={`text-[10px] font-mono px-2 py-0.5 rounded-full ${
+                      className={`nav-count shrink-0 text-[11px] min-w-6 text-center font-mono px-2 py-0.5 rounded-full ${
                         isActive
-                          ? 'bg-charcoal text-brand-blue'
+                          ? 'bg-white text-ink-deep'
                           : 'bg-surface-yellow text-steel'
                       }`}
                     >
@@ -516,6 +495,7 @@ export const AdminLayout: React.FC = () => {
             <Button variant="ghost"
               onClick={handleSignOut}
               className="p-1.5 rounded-lg text-steel hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors cursor-pointer shrink-0"
+              aria-label="Sign out"
               title="Sign Out"
             >
               <LogOut size={16} />
@@ -525,7 +505,8 @@ export const AdminLayout: React.FC = () => {
       </aside>
 
       {/* Main Admin Workspace Content */}
-      <main className="flex-1 p-5 sm:p-8 lg:p-10 max-w-7xl">
+      <main className="workspace-content flex-1 min-w-0 p-4 sm:p-6 xl:p-8 max-w-7xl">
+        {activeTab === 'overview' && <div className="mb-6"><LegacyRecovery workspaceName={currentOrg.name} onImported={refreshData} /></div>}
         {activeTab === 'overview' && (
           <OverviewView
             employees={employees}
@@ -554,8 +535,8 @@ export const AdminLayout: React.FC = () => {
             onOpenBanner={handleOpenBanner}
             onOpenSignatureBanner={handleOpenSignatureBanner}
             onEditEmployee={handleOpenEdit}
-            onToggleStatus={handleToggleStatus}
-            onDeleteEmployee={handleDeleteEmployee}
+            onToggleStatus={async emp => { await handleToggleStatus(emp).catch(error => setLoadError(errorMessage(error))); }}
+            onDeleteEmployee={async emp => { await handleDeleteEmployee(emp).catch(error => setLoadError(errorMessage(error))); }}
           />
         )}
 
@@ -570,7 +551,7 @@ export const AdminLayout: React.FC = () => {
             departments={departments}
             employees={employees}
             onCreateDepartment={handleCreateDepartment}
-            onDeleteDepartment={handleDeleteDepartment}
+            onDeleteDepartment={async id => { await handleDeleteDepartment(id).catch(error => setLoadError(errorMessage(error))); }}
           />
         )}
 
@@ -594,7 +575,7 @@ export const AdminLayout: React.FC = () => {
           />
         )}
 
-        {activeTab === 'card-settings' && <CardSettingsView />}
+        {activeTab === 'card-settings' && <CardSettingsView key={currentOrg.id} />}
 
         {activeTab === 'analytics' && <AnalyticsView employees={employees} />}
 
@@ -696,7 +677,7 @@ export const AdminLayout: React.FC = () => {
         onClose={() => setSelectedEventForDetail(null)}
         event={selectedEventForDetail}
         registrations={eventRegistrations.filter(r => r.event_id === selectedEventForDetail?.id)}
-        onToggleCheckIn={handleToggleCheckIn}
+        onToggleCheckIn={id => { void handleToggleCheckIn(id).catch(error => setLoadError(errorMessage(error))); }}
         onAddRegistration={handleAddRegistration}
       />
     </div>

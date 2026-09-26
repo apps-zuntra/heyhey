@@ -1,4 +1,8 @@
-import React, { useState } from 'react';
+import { useDialogFocus } from '../../../hooks/useDialogFocus';
+import React, { useState, useEffect } from 'react';
+import { bannerSvg } from '../../../utils/banner';
+import { publicCardUrl } from '../../../utils/presentation';
+import { generateQrDataUrl } from '../../../utils/qr';
 import {
   X,
   Video,
@@ -24,6 +28,8 @@ export const BannerEditorModal: React.FC<BannerEditorModalProps> = ({
   employees,
   company,
 }) => {
+  const [editorView, setEditorView] = useState<'edit' | 'preview'>('edit');
+  const dialogRef = useDialogFocus(isOpen, onClose);
   const [selectedEmpId, setSelectedEmpId] = useState<string>(employees[0]?.id || '');
   const [format, setFormat] = useState<BannerFormat>('meeting_16_9');
   const [preset, setPreset] = useState<BannerPreset>('slate');
@@ -36,10 +42,10 @@ export const BannerEditorModal: React.FC<BannerEditorModalProps> = ({
 
   const [downloading, setDownloading] = useState(false);
 
-  if (!isOpen) return null;
+
 
   const selectedEmp = employees.find((e) => e.id === selectedEmpId) || employees[0];
-  const cardUrl = selectedEmp ? `${window.location.origin}/card/${selectedEmp.slug}` : window.location.origin;
+  const cardUrl = selectedEmp ? publicCardUrl(selectedEmp.slug) : window.location.origin;
 
   const formats: { id: BannerFormat; label: string; ratio: string; dims: string; desc: string }[] = [
     {
@@ -54,7 +60,7 @@ export const BannerEditorModal: React.FC<BannerEditorModalProps> = ({
       label: 'LinkedIn Header Banner',
       ratio: 'aspect-[4/1]',
       dims: '1584 × 396',
-      desc: 'Standard personal or company LinkedIn profile header',
+      desc: 'Personal LinkedIn profile header',
     },
     {
       id: 'twitter_header',
@@ -69,148 +75,61 @@ export const BannerEditorModal: React.FC<BannerEditorModalProps> = ({
     {
       id: 'slate',
       label: 'Executive Slate',
-      bgClass: 'linear-gradient(135deg, #11100F 0%, #1F1C18 50%, #151412 100%)',
+      bgClass: 'linear-gradient(135deg, #152d27, #24483b)',
       textColor: '#FFFFFF',
     },
     {
       id: 'studio',
       label: 'Modern Studio',
-      bgClass: 'linear-gradient(135deg, #1E293B 0%, #0F172A 100%)',
+      bgClass: 'linear-gradient(135deg, #14283f, #26445c)',
       textColor: '#FFFFFF',
     },
     {
       id: 'amber',
       label: 'Warm Amber',
-      bgClass: 'linear-gradient(135deg, #2D1810 0%, #1A0D08 100%)',
+      bgClass: 'linear-gradient(135deg, #432c25, #765244)',
       textColor: '#FFFFFF',
     },
     {
       id: 'clean',
       label: 'Crisp Minimalist',
-      bgClass: 'linear-gradient(135deg, #F8FAFC 0%, #E2E8F0 100%)',
+      bgClass: 'linear-gradient(135deg, #f2f0e9, #e6e5db)',
       textColor: '#0A0A0A',
     },
     {
       id: 'indigo',
       label: 'Indigo Nebula',
-      bgClass: 'linear-gradient(135deg, #1E1B4B 0%, #312E81 100%)',
+      bgClass: 'linear-gradient(135deg, #26243f, #464065)',
       textColor: '#FFFFFF',
     },
   ];
 
-  const activePreset = presets.find((p) => p.id === preset) || presets[0];
-
-  // Client-side high-res canvas rendering & PNG download
-  const handleDownloadBanner = () => {
-    setDownloading(true);
+  const [qr, setQr] = useState('');
+  const [exportError, setExportError] = useState('');
+  useEffect(() => { let active = true; setQr(''); generateQrDataUrl(cardUrl, {width: 460, margin: 4, color: {dark: '#14251c', light: '#ffffff'}}).then(value => {if(active) setQr(value);}).catch(() => {if(active) setExportError('QR generation failed. Please reopen the studio.');}); return () => {active = false;}; }, [cardUrl]);
+  const [width, height] = format === 'linkedin_banner' ? [1584,396] : format === 'twitter_header' ? [1500,500] : [1920,1080];
+  const svg = bannerSvg({width,height,name:selectedEmp?.full_name || 'Your name',role:selectedEmp?.job_title || 'Your role',brand:company.company_name,url:cardUrl,preset,qr,showRole,showLogo,showUrl,showQrCode});
+  const previewUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  const handleDownloadBanner = async () => {
+    setDownloading(true); setExportError('');
     try {
-      let width = 1920;
-      let height = 1080;
-      if (format === 'linkedin_banner') {
-        width = 1584;
-        height = 396;
-      } else if (format === 'twitter_header') {
-        width = 1500;
-        height = 500;
-      }
-
-      const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-
-      // Draw Gradient
-      const grad = ctx.createLinearGradient(0, 0, width, height);
-      if (preset === 'slate') {
-        grad.addColorStop(0, '#11100F');
-        grad.addColorStop(0.5, '#1F1C18');
-        grad.addColorStop(1, '#151412');
-      } else if (preset === 'studio') {
-        grad.addColorStop(0, '#1E293B');
-        grad.addColorStop(1, '#0F172A');
-      } else if (preset === 'amber') {
-        grad.addColorStop(0, '#2D1810');
-        grad.addColorStop(1, '#1A0D08');
-      } else if (preset === 'indigo') {
-        grad.addColorStop(0, '#1E1B4B');
-        grad.addColorStop(1, '#312E81');
-      } else {
-        grad.addColorStop(0, '#F8FAFC');
-        grad.addColorStop(1, '#E2E8F0');
-      }
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, width, height);
-
-      // Decorative Grid / Glow
-      ctx.strokeStyle = preset === 'clean' ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.05)';
-      ctx.lineWidth = 1;
-      for (let x = 0; x < width; x += 80) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, height);
-        ctx.stroke();
-      }
-
-      const isLight = preset === 'clean';
-      const primaryColor = isLight ? '#0A0A0A' : '#FFFFFF';
-      const secondaryColor = isLight ? '#475569' : 'rgba(255,255,255,0.7)';
-      const accentColor = '#2563EB';
-
-      // Company Branding (Top Left)
-      if (showLogo) {
-        ctx.fillStyle = secondaryColor;
-        ctx.font = '600 24px monospace';
-        ctx.fillText((company.company_name || 'ZUNTRA DIGITAL').toUpperCase(), 80, 80);
-      }
-
-      // Format indicator (Top Right)
-      ctx.fillStyle = isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.15)';
-      ctx.fillRect(width - 240, 50, 160, 40);
-      ctx.fillStyle = secondaryColor;
-      ctx.font = '500 18px monospace';
-      ctx.fillText(`${width} × ${height} HD`, width - 225, 76);
-
-      // Name & Title (Bottom Left or Center)
-      const empName = selectedEmp?.full_name || 'Executive Cardholder';
-      const empRole = selectedEmp?.job_title || 'Leadership & Management';
-
-      ctx.fillStyle = primaryColor;
-      ctx.font = format === 'linkedin_banner' ? '700 48px sans-serif' : '700 68px sans-serif';
-      const yOffset = format === 'linkedin_banner' ? height - 120 : height - 190;
-      ctx.fillText(empName, 80, yOffset);
-
-      if (showRole) {
-        ctx.fillStyle = secondaryColor;
-        ctx.font = '400 30px sans-serif';
-        ctx.fillText(empRole, 80, yOffset + 50);
-      }
-
-      if (showUrl) {
-        ctx.fillStyle = accentColor;
-        ctx.font = '500 24px monospace';
-        ctx.fillText(cardUrl, 80, yOffset + 95);
-      }
-
-      // Download trigger
-      const link = document.createElement('a');
-      link.download = `${selectedEmp?.slug || 'banner'}-${format}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-    } catch (e) {
-      console.error('Failed to generate banner image', e);
-    } finally {
-      setDownloading(false);
-    }
+      const img = new Image(); img.src = previewUrl; await img.decode();
+      const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
+      const ctx = canvas.getContext('2d'); if (!ctx) throw new Error('Your browser could not create the image.');
+      ctx.drawImage(img, 0, 0);
+      const link = document.createElement('a'); link.download = `${selectedEmp?.slug || 'banner'}-${format}.png`; link.href = canvas.toDataURL('image/png'); link.click();
+    } catch { setExportError('The image could not be exported. Please try again.'); }
+    finally {setDownloading(false);}
   };
+  if (!isOpen) return null;
 
   const selectedFormatObj = formats.find((f) => f.id === format) || formats[0];
 
   return (
-    <div className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-      <div className="bg-white border border-hairline rounded-2xl w-full max-w-6xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-scale-up">
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Brand background studio" tabIndex={-1} data-view={editorView} className="creation-studio fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+      <div className="studio-panel bg-white border border-hairline rounded-2xl w-full max-w-6xl max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden animate-scale-up">
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-hairline bg-surface">
+        <div className="studio-header flex items-center justify-between gap-4 px-6 py-4 border-b border-hairline bg-white">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center">
               <Video size={18} />
@@ -218,20 +137,21 @@ export const BannerEditorModal: React.FC<BannerEditorModalProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="font-sans text-xl text-ink font-normal">
-                  Virtual Meeting & Social Banners Studio
+                  Brand background studio
                 </h2>
                 <span className="text-[10px] font-mono uppercase bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded font-semibold">
                   BANNERS
                 </span>
               </div>
               <p className="text-xs text-slate mt-0.5">
-                Generate high-resolution 1920x1080 Zoom/Teams meeting backgrounds and social profile banners.
+                Make every meeting and profile feel unmistakably yours.
               </p>
             </div>
           </div>
           <Button
             variant="ghost"
             onClick={onClose}
+            aria-label="Close editor"
             className="w-8 h-8 rounded-lg flex items-center justify-center text-slate hover:text-ink hover:bg-black/5 transition-colors cursor-pointer"
           >
             <X size={18} />
@@ -239,9 +159,10 @@ export const BannerEditorModal: React.FC<BannerEditorModalProps> = ({
         </div>
 
         {/* Modal Body: Split Controls + Live Banner Preview */}
-        <div className="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-hairline">
+        <div className="studio-mobile-tabs" aria-label="Editor view"><button type="button" aria-pressed={editorView==='edit'} onClick={()=>setEditorView('edit')}>Edit</button><button type="button" aria-pressed={editorView==='preview'} onClick={()=>setEditorView('preview')}>Preview</button></div>
+        <div className="studio-body flex-1 min-h-0 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-hairline">
           {/* Left Column: Banner Controls (5 cols) */}
-          <div className="lg:col-span-5 p-6 sm:p-8 space-y-6">
+          <div className="studio-controls lg:col-span-5 p-6 sm:p-8 space-y-6">
             {/* 1. Target Cardholder */}
             <div>
               <label className="form-label mb-1.5">1. Target Card / Profile</label>
@@ -250,7 +171,7 @@ export const BannerEditorModal: React.FC<BannerEditorModalProps> = ({
                   as="select"
                   value={selectedEmpId}
                   onChange={(e) => setSelectedEmpId(e.target.value)}
-                  className="font-medium text-xs sm:text-sm"
+                  aria-label="Select card" className="font-medium text-xs sm:text-sm"
                 >
                   {employees.map((emp) => (
                     <option key={emp.id} value={emp.id}>
@@ -355,7 +276,7 @@ export const BannerEditorModal: React.FC<BannerEditorModalProps> = ({
                     onChange={(e) => setShowQrCode(e.target.checked)}
                     className="rounded text-brand-blue"
                   />
-                  <span>Corner QR Marker</span>
+                  <span>Scannable QR code</span>
                 </label>
               </div>
             </div>
@@ -366,7 +287,7 @@ export const BannerEditorModal: React.FC<BannerEditorModalProps> = ({
                 variant="primary"
                 type="button"
                 onClick={handleDownloadBanner}
-                disabled={downloading}
+                disabled={downloading || !selectedEmp || (showQrCode && !qr)}
                 className="w-full flex items-center justify-center gap-2 py-3"
               >
                 <Download size={16} />
@@ -376,79 +297,19 @@ export const BannerEditorModal: React.FC<BannerEditorModalProps> = ({
           </div>
 
           {/* Right Column: Live High-Resolution Visual Preview (7 cols) */}
-          <div className="lg:col-span-7 bg-surface p-6 sm:p-8 flex flex-col justify-center items-center overflow-y-auto">
+          <div className="studio-preview lg:col-span-7 bg-surface p-6 sm:p-8 flex flex-col justify-center items-center overflow-y-auto">
             <div className="w-full max-w-2xl space-y-4">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-slate">
-                  High-Definition Banner Canvas Preview
+                  Your finished design
                 </span>
                 <span className="text-[10px] font-mono text-slate bg-white px-2 py-0.5 rounded border border-hairline">
                   {selectedFormatObj.dims}
                 </span>
               </div>
 
-              {/* The Banner Canvas Visual Box */}
-              <div
-                className={`w-full ${selectedFormatObj.ratio} rounded-2xl shadow-xl p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden border border-black/10 transition-all`}
-                style={{
-                  background: activePreset.bgClass,
-                  color: activePreset.textColor,
-                }}
-              >
-                {/* Background Subtle Grid Texture */}
-                <div
-                  className="absolute inset-0 pointer-events-none opacity-10"
-                  style={{
-                    backgroundImage: 'radial-gradient(circle, currentColor 1px, transparent 1px)',
-                    backgroundSize: '24px 24px',
-                  }}
-                />
-
-                {/* Top Row: Brand & Resolution Badge */}
-                <div className="flex items-center justify-between relative z-10">
-                  {showLogo ? (
-                    <span className="font-mono text-xs tracking-widest uppercase font-semibold opacity-85">
-                      {company.company_name || 'ZUNTRA DIGITAL'}
-                    </span>
-                  ) : <div />}
-
-                  <span className="px-2.5 py-1 rounded-md text-[10px] font-mono bg-black/20 backdrop-blur-xs opacity-80">
-                    {selectedFormatObj.dims} HD
-                  </span>
-                </div>
-
-                {/* Bottom Row: Profile Info & QR */}
-                <div className="flex items-end justify-between relative z-10 mt-auto pt-6">
-                  <div className="space-y-1 max-w-md">
-                    <h3
-                      className={`font-sans font-normal leading-tight ${
-                        format === 'linkedin_banner' ? 'text-2xl sm:text-3xl' : 'text-2xl sm:text-4xl'
-                      }`}
-                    >
-                      {selectedEmp?.full_name || 'Executive Cardholder'}
-                    </h3>
-                    {showRole && (
-                      <p className="text-xs sm:text-sm opacity-80 font-sans">
-                        {selectedEmp?.job_title || 'Leadership & Management'}
-                      </p>
-                    )}
-                    {showUrl && (
-                      <p className="text-[11px] sm:text-xs font-mono text-brand-blue pt-1 truncate">
-                        {cardUrl}
-                      </p>
-                    )}
-                  </div>
-
-                  {showQrCode && (
-                    <div className="p-2 rounded-xl bg-white shadow-md border border-black/5 shrink-0 hidden sm:flex flex-col items-center">
-                      <div className="w-14 h-14 bg-surface rounded-lg flex items-center justify-center font-mono text-[9px] text-slate">
-                        [QR CODE]
-                      </div>
-                      <span className="text-[8px] font-mono text-slate mt-1 uppercase">Scan to Card</span>
-                    </div>
-                  )}
-                </div>
-              </div>
+              <img src={previewUrl} alt={`Banner for ${selectedEmp?.full_name || 'your profile'}`} className="w-full rounded-xl shadow-xl border border-black/10" />
+              {exportError && <p role="alert" className="text-sm text-red-700">{exportError}</p>}
 
               <div className="text-center text-xs text-slate">
                 Clicking <strong>&ldquo;Download PNG&rdquo;</strong> will render this exact layout to a crisp, lossless image file ready to import directly into your video conferencing or social settings.

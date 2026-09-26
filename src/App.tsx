@@ -1,3 +1,4 @@
+import { DesignStudio } from './components/studio/DesignStudio';
 import React, { useState, useEffect } from 'react';
 import { PublicCard } from './components/card/PublicCard';
 import { AdminLayout } from './components/admin/AdminLayout';
@@ -15,18 +16,20 @@ import {
 } from 'lucide-react';
 import { dataStore } from './lib/store';
 import { AuthProvider, useAuth } from './lib/auth';
-import { Employee, EventItem, EventRegistration } from './types';
-import { PublicEventRegistration } from './components/events/PublicEventRegistration';
-import { StaffCheckinScanner } from './components/events/StaffCheckinScanner';
+import { Employee } from './types';
+import { PublicEventPage, StaffEventPage } from './components/events/RemoteEventPages';
+import { ResetPasswordPage } from './components/auth/ResetPasswordPage';
+import { LegacyRecovery } from './components/admin/LegacyRecovery';
 import Button from './components/common/Button';
 import { ConnectionBoard } from './components/common/ConnectionBoard';
+
+const UiAudit = import.meta.env.DEV ? React.lazy(() => import('./dev/UiAudit')) : null;
 
 const MainRouter: React.FC = () => {
   const { user, loading } = useAuth();
   const [currentPath, setCurrentPath] = useState(window.location.pathname);
   const [employees, setEmployees] = useState<Employee[]>([]);
-  const [eventItems, setEventItems] = useState<EventItem[]>([]);
-  const [eventRegistrations, setEventRegistrations] = useState<EventRegistration[]>([]);
+  const [directoryError, setDirectoryError] = useState('');
   const [activeArchetype, setActiveArchetype] = useState<string>('all');
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
@@ -39,74 +42,28 @@ const MainRouter: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    dataStore.getEmployees().then(setEmployees);
-    dataStore.getEventItems().then(setEventItems);
-    dataStore.getEventRegistrations().then(setEventRegistrations);
-  }, []);
+    let active = true;
+    setEmployees([]); setDirectoryError('');
+    if (user && currentPath === '/') {
+      dataStore.getActiveOrganization().then(org => org ? dataStore.getEmployees() : []).then(cards => { if(active) setEmployees(cards); }).catch(() => { if(active) setDirectoryError('Your card previews could not be loaded. Open your workspace to retry.'); });
+    }
+    return () => { active = false; };
+  }, [user?.id, currentPath]);
+
+  if (import.meta.env.DEV && currentPath === '/__ui-audit' && UiAudit) return <React.Suspense fallback={<p>Loading local UI review…</p>}><UiAudit /></React.Suspense>;
+  if (currentPath === '/design-studio') return <DesignStudio />;
+  if (currentPath === '/recover-data') return <main className="max-w-3xl mx-auto p-8 space-y-6"><h1 className="text-3xl">Recover your browser data</h1><LegacyRecovery /><a className="text-brand-blue" href="/login">Sign in to import into a cloud workspace</a></main>;
+  if (!loading && currentPath === '/reset-password') return <ResetPasswordPage />;
 
   // Public Card Route: /card/:slug or /p/:slug (PRD §5.1, §6.2 & UX Flow §2, §5, §19)
   if (currentPath.startsWith('/card/') || currentPath.startsWith('/p/')) {
     const slug = currentPath.startsWith('/card/')
       ? currentPath.replace('/card/', '').split('/')[0]
       : currentPath.replace('/p/', '').split('/')[0];
-    return <PublicCard slug={slug} />;
+    return <PublicCard key={slug} slug={decodeURIComponent(slug)} />;
   }
 
-  // Public Event Registration Route: /event/:eventSlug (PRD §5.12 & UX Flow §8, §10, §19)
-  if (currentPath.startsWith('/event/')) {
-    const eventSlug = currentPath.replace('/event/', '').split('/')[0];
-    return (
-      <PublicEventRegistration
-        eventSlug={eventSlug}
-        events={eventItems}
-        onRegister={(regData) => {
-          const newReg: EventRegistration = {
-            ...regData,
-            id: `reg-${Date.now()}`,
-            checked_in: false,
-            created_at: new Date().toISOString(),
-          };
-          dataStore.addEventRegistration(regData);
-          setEventRegistrations(prev => [...prev, newReg]);
-          return newReg;
-        }}
-      />
-    );
-  }
-
-  // Staff Check-in Scanner Route: /checkin/:eventId (PRD §5.12 & UX Flow §9, §19)
-  if (currentPath.startsWith('/checkin/')) {
-    const eventId = currentPath.replace('/checkin/', '').split('/')[0];
-    return (
-      <StaffCheckinScanner
-        eventId={eventId}
-        events={eventItems}
-        registrations={eventRegistrations}
-        onCheckIn={(ticketCodeOrEmail) => {
-          const match = eventRegistrations.find(
-            r => (r.ticket_code.toLowerCase() === ticketCodeOrEmail.toLowerCase() ||
-                  r.email.toLowerCase() === ticketCodeOrEmail.toLowerCase()) &&
-                 (r.event_id === eventId || !eventId)
-          );
-          if (!match) {
-            return { success: false, message: 'Invalid pass code or unregistered email' };
-          }
-          if (match.checked_in) {
-            return { success: false, message: `Already checked in at ${new Date(match.checked_in_at || '').toLocaleTimeString()}`, reg: match };
-          }
-          dataStore.toggleEventCheckIn(match.id);
-          match.checked_in = true;
-          match.checked_in_at = new Date().toISOString();
-          setEventRegistrations([...eventRegistrations]);
-          return { success: true, message: `Access Approved — ${match.ticket_type}`, reg: match };
-        }}
-        onBackToAdmin={() => {
-          window.history.pushState({}, '', '/admin');
-          setCurrentPath('/admin');
-        }}
-      />
-    );
-  }
+  if (currentPath.startsWith('/event/')) return <PublicEventPage slug={decodeURIComponent(currentPath.split('/')[2] || '')} />;
 
   // Loading Session Screen (Miro Aesthetic)
   if (loading) {
@@ -121,6 +78,11 @@ const MainRouter: React.FC = () => {
         </div>
       </div>
     );
+  }
+
+  if (currentPath.startsWith('/checkin/')) {
+    if (!user) return <LoginPage onSuccess={() => { window.dispatchEvent(new PopStateEvent('popstate')); }} />;
+    return <StaffEventPage eventId={decodeURIComponent(currentPath.split('/')[2] || '')} onBack={() => { window.history.pushState({}, '', '/admin'); setCurrentPath('/admin'); }} />;
   }
 
   // Account Authentication Route: /login or /signup
@@ -373,7 +335,7 @@ const MainRouter: React.FC = () => {
                 </div>
                 <div className="pt-6 border-t border-white/20">
                   <a
-                    href="/card/praneeth-sivala"
+                    href="/design-studio?template=minimal"
                     target="_blank"
                     rel="noreferrer"
                     className="w-full py-2.5 px-4 rounded-full bg-white text-brand-blue hover:bg-white/90 font-semibold text-xs transition-colors flex items-center justify-between"
@@ -402,7 +364,7 @@ const MainRouter: React.FC = () => {
                 </div>
                 <div className="pt-6 border-t border-white/20">
                   <a
-                    href="/card/dr-aris-thorne"
+                    href="/design-studio?template=event_pass"
                     target="_blank"
                     rel="noreferrer"
                     className="w-full py-2.5 px-4 rounded-full bg-white text-[#c026d3] hover:bg-white/90 font-semibold text-xs transition-colors flex items-center justify-between"
@@ -431,7 +393,7 @@ const MainRouter: React.FC = () => {
                 </div>
                 <div className="pt-6 border-t border-white/20">
                   <a
-                    href="/card/villa-bellagio"
+                    href="/design-studio?template=showcase"
                     target="_blank"
                     rel="noreferrer"
                     className="w-full py-2.5 px-4 rounded-full bg-white text-blue-pressed hover:bg-white/90 font-semibold text-xs transition-colors flex items-center justify-between"
@@ -460,7 +422,7 @@ const MainRouter: React.FC = () => {
                 </div>
                 <div className="pt-6 border-t border-white/20">
                   <a
-                    href="/card/julian-reed"
+                    href="/design-studio?template=creator"
                     target="_blank"
                     rel="noreferrer"
                     className="w-full py-2.5 px-4 rounded-full bg-white text-[#7e22ce] hover:bg-white/90 font-semibold text-xs transition-colors flex items-center justify-between"
@@ -554,6 +516,7 @@ const MainRouter: React.FC = () => {
                 </h2>
               </div>
 
+              {directoryError && <p role="alert" className="text-sm text-red-700">{directoryError}</p>}
               {/* Miro Pill Tabs */}
               <div className="flex flex-wrap items-center gap-1 bg-white p-1 rounded-full border border-hairline shadow-2xs">
                 <Button variant="ghost"

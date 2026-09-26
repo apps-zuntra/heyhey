@@ -170,6 +170,7 @@ export interface CardEvent {
 }
 
 export interface CompanySettings {
+  card_settings?: { indexable: boolean; allowPublicQrDownload: boolean; showDirectCall: boolean; showWhatsApp: boolean };
   id: string;
   company_name: string;
   logo_url: string;

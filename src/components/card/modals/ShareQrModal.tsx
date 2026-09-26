@@ -1,3 +1,4 @@
+import { publicCardUrl } from '../../../utils/presentation';
 import React, { useState } from 'react';
 import { X, Copy, Check, Share2, Download, Radio } from 'lucide-react';
 import { Employee } from '../../../types';
@@ -6,6 +7,7 @@ import { downloadQrCode } from '../../../utils/qr';
 import Button from '../../common/Button';
 
 interface ShareQrModalProps {
+  allowDownload?: boolean;
   employee: Employee;
   isOpen: boolean;
   onClose: () => void;
@@ -15,6 +17,7 @@ interface ShareQrModalProps {
 }
 
 export const ShareQrModal: React.FC<ShareQrModalProps> = ({
+  allowDownload = true,
   employee,
   isOpen,
   onClose,
@@ -26,7 +29,7 @@ export const ShareQrModal: React.FC<ShareQrModalProps> = ({
 
   if (!isOpen) return null;
 
-  const cardUrl = `${window.location.origin}/card/${employee.slug}`;
+  const cardUrl = publicCardUrl(employee.slug);
 
   const handleCopyLink = async () => {
     try {
@@ -57,7 +60,7 @@ export const ShareQrModal: React.FC<ShareQrModalProps> = ({
   };
 
   const handleDownloadQr = () => {
-    if (!qrDataUrl) return;
+    if (!qrDataUrl || !allowDownload) return;
     downloadQrCode(qrDataUrl, employee.slug);
     onSuccess('QR code downloaded');
   };
@@ -139,6 +142,8 @@ export const ShareQrModal: React.FC<ShareQrModalProps> = ({
 
             <Button variant="ghost"
               type="button"
+              disabled={!allowDownload}
+              title={allowDownload ? 'Download QR' : 'QR downloads are disabled by this workspace'}
               onClick={handleDownloadQr}
               className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-mono uppercase tracking-wider border transition-all ${
                 theme.isDark
@@ -155,7 +160,7 @@ export const ShareQrModal: React.FC<ShareQrModalProps> = ({
         {/* NFC Hint */}
         <div className="mt-4 pt-3 border-t border-black/5 dark:border-white/5 flex items-center justify-center gap-1.5 text-[10px] text-steel font-mono">
           <Radio size={12} className="text-brand-blue" />
-          <span>NFC Tap-Compatible with Any Smartphone</span>
+          <span>Write this link to an NFC tag to share by tap</span>
         </div>
       </div>
     </div>

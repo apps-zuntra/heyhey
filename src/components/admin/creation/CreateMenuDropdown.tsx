@@ -57,7 +57,7 @@ export const CreateMenuDropdown: React.FC<CreateMenuDropdownProps> = ({
     },
     {
       label: 'Event Pass',
-      desc: 'Conference badge, ticket code & gate access',
+      desc: 'Shareable event profile and schedule',
       icon: Ticket,
       iconColor: 'text-emerald-600 bg-emerald-50/80',
       action: () => {
@@ -102,6 +102,8 @@ export const CreateMenuDropdown: React.FC<CreateMenuDropdownProps> = ({
       <Button
         variant="primary"
         type="button"
+        aria-expanded={isOpen}
+        aria-label="Create new asset"
         onClick={() => setIsOpen(!isOpen)}
         className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium uppercase tracking-wide cursor-pointer shadow-xs"
       >
@@ -111,7 +113,7 @@ export const CreateMenuDropdown: React.FC<CreateMenuDropdownProps> = ({
       </Button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-76 sm:w-80 rounded-2xl bg-white border border-hairline shadow-2xl z-50 p-2 animate-scale-up">
+        <div className="absolute right-0 mt-2 w-76 max-w-[calc(100vw-2rem)] sm:w-80 rounded-2xl bg-white border border-hairline shadow-2xl z-50 p-2 animate-scale-up">
           <div className="px-3 py-2 border-b border-hairline">
             <span className="text-[10px] font-mono uppercase tracking-wider text-slate font-medium">
               Create New Asset / Identity

@@ -1,3 +1,4 @@
+import { publicCardUrl } from './presentation';
 import { Employee, CompanySettings } from '../types';
 
 /**
@@ -9,7 +10,7 @@ function escapeVCard(text: string): string {
     .replace(/\\/g, '\\\\')
     .replace(/,/g, '\\,')
     .replace(/;/g, '\\;')
-    .replace(/\n/g, '\\n');
+    .replace(/\r\n|\r|\n/g, '\\n');
 }
 
 /**
@@ -39,7 +40,7 @@ export function generateVCardString(employee: Employee, company: CompanySettings
     lines.push(`EMAIL;type=INTERNET;type=WORK:${escapeVCard(employee.email)}`);
   }
 
-  if (employee.phone && vis.phone !== false) {
+  if (employee.phone && vis.phone !== false && company.card_settings?.showDirectCall !== false) {
     lines.push(`TEL;type=CELL;type=VOICE:${escapeVCard(employee.phone)}`);
   }
 
@@ -60,7 +61,7 @@ export function generateVCardString(employee: Employee, company: CompanySettings
   }
 
   // Include card URL as a reference note
-  const cardUrl = `${window.location.origin}/card/${employee.slug}`;
+  const cardUrl = publicCardUrl(employee.slug);
   lines.push(`URL;type=CARD:${cardUrl}`);
 
   lines.push('REV:' + new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z');
@@ -83,5 +84,5 @@ export function downloadVCard(employee: Employee, company: CompanySettings): voi
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

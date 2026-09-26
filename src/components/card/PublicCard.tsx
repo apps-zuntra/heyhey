@@ -10,16 +10,8 @@ import { Employee, CompanySettings } from '../../types';
 import { dataStore } from '../../lib/store';
 import { generateQrDataUrl } from '../../utils/qr';
 import { updateCardSEO } from '../../utils/seo';
-import { resolveTheme } from '../../utils/themes';
-import { MinimalCard } from './templates/MinimalCard';
-import { BannerCard } from './templates/BannerCard';
-import { ShowcaseCard } from './templates/ShowcaseCard';
-import { ExecutiveCard } from './templates/ExecutiveCard';
-import { CreatorCard } from './templates/CreatorCard';
-import { ConsultantCard } from './templates/ConsultantCard';
-import { EventPassCard } from './templates/EventPassCard';
-import { LocalBusinessCard } from './templates/LocalBusinessCard';
-import { AgencyCard } from './templates/AgencyCard';
+import { IdentityCard } from './templates/IdentityCard';
+import { publicCardUrl } from '../../utils/presentation';
 
 interface PublicCardProps {
   slug: string;
@@ -36,6 +28,8 @@ export const PublicCard: React.FC<PublicCardProps> = ({
 }) => {
   const [employee, setEmployee] = useState<Employee | null>(previewEmployee || null);
   const [company, setCompany] = useState<CompanySettings | null>(previewCompany || null);
+  const [loadError, setLoadError] = useState('');
+  const [attempt, setAttempt] = useState(0);
   const [loading, setLoading] = useState(!previewEmployee);
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [theme, setTheme] = useState<string>(previewEmployee?.theme_preference || 'ivory');
@@ -58,11 +52,11 @@ export const PublicCard: React.FC<PublicCardProps> = ({
     let mounted = true;
     const load = async () => {
       setLoading(true);
+      setLoadError('');
       try {
-        const emp = await dataStore.getEmployeeBySlug(slug);
-        let comp: CompanySettings | null = null;
-        if (emp) comp = await dataStore.getCompanySettingsForEmployee(emp);
-        else comp = await dataStore.getCompanySettings();
+        const card = await dataStore.getPublicCard(slug);
+        const emp = card?.employee || null;
+        const comp = card?.company || null;
 
         if (mounted) {
           setEmployee(emp);
@@ -70,7 +64,7 @@ export const PublicCard: React.FC<PublicCardProps> = ({
           if (emp?.theme_preference) setTheme(emp.theme_preference);
           else if (comp?.default_theme) setTheme(comp.default_theme);
 
-          if (emp?.is_active) {
+          if (emp?.is_active && comp) {
             updateCardSEO(emp, comp);
             dataStore.logEvent(emp.id, 'view', {
               referrer: document.referrer || 'direct',
@@ -79,26 +73,25 @@ export const PublicCard: React.FC<PublicCardProps> = ({
           }
         }
       } catch (err) {
-        console.error('Failed to load card:', err);
+        if (mounted) setLoadError(err instanceof Error ? err.message : 'This card could not be loaded. Please try again.');
       } finally {
         if (mounted) setLoading(false);
       }
     };
     load();
     return () => { mounted = false; };
-  }, [slug, isPreview]);
+  }, [slug, isPreview, attempt]);
 
   /* ─── Generate QR ────────────────────────────────────────────── */
   useEffect(() => {
     if (!employee) return;
-    const cardUrl = `${window.location.origin}/card/${employee.slug}`;
-    const t = resolveTheme(theme);
+    const cardUrl = publicCardUrl(employee.slug);
     generateQrDataUrl(cardUrl, {
       width: 280,
       margin: 1,
       color: {
-        dark: t.isDark ? '#FFFFFF' : '#141413',
-        light: t.isDark ? '#181715' : '#FFFFFF',
+        dark: '#1c1c1e',
+        light: '#FFFFFF',
       },
     }).then(setQrDataUrl);
   }, [employee, theme]);
@@ -111,6 +104,8 @@ export const PublicCard: React.FC<PublicCardProps> = ({
       </div>
     );
   }
+
+  if (loadError) return <main className="min-h-screen bg-surface flex items-center justify-center p-6"><section className="bg-white rounded-2xl p-8 max-w-md space-y-4"><h1 className="text-2xl">Unable to load this card</h1><p role="alert">{loadError}</p><button className="btn btn-primary" onClick={() => setAttempt(n => n + 1)}>Try again</button></section></main>;
 
   /* ─── Not found ──────────────────────────────────────────────── */
   if (!employee) {
@@ -189,36 +184,5 @@ export const PublicCard: React.FC<PublicCardProps> = ({
     );
   }
 
-  /* ─── Template dispatch ──────────────────────────────────────── */
-  const template = employee.card_template ?? 'minimal';
-
-  const sharedProps = {
-    employee,
-    company,
-    theme,
-    qrDataUrl,
-    isPreview,
-  };
-
-  switch (template) {
-    case 'banner':
-      return <BannerCard {...sharedProps} />;
-    case 'showcase':
-      return <ShowcaseCard {...sharedProps} />;
-    case 'executive':
-      return <ExecutiveCard {...sharedProps} />;
-    case 'creator':
-      return <CreatorCard {...sharedProps} />;
-    case 'consultant':
-      return <ConsultantCard {...sharedProps} />;
-    case 'event_pass':
-      return <EventPassCard {...sharedProps} />;
-    case 'local_business':
-      return <LocalBusinessCard {...sharedProps} />;
-    case 'agency':
-      return <AgencyCard {...sharedProps} />;
-    case 'minimal':
-    default:
-      return <MinimalCard {...sharedProps} />;
-  }
+  return <IdentityCard employee={employee} company={company} theme={theme} qrDataUrl={qrDataUrl} isPreview={isPreview} />;
 };

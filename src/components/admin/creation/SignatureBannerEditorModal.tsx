@@ -1,4 +1,7 @@
+import { useDialogFocus } from '../../../hooks/useDialogFocus';
 import React, { useState } from 'react';
+import { signatureHtml, SignatureStyle } from '../../../utils/signature';
+import { publicCardUrl, downloadText } from '../../../utils/presentation';
 import {
   X,
   Mail,
@@ -16,7 +19,7 @@ interface SignatureBannerEditorModalProps {
   company: CompanySettings;
 }
 
-type SignatureStyle = 'executive_banner' | 'modern_compact' | 'promo_strip';
+
 
 export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProps> = ({
   isOpen,
@@ -24,70 +27,34 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
   employees,
   company,
 }) => {
+  const [editorView, setEditorView] = useState<'edit' | 'preview'>('edit');
+  const dialogRef = useDialogFocus(isOpen, onClose);
   const [selectedEmpId, setSelectedEmpId] = useState<string>(employees[0]?.id || '');
   const [sigStyle, setSigStyle] = useState<SignatureStyle>('executive_banner');
 
   // Custom Promotional Banner Strip
-  const [includePromoBanner, setIncludePromoBanner] = useState(true);
-  const [promoText, setPromoText] = useState('✨ Meet us at the Global Summit 2026 • Book a 15-min meeting');
+  const [includePromoBanner, setIncludePromoBanner] = useState(false);
+  const [promoText, setPromoText] = useState('Let’s make something great together');
   const [promoUrl, setPromoUrl] = useState('');
   const [promoBgColor, setPromoBgColor] = useState('#1C1C1E');
 
   const [activeGuideTab, setActiveGuideTab] = useState<'gmail' | 'outlook' | 'apple'>('gmail');
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState('');
 
   if (!isOpen) return null;
 
   const selectedEmp = employees.find((e) => e.id === selectedEmpId) || employees[0];
-  const cardUrl = selectedEmp ? `${window.location.origin}/card/${selectedEmp.slug}` : window.location.origin;
+  const cardUrl = selectedEmp ? publicCardUrl(selectedEmp.slug) : window.location.origin;
   const effectivePromoUrl = promoUrl || cardUrl;
 
-  const generateSignatureHtml = () => {
-    if (!selectedEmp) return '';
-
-    const avatarHtml = selectedEmp.profile_photo_url
-      ? `<img src="${selectedEmp.profile_photo_url}" alt="${selectedEmp.full_name}" width="64" height="64" style="border-radius: 50%; object-fit: cover; display: block; border: 1px solid #E5E7EB;" />`
-      : `<div style="width: 64px; height: 64px; background: #1C1C1E; color: #FFFFFF; border-radius: 50%; text-align: center; line-height: 64px; font-size: 22px; font-weight: bold;">${selectedEmp.full_name.charAt(0)}</div>`;
-
-    const promoBannerHtml = includePromoBanner
-      ? `<tr>
-  <td colspan="2" style="padding-top: 14px;">
-    <a href="${effectivePromoUrl}" target="_blank" rel="noopener noreferrer" style="display: block; padding: 10px 14px; background-color: ${promoBgColor}; color: #FFFFFF; text-decoration: none; border-radius: 8px; font-size: 11px; font-weight: 500; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-      ${promoText} &rarr;
-    </a>
-  </td>
-</tr>`
-      : '';
-
-    return `
-<table cellpadding="0" cellspacing="0" border="0" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 13px; line-height: 1.4; color: #1C1C1E; max-width: 480px;">
-  <tr>
-    <td style="padding-right: 16px; vertical-align: top;">
-      ${avatarHtml}
-    </td>
-    <td style="border-left: 2px solid #2563EB; padding-left: 16px; vertical-align: top;">
-      <div style="font-weight: 700; font-size: 16px; color: #1C1C1E; letter-spacing: -0.2px;">${selectedEmp.full_name}</div>
-      <div style="color: #4B5563; font-size: 12px; margin-top: 2px;">${selectedEmp.job_title}</div>
-      <div style="color: #6B7280; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; font-weight: 600;">${company?.company_name || ''}</div>
-      
-      <div style="margin-top: 6px; font-size: 11px; color: #6B7280;">
-        ${selectedEmp.phone ? `<span>T: <a href="tel:${selectedEmp.phone}" style="color: #4B5563; text-decoration: none;">${selectedEmp.phone}</a></span> &nbsp;|&nbsp; ` : ''}
-        <span>E: <a href="mailto:${selectedEmp.email}" style="color: #4B5563; text-decoration: none;">${selectedEmp.email}</a></span>
-      </div>
-
-      <div style="margin-top: 10px;">
-        <a href="${cardUrl}" target="_blank" rel="noopener noreferrer" style="display: inline-block; padding: 5px 12px; background-color: #1C1C1E; color: #FFFFFF; text-decoration: none; border-radius: 999px; font-size: 11px; font-weight: 500;">
-          View Verified Digital Card &rarr;
-        </a>
-      </div>
-    </td>
-  </tr>
-  ${promoBannerHtml}
-</table>`;
-  };
+  const generateSignatureHtml = () => selectedEmp ? signatureHtml(selectedEmp, company, {
+    style: sigStyle, cardUrl, promo: includePromoBanner ? {text: promoText, url: effectivePromoUrl, color: promoBgColor} : undefined,
+  }) : '';
 
   const handleCopySignature = async () => {
     if (!selectedEmp) return;
+    setCopyError('');
     const html = generateSignatureHtml();
     const plainText = `${selectedEmp.full_name}\n${selectedEmp.job_title} | ${company.company_name}\nDigital Card: ${cardUrl}\n${includePromoBanner ? promoText : ''}`;
 
@@ -103,17 +70,15 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
       setCopied(true);
       setTimeout(() => setCopied(false), 2200);
     } catch {
-      navigator.clipboard.writeText(plainText);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
+      setCopyError('Formatted copy is unavailable in this browser. Download the HTML, open it, then copy the rendered signature.');
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-      <div className="bg-white border border-hairline rounded-2xl w-full max-w-6xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-scale-up">
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Email signature studio" tabIndex={-1} data-view={editorView} className="creation-studio fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+      <div className="studio-panel bg-white border border-hairline rounded-2xl w-full max-w-6xl max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden animate-scale-up">
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-hairline bg-surface">
+        <div className="studio-header flex items-center justify-between gap-4 px-6 py-4 border-b border-hairline bg-white">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center">
               <Mail size={18} />
@@ -121,20 +86,21 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="font-sans text-xl text-ink font-normal">
-                  Email Signature & Signature Banner Studio
+                  Email signature studio
                 </h2>
                 <span className="text-[10px] font-mono uppercase bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded font-semibold">
                   SIGNATURE BANNER
                 </span>
               </div>
               <p className="text-xs text-slate mt-0.5">
-                Generate verified HTML email signatures and promotional banner strips formatted for Gmail, Outlook, and Apple Mail.
+                A considered sign-off. Your identity, your brand, and a clear next step.
               </p>
             </div>
           </div>
           <Button
             variant="ghost"
             onClick={onClose}
+            aria-label="Close editor"
             className="w-8 h-8 rounded-lg flex items-center justify-center text-slate hover:text-ink hover:bg-black/5 transition-colors cursor-pointer"
           >
             <X size={18} />
@@ -142,9 +108,10 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
         </div>
 
         {/* Modal Body: Split Form + Live Signature Preview */}
-        <div className="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-hairline">
+        <div className="studio-mobile-tabs" aria-label="Editor view"><button type="button" aria-pressed={editorView==='edit'} onClick={()=>setEditorView('edit')}>Edit</button><button type="button" aria-pressed={editorView==='preview'} onClick={()=>setEditorView('preview')}>Preview</button></div>
+        <div className="studio-body flex-1 min-h-0 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-hairline">
           {/* Left Column: Customization Controls (6 cols) */}
-          <div className="lg:col-span-6 p-6 sm:p-8 space-y-6">
+          <div className="studio-controls lg:col-span-6 p-6 sm:p-8 space-y-6">
             {/* Step 1: Select Cardholder */}
             <div>
               <label className="form-label mb-1.5">1. Target Cardholder</label>
@@ -153,7 +120,7 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
                   as="select"
                   value={selectedEmpId}
                   onChange={(e) => setSelectedEmpId(e.target.value)}
-                  className="font-medium text-xs sm:text-sm"
+                  aria-label="Select card" className="font-medium text-xs sm:text-sm"
                 >
                   {employees.map((emp) => (
                     <option key={emp.id} value={emp.id}>
@@ -171,7 +138,8 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
               <label className="form-label">2. Signature Layout Style</label>
               <div className="grid grid-cols-2 gap-2">
                 {[
-                  { id: 'executive_banner', name: 'Executive Banner', desc: 'Full branded card with blue accent border' },
+                  { id: 'executive_banner', name: 'Editorial', desc: 'Portrait, brand color and clear contact details' },
+                  { id: 'modern_compact', name: 'Essential', desc: 'A compact, text-first signature' },
                   { id: 'promo_strip', name: 'Campaign Strip Banner', desc: 'Prominent marketing banner callout strip' },
                 ].map((s) => (
                   <Button
@@ -263,23 +231,26 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
                 variant="primary"
                 type="button"
                 onClick={handleCopySignature}
+                disabled={!selectedEmp}
                 className="w-full flex items-center justify-center gap-2 py-3 shadow-md"
               >
                 {copied ? <Check size={16} className="text-emerald-400" /> : <Copy size={16} />}
-                <span>{copied ? 'HTML Signature Copied to Clipboard!' : 'Copy Formatted HTML Signature'}</span>
+                <span>{copied ? 'Formatted signature copied' : 'Copy Formatted HTML Signature'}</span>
               </Button>
+              <Button variant="ghost" disabled={!selectedEmp} onClick={() => downloadText(generateSignatureHtml(), `${selectedEmp?.slug || 'signature'}-signature.html`, 'text/html')} className="w-full mt-2">Download HTML</Button>
+              {copyError && <p role="alert" className="text-sm mt-3 text-amber-800">{copyError}</p>}
             </div>
           </div>
 
           {/* Right Column: Live Email Client Compose Simulation (6 cols) */}
-          <div className="lg:col-span-6 bg-surface p-6 sm:p-8 flex flex-col justify-between overflow-y-auto">
+          <div className="studio-preview lg:col-span-6 bg-surface p-6 sm:p-8 flex flex-col justify-between overflow-y-auto">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-slate">
-                  Email Compose Window Simulation
+                  Your signature, in context
                 </span>
                 <span className="text-[10px] font-mono text-slate bg-white px-2 py-0.5 rounded border border-hairline">
-                  Gmail & Outlook Ready
+                  Email preview
                 </span>
               </div>
 
@@ -293,7 +264,7 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
                   </div>
                   <div className="flex items-center gap-2 text-xs text-slate border-t border-hairline/60 pt-1.5">
                     <span className="w-12 font-mono text-[10px] uppercase">Subject:</span>
-                    <span className="text-ink font-medium">Partnership Follow-up & Verified Credentials</span>
+                    <span className="text-ink font-medium">Lovely to connect</span>
                   </div>
                 </div>
 
@@ -301,7 +272,7 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
                 <div className="p-6 flex-1 space-y-4">
                   <p className="text-xs text-slate leading-relaxed">
                     Hi Michael,<br /><br />
-                    Great connecting earlier today. As promised, I&apos;ve attached our credentials and product deck below. Feel free to connect directly via my verified digital card.
+                    Great connecting earlier today. I&apos;d love to continue our conversation. You can find my contact details below.
                   </p>
 
                   <div className="pt-4 border-t border-dashed border-hairline">

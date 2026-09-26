@@ -1,11 +1,11 @@
+import { downloadText, escapeHtml as escape } from '../../utils/presentation';
 import React, { useState } from 'react';
 import {
   Calendar,
   MapPin,
   CheckCircle2,
   Ticket,
-  Download,
-  Wallet
+  Download
 } from 'lucide-react';
 import { EventItem, EventRegistration } from '../../types';
 import { generateQrDataUrl } from '../../utils/qr';
@@ -15,7 +15,7 @@ import Input from '../common/Input';
 interface PublicEventRegistrationProps {
   eventSlug: string;
   events: EventItem[];
-  onRegister: (reg: Omit<EventRegistration, 'id' | 'created_at' | 'checked_in'>) => EventRegistration;
+  onRegister: (reg: Omit<EventRegistration, 'id' | 'created_at' | 'checked_in'>) => Promise<EventRegistration>;
 }
 
 export const PublicEventRegistration: React.FC<PublicEventRegistrationProps> = ({
@@ -23,6 +23,8 @@ export const PublicEventRegistration: React.FC<PublicEventRegistrationProps> = (
   events,
   onRegister,
 }) => {
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
@@ -36,14 +38,16 @@ export const PublicEventRegistration: React.FC<PublicEventRegistrationProps> = (
     e.preventDefault();
     if (!event || !name.trim() || !email.trim()) return;
 
-    const ticketCode = `PASS-${Math.floor(1000 + Math.random() * 9000)}`;
-    const pass = onRegister({
+    if (submitting) return;
+    setSubmitting(true); setError('');
+    try {
+    const pass = await onRegister({
       event_id: event.id,
       name: name.trim(),
       email: email.trim(),
       company: company.trim(),
       ticket_type: ticketType || event.ticket_types[0]?.name || '',
-      ticket_code: ticketCode,
+      ticket_code: '', // The server generates the credential.
     });
 
     setRegisteredPass(pass);
@@ -56,12 +60,15 @@ export const PublicEventRegistration: React.FC<PublicEventRegistrationProps> = (
 
     const qrUrl = await generateQrDataUrl(checkinPayload, { width: 300 });
     setQrCodeData(qrUrl);
+    } catch (err) { setError(err instanceof Error ? err.message : 'Registration failed. Please try again.'); }
+    finally { setSubmitting(false); }
   };
 
   if (!event) return <div className="p-8 text-center">Event not found.</div>;
 
   return (
     <div className="min-h-screen bg-surface text-ink flex flex-col items-center justify-center p-4 sm:p-6 font-sans">
+      {error && <p role="alert" className="mb-4 text-red-700">{error}</p>}
       <div className="w-full max-w-lg bg-white border border-hairline rounded-3xl shadow-xl overflow-hidden">
         {/* Event Header Banner */}
         <div
@@ -146,21 +153,14 @@ export const PublicEventRegistration: React.FC<PublicEventRegistrationProps> = (
             <div className="pt-2 space-y-2 max-w-sm mx-auto">
               <Button
                 type="button"
-                onClick={() => alert('Pass downloaded! Check your downloads folder.')}
+                onClick={() => downloadText(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Event pass</title></head><body style="background:#f0edf5;font:16px Arial;padding:30px;text-align:center"><main style="background:white;max-width:420px;margin:auto;padding:40px;border-radius:24px"><p>EVENT PASS</p><h1>${escape(event.name)}</h1><h2>${escape(registeredPass.name)}</h2><p>${escape(registeredPass.ticket_type)}</p><p>${escape(event.date)} · ${escape(event.venue)}</p><img alt="Admission QR code" src="${qrCodeData}" width="240" height="240"><p style="overflow-wrap:anywhere">${escape(registeredPass.ticket_code)}</p><p>Keep this admission credential private.</p></main></body></html>`, 'event-pass.html', 'text/html')}
                 className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs font-semibold uppercase tracking-wider text-white bg-ink hover:bg-charcoal shadow-sm transition-all"
               >
                 <Download size={14} />
                 <span>Save Pass to Device</span>
               </Button>
 
-              <Button variant="ghost"
-                type="button"
-                onClick={() => alert('Pass added to Wallet! Ready on lockscreen.')}
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-mono border border-hairline text-ink hover:bg-black/5 transition-all"
-              >
-                <Wallet size={14} />
-                <span>Add to Apple / Google Wallet</span>
-              </Button>
+              <p className="text-xs text-slate">Save your pass to open it offline, or print the saved file. Keep its admission QR code private.</p>
             </div>
           </div>
         ) : (
@@ -230,6 +230,7 @@ export const PublicEventRegistration: React.FC<PublicEventRegistrationProps> = (
             <div className="pt-3">
               <Button
                 type="submit"
+                disabled={submitting}
                 className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl text-xs font-semibold uppercase tracking-wider text-white bg-brand-blue hover:opacity-95 shadow-md transition-all cursor-pointer"
               >
                 <Ticket size={15} />

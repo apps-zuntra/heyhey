@@ -1,3 +1,4 @@
+import { useDialogFocus } from '../../../hooks/useDialogFocus';
 import React, { useState, useEffect } from 'react';
 import {
   X,
@@ -41,6 +42,8 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
   departments,
   company,
 }) => {
+  const [editorView, setEditorView] = useState<'edit' | 'preview'>('edit');
+  const dialogRef = useDialogFocus(isOpen, onClose);
   const isEditing = Boolean(employee);
 
   // Form states
@@ -113,7 +116,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
       setSlugManuallyEdited(true);
     } else {
       setFullName('');
-      setEmployeeId(`BC-${Math.floor(1000 + Math.random() * 9000)}`);
+      setEmployeeId(`BC-${crypto.randomUUID().slice(0, 8).toUpperCase()}`);
       setSlug('');
       setProfilePhotoUrl('');
       setCoverPhotoUrl('');
@@ -193,7 +196,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
       const payload: Partial<Employee> = {
         card_type: 'business',
         full_name: fullName.trim(),
-        employee_id: employeeId.trim() || `BC-${Math.floor(1000 + Math.random() * 9000)}`,
+        employee_id: employeeId.trim() || `BC-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
         slug: slug.trim().toLowerCase(),
         profile_photo_url: profilePhotoUrl.trim(),
         cover_photo_url: coverPhotoUrl.trim(),
@@ -244,10 +247,10 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
     department_id: departmentId,
     department_name: departments.find((d) => d.id === departmentId)?.name || 'General',
     bio: bio || company.default_bio || '',
-    email: email || 'jane.doe@company.com',
-    phone: phone || '+1 (555) 234-5678',
-    linkedin_url: linkedinUrl || 'https://linkedin.com',
-    website_url: websiteUrl || company.website || 'https://company.com',
+    email,
+    phone,
+    linkedin_url: linkedinUrl,
+    website_url: websiteUrl,
     whatsapp_number: whatsappNumber,
     calendar_url: calendarUrl,
     theme_preference: themePreference,
@@ -260,24 +263,24 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
       calendar: shareCalendar,
       website: shareWebsite,
     },
-    location: location || 'San Francisco, CA',
+    location,
     is_active: isActive,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   };
 
   const businessTemplates: { id: CardTemplateId; name: string; desc: string }[] = [
-    { id: 'minimal', name: 'Minimal Modern', desc: 'Clean frosted glass with aurora glow' },
-    { id: 'executive', name: 'Executive Dark', desc: 'Obsidian luxury for corporate leadership' },
+    { id: 'minimal', name: 'Essential', desc: 'Clean identity, clear actions and thoughtful spacing' },
+    { id: 'executive', name: 'Editorial', desc: 'Warm paper, serif typography and a considered layout' },
     { id: 'consultant', name: 'Consultant', desc: 'Trust-first design with bio & credentials' },
     { id: 'agency', name: 'Agency Bold', desc: 'Contemporary grid for creative pros' },
   ];
 
   return (
-    <div className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-      <div className="bg-white border border-hairline rounded-2xl w-full max-w-6xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-scale-up">
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Card editor" tabIndex={-1} data-view={editorView} className="creation-studio fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+      <div className="studio-panel bg-white border border-hairline rounded-2xl w-full max-w-6xl max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden animate-scale-up">
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-hairline bg-surface">
+        <div className="studio-header flex items-center justify-between gap-4 px-6 py-4 border-b border-hairline bg-white">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-ink text-white flex items-center justify-center">
               <CreditCard size={18} />
@@ -292,13 +295,14 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
                 </span>
               </div>
               <p className="text-xs text-slate mt-0.5">
-                Build a verified executive contact card for networking, NFC tapping, and QR sharing.
+                Create a distinctive card with a live preview of every change.
               </p>
             </div>
           </div>
           <Button
             variant="ghost"
             onClick={onClose}
+            aria-label="Close editor"
             className="w-8 h-8 rounded-lg flex items-center justify-center text-slate hover:text-ink hover:bg-black/5 transition-colors cursor-pointer"
           >
             <X size={18} />
@@ -306,9 +310,10 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
         </div>
 
         {/* Modal Body: Split Form + Live Card Preview */}
-        <div className="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-hairline">
+        <div className="studio-mobile-tabs" aria-label="Editor view"><button type="button" aria-pressed={editorView==='edit'} onClick={()=>setEditorView('edit')}>Edit</button><button type="button" aria-pressed={editorView==='preview'} onClick={()=>setEditorView('preview')}>Preview</button></div>
+        <div className="studio-body flex-1 min-h-0 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-hairline">
           {/* Left Column: Form Fields (7 cols) */}
-          <form onSubmit={handleSubmit} className="lg:col-span-7 p-6 sm:p-8 space-y-6">
+          <form onSubmit={handleSubmit} className="studio-controls lg:col-span-7 p-6 sm:p-8 space-y-6">
             {error && (
               <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 flex items-center gap-2">
                 <AlertCircle size={16} />
@@ -427,11 +432,11 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
                   <div className="w-8 h-8 rounded-lg bg-surface border border-hairline flex items-center justify-center shrink-0">
                     <Mail size={15} className="text-slate" />
                   </div>
-                  <div className="flex-1">
+                  <div className="flex-1 min-w-0">
                     <input
                       type="email"
                       required
-                      value={email}
+                      aria-label="Email address" value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="alex.morgan@company.com"
                       className="input"
@@ -440,6 +445,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
                   <Button
                     variant="ghost"
                     type="button"
+                    aria-label="Email visibility" aria-pressed={shareEmail}
                     onClick={() => setShareEmail(!shareEmail)}
                     className={`p-2 rounded-lg border transition-colors ${
                       shareEmail ? 'border-hairline text-brand-blue bg-blue-50/40' : 'border-hairline text-slate/50 bg-surface'
@@ -455,10 +461,10 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
                   <div className="w-8 h-8 rounded-lg bg-surface border border-hairline flex items-center justify-center shrink-0">
                     <Phone size={15} className="text-slate" />
                   </div>
-                  <div className="flex-1">
+                  <div className="flex-1 min-w-0">
                     <input
                       type="tel"
-                      value={phone}
+                      aria-label="Phone number" value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+1 (555) 019-2834"
                       className="input"
@@ -467,6 +473,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
                   <Button
                     variant="ghost"
                     type="button"
+                    aria-label="Phone visibility" aria-pressed={sharePhone}
                     onClick={() => setSharePhone(!sharePhone)}
                     className={`p-2 rounded-lg border transition-colors ${
                       sharePhone ? 'border-hairline text-brand-blue bg-blue-50/40' : 'border-hairline text-slate/50 bg-surface'
@@ -482,10 +489,10 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
                   <div className="w-8 h-8 rounded-lg bg-surface border border-hairline flex items-center justify-center shrink-0">
                     <Share2 size={15} className="text-slate" />
                   </div>
-                  <div className="flex-1">
+                  <div className="flex-1 min-w-0">
                     <input
                       type="url"
-                      value={linkedinUrl}
+                      aria-label="LinkedIn URL" value={linkedinUrl}
                       onChange={(e) => setLinkedinUrl(e.target.value)}
                       placeholder="https://linkedin.com/in/alexmorgan"
                       className="input"
@@ -494,6 +501,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
                   <Button
                     variant="ghost"
                     type="button"
+                    aria-label="Linkedin visibility" aria-pressed={shareLinkedin}
                     onClick={() => setShareLinkedin(!shareLinkedin)}
                     className={`p-2 rounded-lg border transition-colors ${
                       shareLinkedin ? 'border-hairline text-brand-blue bg-blue-50/40' : 'border-hairline text-slate/50 bg-surface'
@@ -509,10 +517,10 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
                   <div className="w-8 h-8 rounded-lg bg-surface border border-hairline flex items-center justify-center shrink-0">
                     <MessageSquare size={15} className="text-slate" />
                   </div>
-                  <div className="flex-1">
+                  <div className="flex-1 min-w-0">
                     <input
                       type="tel"
-                      value={whatsappNumber}
+                      aria-label="WhatsApp number" value={whatsappNumber}
                       onChange={(e) => setWhatsappNumber(e.target.value)}
                       placeholder="WhatsApp: +15550192834"
                       className="input"
@@ -521,6 +529,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
                   <Button
                     variant="ghost"
                     type="button"
+                    aria-label="Whatsapp visibility" aria-pressed={shareWhatsapp}
                     onClick={() => setShareWhatsapp(!shareWhatsapp)}
                     className={`p-2 rounded-lg border transition-colors ${
                       shareWhatsapp ? 'border-hairline text-brand-blue bg-blue-50/40' : 'border-hairline text-slate/50 bg-surface'
@@ -536,10 +545,10 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
                   <div className="w-8 h-8 rounded-lg bg-surface border border-hairline flex items-center justify-center shrink-0">
                     <Calendar size={15} className="text-slate" />
                   </div>
-                  <div className="flex-1">
+                  <div className="flex-1 min-w-0">
                     <input
                       type="url"
-                      value={calendarUrl}
+                      aria-label="Booking URL" value={calendarUrl}
                       onChange={(e) => setCalendarUrl(e.target.value)}
                       placeholder="https://calendly.com/alex-morgan"
                       className="input"
@@ -548,6 +557,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
                   <Button
                     variant="ghost"
                     type="button"
+                    aria-label="Calendar visibility" aria-pressed={shareCalendar}
                     onClick={() => setShareCalendar(!shareCalendar)}
                     className={`p-2 rounded-lg border transition-colors ${
                       shareCalendar ? 'border-hairline text-brand-blue bg-blue-50/40' : 'border-hairline text-slate/50 bg-surface'
@@ -563,10 +573,10 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
                   <div className="w-8 h-8 rounded-lg bg-surface border border-hairline flex items-center justify-center shrink-0">
                     <Globe size={15} className="text-slate" />
                   </div>
-                  <div className="flex-1">
+                  <div className="flex-1 min-w-0">
                     <input
                       type="url"
-                      value={websiteUrl}
+                      aria-label="Website URL" value={websiteUrl}
                       onChange={(e) => setWebsiteUrl(e.target.value)}
                       placeholder="https://company.com"
                       className="input"
@@ -575,6 +585,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
                   <Button
                     variant="ghost"
                     type="button"
+                    aria-label="Website visibility" aria-pressed={shareWebsite}
                     onClick={() => setShareWebsite(!shareWebsite)}
                     className={`p-2 rounded-lg border transition-colors ${
                       shareWebsite ? 'border-hairline text-brand-blue bg-blue-50/40' : 'border-hairline text-slate/50 bg-surface'
@@ -623,7 +634,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
               {/* Color Theme Selector */}
               <div>
                 <label className="form-label mb-2">Color Theme Palette</label>
-                <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                <div className="grid grid-cols-3 gap-2">
                   {(Object.keys(THEMES) as CardThemeId[]).map((themeKey) => {
                     const t = THEMES[themeKey];
                     const isSelected = themePreference === themeKey;
@@ -663,7 +674,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
           </form>
 
           {/* Right Column: Live Real-Time Card Preview (5 cols) */}
-          <div className="lg:col-span-5 bg-surface p-6 sm:p-8 flex flex-col items-center justify-start overflow-y-auto">
+          <div className="studio-preview lg:col-span-5 bg-surface p-6 sm:p-8 flex flex-col items-center justify-start overflow-y-auto">
             <div className="w-full max-w-[390px] sticky top-6">
               <div className="flex items-center justify-between mb-3">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-slate">

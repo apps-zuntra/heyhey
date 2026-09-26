@@ -13,24 +13,27 @@ import Input from '../common/Input';
 
 interface AnalyticsViewProps {
   employees: Employee[];
+  loadAnalytics?: typeof dataStore.getAnalytics;
 }
 
-export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ employees }) => {
+export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ employees, loadAnalytics = dataStore.getAnalytics }) => {
   const [timeframe, setTimeframe] = useState<'7d' | '30d' | '90d' | 'all'>('30d');
   const [selectedEmployeeId, setSelectedEmployeeId] = useState<string>('all');
   const [analytics, setAnalytics] = useState<AnalyticsSummary | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error,setError] = useState('');
+  const [attempt,setAttempt] = useState(0);
 
   useEffect(() => {
     let isMounted = true;
     const load = async () => {
-      setLoading(true);
+      setLoading(true); setError('');
       try {
         const empId = selectedEmployeeId === 'all' ? undefined : selectedEmployeeId;
-        const data = await dataStore.getAnalytics(timeframe, empId);
+        const data = await loadAnalytics(timeframe, empId);
         if (isMounted) setAnalytics(data);
       } catch (err) {
-        console.error('Failed to load analytics:', err);
+        if(isMounted) setError(err instanceof Error ? err.message : 'Analytics could not be loaded.');
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -39,7 +42,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ employees }) => {
     return () => {
       isMounted = false;
     };
-  }, [timeframe, selectedEmployeeId]);
+  }, [timeframe, selectedEmployeeId, attempt, loadAnalytics]);
 
   const maxVal = analytics?.eventsByDate.reduce((max, cur) => Math.max(max, cur.views, cur.interactions), 1) || 1;
 
@@ -49,7 +52,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ employees }) => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-hairline">
         <div>
           <span className="text-[11px] font-mono uppercase tracking-widest text-steel">
-            Telemetry & Telemetry
+            Performance overview
           </span>
           <h1 className="font-sans text-2xl sm:text-3xl text-ink font-normal tracking-tight mt-0.5">
             Card Interactions
@@ -96,14 +99,14 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ employees }) => {
         </div>
       </div>
 
-      {loading || !analytics ? (
+      {error ? <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-6 space-y-3"><p className="text-sm text-red-800">{error}</p><Button variant="secondary" onClick={() => setAttempt(n=>n+1)}>Retry analytics</Button></div> : loading || !analytics ? (
         <div className="py-16 text-center text-steel text-sm">
-          Loading telemetry data...
+          Loading analytics…
         </div>
       ) : (
         <>
           {/* Metric Cards Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4">
+          <div className="grid grid-cols-2 xl:grid-cols-5 gap-3 sm:gap-4">
             <div className="bg-[#FFFFFF] p-4 rounded-xl border border-hairline shadow-2xs">
               <div className="flex items-center justify-between text-steel mb-1.5">
                 <span className="text-[11px] font-mono uppercase tracking-wider">Total Views</span>

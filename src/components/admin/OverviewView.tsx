@@ -89,7 +89,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       </div>
 
       {/* Useful Metrics Grid — Restrained, Clean, No Giant Cards */}
-      <div className="overview-metrics grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4">
+      <div className="overview-metrics grid grid-cols-2 xl:grid-cols-5 gap-3 sm:gap-4">
         {/* Total Employees */}
         <div className="bg-[#FFFFFF] p-4 rounded-xl border border-hairline shadow-2xs">
           <div className="flex items-center justify-between text-steel mb-2">
@@ -152,9 +152,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       </div>
 
       {/* Dual Section: Active Cards Quick-List & Engagement Highlights */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         {/* Recently Managed Cards (2 cols) */}
-        <div className="lg:col-span-2 bg-[#FFFFFF] rounded-xl border border-hairline p-5 shadow-2xs">
+        <div className="xl:col-span-2 bg-[#FFFFFF] rounded-xl border border-hairline p-5 shadow-2xs">
           <div className="flex items-center justify-between pb-3 mb-3 border-b border-hairline">
             <h2 className="font-sans text-lg text-ink">Recent Employee Cards</h2>
             <Button variant="ghost"

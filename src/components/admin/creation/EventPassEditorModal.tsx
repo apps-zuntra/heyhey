@@ -1,3 +1,4 @@
+import { useDialogFocus } from '../../../hooks/useDialogFocus';
 import React, { useState, useEffect } from 'react';
 import {
   X,
@@ -17,6 +18,8 @@ import { THEMES, CardThemeId, resolveTheme } from '../../../utils/themes';
 import Button from '../../common/Button';
 import Input from '../../common/Input';
 
+const EMPTY_EVENTS: EventItem[] = [];
+
 interface EventPassEditorModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -32,10 +35,12 @@ export const EventPassEditorModal: React.FC<EventPassEditorModalProps> = ({
   onClose,
   onSave,
   employee,
-  events = [],
+  events = EMPTY_EVENTS,
   departments,
   company,
 }) => {
+  const [editorView, setEditorView] = useState<'edit' | 'preview'>('edit');
+  const dialogRef = useDialogFocus(isOpen, onClose);
   const isEditing = Boolean(employee);
 
   // Attendee Info
@@ -62,7 +67,7 @@ export const EventPassEditorModal: React.FC<EventPassEditorModalProps> = ({
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
 
   const generateTicketCode = () => {
-    const code = `PASS-${Math.floor(1000 + Math.random() * 9000)}`;
+    const code = `PASS-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
     setTicketCode(code);
   };
 
@@ -88,7 +93,7 @@ export const EventPassEditorModal: React.FC<EventPassEditorModalProps> = ({
       } else {
         setEventName(company.company_name || 'Global Summit');
         setPassRole(employee.job_title || 'VIP Delegate');
-        setTicketCode(employee.employee_id || `PASS-${Math.floor(1000 + Math.random() * 9000)}`);
+        setTicketCode(employee.employee_id || `PASS-${crypto.randomUUID().slice(0, 8).toUpperCase()}`);
       }
       setSlugManuallyEdited(true);
     } else {
@@ -102,9 +107,9 @@ export const EventPassEditorModal: React.FC<EventPassEditorModalProps> = ({
       setDepartmentId(departments[0]?.id ?? '');
       setEventName(defaultEvent ? defaultEvent.name : `${company.company_name} Conference 2026`);
       setPassRole('VIP Delegate');
-      setTicketCode(`PASS-${Math.floor(1000 + Math.random() * 9000)}`);
-      setEventDates(defaultEvent ? defaultEvent.date : 'Oct 14-16, 2026');
-      setVenue(defaultEvent ? defaultEvent.venue : 'Grand Hall, Moscone Convention Center');
+      setTicketCode(`PASS-${crypto.randomUUID().slice(0, 8).toUpperCase()}`);
+      setEventDates(defaultEvent?.date || '');
+      setVenue(defaultEvent?.venue || '');
       setScheduleUrl('');
       setThemePreference('obsidian');
       setIsActive(true);
@@ -167,12 +172,12 @@ export const EventPassEditorModal: React.FC<EventPassEditorModalProps> = ({
         card_type: 'event_pass',
         card_template: 'event_pass',
         full_name: fullName.trim(),
-        employee_id: ticketCode.trim() || `PASS-${Math.floor(1000 + Math.random() * 9000)}`,
+        employee_id: ticketCode.trim() || `PASS-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
         job_title: passRole.trim() || 'Attendee',
         slug: slug.trim().toLowerCase(),
         profile_photo_url: profilePhotoUrl.trim(),
         department_id: departmentId || (departments[0]?.id ?? ''),
-        email: email.trim() || 'attendee@event.org',
+        email: email.trim(),
         phone: phone.trim(),
         linkedin_url: linkedinUrl.trim(),
         website_url: scheduleUrl.trim() || company.website || '',
@@ -202,6 +207,7 @@ export const EventPassEditorModal: React.FC<EventPassEditorModalProps> = ({
 
   // Real-time preview data
   const previewData: Employee = {
+    ...employee,
     id: employee?.id || 'preview-pass-id',
     employee_id: ticketCode || 'PASS-9821',
     card_type: 'event_pass',
@@ -212,21 +218,21 @@ export const EventPassEditorModal: React.FC<EventPassEditorModalProps> = ({
     job_title: passRole || 'Keynote Speaker',
     department_id: departmentId,
     department_name: 'Events & Conferences',
-    bio: `Verified attendee pass for ${eventName || 'Global Tech Summit 2026'}.`,
-    email: email || 'david.kim@summit.org',
-    phone: phone || '+1 (415) 800-9281',
+    bio: employee?.bio || '',
+    email,
+    phone,
     whatsapp_number: '',
-    linkedin_url: linkedinUrl || 'https://linkedin.com',
-    website_url: scheduleUrl || company.website || 'https://summit.org',
+    linkedin_url: linkedinUrl,
+    website_url: scheduleUrl || company.website || '',
     theme_preference: themePreference,
-    location: venue || 'Moscone Center, SF',
+    location: venue,
     is_active: isActive,
     event_details: {
       event_name: eventName || 'Global Summit 2026',
       pass_role: passRole || 'VIP Delegate',
       ticket_code: ticketCode || 'PASS-9821',
-      event_dates: eventDates || 'Oct 14-16, 2026',
-      venue: venue || 'Convention Center, Hall A',
+      event_dates: eventDates,
+      venue,
       schedule_url: scheduleUrl,
     },
     created_at: new Date().toISOString(),
@@ -243,10 +249,10 @@ export const EventPassEditorModal: React.FC<EventPassEditorModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-      <div className="bg-white border border-hairline rounded-2xl w-full max-w-6xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-scale-up">
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Event profile editor" tabIndex={-1} data-view={editorView} className="creation-studio fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+      <div className="studio-panel bg-white border border-hairline rounded-2xl w-full max-w-6xl max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden animate-scale-up">
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-hairline bg-surface">
+        <div className="studio-header flex items-center justify-between gap-4 px-6 py-4 border-b border-hairline bg-white">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-brand-blue text-white flex items-center justify-center">
               <Ticket size={18} />
@@ -261,13 +267,14 @@ export const EventPassEditorModal: React.FC<EventPassEditorModalProps> = ({
                 </span>
               </div>
               <p className="text-xs text-slate mt-0.5">
-                Generate an official digital conference pass with scannable QR ticket code, lanyard badge, and venue info.
+                Create a shareable event profile with your role, venue and schedule. Admission tickets are issued through event registration.
               </p>
             </div>
           </div>
           <Button
             variant="ghost"
             onClick={onClose}
+            aria-label="Close editor"
             className="w-8 h-8 rounded-lg flex items-center justify-center text-slate hover:text-ink hover:bg-black/5 transition-colors cursor-pointer"
           >
             <X size={18} />
@@ -275,9 +282,10 @@ export const EventPassEditorModal: React.FC<EventPassEditorModalProps> = ({
         </div>
 
         {/* Modal Body: Split Form + Live Card Preview */}
-        <div className="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-hairline">
+        <div className="studio-mobile-tabs" aria-label="Editor view"><button type="button" aria-pressed={editorView==='edit'} onClick={()=>setEditorView('edit')}>Edit</button><button type="button" aria-pressed={editorView==='preview'} onClick={()=>setEditorView('preview')}>Preview</button></div>
+        <div className="studio-body flex-1 min-h-0 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-hairline">
           {/* Left Column: Form Fields (7 cols) */}
-          <form onSubmit={handleSubmit} className="lg:col-span-7 p-6 sm:p-8 space-y-6">
+          <form onSubmit={handleSubmit} className="studio-controls lg:col-span-7 p-6 sm:p-8 space-y-6">
             {error && (
               <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 flex items-center gap-2">
                 <AlertCircle size={16} />
@@ -332,7 +340,7 @@ export const EventPassEditorModal: React.FC<EventPassEditorModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="form-label">Ticket / Gate Code</label>
+                  <label className="form-label">Internal profile reference</label>
                   <div className="flex items-center gap-2">
                     <input
                       type="text"
@@ -346,7 +354,7 @@ export const EventPassEditorModal: React.FC<EventPassEditorModalProps> = ({
                       type="button"
                       onClick={generateTicketCode}
                       className="px-3 py-2 border border-hairline rounded-lg text-xs font-mono hover:bg-surface text-slate flex items-center gap-1 shrink-0"
-                      title="Generate new ticket code"
+                      title="Generate new profile reference"
                     >
                       <RefreshCw size={12} />
                       <span>Gen</span>
@@ -358,7 +366,7 @@ export const EventPassEditorModal: React.FC<EventPassEditorModalProps> = ({
               {/* Photo Upload */}
               <ImageUpload
                 label="Pass Badge Portrait / Headshot"
-                description="Upload attendee portrait for instant visual gate check-in verification."
+                description="Add a portrait so other attendees can recognize you."
                 value={profilePhotoUrl}
                 onChange={(url: string) => setProfilePhotoUrl(url)}
                 shape="circle"
@@ -473,7 +481,7 @@ export const EventPassEditorModal: React.FC<EventPassEditorModalProps> = ({
                 </span>
               </div>
 
-              <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+              <div className="grid grid-cols-3 gap-2">
                 {(Object.keys(THEMES) as CardThemeId[]).map((themeKey) => {
                   const t = THEMES[themeKey];
                   const isSelected = themePreference === themeKey;
@@ -512,7 +520,7 @@ export const EventPassEditorModal: React.FC<EventPassEditorModalProps> = ({
           </form>
 
           {/* Right Column: Live Pass Preview */}
-          <div className="lg:col-span-5 bg-surface p-6 sm:p-8 flex flex-col items-center justify-start overflow-y-auto">
+          <div className="studio-preview lg:col-span-5 bg-surface p-6 sm:p-8 flex flex-col items-center justify-start overflow-y-auto">
             <div className="w-full max-w-[390px] sticky top-6">
               <div className="flex items-center justify-between mb-3">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-slate">

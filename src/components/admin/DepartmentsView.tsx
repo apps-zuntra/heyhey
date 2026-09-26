@@ -82,6 +82,7 @@ export const DepartmentsView: React.FC<DepartmentsViewProps> = ({
               setNewDeptName(e.target.value);
               if (error) setError(null);
             }}
+            aria-label="Department name"
             placeholder="e.g. Engineering, Sales & Growth, Design, Operations"
             className="w-full h-10 px-3.5 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
           />
@@ -97,8 +98,8 @@ export const DepartmentsView: React.FC<DepartmentsViewProps> = ({
       </form>
 
       {/* Department List Table */}
-      <div className="bg-[#FFFFFF] border border-hairline rounded-xl shadow-2xs overflow-hidden">
-        <table className="w-full text-left border-collapse">
+      <div className="bg-[#FFFFFF] border border-hairline rounded-xl shadow-2xs overflow-x-auto">
+        <table className="min-w-[460px] w-full text-left border-collapse">
           <thead>
             <tr className="bg-surface border-b border-hairline text-[11px] font-mono uppercase tracking-wider text-slate">
               <th className="py-3 px-4 font-medium">Department Name</th>

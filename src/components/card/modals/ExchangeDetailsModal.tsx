@@ -59,7 +59,7 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
         });
       }
       setSubmitted(true);
-      onSuccess(`Sent your details to ${employee.full_name}!`);
+      onSuccess(isPreview ? 'Preview complete — no details were sent.' : `Sent your details to ${employee.full_name}!`);
       setTimeout(() => {
         setSubmitted(false);
         setName('');
@@ -71,7 +71,7 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
       }, 1400);
     } catch (err) {
       console.error('Failed to submit exchange details:', err);
-      setError('Something went wrong. Please try again.');
+      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -112,16 +112,16 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
               <CheckCircle2 size={32} />
             </div>
             <h4 className="font-sans text-lg text-emerald-600 dark:text-emerald-400 font-medium">
-              Details Exchanged!
+              {isPreview ? 'Preview complete' : 'Details exchanged'}
             </h4>
             <p className="text-xs text-steel mt-1 max-w-xs">
-              {employee.full_name} has received your contact info and will follow up shortly.
+              {isPreview ? 'No details were sent or stored in this preview.' : `Your contact details have been shared with ${employee.full_name}.`}
             </p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
             <p className="text-xs text-steel leading-relaxed">
-              Drop your details below to exchange cards. Your info goes directly to {employee.full_name}&apos;s verified lead dashboard.
+              Drop your details below to exchange cards. Your info goes directly to {employee.full_name}&apos;s contact inbox.
             </p>
 
             {error && (

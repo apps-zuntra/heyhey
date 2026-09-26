@@ -29,6 +29,7 @@ export function updateCardSEO(employee: Employee | null, company: CompanySetting
     el.content = content;
   };
 
+  setMeta('robots', company.card_settings?.indexable === false ? 'noindex, nofollow' : 'index, follow');
   setMeta('description', description);
   setMeta('og:title', title, true);
   setMeta('og:description', description, true);

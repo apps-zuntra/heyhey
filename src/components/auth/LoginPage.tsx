@@ -22,7 +22,7 @@ interface LoginPageProps {
 }
 
 export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = 'signin' }) => {
-  const { signIn, signUp, resetPassword, user } = useAuth();
+  const { signIn, signUp, user, authError } = useAuth();
   const [mode, setMode] = useState<'signin' | 'signup' | 'forgot'>(defaultMode);
 
   // Form fields
@@ -61,20 +61,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
     }
 
     if (mode === 'forgot') {
-      if (!password || password.length < 6) {
-        setError('Please provide a new password (at least 6 characters).');
-        return;
-      }
-      setSubmitting(true);
-      try {
-        await resetPassword(cleanEmail, password);
-        setSuccessInfo(`Password successfully updated for ${cleanEmail}! Please sign in with your new password.`);
-        setMode('signin');
-      } catch (err: unknown) {
-        setError((err as Error)?.message || 'Failed to update password.');
-      } finally {
-        setSubmitting(false);
-      }
+      // Our custom auth uses secure server-side verification — password resets
+      // require the user to be signed in and know their current password.
+      setSuccessInfo('To change your password, sign in to your account, then go to Account Settings → Change Password.');
       return;
     }
 
@@ -179,7 +168,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
             <p className="text-xs text-slate max-w-xs mx-auto leading-relaxed">
               {mode === 'signin' && 'Access your digital smart cards, analytics, leads, and workspaces.'}
               {mode === 'signup' && 'Sign up once to launch unlimited workspaces for team cards, passes, or showcases.'}
-              {mode === 'forgot' && 'Enter your email and your desired new password to update your credentials immediately.'}
+              {mode === 'forgot' && 'Enter your account email to receive a secure password recovery link.'}
             </p>
           </div>
 
@@ -214,10 +203,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
           )}
 
           {/* Error Message */}
-          {error && (
+          {(error || authError) && (
             <div className="p-3 bg-[#FEF2F2] border border-[#FCA5A5] rounded-xl text-xs text-[#B91C1C] flex items-start gap-2">
               <AlertCircle size={15} className="shrink-0 mt-0.5" />
-              <span>{error}</span>
+              <span>{error || authError}</span>
             </div>
           )}
 
@@ -269,11 +258,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
               </div>
             </div>
 
-            {/* Password Field (for Sign In, Sign Up, & Forgot) */}
-            <div>
+            {/* Password is never requested before email recovery verification. */}
+            {mode !== 'forgot' && <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="text-xs font-semibold text-ink">
-                  {mode === 'forgot' ? 'New Password *' : 'Password *'}
+                  Password *
                 </label>
                 {mode === 'signin' && (
                   <Button
@@ -290,10 +279,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
-                  minLength={6}
+                  minLength={mode === 'signup' ? 8 : 6}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder={mode === 'forgot' ? 'Enter new password (min 6 chars)' : mode === 'signup' ? 'Min 6 characters' : 'Enter your password'}
+                  placeholder={mode === 'signup' ? 'Min 8 characters' : 'Enter your password'}
                   className="w-full h-11 pl-9 pr-10 text-xs bg-white border border-hairline rounded-xl focus:outline-hidden focus:border-ink text-ink"
                 />
                 <Lock size={14} className="absolute left-3 top-3.5 text-steel" />
@@ -307,7 +296,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
                   {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
                 </Button>
               </div>
-            </div>
+            </div>}
 
             {/* Workspace Setup (Sign Up only) */}
             {mode === 'signup' && (
@@ -416,6 +405,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
               </Button>
             )}
           </form>
+          <p className="text-xs text-slate">Accounts from the older browser-only version may need to register with the same email. Locally saved cards remain available for recovery.</p>
+          <a href="/recover-data" className="block text-xs text-brand-blue underline">Recover cards saved on this device</a>
         </div>
       </main>
 

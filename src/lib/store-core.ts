@@ -1,0 +1,258 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { AnalyticsSummary, CardEvent, CompanySettings, Department, Employee, EventItem, EventRegistration, LeadContact, Organization, UserProfile } from '../types';
+import { assertResult } from './errors';
+
+export const INITIAL_COMPANY_SETTINGS: CompanySettings = { id: '', company_name: 'Your Company', logo_url: '', website: '', primary_color: '#ffd02f', secondary_color: '#4262ff', default_bio: '', default_theme: 'ivory' };
+export const INITIAL_ANALYTICS: AnalyticsSummary = { totalViews: 0, totalQrScans: 0, totalContactSaves: 0, totalShares: 0, totalLinkClicks: 0, eventsByDate: [], eventsByType: { view: 0, qr_scan: 0, save_contact: 0, exchange_contact: 0, share: 0, email_click: 0, phone_click: 0, linkedin_click: 0, website_click: 0, calendar_click: 0, showcase_click: 0 } };
+export interface CardPolicy { indexable: boolean; allowPublicQrDownload: boolean; showDirectCall: boolean; showWhatsApp: boolean }
+export const DEFAULT_CARD_POLICY: CardPolicy = { indexable: true, allowPublicQrDownload: true, showDirectCall: true, showWhatsApp: true };
+export type PublicCardData = { employee: Employee; company: CompanySettings & { card_settings?: CardPolicy } };
+
+export function summarizeEvents(events: CardEvent[], timeframe = '30d', employeeId?: string, now = Date.now()): AnalyticsSummary {
+  const summary: AnalyticsSummary = structuredClone(INITIAL_ANALYTICS);
+  const days = timeframe === 'all' ? Infinity : Number.parseInt(timeframe, 10);
+  const cutoff = now - (Number.isFinite(days) ? days : 30) * 86400000;
+  const byDate = new Map<string, { date: string; views: number; interactions: number }>();
+  for (const event of events) {
+    const time = Date.parse(event.created_at);
+    if ((employeeId && event.employee_id !== employeeId) || !Number.isFinite(time) || time > now || (timeframe !== 'all' && time < cutoff)) continue;
+    const type = event.event_type;
+    if (!(type in summary.eventsByType)) continue;
+    summary.eventsByType[type]++;
+    if (type === 'view') summary.totalViews++;
+    if (type === 'qr_scan') summary.totalQrScans++;
+    if (type === 'save_contact') summary.totalContactSaves++;
+    if (type === 'share') summary.totalShares++;
+    if (['email_click', 'phone_click', 'linkedin_click', 'website_click', 'calendar_click', 'showcase_click'].includes(type)) summary.totalLinkClicks++;
+    const date = new Date(time).toISOString().slice(0, 10);
+    const bucket = byDate.get(date) || { date, views: 0, interactions: 0 };
+    if (type === 'view') bucket.views++; else bucket.interactions++;
+    byDate.set(date, bucket);
+  }
+  summary.eventsByDate = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+  return summary;
+}
+
+function companyFromOrg(org: Organization): CompanySettings {
+  return { id: org.id, company_name: org.name, logo_url: org.logo_url, website: org.website, primary_color: org.primary_color, secondary_color: org.secondary_color, default_bio: org.default_bio || '', default_theme: org.default_theme };
+}
+
+/** Injectable client. All DB operations go through SECURITY DEFINER RPCs — no direct table access. */
+export function createDataStore(getClient: () => SupabaseClient, storage: Pick<Storage, 'getItem' | 'setItem'>) {
+  const db = () => getClient();
+
+  // Read the session token from localStorage (written by auth.tsx on login/register).
+  function getToken(): string {
+    try {
+      const raw = storage.getItem('zuntra_secure_session');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.token) return parsed.token as string;
+      }
+    } catch { /* ignore parse errors */ }
+    throw new Error('Please sign in to access your workspace.');
+  }
+
+  // Resolve active organization ID (from localStorage preference or first workspace).
+  async function orgId(): Promise<string> {
+    const org = await store.getActiveOrganization();
+    if (!org) throw new Error('Create or select a workspace before saving data.');
+    return org.id;
+  }
+
+  const store = {
+    // ── User ──────────────────────────────────────────────────────────────────
+    async getCurrentUser(): Promise<UserProfile> {
+      try {
+        const raw = storage.getItem('zuntra_secure_session');
+        if (raw) {
+          const session = JSON.parse(raw);
+          if (session?.user) return session.user as UserProfile;
+        }
+      } catch { /* ignore */ }
+      throw new Error('Please sign in.');
+    },
+
+    // ── Workspaces ────────────────────────────────────────────────────────────
+    async getOrganizations(): Promise<Organization[]> {
+      return assertResult(await db().rpc('zuntra_get_workspaces', { p_token: getToken() })) as Organization[];
+    },
+    async getActiveOrganization(): Promise<Organization | null> {
+      const token = getToken();
+      const orgs = assertResult(await db().rpc('zuntra_get_workspaces', { p_token: token })) as Organization[];
+      let selected: string | null = null;
+      try {
+        const uid = JSON.parse(storage.getItem('zuntra_secure_session') || '{}')?.user?.id;
+        if (uid) selected = storage.getItem(`zuntra_workspace:${uid}`);
+      } catch { /* ignore */ }
+      return orgs.find(org => org.id === selected) || orgs[0] || null;
+    },
+    async selectOrganization(id: string) {
+      const orgs = await store.getOrganizations();
+      if (!orgs.some(org => org.id === id)) throw new Error('Workspace access denied.');
+      try {
+        const uid = JSON.parse(storage.getItem('zuntra_secure_session') || '{}')?.user?.id;
+        if (uid) storage.setItem(`zuntra_workspace:${uid}`, id);
+      } catch { /* ignore */ }
+    },
+    async createWorkspace(data: Partial<Organization>): Promise<void> {
+      const token = getToken();
+      const name = data.name?.trim();
+      if (!name) throw new Error('Enter a workspace name.');
+      const slug = `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'workspace'}-${Date.now().toString(36)}`;
+      const result = assertResult(await db().rpc('zuntra_create_workspace', {
+        p_token: token,
+        p_name: name,
+        p_slug: slug,
+        p_purpose: data.purpose || 'business',
+        p_primary_color: data.primary_color || '#ffd02f',
+        p_secondary_color: data.secondary_color || '#4262ff',
+        p_default_theme: data.default_theme || 'ivory',
+      })) as { id: string };
+      try {
+        const uid = JSON.parse(storage.getItem('zuntra_secure_session') || '{}')?.user?.id;
+        if (uid && result?.id) storage.setItem(`zuntra_workspace:${uid}`, result.id);
+      } catch { /* ignore */ }
+    },
+
+    // ── Cards (Employees) ──────────────────────────────────────────────────────
+    async getEmployees(): Promise<Employee[]> {
+      return assertResult(await db().rpc('zuntra_list_cards', { p_token: getToken(), p_org_id: await orgId() })) as Employee[];
+    },
+    async getPublicCard(slug: string): Promise<PublicCardData | null> {
+      return assertResult(await db().rpc('zuntra_public_card', { card_slug: slug })) as PublicCardData | null;
+    },
+    async getEmployeeBySlug(slug: string): Promise<Employee | null> { return (await store.getPublicCard(slug))?.employee || null; },
+    async createEmployee(data: Partial<Employee>): Promise<void> {
+      if (!data.full_name?.trim()) throw new Error('Enter a name for this card.');
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(data.slug || '')) throw new Error('Use lowercase letters, numbers, and single hyphens for the card link.');
+      await db().rpc('zuntra_create_card', { p_token: getToken(), p_org_id: await orgId(), p_data: data });
+    },
+    async updateEmployee(id: string, data: Partial<Employee>): Promise<void> {
+      await db().rpc('zuntra_update_card', { p_token: getToken(), p_card_id: id, p_org_id: await orgId(), p_data: { ...data, updated_at: new Date().toISOString() } });
+    },
+    async deleteEmployee(id: string): Promise<void> {
+      await db().rpc('zuntra_delete_card', { p_token: getToken(), p_card_id: id, p_org_id: await orgId() });
+    },
+
+    // ── Departments ────────────────────────────────────────────────────────────
+    async getDepartments(): Promise<Department[]> {
+      return assertResult(await db().rpc('zuntra_list_departments', { p_token: getToken(), p_org_id: await orgId() })) as Department[];
+    },
+    async createDepartment(name: string): Promise<void> {
+      if (!name.trim()) throw new Error('Enter a department name.');
+      await db().rpc('zuntra_create_department', { p_token: getToken(), p_org_id: await orgId(), p_name: name.trim() });
+    },
+    async deleteDepartment(id: string): Promise<void> {
+      await db().rpc('zuntra_delete_department', { p_token: getToken(), p_dept_id: id, p_org_id: await orgId() });
+    },
+
+    // ── Company Settings (reads/writes via workspace) ──────────────────────────
+    async getCompanySettings(): Promise<CompanySettings> {
+      const org = await store.getActiveOrganization();
+      if (!org) throw new Error('No workspace selected.');
+      return companyFromOrg(org);
+    },
+    async getCompanySettingsForEmployee(emp?: Employee | null): Promise<CompanySettings> {
+      if (!emp) throw new Error('Card not found.');
+      const card = await store.getPublicCard(emp.slug);
+      if (!card) throw new Error('Card not found.');
+      return card.company;
+    },
+    async updateCompanySettings(changes: Partial<CompanySettings>): Promise<void> {
+      const { company_name, ...rest } = changes;
+      await store.updateOrganization(await orgId(), { ...rest, ...(company_name !== undefined ? { name: company_name } : {}) });
+    },
+    async updateOrganization(id: string, changes: Partial<Organization>): Promise<void> {
+      if ('plan_tier' in changes || 'card_limit' in changes) throw new Error('Subscription changes require a billing integration. No plan change has been made.');
+      const changesJson: Record<string, unknown> = {};
+      if (changes.name !== undefined) changesJson.name = changes.name;
+      if (changes.logo_url !== undefined) changesJson.logo_url = changes.logo_url;
+      if (changes.website !== undefined) changesJson.website = changes.website;
+      if (changes.primary_color !== undefined) changesJson.primary_color = changes.primary_color;
+      if (changes.secondary_color !== undefined) changesJson.secondary_color = changes.secondary_color;
+      if (changes.default_bio !== undefined) changesJson.default_bio = changes.default_bio;
+      if (changes.default_theme !== undefined) changesJson.default_theme = changes.default_theme;
+      if (changes.purpose !== undefined) changesJson.purpose = changes.purpose;
+      await db().rpc('zuntra_update_workspace', { p_token: getToken(), p_workspace_id: id, p_changes: changesJson });
+    },
+    async getCardPolicy(): Promise<CardPolicy> {
+      const org = await store.getActiveOrganization();
+      return { ...DEFAULT_CARD_POLICY, ...(org as Organization & { card_settings?: CardPolicy })?.card_settings };
+    },
+    async saveCardPolicy(policy: CardPolicy): Promise<void> {
+      await db().rpc('zuntra_update_workspace', { p_token: getToken(), p_workspace_id: await orgId(), p_changes: { card_settings: policy } });
+    },
+
+    // ── Analytics ──────────────────────────────────────────────────────────────
+    async getEvents(): Promise<CardEvent[]> {
+      return assertResult(await db().rpc('zuntra_list_card_events', { p_token: getToken(), p_org_id: await orgId() })) as CardEvent[];
+    },
+    async getAnalytics(timeframe = '30d', employeeId?: string): Promise<AnalyticsSummary> {
+      return summarizeEvents(await store.getEvents(), timeframe, employeeId);
+    },
+
+    // ── Event Items ────────────────────────────────────────────────────────────
+    async getEventItems(): Promise<EventItem[]> {
+      return assertResult(await db().rpc('zuntra_list_events', { p_token: getToken(), p_org_id: await orgId() })) as EventItem[];
+    },
+    async getPublicEvent(slug: string): Promise<EventItem | null> {
+      return assertResult(await db().rpc('zuntra_public_event', { event_slug: slug }));
+    },
+    async createEventItem(data: Partial<EventItem>): Promise<void> {
+      await db().rpc('zuntra_create_event', { p_token: getToken(), p_org_id: await orgId(), p_data: data });
+    },
+    async getStaffEvent(id: string): Promise<EventItem | null> {
+      return assertResult(await db().rpc('zuntra_get_event', { p_token: getToken(), p_event_id: id }));
+    },
+    async getRegistrationsForEvent(id: string): Promise<EventRegistration[]> {
+      const oid = await orgId();
+      return assertResult(await db().rpc('zuntra_list_registrations', { p_token: getToken(), p_org_id: oid, p_event_id: id })) as EventRegistration[];
+    },
+    async getEventRegistrations(): Promise<EventRegistration[]> {
+      return assertResult(await db().rpc('zuntra_list_registrations', { p_token: getToken(), p_org_id: await orgId() })) as EventRegistration[];
+    },
+    async addEventRegistration(data: Partial<EventRegistration>): Promise<EventRegistration> {
+      return assertResult(await db().rpc('zuntra_register_event', {
+        event_id: data.event_id, attendee_name: data.name?.trim(), attendee_email: data.email?.trim().toLowerCase(),
+        attendee_company: data.company || '', ticket_type: data.ticket_type,
+      }));
+    },
+    async checkIn(eventId: string, code: string): Promise<{ success: boolean; message: string; reg?: EventRegistration }> {
+      let ticket = code.trim();
+      if (ticket.startsWith('{')) {
+        try { const payload = JSON.parse(ticket); if (payload.eventId !== eventId) throw new Error(); ticket = payload.passCode; }
+        catch { return { success: false, message: 'This QR code does not belong to the selected event.' }; }
+      }
+      if (!ticket) return { success: false, message: 'Enter a valid ticket code or email.' };
+      return assertResult(await db().rpc('zuntra_check_in', { p_token: getToken(), event_id: eventId, ticket }));
+    },
+    async toggleEventCheckIn(registrationId: string): Promise<void> {
+      await db().rpc('zuntra_toggle_check_in', { p_token: getToken(), registration_id: registrationId });
+    },
+
+    // ── Leads ──────────────────────────────────────────────────────────────────
+    async getLeads(): Promise<LeadContact[]> {
+      return assertResult(await db().rpc('zuntra_list_leads', { p_token: getToken(), p_org_id: await orgId() })) as LeadContact[];
+    },
+
+    // ── Public Analytics ───────────────────────────────────────────────────────
+    async logEvent(employeeId: string, type: string, metadata?: Record<string, unknown>): Promise<void> {
+      try { await db().rpc('zuntra_log_card_event', { card_id: employeeId, event_type: type, event_metadata: metadata || {} }); }
+      catch { console.warn('Card analytics could not be recorded.'); }
+    },
+    async exchangeContact(employeeId: string, payload: Record<string, unknown> = {}): Promise<void> {
+      await db().rpc('zuntra_exchange_contact', {
+        card_id: employeeId, contact_name: payload.name || payload.full_name,
+        contact_email: payload.email, contact_phone: payload.phone || '',
+        contact_company: payload.company || '', contact_note: payload.note || '',
+      });
+    },
+
+    // ── Legacy import (no-op: migration pathway removed) ─────────────────────
+    async importLegacyData(_payload: unknown): Promise<void> {
+      throw new Error('Legacy data import is not supported in the current database version. Contact support.');
+    },
+  };
+  return store;
+}

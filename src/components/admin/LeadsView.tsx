@@ -98,13 +98,14 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees }) => {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            aria-label="Search leads"
             placeholder="Search leads by name, email, company, notes..."
             className="w-full pl-9 pr-4 py-2 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
           />
         </div>
 
         <div className="sm:w-60">
-          <Input as="select"
+          <Input as="select" aria-label="Filter by receiving card"
             value={selectedEmp}
             onChange={(e) => setSelectedEmp(e.target.value)}
             className="w-full py-2 px-3 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
@@ -126,15 +127,15 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees }) => {
             <UserPlus size={28} className="mx-auto text-steel stroke-1" />
             <div className="text-sm font-medium text-ink">No captured leads found</div>
             <p className="text-xs text-slate max-w-sm mx-auto">
-              When clients or conference attendees tap "Exchange Info" on any employee card, their details will appear here.
+              When clients or conference attendees tap "Exchange details" on any employee card, their details will appear here.
             </p>
           </div>
         ) : (
           <div className="divide-y divide-hairline">
             {filteredLeads.map((lead) => (
               <div key={lead.id} className="p-5 hover:bg-surface transition-colors flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                <div className="space-y-1.5 flex-1">
-                  <div className="flex items-center gap-2.5">
+                <div className="space-y-1.5 flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     <span className="font-sans text-base text-ink font-medium">
                       {lead.name}
                     </span>
@@ -153,7 +154,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees }) => {
                       className="inline-flex items-center gap-1.5 hover:text-ink transition-colors"
                     >
                       <Mail size={13} className="text-steel" />
-                      <span>{lead.email}</span>
+                      <span className="break-all">{lead.email}</span>
                     </a>
 
                     {lead.phone && (
