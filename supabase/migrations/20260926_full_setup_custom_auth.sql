@@ -837,11 +837,11 @@ DECLARE
     v_id  TEXT;
     v_code TEXT;
 BEGIN
-    SELECT * INTO v_ev FROM zuntra_events WHERE id = event_id AND is_public = true LIMIT 1;
+    SELECT * INTO v_ev FROM zuntra_events WHERE zuntra_events.id = zuntra_register_event.event_id AND is_public = true LIMIT 1;
     IF NOT FOUND THEN RAISE EXCEPTION 'Event not found or registration closed.'; END IF;
 
     -- Idempotent: return existing registration for same email
-    SELECT * INTO v_reg FROM zuntra_registrations WHERE zuntra_registrations.event_id = event_id AND email = lower(trim(attendee_email)) LIMIT 1;
+    SELECT * INTO v_reg FROM zuntra_registrations WHERE zuntra_registrations.event_id = zuntra_register_event.event_id AND email = lower(trim(attendee_email)) LIMIT 1;
     IF FOUND THEN
         RETURN to_jsonb(v_reg);
     END IF;
@@ -850,7 +850,7 @@ BEGIN
     v_code := upper(substring(encode(extensions.gen_random_bytes(4), 'hex'), 1, 8));
 
     INSERT INTO zuntra_registrations (id, event_id, ticket_code, name, email, company, ticket_type)
-    VALUES (v_id, event_id, v_code, trim(attendee_name), lower(trim(attendee_email)), trim(attendee_company), ticket_type)
+    VALUES (v_id, zuntra_register_event.event_id, v_code, trim(attendee_name), lower(trim(attendee_email)), trim(attendee_company), ticket_type)
     RETURNING * INTO v_reg;
 
     RETURN to_jsonb(v_reg);
@@ -893,7 +893,7 @@ DECLARE
 BEGIN
     v_uid := zuntra_require_user(p_token);
 
-    SELECT * INTO v_ev FROM zuntra_events WHERE id = event_id LIMIT 1;
+    SELECT * INTO v_ev FROM zuntra_events WHERE zuntra_events.id = zuntra_check_in.event_id LIMIT 1;
     IF NOT FOUND THEN RAISE EXCEPTION 'Event not found.'; END IF;
 
     -- Verify the user owns the event's workspace
@@ -902,7 +902,7 @@ BEGIN
     END IF;
 
     SELECT * INTO r FROM zuntra_registrations
-     WHERE zuntra_registrations.event_id = event_id
+     WHERE zuntra_registrations.event_id = zuntra_check_in.event_id
        AND (lower(ticket_code) = lower(ticket) OR lower(email) = lower(ticket))
      FOR UPDATE LIMIT 1;
 
