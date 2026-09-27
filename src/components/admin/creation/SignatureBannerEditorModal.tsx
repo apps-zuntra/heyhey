@@ -1,5 +1,5 @@
 import { useDialogFocus } from '../../../hooks/useDialogFocus';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { signatureHtml, SignatureStyle } from '../../../utils/signature';
 import { publicCardUrl, downloadText } from '../../../utils/presentation';
 import {
@@ -29,6 +29,7 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
 }) => {
   const [editorView, setEditorView] = useState<'edit' | 'preview'>('edit');
   const dialogRef = useDialogFocus(isOpen, onClose);
+  useEffect(() => { dialogRef.current?.querySelector('.studio-body')?.scrollTo({top:0}); }, [editorView]);
   const [selectedEmpId, setSelectedEmpId] = useState<string>(employees[0]?.id || '');
   const [sigStyle, setSigStyle] = useState<SignatureStyle>('executive_banner');
 

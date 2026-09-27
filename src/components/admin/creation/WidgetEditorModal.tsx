@@ -12,6 +12,7 @@ interface Props{isOpen:boolean;onClose:()=>void;employees:Employee[];company:Com
 export function WidgetEditorModal({isOpen,onClose,employees,company}:Props){
  const [editorView,setEditorView]=useState<'edit'|'preview'>('edit');
  const dialogRef=useDialogFocus(isOpen,onClose);
+  useEffect(() => { dialogRef.current?.querySelector('.studio-body')?.scrollTo({top:0}); }, [editorView]);
  const [selectedId,setSelectedId]=useState('');const [style,setStyle]=useState<WidgetStyle>('floating_badge');const [theme,setTheme]=useState('light');const [position,setPosition]=useState('bottom-right');const [format,setFormat]=useState('html');const [copied,setCopied]=useState(false);const [error,setError]=useState('');const [qr,setQr]=useState('');
  const employee=employees.find(e=>e.id===selectedId)||employees[0];const url=employee?publicCardUrl(employee.slug):'';
  useEffect(()=>{let active=true;setQr('');if(url)generateQrDataUrl(url,{width:200,margin:4}).then(value=>{if(active)setQr(value);}).catch(()=>{if(active)setError('QR generation failed. Reopen the editor to retry.');});return()=>{active=false;};},[url]);

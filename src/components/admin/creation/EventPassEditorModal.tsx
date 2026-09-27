@@ -41,6 +41,7 @@ export const EventPassEditorModal: React.FC<EventPassEditorModalProps> = ({
 }) => {
   const [editorView, setEditorView] = useState<'edit' | 'preview'>('edit');
   const dialogRef = useDialogFocus(isOpen, onClose);
+  useEffect(() => { dialogRef.current?.querySelector('.studio-body')?.scrollTo({top:0}); }, [editorView]);
   const isEditing = Boolean(employee);
 
   // Attendee Info

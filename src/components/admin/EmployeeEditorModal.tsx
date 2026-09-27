@@ -902,7 +902,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                     onClick={() => setIsGalleryOpen(true)}
                     className="inline-flex items-center gap-1 text-xs font-mono font-medium text-brand-blue hover:underline cursor-pointer"
                   >
-                    <span>Browse All 9 Styles</span>
+                    <span>Browse all {TEMPLATES_CATALOG.length} styles</span>
                     <span>✨</span>
                   </Button>
                 </div>
@@ -962,7 +962,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                     <span>✨</span>
                     <span>Active: <strong>{TEMPLATES_CATALOG.find(t => t.id === cardTemplate)?.name || cardTemplate}</strong></span>
                   </span>
-                  <span className="font-semibold underline">Explore All 9 Styles & Live Simulator →</span>
+                  <span className="font-semibold underline">Explore all {TEMPLATES_CATALOG.length} styles →</span>
                 </Button>
               </div>
 

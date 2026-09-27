@@ -20,3 +20,15 @@ test('banner export contains its real QR image and honors toggles',()=>{
  const hidden = bannerSvg({...options,showRole:false,showLogo:false,showUrl:false,showQrCode:false}); assert.ok(!hidden.includes(options.qr));assert.ok(!hidden.includes('Director'));assert.ok(!hidden.includes('https://'));
 });
 test('web destinations allow http and https only',()=>{assert.equal(safeWebUrl('javascript:alert(1)'),'');assert.equal(safeWebUrl('data:text/html,hi'),'');assert.equal(safeWebUrl('https://example.com'),'https://example.com/');});
+
+import { NEW_CARD_TEMPLATES } from '../src/utils/card-templates';
+import { widgetHtml } from '../src/utils/widget';
+test('widget exports are self-contained and escape profile content',()=>{
+ const html=widgetHtml(employee,{url:'https://example.com/card/alex',style:'floating_badge',theme:'light',position:'bottom-right',brand:'#355c48',qr:''});
+ assert.ok(!html.includes('<script'));assert.ok(!html.includes('widget.js'));assert.ok(html.includes('&lt;script&gt;'));assert.ok(html.includes('position:fixed'));
+ const embed=widgetHtml(employee,{url:'https://example.com/card/alex',style:'full_frame',theme:'light',position:'bottom-right',brand:'#355c48',qr:''});assert.ok(embed.startsWith('<iframe'));assert.ok(!embed.includes('title="Alex <script>'));
+});
+test('new template catalog has six unique usable template IDs',()=>{
+ assert.equal(NEW_CARD_TEMPLATES.length,6);assert.equal(new Set(NEW_CARD_TEMPLATES.map(t=>t.id)).size,6);
+ assert.ok(NEW_CARD_TEMPLATES.every(t=>t.name && t.tagline && t.features.length));
+});

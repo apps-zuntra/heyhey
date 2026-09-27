@@ -24,3 +24,71 @@
 .dark .identity-card:not(.identity-event):not(.identity-creator){--identity-paper:#19251f;--identity-ink:#f0f4e9;--identity-muted:#b2c0b5}
 @media(max-width:360px){.identity-body{padding-left:20px;padding-right:20px}.identity-primary-actions{grid-template-columns:1fr}.identity-intro h1{font-size:30px}}
 @media(prefers-reduced-motion:reduce){.identity-primary-actions button{transition:none}}
+
+/* Portrait — centered identity and a photographic introduction. */
+.identity-portrait .identity-cover{height:125px}
+.identity-portrait .identity-body{text-align:center}
+.identity-portrait .identity-avatar{width:164px;height:190px;border-radius:80px 80px 24px 24px;margin:-52px auto 0;border-width:6px;font-size:52px}
+.identity-portrait .identity-intro{padding-top:20px}
+.identity-portrait .identity-location{justify-content:center}
+.identity-portrait .identity-intro h1{font-size:36px}
+.identity-portrait .identity-section{text-align:left}
+.identity-portrait .identity-channels{grid-template-columns:1fr 1fr}
+.identity-portrait .identity-channels>a{flex-direction:column;align-items:flex-start;position:relative;gap:10px}
+.identity-portrait .identity-channels>a>svg{position:absolute;right:12px;top:16px}
+.identity-portrait .identity-channels>a>span:nth-child(2){width:100%}
+/* Linen — a quiet, framed calling card. */
+.identity-linen{--identity-paper:#f8f3e9;--identity-ink:#433b32;--identity-muted:#756c61;padding:12px}
+.identity-linen .identity-cover{height:90px;background:transparent;color:var(--identity-ink);border:1px solid #a3987b70;border-bottom:0}
+.identity-linen .identity-cover-pattern{display:none}
+.identity-linen .identity-cover-image{opacity:.2}
+.identity-linen .identity-topline{padding:18px}
+.identity-linen .identity-topline button{border-color:#a3987b70;background:transparent}
+.identity-linen .identity-body{border:1px solid #a3987b70;border-top:0;padding:0 20px 20px}
+.identity-linen .identity-avatar{margin:0;width:70px;height:70px;border-radius:50%;border:1px solid #a3987b70;background:#e7dfce;font-size:24px}
+.identity-linen .identity-intro h1{font-family:Georgia,serif;font-weight:400;font-size:36px;letter-spacing:-1px}
+.identity-linen .identity-primary-actions button{border-radius:4px}
+.identity-linen .identity-channels>a{border-width:0 0 1px;border-radius:0;padding-inline:0}
+.identity-linen .identity-channel-icon{background:transparent}
+/* Folio — editorial hierarchy with an offset portrait. */
+.identity-folio .identity-cover{height:108px;background:var(--identity-paper);color:var(--identity-ink);border-bottom:1px solid #83938940}
+.identity-folio .identity-cover-pattern{display:none}
+.identity-folio .identity-topline button{border-color:#83938950;background:transparent}
+.identity-folio .identity-cover-image{opacity:.15}
+.identity-folio .identity-avatar{margin:24px 0 0 auto;width:138px;height:164px;border-radius:2px;border:0;font-size:44px}
+.identity-folio .identity-intro h1{font-size:48px;line-height:1;letter-spacing:-2.5px;max-width:300px}
+.identity-folio .identity-section{counter-increment:folio}
+.identity-folio .identity-section h2:before{content:'0' counter(folio) ' / ';font-family:monospace;font-weight:400;color:var(--identity-muted);margin-right:10px}
+.identity-folio .identity-primary-actions{grid-template-columns:1fr}
+.identity-folio .identity-primary-actions button{border-radius:3px}
+/* Signal — graphic and assertive, with a compact cover. */
+.identity-signal .identity-cover{height:165px}
+.identity-signal .identity-cover-pattern{border-radius:0;transform:rotate(35deg);right:-40px;top:60px;border-width:18px;box-shadow:0 0 0 24px #ffffff12,0 0 0 48px #ffffff12}
+.identity-signal .identity-avatar{border-radius:0;width:90px;height:90px;transform:rotate(-4deg);background:#efe75f;color:#202020}
+.identity-signal .identity-intro h1{text-transform:uppercase;font-size:42px;font-weight:800;letter-spacing:-1.7px}
+.identity-signal .identity-primary-actions button{border-radius:0;border-width:2px}
+.identity-signal .identity-channels>a{border-radius:0;border-width:0 0 1px;padding:15px 0}
+.identity-signal .identity-channel-icon{border-radius:0}
+/* Botanical — arches and restrained organic shapes. */
+.identity-botanical .identity-cover{height:178px;border-radius:0 0 50% 0}
+.identity-botanical .identity-cover-pattern{width:190px;height:280px;border-radius:100% 0 100% 0;right:5px;top:20px;transform:rotate(20deg);background:#ffffff0a}
+.identity-botanical .identity-avatar{width:110px;height:136px;border-radius:60px 60px 12px 12px;margin-top:-60px}
+.identity-botanical .identity-intro h1{font-family:Georgia,serif;font-size:37px;font-weight:400}
+.identity-botanical .identity-channels>a{border-radius:24px;padding:14px}
+.identity-botanical .identity-primary-actions button{border-radius:24px}
+/* Compact — shortened header and contact rows for a quick introduction. */
+.identity-compact .identity-cover{height:76px}
+.identity-compact .identity-topline{padding:16px 22px}
+.identity-compact .identity-topline button{width:32px;height:32px}
+.identity-compact .identity-body{padding:22px}
+.identity-compact .identity-avatar{float:left;width:60px;height:60px;border-radius:16px;margin:0 14px 12px 0;border:0;font-size:24px}
+.identity-compact .identity-intro{min-height:72px;padding:0 0 15px}
+.identity-compact .identity-intro h1{font-size:25px;letter-spacing:-.8px;margin-bottom:5px}
+.identity-compact .identity-role{font-size:12px}
+.identity-compact .identity-location{font-size:11px;margin-top:5px}
+.identity-compact .identity-primary-actions{clear:both;margin-bottom:20px;gap:7px}
+.identity-compact .identity-primary-actions button{min-height:44px;font-size:11px;padding:8px}
+.identity-compact .identity-section{margin:20px 0}
+.identity-compact .identity-channels>a{padding:8px 10px}
+.identity-compact .identity-channel-icon{height:30px;width:30px}
+@media(max-width:360px){.identity-portrait .identity-channels{grid-template-columns:1fr}.identity-folio .identity-intro h1{font-size:40px}.identity-signal .identity-intro h1{font-size:35px}}

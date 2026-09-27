@@ -1,3 +1,4 @@
+import { NEW_CARD_TEMPLATES } from '../../../utils/card-templates';
 import React, { useState } from 'react';
 import { X, Check, Smartphone, Eye, ArrowRight } from 'lucide-react';
 import { CardTemplateId, Employee, CompanySettings, CardTheme } from '../../../types';
@@ -16,6 +17,7 @@ interface TemplateDef {
 }
 
 export const TEMPLATES_CATALOG: TemplateDef[] = [
+  ...NEW_CARD_TEMPLATES,
   {
     id: 'minimal',
     name: 'Aurora Classic',
@@ -153,14 +155,14 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
                 Zuntra Template Studio
               </span>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                9 Production Layouts
+                {TEMPLATES_CATALOG.length} layouts
               </span>
             </div>
             <h2 className="font-sans text-xl sm:text-2xl font-normal text-ink dark:text-surface mt-0.5">
               Choose your card style
             </h2>
             <p className="text-xs text-steel hidden sm:block">
-              Pick a layout. Make it yours with your verified content, widgets, and brand colors.
+              Pick a layout. Make it yours with your content, widgets, and brand colors.
             </p>
           </div>
 

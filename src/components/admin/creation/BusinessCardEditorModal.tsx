@@ -1,3 +1,4 @@
+import { NEW_CARD_TEMPLATES } from '../../../utils/card-templates';
 import { useDialogFocus } from '../../../hooks/useDialogFocus';
 import React, { useState, useEffect } from 'react';
 import {
@@ -44,6 +45,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
 }) => {
   const [editorView, setEditorView] = useState<'edit' | 'preview'>('edit');
   const dialogRef = useDialogFocus(isOpen, onClose);
+  useEffect(() => { dialogRef.current?.querySelector('.studio-body')?.scrollTo({top:0}); }, [editorView]);
   const isEditing = Boolean(employee);
 
   // Form states
@@ -270,6 +272,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
   };
 
   const businessTemplates: { id: CardTemplateId; name: string; desc: string }[] = [
+    ...NEW_CARD_TEMPLATES.map(t => ({id:t.id,name:t.name,desc:t.tagline})),
     { id: 'minimal', name: 'Essential', desc: 'Clean identity, clear actions and thoughtful spacing' },
     { id: 'executive', name: 'Editorial', desc: 'Warm paper, serif typography and a considered layout' },
     { id: 'consultant', name: 'Consultant', desc: 'Trust-first design with bio & credentials' },
@@ -615,6 +618,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
                       variant="ghost"
                       key={t.id}
                       type="button"
+                      aria-pressed={cardTemplate === t.id}
                       onClick={() => setCardTemplate(t.id)}
                       className={`p-3 rounded-xl border text-left transition-all ${
                         cardTemplate === t.id

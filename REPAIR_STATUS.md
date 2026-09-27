@@ -49,3 +49,10 @@ Never run `supabase/schema.sql`, `clean_fresh_reset.sql`, or `master_complete_se
 
 ## Tools / docs checked
 Read Supabase and Supabase Postgres skills. Official Supabase docs confirm Auth recovery flows and explicit grants required for new Data API tables (2026 change). Supabase CLI used to generate migration filename, not to apply it. No subagents authorized or used.
+
+## Template expansion (2026-09-27)
+- Added Portrait, Linen, Folio, Signal, Botanical and Compact layouts to the shared card renderer, template gallery, business-card editor and sample studio. The gallery now contains 15 templates; existing template IDs remain supported.
+- Layouts vary portrait placement, typography, cover shape, contact rows and action styling. They retain existing contact/privacy behavior and theme support.
+- Fixed sample-studio save to retain the selected template. Switching between mobile Edit and Preview resets panel scroll to the top across all five asset editors.
+- Validation: production build passes; 15 tests pass; all six new layouts checked at 390px viewport with no card overflow. Linen selection, preview, and sample save verified in the browser. Live cloud save remains subject to the Supabase blocker above.
+- Earlier UI audit fixes include sidebar contrast, responsive layout, consistent mobile editor panels, accessible controls and working self-contained widget exports. The development-only `/__ui-audit` uses fictional fixtures. A complete authenticated, live-data audit of every page is not yet verified.

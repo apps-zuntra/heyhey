@@ -30,6 +30,7 @@ export const BannerEditorModal: React.FC<BannerEditorModalProps> = ({
 }) => {
   const [editorView, setEditorView] = useState<'edit' | 'preview'>('edit');
   const dialogRef = useDialogFocus(isOpen, onClose);
+  useEffect(() => { dialogRef.current?.querySelector('.studio-body')?.scrollTo({top:0}); }, [editorView]);
   const [selectedEmpId, setSelectedEmpId] = useState<string>(employees[0]?.id || '');
   const [format, setFormat] = useState<BannerFormat>('meeting_16_9');
   const [preset, setPreset] = useState<BannerPreset>('slate');

@@ -105,7 +105,13 @@ export type CardTemplateId =
   | 'consultant' 
   | 'event_pass' 
   | 'local_business' 
-  | 'agency';
+  | 'agency'
+  | 'portrait'
+  | 'linen'
+  | 'folio'
+  | 'signal'
+  | 'botanical'
+  | 'compact';
 
 export interface Employee {
   id: string;

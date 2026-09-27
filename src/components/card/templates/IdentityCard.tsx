@@ -1,3 +1,4 @@
+import { NEW_CARD_TEMPLATES } from '../../../utils/card-templates';
 import { CSSProperties } from 'react';
 import { ArrowUpRight, MapPin, QrCode, CalendarDays, ArrowDownToLine, Users, Mail, Phone, Globe, Link } from 'lucide-react';
 import { Employee, CompanySettings, CardEventType } from '../../../types';
@@ -12,7 +13,8 @@ export function IdentityCard({employee:e, company, theme, qrDataUrl, isPreview=f
   const event = e.card_type === 'event_pass' || template === 'event_pass';
   const showcase = e.card_type === 'product_showcase' || template === 'showcase';
   const creator = e.card_type === 'creator' || template === 'creator';
-  const variant = event ? 'event' : showcase ? 'showcase' : creator ? 'creator' : template;
+  const isNewTemplate = NEW_CARD_TEMPLATES.some(t => t.id === template);
+  const variant = isNewTemplate ? template : event ? 'event' : showcase ? 'showcase' : creator ? 'creator' : template;
   const vis = e.channel_visibility || {};
   const initials = e.full_name.split(' ').filter(Boolean).slice(0,2).map(n=>n[0]).join('');
   const themeAccents: Record<string,string> = {emerald:'#285445',indigo:'#51477a',sunset:'#885443',frost:'#456879'};
