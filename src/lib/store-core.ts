@@ -1,3 +1,4 @@
+import { employeeFromRecord, employeeToRecord } from './card-record';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { AnalyticsSummary, CardEvent, CompanySettings, Department, Employee, EventItem, EventRegistration, LeadContact, Organization, UserProfile } from '../types';
 import { assertResult } from './errors';
@@ -34,11 +35,8 @@ export function summarizeEvents(events: CardEvent[], timeframe = '30d', employee
 }
 
 function companyFromOrg(org: Organization): CompanySettings {
-  let mode: 'company' | 'individual' = org.account_mode || 'company';
-  try {
-    const saved = localStorage.getItem(`zuntra_mode_${org.id}`);
-    if (saved === 'individual' || saved === 'company') mode = saved;
-  } catch { /* ignore */ }
+  const storedMode = (org as Organization & { card_settings?: { account_mode?: string } }).card_settings?.account_mode;
+  const mode = storedMode === 'individual' || storedMode === 'company' ? storedMode : org.account_mode || 'company';
 
   return {
     id: org.id,
@@ -133,22 +131,34 @@ export function createDataStore(getClient: () => SupabaseClient, storage: Pick<S
 
     // ── Cards (Employees) ──────────────────────────────────────────────────────
     async getEmployees(): Promise<Employee[]> {
-      return assertResult(await db().rpc('zuntra_list_cards', { p_token: getToken(), p_org_id: await orgId() })) as Employee[];
+      const rows = assertResult(await db().rpc('zuntra_list_cards', { p_token: getToken(), p_org_id: await orgId() }));
+      return (rows || []).map(employeeFromRecord);
     },
     async getPublicCard(slug: string): Promise<PublicCardData | null> {
-      return assertResult(await db().rpc('zuntra_public_card', { card_slug: slug })) as PublicCardData | null;
+      const record = assertResult(await db().rpc('zuntra_public_card', { card_slug: slug }));
+      if (!record) return null;
+      if (record.employee) return { ...record, employee: employeeFromRecord(record.employee) } as PublicCardData;
+      return { employee: employeeFromRecord(record), company: { ...INITIAL_COMPANY_SETTINGS,
+        company_name: record.org_name || '', logo_url: record.org_logo || '', website: record.org_website || '',
+        primary_color: record.primary_color || INITIAL_COMPANY_SETTINGS.primary_color,
+        secondary_color: record.secondary_color || INITIAL_COMPANY_SETTINGS.secondary_color,
+      } };
     },
     async getEmployeeBySlug(slug: string): Promise<Employee | null> { return (await store.getPublicCard(slug))?.employee || null; },
     async createEmployee(data: Partial<Employee>): Promise<void> {
       if (!data.full_name?.trim()) throw new Error('Enter a name for this card.');
       if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(data.slug || '')) throw new Error('Use lowercase letters, numbers, and single hyphens for the card link.');
-      await db().rpc('zuntra_create_card', { p_token: getToken(), p_org_id: await orgId(), p_data: data });
+      assertResult(await db().rpc('zuntra_create_card', { p_token: getToken(), p_org_id: await orgId(), p_data: employeeToRecord(data) }));
     },
     async updateEmployee(id: string, data: Partial<Employee>): Promise<void> {
-      await db().rpc('zuntra_update_card', { p_token: getToken(), p_card_id: id, p_org_id: await orgId(), p_data: { ...data, updated_at: new Date().toISOString() } });
+      const organizationId = await orgId();
+      const rows = assertResult(await db().rpc('zuntra_list_cards', { p_token: getToken(), p_org_id: organizationId }));
+      const previous = (rows || []).find((row: { id: string }) => row.id === id);
+      if (!previous) throw new Error('Card not found in this company. Reload the directory before editing.');
+      assertResult(await db().rpc('zuntra_update_card', { p_token: getToken(), p_card_id: id, p_org_id: organizationId, p_data: { ...employeeToRecord(data, previous), updated_at: new Date().toISOString() } }));
     },
     async deleteEmployee(id: string): Promise<void> {
-      await db().rpc('zuntra_delete_card', { p_token: getToken(), p_card_id: id, p_org_id: await orgId() });
+      assertResult(await db().rpc('zuntra_delete_card', { p_token: getToken(), p_card_id: id, p_org_id: await orgId() }));
     },
 
     // ── Departments ────────────────────────────────────────────────────────────
@@ -157,10 +167,10 @@ export function createDataStore(getClient: () => SupabaseClient, storage: Pick<S
     },
     async createDepartment(name: string): Promise<void> {
       if (!name.trim()) throw new Error('Enter a department name.');
-      await db().rpc('zuntra_create_department', { p_token: getToken(), p_org_id: await orgId(), p_name: name.trim() });
+      assertResult(await db().rpc('zuntra_create_department', { p_token: getToken(), p_org_id: await orgId(), p_name: name.trim() }));
     },
     async deleteDepartment(id: string): Promise<void> {
-      await db().rpc('zuntra_delete_department', { p_token: getToken(), p_dept_id: id, p_org_id: await orgId() });
+      assertResult(await db().rpc('zuntra_delete_department', { p_token: getToken(), p_dept_id: id, p_org_id: await orgId() }));
     },
 
     // ── Company Settings (reads/writes via workspace) ──────────────────────────
@@ -178,9 +188,6 @@ export function createDataStore(getClient: () => SupabaseClient, storage: Pick<S
     async updateCompanySettings(changes: Partial<CompanySettings>): Promise<void> {
       const { company_name, account_mode, ...rest } = changes;
       const oid = await orgId();
-      if (account_mode !== undefined) {
-        try { localStorage.setItem(`zuntra_mode_${oid}`, account_mode); } catch { /* ignore */ }
-      }
       await store.updateOrganization(oid, {
         ...rest,
         ...(company_name !== undefined ? { name: company_name } : {}),
@@ -198,19 +205,28 @@ export function createDataStore(getClient: () => SupabaseClient, storage: Pick<S
       if (changes.default_bio !== undefined) changesJson.default_bio = changes.default_bio;
       if (changes.default_theme !== undefined) changesJson.default_theme = changes.default_theme;
       if (changes.purpose !== undefined) changesJson.purpose = changes.purpose;
-      await db().rpc('zuntra_update_workspace', { p_token: getToken(), p_workspace_id: id, p_changes: changesJson });
+      if (changes.account_mode !== undefined) {
+        const org = (await store.getOrganizations()).find(item => item.id === id);
+        if (!org) throw new Error('Workspace access denied.');
+        changesJson.card_settings = { ...(org as Organization & { card_settings?: Record<string, unknown> }).card_settings, account_mode: changes.account_mode };
+      }
+      assertResult(await db().rpc('zuntra_update_workspace', { p_token: getToken(), p_workspace_id: id, p_changes: changesJson }));
     },
     async getCardPolicy(): Promise<CardPolicy> {
       const org = await store.getActiveOrganization();
       return { ...DEFAULT_CARD_POLICY, ...(org as Organization & { card_settings?: CardPolicy })?.card_settings };
     },
     async saveCardPolicy(policy: CardPolicy): Promise<void> {
-      await db().rpc('zuntra_update_workspace', { p_token: getToken(), p_workspace_id: await orgId(), p_changes: { card_settings: policy } });
+      const org = await store.getActiveOrganization();
+      if (!org) throw new Error('No workspace selected.');
+      const existing = (org as Organization & { card_settings?: Record<string, unknown> }).card_settings;
+      assertResult(await db().rpc('zuntra_update_workspace', { p_token: getToken(), p_workspace_id: org.id, p_changes: { card_settings: { ...existing, ...policy } } }));
     },
 
     // ── Analytics ──────────────────────────────────────────────────────────────
     async getEvents(): Promise<CardEvent[]> {
-      return assertResult(await db().rpc('zuntra_list_card_events', { p_token: getToken(), p_org_id: await orgId() })) as CardEvent[];
+      const rows = assertResult(await db().rpc('zuntra_list_card_events', { p_token: getToken(), p_org_id: await orgId() }));
+      return (rows || []).map((row: any) => ({ ...row, employee_id: row.employee_id ?? row.card_id, metadata: row.metadata ?? row.event_metadata }));
     },
     async getAnalytics(timeframe = '30d', employeeId?: string): Promise<AnalyticsSummary> {
       return summarizeEvents(await store.getEvents(), timeframe, employeeId);
@@ -224,7 +240,7 @@ export function createDataStore(getClient: () => SupabaseClient, storage: Pick<S
       return assertResult(await db().rpc('zuntra_public_event', { event_slug: slug }));
     },
     async createEventItem(data: Partial<EventItem>): Promise<void> {
-      await db().rpc('zuntra_create_event', { p_token: getToken(), p_org_id: await orgId(), p_data: data });
+      assertResult(await db().rpc('zuntra_create_event', { p_token: getToken(), p_org_id: await orgId(), p_data: data }));
     },
     async getStaffEvent(id: string): Promise<EventItem | null> {
       return assertResult(await db().rpc('zuntra_get_event', { p_token: getToken(), p_event_id: id }));
@@ -252,25 +268,26 @@ export function createDataStore(getClient: () => SupabaseClient, storage: Pick<S
       return assertResult(await db().rpc('zuntra_check_in', { p_token: getToken(), event_id: eventId, ticket }));
     },
     async toggleEventCheckIn(registrationId: string): Promise<void> {
-      await db().rpc('zuntra_toggle_check_in', { p_token: getToken(), registration_id: registrationId });
+      assertResult(await db().rpc('zuntra_toggle_check_in', { p_token: getToken(), registration_id: registrationId }));
     },
 
     // ── Leads ──────────────────────────────────────────────────────────────────
     async getLeads(): Promise<LeadContact[]> {
-      return assertResult(await db().rpc('zuntra_list_leads', { p_token: getToken(), p_org_id: await orgId() })) as LeadContact[];
+      const rows = assertResult(await db().rpc('zuntra_list_leads', { p_token: getToken(), p_org_id: await orgId() }));
+      return (rows || []).map((row: any) => ({ ...row, employee_id: row.employee_id ?? row.card_id, name: row.name ?? row.contact_name ?? '', email: row.email ?? row.contact_email ?? '', phone: row.phone ?? row.contact_phone ?? '', company: row.company ?? row.contact_company ?? '', note: row.note ?? row.contact_note ?? '' }));
     },
 
     // ── Public Analytics ───────────────────────────────────────────────────────
     async logEvent(employeeId: string, type: string, metadata?: Record<string, unknown>): Promise<void> {
-      try { await db().rpc('zuntra_log_card_event', { card_id: employeeId, event_type: type, event_metadata: metadata || {} }); }
+      try { assertResult(await db().rpc('zuntra_log_card_event', { card_id: employeeId, event_type: type, event_metadata: metadata || {} })); }
       catch { console.warn('Card analytics could not be recorded.'); }
     },
     async exchangeContact(employeeId: string, payload: Record<string, unknown> = {}): Promise<void> {
-      await db().rpc('zuntra_exchange_contact', {
+      assertResult(await db().rpc('zuntra_exchange_contact', {
         card_id: employeeId, contact_name: payload.name || payload.full_name,
         contact_email: payload.email, contact_phone: payload.phone || '',
         contact_company: payload.company || '', contact_note: payload.note || '',
-      });
+      }));
     },
 
     // ── Legacy import (no-op: migration pathway removed) ─────────────────────

@@ -137,14 +137,19 @@ export const PublicCard: React.FC<PublicCardProps> = ({
   /* ─── Deactivated Employee / Offboarding State (PRD §6.8 & UX Flow §14) ─── */
   if (!employee.is_active && !isPreview) {
     const companyName = company?.company_name || 'the organization';
-    const companySite = company?.website || '/';
+    const companySite = safeWebUrl(company?.website) || '/';
 
     return (
       <div className="min-h-[100dvh] w-full bg-surface flex items-center justify-center p-6 font-sans">
         <div className="max-w-md w-full bg-white border border-hairline rounded-3xl p-8 sm:p-10 text-center shadow-sm space-y-5">
           <div className="w-14 h-14 rounded-2xl bg-surface border border-hairline flex items-center justify-center mx-auto text-ink font-sans text-xl font-bold shadow-xs">
             {company?.logo_url ? (
-              <img src={company.logo_url} alt={companyName} className="w-full h-full object-cover rounded-2xl" />
+              <img
+                src={company.logo_url}
+                alt={companyName}
+                className="w-full h-full object-cover rounded-2xl"
+                onError={(e) => { e.currentTarget.style.display = 'none'; }}
+              />
             ) : (
               (companyName)?.[0] ?? '?'
             )}

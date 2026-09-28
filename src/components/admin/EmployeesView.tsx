@@ -36,8 +36,8 @@ interface EmployeesViewProps {
   onOpenBanner?: () => void;
   onOpenSignatureBanner?: () => void;
   onEditEmployee: (emp: Employee) => void;
-  onToggleStatus: (emp: Employee) => Promise<void>;
-  onDeleteEmployee: (emp: Employee) => Promise<void>;
+  onToggleStatus: (emp: Employee) => Promise<void> | void;
+  onDeleteEmployee: (emp: Employee) => Promise<void> | void;
 }
 
 export const EmployeesView: React.FC<EmployeesViewProps> = ({
@@ -198,7 +198,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
               Start by creating a digital business card or conference event pass for your team.
             </p>
           </div>
-          <div className="flex items-center justify-center gap-3 pt-2">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-2">
             <Button
               variant="primary"
               onClick={onAddBusinessCard}
@@ -249,13 +249,23 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                         {/* Profile + Name */}
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-lg overflow-hidden bg-surface border border-hairline shrink-0">
+                            <div className="w-10 h-10 rounded-lg overflow-hidden bg-surface border border-hairline shrink-0 relative">
                               {emp.profile_photo_url ? (
-                                <img
-                                  src={emp.profile_photo_url}
-                                  alt={emp.full_name}
-                                  className="w-full h-full object-cover"
-                                />
+                                <>
+                                  <img
+                                    src={emp.profile_photo_url}
+                                    alt={emp.full_name}
+                                    className="w-full h-full object-cover"
+                                    onError={(e) => {
+                                      e.currentTarget.style.display = 'none';
+                                      const fallback = e.currentTarget.nextElementSibling as HTMLElement;
+                                      if (fallback) fallback.style.display = 'flex';
+                                    }}
+                                  />
+                                  <div className="w-full h-full items-center justify-center font-sans text-sm font-semibold text-ink hidden">
+                                    {(emp.full_name ?? '?').charAt(0)}
+                                  </div>
+                                </>
                               ) : (
                                 <div className="w-full h-full flex items-center justify-center font-sans text-sm font-semibold text-ink">
                                   {(emp.full_name ?? '?').charAt(0)}

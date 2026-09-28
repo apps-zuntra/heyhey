@@ -13,12 +13,13 @@ export function safeWebUrl(value: string = '') {
     return '';
   }
 }
-export function publicCardUrl(slug: string) {
+export function publicPageUrl(kind: 'card' | 'event' | 'checkin', slug: string) {
   const configured = import.meta.env?.VITE_PUBLIC_SITE_URL;
   const browserOrigin = typeof window !== 'undefined' ? window.location.origin : 'https://zuntra.com';
   const origin = safeWebUrl(configured || '') || browserOrigin;
-  return `${origin.replace(/\/$/, '')}/card/${encodeURIComponent(slug)}`;
+  return `${origin.replace(/\/$/, '')}/${kind}/${encodeURIComponent(slug)}`;
 }
+export function publicCardUrl(slug: string) { return publicPageUrl('card', slug); }
 export function downloadText(content: string, filename: string, type: string) {
   const url = URL.createObjectURL(new Blob([content], {type}));
   const link = document.createElement('a'); link.href = url; link.download = filename; link.click();

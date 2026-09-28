@@ -55,6 +55,11 @@ const MainRouter: React.FC = () => {
   if (currentPath === '/recover-data') return <main className="max-w-3xl mx-auto p-8 space-y-6"><h1 className="text-3xl">Recover your browser data</h1><LegacyRecovery /><a className="text-brand-blue" href="/login">Sign in to import into a cloud workspace</a></main>;
   if (!loading && currentPath === '/reset-password') return <ResetPasswordPage />;
 
+  // Malformed percent-encoding must not crash the entire application.
+  try { decodeURIComponent(currentPath); } catch {
+    return <main className="max-w-lg mx-auto p-8 space-y-4"><h1 className="text-2xl">Invalid link</h1><p>This link contains invalid characters. Please request a new link from its owner.</p><a href="/">Return home</a></main>;
+  }
+
   // Public Card Route: /card/:slug or /p/:slug (PRD §5.1, §6.2 & UX Flow §2, §5, §19)
   if (currentPath.startsWith('/card/') || currentPath.startsWith('/p/')) {
     const slug = currentPath.startsWith('/card/')

@@ -14,6 +14,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { supabase } from './supabase';
+import { assertResult } from './errors';
 import type { UserProfile, WorkspacePurpose } from '../types';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -57,7 +58,7 @@ function loadStoredSession(): AuthSession | null {
     const parsed: AuthSession = JSON.parse(raw);
     // Discard expired sessions locally before even hitting the network
     if (!parsed?.token || !parsed?.expires_at) return null;
-    if (new Date(parsed.expires_at).getTime() < Date.now()) {
+    if (!Number.isFinite(Date.parse(parsed.expires_at)) || Date.parse(parsed.expires_at) <= Date.now()) {
       localStorage.removeItem(SESSION_KEY);
       return null;
     }
@@ -138,8 +139,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       try {
         const { data, error } = await db().rpc('zuntra_validate_session', { p_token: stored.token });
         if (cancelled) return;
-        if (error || !data) {
-          // Token rejected by server (expired, revoked, or DB unavailable)
+        if (error) {
+          setAuthError('Could not verify your session. Check your connection and reload.');
+          setSession(stored);
+        } else if (!data) {
+          // A successful validation response explicitly rejected this token.
           clearSession();
           setSession(null);
         } else {
@@ -150,7 +154,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       } catch {
         // Network error — keep the locally stored session so the user isn't
         // unexpectedly logged out during a transient outage
-        if (!cancelled) setSession(stored);
+        if (!cancelled) { setSession(stored); setAuthError('Could not verify your session. Check your connection and reload.'); }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -209,7 +213,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const orgName = workspaceName?.trim() || `${fullName.trim()}'s Workspace`;
       const slug = `${orgName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'workspace'}-${Date.now().toString(36)}`;
-      const { data: wsData } = await db().rpc('zuntra_create_workspace', {
+      const wsData = assertResult(await db().rpc('zuntra_create_workspace', {
         p_token: newSession.token,
         p_name: orgName,
         p_slug: slug,
@@ -217,13 +221,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         p_primary_color: purpose === 'event' ? '#D97706' : purpose === 'product' ? '#059669' : purpose === 'creator' ? '#6366F1' : '#CC785C',
         p_secondary_color: '#D97706',
         p_default_theme: purpose === 'event' ? 'obsidian' : purpose === 'product' ? 'emerald' : purpose === 'creator' ? 'indigo' : 'ivory',
-      });
+      }));
       const parsedWs = typeof wsData === 'string' ? JSON.parse(wsData) : wsData;
       if (parsedWs?.id) {
         try { localStorage.setItem(`zuntra_workspace:${newSession.user.id}`, parsedWs.id); } catch { /* ignore */ }
       }
     } catch (e) {
-      console.warn('Workspace auto-provision warning:', e);
+      setAuthError('Your account was created, but company setup failed. Create your company from the dashboard to continue.');
     }
 
     return { requiresVerification: false }; // Instant login — no email confirmation
@@ -244,9 +248,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // ── Sign Out All Devices ───────────────────────────────────────────────────
   const signOutAll = async (): Promise<void> => {
     if (session?.token) {
-      try {
-        await db().rpc('zuntra_signout_all', { p_token: session.token });
-      } catch { /* Token revocation is best-effort */ }
+      assertResult(await db().rpc('zuntra_signout_all', { p_token: session.token }));
     }
     clearSession();
     setSession(null);

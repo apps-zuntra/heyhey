@@ -183,13 +183,23 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             {recentEmployees.map((emp) => (
               <div key={emp.id} className="py-3 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-lg overflow-hidden bg-surface border border-hairline shrink-0">
+                  <div className="w-9 h-9 rounded-lg overflow-hidden bg-surface border border-hairline shrink-0 relative">
                     {emp.profile_photo_url ? (
-                      <img
-                        src={emp.profile_photo_url}
-                        alt={emp.full_name}
-                        className="w-full h-full object-cover"
-                      />
+                      <>
+                        <img
+                          src={emp.profile_photo_url}
+                          alt={emp.full_name}
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none';
+                            const fallback = e.currentTarget.nextElementSibling as HTMLElement;
+                            if (fallback) fallback.style.display = 'flex';
+                          }}
+                        />
+                        <div className="w-full h-full items-center justify-center font-sans text-xs font-medium hidden">
+                          {(emp.full_name ?? '?').charAt(0)}
+                        </div>
+                      </>
                     ) : (
                       <div className="w-full h-full flex items-center justify-center font-sans text-xs font-medium">
                         {(emp.full_name ?? '?').charAt(0)}

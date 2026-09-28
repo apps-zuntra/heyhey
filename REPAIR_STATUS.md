@@ -1,3 +1,7 @@
+# Historical repair notes — see CODEX_HANDOVER.md September 28 addendum
+
+The app was subsequently changed to custom token RPC authentication. The Supabase Auth migration and recovery notes below are historical, not instructions to apply that migration to the current live database. Live project access was retried on September 28 and remains denied.
+
 # Database repair — work in progress
 
 ## User request

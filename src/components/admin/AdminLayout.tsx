@@ -54,15 +54,30 @@ import { EnterpriseGovernanceView } from './EnterpriseGovernanceView';
 import Button from '../common/Button';
 import { LegacyRecovery } from './LegacyRecovery';
 import { errorMessage } from '../../lib/errors';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
+import { ConfirmDialog } from '../common/ConfirmDialog';
 
 export const AdminLayout: React.FC = () => {
-  const { user: authUser, signOut: authSignOut } = useAuth();
+  const { user: authUser, signOut: authSignOut, authError } = useAuth();
   const [activeTab, setActiveTab] = useState<string>('overview');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const currentUser = authUser;
   const [loadError, setLoadError] = useState('');
   const [organizations, setOrganizations] = useState<Organization[]>([]);
+
+  // Inline confirmation dialog state (replaces window.confirm)
+  const [confirmDialog, setConfirmDialog] = useState<{
+    title: string; message: string; confirmLabel?: string; onConfirm: () => void;
+  } | null>(null);
+
+  // Inline rename input state (replaces window.prompt)
+  const [renameValue, setRenameValue] = useState('');
+  const [renameOpen, setRenameOpen] = useState(false);
+  const [companyAction, setCompanyAction] = useState<'rename' | 'create'>('rename');
+  const [companyActionError, setCompanyActionError] = useState('');
+  const [renameSubmitting, setRenameSubmitting] = useState(false);
+  const companyDialogRef = useDialogFocus(renameOpen, () => setRenameOpen(false));
   const loadVersion = useRef(0);
 
   // Scoped Organization State
@@ -99,15 +114,13 @@ export const AdminLayout: React.FC = () => {
 
   // Load all admin data for the active organization & user
   const refreshData = async () => {
+    const version = ++loadVersion.current;
     try {
-      const version = ++loadVersion.current;
       setLoadError('');
       const orgs = await dataStore.getOrganizations();
       const org = await dataStore.getActiveOrganization();
       if (version !== loadVersion.current) return;
-      setOrganizations(orgs);
-      setCurrentOrg(org);
-      if (!org) return;
+      if (!org) { setOrganizations(orgs); setCurrentOrg(null); return; }
 
       const [
         empList,
@@ -131,6 +144,8 @@ export const AdminLayout: React.FC = () => {
       ]);
 
       if (version !== loadVersion.current) return;
+      setOrganizations(orgs);
+      setCurrentOrg(org);
       // Only replace rendered data once all cloud reads have succeeded.
       setEmployees(empList || []);
       setDepartments(deptList || []);
@@ -149,9 +164,9 @@ export const AdminLayout: React.FC = () => {
       });
       setEventCounts(counts);
     } catch (err) {
-      setLoadError(errorMessage(err));
+      if (version === loadVersion.current) setLoadError(errorMessage(err));
     } finally {
-      setLoading(false);
+      if (version === loadVersion.current) setLoading(false);
     }
   };
 
@@ -243,52 +258,90 @@ export const AdminLayout: React.FC = () => {
   };
 
   const handleToggleStatus = async (emp: Employee) => {
-    await dataStore.updateEmployee(emp.id, { is_active: !emp.is_active });
-    await refreshData();
+    try {
+      await dataStore.updateEmployee(emp.id, { is_active: !emp.is_active });
+      await refreshData();
+    } catch (err) {
+      setLoadError(errorMessage(err));
+    }
   };
 
-  const handleDeleteEmployee = async (emp: Employee) => {
-    const confirmDelete = window.confirm(
-      `Are you sure you want to permanently delete "${emp.full_name}"? This cannot be undone.`
-    );
-    if (!confirmDelete) return;
-    await dataStore.deleteEmployee(emp.id);
-    await refreshData();
+  const handleDeleteEmployee = (emp: Employee) => {
+    setConfirmDialog({
+      title: 'Delete card permanently?',
+      message: `"${emp.full_name ?? 'This card'}" will be permanently deleted. This cannot be undone.`,
+      confirmLabel: 'Delete',
+      onConfirm: async () => {
+        setConfirmDialog(null);
+        try {
+          await dataStore.deleteEmployee(emp.id);
+          await refreshData();
+        } catch (err) { setLoadError(errorMessage(err)); }
+      },
+    });
   };
 
   const handleCreateDepartment = async (name: string) => {
-    await dataStore.createDepartment(name);
-    await refreshData();
+    try {
+      await dataStore.createDepartment(name);
+      await refreshData();
+    } catch (err) {
+      throw err;
+    }
   };
 
-  const handleDeleteDepartment = async (id: string) => {
-    const confirmDelete = window.confirm('Delete this department?');
-    if (!confirmDelete) return;
-    await dataStore.deleteDepartment(id);
-    await refreshData();
+  const handleDeleteDepartment = (id: string) => {
+    setConfirmDialog({
+      title: 'Delete department?',
+      message: 'This department will be permanently removed. Cards in it will not be deleted.',
+      confirmLabel: 'Delete',
+      onConfirm: async () => {
+        setConfirmDialog(null);
+        try {
+          await dataStore.deleteDepartment(id);
+          await refreshData();
+        } catch (err) { setLoadError(errorMessage(err)); }
+      },
+    });
   };
 
   const handleSaveCompanySettings = async (updates: Partial<CompanySettings>) => {
-    await dataStore.updateCompanySettings(updates);
-    await refreshData();
+    try {
+      await dataStore.updateCompanySettings(updates);
+      await refreshData();
+    } catch (err) {
+      throw err;
+    }
   };
 
   const handleCreateEvent = async (data: Omit<EventItem, 'id' | 'created_at'>) => {
-    await dataStore.createEventItem({
-      ...data,
-    });
-    setCreateEventModalOpen(false);
-    await refreshData();
+    try {
+      await dataStore.createEventItem({
+        ...data,
+      });
+      setCreateEventModalOpen(false);
+      await refreshData();
+    } catch (err) {
+      setLoadError(errorMessage(err));
+    }
   };
 
   const handleToggleCheckIn = async (regId: string) => {
-    await dataStore.toggleEventCheckIn(regId);
-    await refreshData();
+    try {
+      await dataStore.toggleEventCheckIn(regId);
+      await refreshData();
+    } catch (err) {
+      setLoadError(errorMessage(err));
+    }
   };
 
   const handleAddRegistration = async (regData: Omit<EventRegistration, 'id' | 'created_at' | 'checked_in'>) => {
-    await dataStore.addEventRegistration(regData);
-    await refreshData();
+    try {
+      await dataStore.addEventRegistration(regData);
+      await refreshData();
+    } catch (err) {
+      throw err;
+    }
   };
 
   const isSoloMode = company?.account_mode === 'individual';
@@ -344,18 +397,7 @@ export const AdminLayout: React.FC = () => {
         <p className="text-sm text-slate">No cloud workspace is available for this account. Create one to save and access cards across devices.</p>
         <LegacyRecovery />
         <div className="flex items-center gap-3">
-          <Button variant="primary" onClick={async () => {
-            const name = window.prompt('Workspace name');
-            if (!name?.trim() || !authUser) return;
-            try {
-              await dataStore.createWorkspace({
-                name: name.trim(), slug: `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now()}`,
-                purpose: 'business', logo_url: '', website: '', primary_color: '#CC785C',
-                secondary_color: '#D97706', plan_tier: 'starter', card_limit: 10,
-              });
-              await refreshData();
-            } catch (error) { alert((error as Error).message); }
-          }}>Create workspace</Button>
+          <Button variant="primary" onClick={() => { setRenameValue(''); setRenameOpen(true); }}>Create workspace</Button>
           <Button variant="ghost" className="text-sm underline" onClick={authSignOut}>Sign out</Button>
         </div>
       </div>
@@ -430,17 +472,11 @@ export const AdminLayout: React.FC = () => {
                   </span>
                   <button
                     type="button"
-                    onClick={async () => {
-                      const initial = /['’]s\s+workspace$/i.test(currentOrg.name) ? '' : currentOrg.name;
-                      const newName = window.prompt('Enter your company or organization name:', initial);
-                      if (newName && newName.trim()) {
-                        try {
-                          await dataStore.updateCompanySettings({ company_name: newName.trim() });
-                          await refreshData();
-                        } catch (err) {
-                          setLoadError(errorMessage(err));
-                        }
-                      }
+                    onClick={() => {
+                      const initial = /['']s\s+workspace$/i.test(currentOrg.name) ? '' : currentOrg.name;
+                      setCompanyAction('rename'); setCompanyActionError('');
+                      setRenameValue(initial);
+                      setRenameOpen(true);
                     }}
                     title="Rename company / organization"
                     aria-label="Rename company"
@@ -454,53 +490,7 @@ export const AdminLayout: React.FC = () => {
                 {employees.length} {employees.length === 1 ? 'Card' : 'Cards'}
               </span>
             </div>
-            {organizations.length > 1 && (
-              <div className="mt-2 pt-2 border-t border-hairline/60">
-                <select
-                  aria-label="Switch organization"
-                  className="w-full text-[11px] bg-transparent text-slate hover:text-ink focus:outline-hidden cursor-pointer"
-                  value={currentOrg.id}
-                  onChange={async e => {
-                    if (e.target.value === '__create_new__') {
-                      const name = window.prompt('Enter new company name:');
-                      if (!name?.trim()) return;
-                      try {
-                        await dataStore.createWorkspace({
-                          name: name.trim(),
-                          slug: `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now()}`,
-                          purpose: 'business',
-                          logo_url: '',
-                          website: '',
-                          primary_color: '#CC785C',
-                          secondary_color: '#D97706',
-                          plan_tier: 'starter',
-                          card_limit: 10,
-                        });
-                        setLoading(true);
-                        await refreshData();
-                      } catch (err) {
-                        setLoadError(errorMessage(err));
-                      }
-                      return;
-                    }
-                    try {
-                      await dataStore.selectOrganization(e.target.value);
-                      setLoading(true);
-                      await refreshData();
-                    } catch (error) {
-                      setLoadError(errorMessage(error));
-                    }
-                  }}
-                >
-                  {organizations.map(org => (
-                    <option key={org.id} value={org.id}>
-                      Switch to: {org.name}
-                    </option>
-                  ))}
-                  <option value="__create_new__">+ Create New Company...</option>
-                </select>
-              </div>
-            )}
+
           </div>
           {/* Navigation Links */}
           <nav aria-label="Workspace navigation" className="workspace-nav space-y-1">
@@ -546,7 +536,7 @@ export const AdminLayout: React.FC = () => {
             <button
               type="button"
               onClick={async () => {
-                await handleSaveCompanySettings({ account_mode: 'company' });
+                try { await handleSaveCompanySettings({ account_mode: 'company' }); } catch (err) { setLoadError(errorMessage(err)); }
               }}
               className="w-full mt-3 p-2.5 rounded-xl border border-dashed border-brand-blue/40 bg-brand-blue/5 hover:bg-brand-blue/10 text-brand-blue text-xs font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
@@ -570,6 +560,26 @@ export const AdminLayout: React.FC = () => {
               <ExternalLink size={13} className="text-steel shrink-0" />
             </a>
           )}
+
+          <details className="rounded-xl border border-hairline bg-surface p-3">
+            <summary className="cursor-pointer text-xs font-semibold">Account & companies</summary>
+            <div className="mt-3 space-y-3">
+              <label className="block text-xs text-slate">Active company
+                <select aria-label="Switch organization" className="mt-1 w-full rounded-lg border border-hairline bg-white p-2 text-xs" value={currentOrg.id}
+                  onChange={async e => {
+                    const selectedId = e.target.value;
+                    setLoading(true);
+                    try { await dataStore.selectOrganization(selectedId); await refreshData(); }
+                    catch (err) { setLoadError(errorMessage(err)); setLoading(false); }
+                  }}>
+                  {organizations.map(org => <option key={org.id} value={org.id}>{org.name}</option>)}
+                </select>
+              </label>
+              <button type="button" className="btn btn-ghost w-full text-xs" onClick={() => {
+                setCompanyAction('create'); setCompanyActionError(''); setRenameValue(''); setRenameOpen(true);
+              }}>Create new company</button>
+            </div>
+          </details>
 
           {/* User Profile Bar with Direct 1-Click Sign Out */}
           <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-surface border border-hairline">
@@ -609,6 +619,7 @@ export const AdminLayout: React.FC = () => {
 
       {/* Main Admin Workspace Content */}
       <main className="workspace-content flex-1 min-w-0 p-4 sm:p-6 xl:p-8 max-w-7xl">
+        {authError && <p role="alert" className="mb-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">{authError}</p>}
         {activeTab === 'overview' && <div className="mb-6"><LegacyRecovery workspaceName={currentOrg.name} onImported={refreshData} /></div>}
         {activeTab === 'overview' && (
           <OverviewView
@@ -638,8 +649,8 @@ export const AdminLayout: React.FC = () => {
             onOpenBanner={handleOpenBanner}
             onOpenSignatureBanner={handleOpenSignatureBanner}
             onEditEmployee={handleOpenEdit}
-            onToggleStatus={async emp => { await handleToggleStatus(emp).catch(error => setLoadError(errorMessage(error))); }}
-            onDeleteEmployee={async emp => { await handleDeleteEmployee(emp).catch(error => setLoadError(errorMessage(error))); }}
+            onToggleStatus={handleToggleStatus}
+            onDeleteEmployee={handleDeleteEmployee}
           />
         )}
 
@@ -654,7 +665,7 @@ export const AdminLayout: React.FC = () => {
             departments={departments}
             employees={employees}
             onCreateDepartment={handleCreateDepartment}
-            onDeleteDepartment={async id => { await handleDeleteDepartment(id).catch(error => setLoadError(errorMessage(error))); }}
+            onDeleteDepartment={handleDeleteDepartment}
           />
         )}
 
@@ -700,6 +711,7 @@ export const AdminLayout: React.FC = () => {
 
         {activeTab === 'company-settings' && (
           <CompanySettingsView
+            key={currentOrg?.id}
             settings={company}
             onSave={handleSaveCompanySettings}
           />
@@ -783,6 +795,68 @@ export const AdminLayout: React.FC = () => {
         onToggleCheckIn={id => { void handleToggleCheckIn(id).catch(error => setLoadError(errorMessage(error))); }}
         onAddRegistration={handleAddRegistration}
       />
+
+      {/* Inline Confirmation Dialog */}
+      {confirmDialog && (
+        <ConfirmDialog
+          isOpen={true}
+          title={confirmDialog.title}
+          message={confirmDialog.message}
+          confirmLabel={confirmDialog.confirmLabel ?? 'Confirm'}
+          onConfirm={confirmDialog.onConfirm}
+          onCancel={() => setConfirmDialog(null)}
+        />
+      )}
+
+      {/* Inline Rename / Create Workspace Modal */}
+      {renameOpen && (
+        <div
+          className="fixed inset-0 z-[200] bg-black/40 backdrop-blur-sm flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          ref={companyDialogRef}
+          tabIndex={-1}
+          aria-label={companyAction === 'create' ? 'Create company' : 'Rename company'}
+          onClick={(e) => { if (e.target === e.currentTarget) setRenameOpen(false); }}
+        >
+          <form onSubmit={async e => {
+            e.preventDefault();
+            if (!renameValue.trim() || renameSubmitting) return;
+            setRenameSubmitting(true); setCompanyActionError('');
+            try {
+              if (companyAction === 'create') await dataStore.createWorkspace({ name: renameValue.trim() });
+              else await dataStore.updateCompanySettings({ company_name: renameValue.trim() });
+              await refreshData(); setRenameOpen(false);
+            } catch (err) { setCompanyActionError(errorMessage(err)); }
+            finally { setRenameSubmitting(false); }
+          }} className="bg-white border border-hairline rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4 animate-fade-in">
+            <h3 className="font-sans text-base font-semibold text-ink">{companyAction === 'create' ? 'Create a company' : 'Rename company'}</h3>
+            {companyActionError && <p role="alert" className="text-sm text-red-700">{companyActionError}</p>}
+            <input
+              aria-label="Company name"
+              required
+              autoFocus
+              type="text"
+              value={renameValue}
+              onChange={(e) => setRenameValue(e.target.value)}
+
+              placeholder="e.g. Acme Corp"
+              className="w-full border border-hairline rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-brand-blue"
+            />
+            <div className="flex gap-2 justify-end">
+              <button type="button" onClick={() => setRenameOpen(false)} className="btn btn-ghost text-sm">Cancel</button>
+              <button
+                type="submit"
+                disabled={!renameValue.trim() || renameSubmitting}
+                className="btn btn-primary text-sm disabled:opacity-50"
+
+              >
+                {renameSubmitting ? 'Saving…' : companyAction === 'create' ? 'Create company' : 'Save'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 };

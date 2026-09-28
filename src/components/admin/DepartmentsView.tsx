@@ -6,8 +6,8 @@ import Button from '../common/Button';
 interface DepartmentsViewProps {
   departments: Department[];
   employees?: Employee[];
-  onCreateDepartment: (name: string) => Promise<void>;
-  onDeleteDepartment: (id: string) => Promise<void>;
+  onCreateDepartment: (name: string) => Promise<void> | void;
+  onDeleteDepartment: (id: string) => Promise<void> | void;
 }
 
 export const DepartmentsView: React.FC<DepartmentsViewProps> = ({
@@ -136,8 +136,8 @@ export const DepartmentsView: React.FC<DepartmentsViewProps> = ({
             ) : (
               departments.map((dept) => {
                 const count = employees.filter(
-                  (e) => e.department_id === dept.id || e.department_name?.toLowerCase() === dept.name.toLowerCase()
-                ).length || dept.employee_count || 0;
+                  (e) => e.department_id === dept.id
+                ).length;
 
                 return (
                   <tr key={dept.id} className="hover:bg-surface transition-colors">

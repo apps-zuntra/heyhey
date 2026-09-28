@@ -20,6 +20,7 @@ export const BillingView: React.FC<BillingViewProps> = ({
   onRefresh
 }) => {
   const [updating, setUpdating] = useState(false);
+  const [billingError, setBillingError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   const planLimit = currentOrg.plan_tier === 'enterprise' ? 100 : currentOrg.plan_tier === 'pro' ? 50 : 10;
@@ -38,7 +39,7 @@ export const BillingView: React.FC<BillingViewProps> = ({
       onRefresh();
       setTimeout(() => setSuccessMsg(null), 3000);
     } catch (err: unknown) {
-      alert((err as Error)?.message || 'Failed to update subscription');
+      setBillingError((err as Error)?.message || 'Failed to update subscription');
     } finally {
       setUpdating(false);
     }
@@ -117,6 +118,7 @@ export const BillingView: React.FC<BillingViewProps> = ({
         </p>
       </div>
 
+      {billingError && <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">{billingError}</p>}
       {successMsg && (
         <div className="p-4 bg-[#F0FDF4] border border-[#86EFAC] rounded-2xl text-xs text-[#15803D] flex items-center gap-2 shadow-2xs">
           <Check size={16} />
@@ -291,9 +293,8 @@ export const BillingView: React.FC<BillingViewProps> = ({
                 </span>
                 <Button variant="ghost"
                   type="button"
-                  onClick={() => alert(`Downloading receipt ${inv.id}...`)}
+                  disabled title="Receipt download is unavailable"
                   className="p-1.5 rounded-lg text-steel hover:text-ink hover:bg-surface transition-colors cursor-pointer"
-                  title="Download receipt"
                 >
                   <Download size={14} />
                 </Button>

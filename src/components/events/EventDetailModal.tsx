@@ -1,3 +1,5 @@
+import { csvDocument } from '../../utils/csv';
+import { publicPageUrl, downloadText } from '../../utils/presentation';
 import React, { useState } from 'react';
 import {
   X,
@@ -20,7 +22,7 @@ interface EventDetailModalProps {
   event: EventItem | null;
   registrations: EventRegistration[];
   onToggleCheckIn: (regId: string) => void;
-  onAddRegistration: (reg: Omit<EventRegistration, 'id' | 'created_at' | 'checked_in'>) => void;
+  onAddRegistration: (reg: Omit<EventRegistration, 'id' | 'created_at' | 'checked_in'>) => Promise<void> | void;
 }
 
 export const EventDetailModal: React.FC<EventDetailModalProps> = ({
@@ -31,11 +33,13 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
   onToggleCheckIn,
   onAddRegistration,
 }) => {
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const [search, setSearch] = useState('');
   const [walkinName, setWalkinName] = useState('');
   const [walkinEmail, setWalkinEmail] = useState('');
   const [walkinCompany, setWalkinCompany] = useState('');
-  const [walkinType, setWalkinType] = useState('Attendee');
+  const [walkinType, setWalkinType] = useState('');
   const [showWalkinForm, setShowWalkinForm] = useState(false);
 
   if (!isOpen || !event) return null;
@@ -48,50 +52,40 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
   );
 
   const checkedInCount = eventRegs.filter((r) => r.checked_in).length;
-  const regUrl = `${window.location.origin}/event/${event.slug}`;
-  const checkinUrl = `${window.location.origin}/checkin/${event.id}`;
+  const regUrl = publicPageUrl('event', event.slug);
+  const checkinUrl = publicPageUrl('checkin', event.id);
 
   const handleExportCsv = () => {
     const headers = ['Attendee Name', 'Email', 'Company', 'Ticket Type', 'Ticket Code', 'Checked In'];
-    const rows = filteredRegs.map((r) => [
-      `"${r.name.replace(/"/g, '""')}"`,
-      `"${r.email.replace(/"/g, '""')}"`,
-      `"${(r.company || '').replace(/"/g, '""')}"`,
-      `"${r.ticket_type}"`,
-      `"${r.ticket_code}"`,
-      r.checked_in ? 'YES' : 'NO',
-    ]);
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-    const encoded = encodeURI(csvContent);
-    const link = document.createElement('a');
-    link.setAttribute('href', encoded);
-    link.setAttribute('download', `${event.slug}-attendees.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    const rows = filteredRegs.map(r => [r.name, r.email, r.company, r.ticket_type, r.ticket_code, r.checked_in ? 'YES' : 'NO']);
+    downloadText(csvDocument([headers, ...rows]), `${event.slug}-attendees.csv`, 'text/csv;charset=utf-8;');
   };
 
-  const handleWalkinSubmit = (e: React.FormEvent) => {
+  const handleWalkinSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!walkinName.trim() || !walkinEmail.trim()) return;
-    const ticketCode = `PASS-${Math.floor(1000 + Math.random() * 9000)}`;
-    onAddRegistration({
+    setSaving(true); setSaveError('');
+    try {
+    await onAddRegistration({
       event_id: event.id,
       name: walkinName.trim(),
       email: walkinEmail.trim(),
       company: walkinCompany.trim(),
-      ticket_type: walkinType,
-      ticket_code: ticketCode,
+      ticket_type: event.ticket_types.some(t => t.name === walkinType) ? walkinType : event.ticket_types[0]?.name || 'Attendee',
+      ticket_code: '', // The server issues the actual ticket code.
     });
     setWalkinName('');
     setWalkinEmail('');
     setWalkinCompany('');
     setShowWalkinForm(false);
+    } catch (err) { setSaveError(err instanceof Error ? err.message : 'Registration failed. Please try again.'); }
+    finally { setSaving(false); }
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in font-sans">
       <div className="w-full max-w-4xl bg-white border border-hairline rounded-3xl shadow-2xl flex flex-col overflow-hidden max-h-[92vh]">
+        {saveError && <p role="alert" className="p-4 text-sm text-red-700">{saveError}</p>}
         {/* Header */}
         <div className="p-6 border-b border-hairline flex items-center justify-between bg-surface">
           <div>
@@ -194,7 +188,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
             <div>
               <label className="text-[10px] font-mono uppercase text-steel block mb-1">Ticket Type</label>
               <Input as="select"
-                value={walkinType}
+                value={event.ticket_types.some(t => t.name === walkinType) ? walkinType : event.ticket_types[0]?.name || ''}
                 onChange={(e) => setWalkinType(e.target.value)}
                 className="w-full text-xs p-2 rounded-lg border bg-white focus:outline-none"
               >
@@ -205,6 +199,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
             </div>
             <Button
               type="submit"
+              disabled={saving}
               className="py-2 px-3 rounded-lg bg-brand-blue text-white text-xs font-mono uppercase font-semibold cursor-pointer"
             >
               Issue Pass

@@ -1,3 +1,5 @@
+import { csvDocument } from '../../utils/csv';
+import { downloadText } from '../../utils/presentation';
 import React, { useState } from 'react';
 import {
   UserPlus,
@@ -22,6 +24,7 @@ interface LeadsViewProps {
 export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees }) => {
   const [search, setSearch] = useState('');
   const [selectedEmp, setSelectedEmp] = useState('all');
+  const [copyError, setCopyError] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const filteredLeads = leads.filter((lead) => {
@@ -35,39 +38,25 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees }) => {
     return matchesEmp && matchesSearch;
   });
 
-  const handleCopy = (lead: LeadContact) => {
+  const handleCopy = async (lead: LeadContact) => {
     const text = `${lead.name} (${lead.company || 'N/A'})\nEmail: ${lead.email}\nPhone: ${lead.phone || 'N/A'}\nNote: ${lead.note || 'N/A'}`;
-    navigator.clipboard.writeText(text);
+    try {
+    setCopyError('');
+    await navigator.clipboard.writeText(text);
     setCopiedId(lead.id);
     setTimeout(() => setCopiedId(null), 2000);
+    } catch { setCopyError('Could not copy this contact. Please try again.'); }
   };
 
   const handleExportCsv = () => {
     const headers = ['Date', 'Lead Name', 'Email', 'Phone', 'Company', 'Received By', 'Note'];
-    const rows = filteredLeads.map((l) => [
-      new Date(l.created_at).toLocaleDateString(),
-      `"${(l.name || '').replace(/"/g, '""')}"`,
-      `"${(l.email || '').replace(/"/g, '""')}"`,
-      `"${(l.phone || '').replace(/"/g, '""')}"`,
-      `"${(l.company || '').replace(/"/g, '""')}"`,
-      `"${(l.employee_name || '').replace(/"/g, '""')}"`,
-      `"${(l.note || '').replace(/"/g, '""')}"`,
-    ]);
-
-    const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\r\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', `zuntra-captured-leads-${new Date().toISOString().slice(0, 10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const rows = filteredLeads.map(l => [new Date(l.created_at).toLocaleDateString(), l.name, l.email, l.phone, l.company, l.employee_name, l.note]);
+    downloadText(csvDocument([headers, ...rows]), `zuntra-captured-leads-${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8;');
   };
 
   return (
     <div className="space-y-6">
+      {copyError && <p role="alert" className="text-sm text-red-700">{copyError}</p>}
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-hairline">
         <div>

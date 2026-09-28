@@ -80,7 +80,7 @@ export const EventPassEditorModal: React.FC<EventPassEditorModalProps> = ({
       setLinkedinUrl(employee.linkedin_url || '');
       setSlug(employee.slug || '');
       setProfilePhotoUrl(employee.profile_photo_url || '');
-      setDepartmentId(employee.department_id || (departments[0]?.id ?? ''));
+      setDepartmentId(employee.department_id || '');
       setThemePreference((employee.theme_preference as CardThemeId) || 'obsidian');
       setIsActive(employee.is_active ?? true);
 
@@ -105,7 +105,7 @@ export const EventPassEditorModal: React.FC<EventPassEditorModalProps> = ({
       setLinkedinUrl('');
       setSlug('');
       setProfilePhotoUrl('');
-      setDepartmentId(departments[0]?.id ?? '');
+      setDepartmentId('');
       setEventName(defaultEvent ? defaultEvent.name : `${company.company_name} Conference 2026`);
       setPassRole('VIP Delegate');
       setTicketCode(`PASS-${crypto.randomUUID().slice(0, 8).toUpperCase()}`);
@@ -181,7 +181,7 @@ export const EventPassEditorModal: React.FC<EventPassEditorModalProps> = ({
         job_title: passRole.trim() || 'Attendee',
         slug: cleanSlug,
         profile_photo_url: profilePhotoUrl.trim(),
-        department_id: departmentId || (departments[0]?.id ?? ''),
+        department_id: departmentId,
         email: email.trim(),
         phone: phone.trim(),
         linkedin_url: linkedinUrl.trim(),

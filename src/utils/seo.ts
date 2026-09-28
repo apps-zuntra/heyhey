@@ -1,3 +1,4 @@
+import { publicCardUrl } from './presentation';
 import { Employee, CompanySettings } from '../types';
 
 /**
@@ -11,7 +12,7 @@ export function updateCardSEO(employee: Employee | null, company: CompanySetting
 
   const title = `${employee.full_name} — ${employee.job_title} | ${company.company_name}`;
   const description = employee.bio || `${employee.full_name} (${employee.job_title}) at ${company.company_name}. Connect via digital business card.`;
-  const canonicalUrl = `${window.location.origin}/card/${employee.slug}`;
+  const canonicalUrl = publicCardUrl(employee.slug);
   const image = employee.profile_photo_url || company.logo_url;
 
   // Title

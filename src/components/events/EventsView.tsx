@@ -1,3 +1,4 @@
+import { publicPageUrl } from '../../utils/presentation';
 import React, { useState } from 'react';
 import {
   Calendar,
@@ -125,8 +126,8 @@ export const EventsView: React.FC<EventsViewProps> = ({
           {filteredEvents.map((evt) => {
             const evtRegs = registrations.filter(r => r.event_id === evt.id);
             const checkedInCount = evtRegs.filter(r => r.checked_in).length;
-            const regUrl = `${window.location.origin}/event/${evt.slug}`;
-            const checkinUrl = `${window.location.origin}/checkin/${evt.id}`;
+            const regUrl = publicPageUrl('event', evt.slug);
+            const checkinUrl = publicPageUrl('checkin', evt.id);
 
             return (
               <div

@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { Employee, CompanySettings } from '../../../types';
 import { downloadQrCode } from '../../../utils/qr';
-import { resolveCardCompanyName } from '../../../utils/presentation';
+import { resolveCardCompanyName, publicCardUrl, escapeHtml } from '../../../utils/presentation';
 import Button from '../../common/Button';
 
 interface CardDistributionModalProps {
@@ -33,6 +33,7 @@ export const CardDistributionModal: React.FC<CardDistributionModalProps> = ({
   qrDataUrl,
 }) => {
   const [activeTab, setActiveTab] = useState<'qr' | 'wallet' | 'nfc' | 'widget'>('qr');
+  const [shareError, setShareError] = useState('');
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedSnippet, setCopiedSnippet] = useState(false);
   const [nfcWriting, setNfcWriting] = useState(false);
@@ -41,7 +42,7 @@ export const CardDistributionModal: React.FC<CardDistributionModalProps> = ({
 
   if (!isOpen || !employee) return null;
 
-  const cardUrl = `${window.location.origin}/card/${employee.slug}`;
+  const cardUrl = publicCardUrl(employee.slug);
 
   const handleCopyLink = async () => {
     try {
@@ -49,12 +50,13 @@ export const CardDistributionModal: React.FC<CardDistributionModalProps> = ({
       setCopiedLink(true);
       setTimeout(() => setCopiedLink(false), 2000);
     } catch {
-      console.error('Failed to copy');
+      setShareError('Could not copy. Select and copy the link or code manually.');
     }
   };
 
-  const handleDownloadQrPng = () => {
-    downloadQrCode(cardUrl, `${employee.slug}-qr.png`);
+  const handleDownloadQrPng = async () => {
+    try { await downloadQrCode(cardUrl, `${employee.slug}-qr.png`); }
+    catch { setShareError('Could not generate the QR image. Please try again.'); }
   };
 
   const handleWriteNfc = async () => {
@@ -72,10 +74,7 @@ export const CardDistributionModal: React.FC<CardDistributionModalProps> = ({
         });
         setNfcSuccess(true);
       } else {
-        // Simulated fallback for desktop or unsupported browsers
-        setTimeout(() => {
-          setNfcSuccess(true);
-        }, 1200);
+        setNfcError('This browser cannot write NFC tags. Use an NFC-capable Android browser or copy the card link into your NFC tag-writing app.');
       }
     } catch (err: unknown) {
       console.error('NFC write error:', err);
@@ -85,8 +84,8 @@ export const CardDistributionModal: React.FC<CardDistributionModalProps> = ({
     }
   };
 
-  const escapedTitle = (employee.full_name || 'Contact').replace(/"/g, '&quot;');
-  const embedSnippet = `<iframe src="${cardUrl}" width="100%" height="700" frameborder="0" style="border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,0.1);" title="${escapedTitle}'s Digital Card"></iframe>`;
+  const escapedTitle = escapeHtml(employee.full_name || 'Contact');
+  const embedSnippet = `<iframe src="${escapeHtml(cardUrl)}" width="100%" height="700" frameborder="0" style="border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,0.1);" title="${escapedTitle}'s Digital Card"></iframe>`;
 
   const handleCopySnippet = async () => {
     try {
@@ -94,13 +93,14 @@ export const CardDistributionModal: React.FC<CardDistributionModalProps> = ({
       setCopiedSnippet(true);
       setTimeout(() => setCopiedSnippet(false), 2000);
     } catch {
-      console.error('Failed to copy');
+      setShareError('Could not copy. Select and copy the link or code manually.');
     }
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in font-sans">
       <div className="w-full max-w-2xl bg-white dark:bg-[#181715] border border-hairline dark:border-[#2E2B26] rounded-3xl shadow-2xl flex flex-col overflow-hidden max-h-[92vh]">
+        {shareError && <p role="alert" className="p-4 text-sm text-red-700">{shareError}</p>}
         {/* Header */}
         <div className="p-6 border-b border-hairline dark:border-[#2E2B26] flex items-center justify-between bg-surface dark:bg-ink">
           <div>
@@ -266,8 +266,8 @@ export const CardDistributionModal: React.FC<CardDistributionModalProps> = ({
                 </div>
 
                 <div className="pt-3 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-white/60">
-                  <span>TAP OR DOUBLE-CLICK FOR LOCKSCREEN</span>
-                  <span className="text-brand-blue">OFFLINE READY</span>
+                  <span>WALLET DESIGN PREVIEW</span>
+                  <span className="text-brand-blue">PREVIEW ONLY</span>
                 </div>
               </div>
 
@@ -275,20 +275,20 @@ export const CardDistributionModal: React.FC<CardDistributionModalProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-md mx-auto pt-2">
                 <Button variant="ghost"
                   type="button"
-                  onClick={() => alert(`Apple Wallet pass generated for ${employee.full_name}! Download starting (.pkpass)`)}
+                  disabled title="Wallet integration is not configured"
                   className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs font-semibold bg-black text-white hover:bg-neutral-800 shadow-md transition-all cursor-pointer"
                 >
                   <Wallet size={15} />
-                  <span>Add to Apple Wallet</span>
+                  <span>Apple Wallet unavailable</span>
                 </Button>
 
                 <Button variant="ghost"
                   type="button"
-                  onClick={() => alert(`Google Wallet generic pass generated for ${employee.full_name}! Opening Google Pay pass URL.`)}
+                  disabled title="Wallet integration is not configured"
                   className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs font-semibold bg-white text-black border border-neutral-300 hover:bg-neutral-50 shadow-md transition-all cursor-pointer"
                 >
                   <Smartphone size={15} />
-                  <span>Add to Google Wallet</span>
+                  <span>Google Wallet unavailable</span>
                 </Button>
               </div>
             </div>

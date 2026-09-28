@@ -95,7 +95,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
       setProfilePhotoUrl(employee.profile_photo_url || '');
       setCoverPhotoUrl(employee.cover_photo_url || '');
       setJobTitle(employee.job_title || '');
-      setDepartmentId(employee.department_id || (departments[0]?.id ?? ''));
+      setDepartmentId(employee.department_id || '');
       setBio(employee.bio || '');
       setLocation(employee.location || '');
       setIsActive(employee.is_active ?? true);
@@ -127,7 +127,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
       setProfilePhotoUrl('');
       setCoverPhotoUrl('');
       setJobTitle('');
-      setDepartmentId(departments[0]?.id ?? '');
+      setDepartmentId('');
       setBio(company.default_bio || 'Building the future of connected digital identity.');
       setLocation('');
       setIsActive(true);
@@ -212,7 +212,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
         profile_photo_url: profilePhotoUrl.trim(),
         cover_photo_url: coverPhotoUrl.trim(),
         job_title: jobTitle.trim(),
-        department_id: departmentId || (departments[0]?.id ?? ''),
+        department_id: departmentId,
         bio: bio.trim(),
         location: location.trim(),
         email: email.trim(),
@@ -382,6 +382,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
                   value={departmentId}
                   onChange={(e) => setDepartmentId(e.target.value)}
                 >
+                  <option value="">No department</option>
                   {departments.map((d) => (
                     <option key={d.id} value={d.id}>
                       {d.name}
