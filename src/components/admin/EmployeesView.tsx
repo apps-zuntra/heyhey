@@ -258,7 +258,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                                 />
                               ) : (
                                 <div className="w-full h-full flex items-center justify-center font-sans text-sm font-semibold text-ink">
-                                  {emp.full_name.charAt(0)}
+                                  {(emp.full_name ?? '?').charAt(0)}
                                 </div>
                               )}
                             </div>

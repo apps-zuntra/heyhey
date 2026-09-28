@@ -200,7 +200,7 @@ const MainRouter: React.FC = () => {
                     />
                   ) : (
                     <div className="w-7 h-7 rounded-full bg-ink text-white flex items-center justify-center text-xs font-bold shrink-0">
-                      {user.full_name.charAt(0)}
+                      {(user.full_name ?? '?').charAt(0)}
                     </div>
                   )}
                   <span className="text-xs font-medium text-ink hidden sm:inline truncate max-w-36">

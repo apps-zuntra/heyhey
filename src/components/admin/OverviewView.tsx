@@ -192,7 +192,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center font-sans text-xs font-medium">
-                        {emp.full_name.charAt(0)}
+                        {(emp.full_name ?? '?').charAt(0)}
                       </div>
                     )}
                   </div>
