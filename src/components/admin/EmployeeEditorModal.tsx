@@ -5,7 +5,8 @@ import {
   CreditCard,
   Ticket,
   ShoppingBag,
-  Palette
+  Palette,
+  Sparkles,
 } from 'lucide-react';
 import {
   Employee,
@@ -932,7 +933,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                     className="inline-flex items-center gap-1 text-xs font-mono font-medium text-brand-blue hover:underline cursor-pointer"
                   >
                     <span>Browse all {TEMPLATES_CATALOG.length} styles</span>
-                    <span>✨</span>
+                    <Sparkles size={13} className="text-brand-blue" />
                   </Button>
                 </div>
 
@@ -954,7 +955,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                       id: 'event_pass' as const,
                       label: 'Event Pass',
                       desc: 'Conference badge · Gate QR pass',
-                      icon: '🎟️',
+                      icon: '◫',
                     },
                   ] as const).map((tpl) => (
                     <Button variant="ghost"

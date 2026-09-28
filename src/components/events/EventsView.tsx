@@ -138,7 +138,7 @@ export const EventsView: React.FC<EventsViewProps> = ({
                   <div className="flex items-start justify-between gap-3 mb-2">
                     <div>
                       <span className="text-[10px] font-mono uppercase tracking-widest text-brand-blue">
-                        {evt.ticket_types.length} Ticket Tiers
+                        {evt.ticket_types.length} {evt.ticket_types.length === 1 ? 'Ticket Tier' : 'Ticket Tiers'}
                       </span>
                       <h4 className="font-sans text-xl font-normal text-ink mt-0.5">
                         {evt.name}

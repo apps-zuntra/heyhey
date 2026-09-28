@@ -2,11 +2,10 @@ import React from 'react';
 import {
   Users,
   CheckCircle2,
-  XCircle,
   Eye,
   QrCode,
   ArrowUpRight,
-  Plus
+  Plus,
 } from 'lucide-react';
 import { Employee, AnalyticsSummary, CompanySettings } from '../../types';
 import Button from '../common/Button';
@@ -93,66 +92,58 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         </div>
       </div>
 
-      {/* Useful Metrics Grid — Restrained, Clean, No Giant Cards */}
-      <div className="overview-metrics grid grid-cols-2 xl:grid-cols-5 gap-3 sm:gap-4">
-        {/* Total Employees */}
-        <div className="bg-[#FFFFFF] p-4 rounded-xl border border-hairline shadow-2xs">
-          <div className="flex items-center justify-between text-steel mb-2">
-            <span className="text-[11px] font-mono uppercase tracking-wider">Total Cards</span>
-            <Users size={15} />
+      {/* Useful Metrics Grid — Restrained, Clean 4-Card Balance */}
+      <div className="overview-metrics grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        {/* Total Cards */}
+        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-hairline shadow-2xs hover:border-slate/30 transition-all">
+          <div className="flex items-center justify-between text-steel mb-2.5">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-slate">Total Cards</span>
+            <Users size={16} className="text-slate" />
           </div>
           <div className="font-sans text-2xl sm:text-3xl text-ink font-normal">
             {totalEmployees}
           </div>
-          <div className="text-[11px] text-slate mt-1">Directory size</div>
+          <div className="text-[11px] text-slate mt-1.5 font-mono">
+            {activeCards} active · {inactiveCards} draft
+          </div>
         </div>
 
-        {/* Active Cards */}
-        <div className="bg-[#FFFFFF] p-4 rounded-xl border border-hairline shadow-2xs">
-          <div className="flex items-center justify-between text-[#065F46] mb-2">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-steel">Active</span>
-            <CheckCircle2 size={15} />
+        {/* Live Active */}
+        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-hairline shadow-2xs hover:border-slate/30 transition-all">
+          <div className="flex items-center justify-between text-steel mb-2.5">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-slate">Active Passes</span>
+            <CheckCircle2 size={16} className="text-emerald-600" />
           </div>
           <div className="font-sans text-2xl sm:text-3xl text-ink font-normal">
             {activeCards}
           </div>
-          <div className="text-[11px] text-[#5DB872] mt-1">Publicly accessible</div>
-        </div>
-
-        {/* Inactive Cards */}
-        <div className="bg-[#FFFFFF] p-4 rounded-xl border border-hairline shadow-2xs">
-          <div className="flex items-center justify-between text-steel mb-2">
-            <span className="text-[11px] font-mono uppercase tracking-wider">Inactive</span>
-            <XCircle size={15} />
+          <div className="text-[11px] text-emerald-700 mt-1.5 font-medium">
+            {totalEmployees > 0 ? `${Math.round((activeCards / totalEmployees) * 100)}% live online` : 'None published'}
           </div>
-          <div className="font-sans text-2xl sm:text-3xl text-ink font-normal">
-            {inactiveCards}
-          </div>
-          <div className="text-[11px] text-steel mt-1">Deactivated / Draft</div>
         </div>
 
         {/* Total Card Views */}
-        <div className="bg-[#FFFFFF] p-4 rounded-xl border border-hairline shadow-2xs">
-          <div className="flex items-center justify-between text-brand-blue mb-2">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-steel">Card Views</span>
-            <Eye size={15} />
+        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-hairline shadow-2xs hover:border-slate/30 transition-all">
+          <div className="flex items-center justify-between text-steel mb-2.5">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-slate">Direct Views</span>
+            <Eye size={16} className="text-brand-blue" />
           </div>
           <div className="font-sans text-2xl sm:text-3xl text-ink font-normal">
             {totalViews}
           </div>
-          <div className="text-[11px] text-slate mt-1">Direct web views</div>
+          <div className="text-[11px] text-slate mt-1.5">Direct browser impressions</div>
         </div>
 
         {/* Total QR Scans */}
-        <div className="col-span-2 md:col-span-1 bg-[#FFFFFF] p-4 rounded-xl border border-hairline shadow-2xs">
-          <div className="flex items-center justify-between text-brand-blue mb-2">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-steel">QR Scans</span>
-            <QrCode size={15} />
+        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-hairline shadow-2xs hover:border-slate/30 transition-all">
+          <div className="flex items-center justify-between text-steel mb-2.5">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-slate">QR Scans</span>
+            <QrCode size={16} className="text-brand-blue" />
           </div>
           <div className="font-sans text-2xl sm:text-3xl text-ink font-normal">
             {totalQrScans}
           </div>
-          <div className="text-[11px] text-slate mt-1">Physical card scans</div>
+          <div className="text-[11px] text-slate mt-1.5">Camera & NFC activations</div>
         </div>
       </div>
 

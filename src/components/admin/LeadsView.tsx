@@ -10,7 +10,6 @@ import {
   Download,
   Copy,
   Check,
-  MessageSquare
 } from 'lucide-react';
 import { LeadContact, Employee } from '../../types';
 import Button from '../common/Button';
@@ -161,10 +160,9 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees }) => {
 
                   {/* Lead Note */}
                   {lead.note && (
-                    <div className="flex items-start gap-1.5 text-xs text-charcoal bg-surface border border-hairline p-2.5 rounded-lg mt-2 max-w-2xl">
-                      <MessageSquare size={13} className="text-brand-blue shrink-0 mt-0.5" />
-                      <span className="leading-relaxed">{lead.note}</span>
-                    </div>
+                    <blockquote className="mt-2.5 pl-3 border-l-2 border-brand-blue/40 text-xs text-slate italic leading-relaxed max-w-2xl bg-surface-soft/40 py-1.5 pr-3 rounded-r-lg">
+                      &ldquo;{lead.note}&rdquo;
+                    </blockquote>
                   )}
                 </div>
 

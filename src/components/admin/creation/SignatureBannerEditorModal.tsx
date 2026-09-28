@@ -6,7 +6,8 @@ import {
   X,
   Mail,
   Copy,
-  Check
+  Check,
+  Settings,
 } from 'lucide-react';
 import { Employee, CompanySettings } from '../../../types';
 import Button from '../../common/Button';
@@ -310,10 +311,22 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
 
                 <div className="text-xs text-slate leading-relaxed">
                   {activeGuideTab === 'gmail' && (
-                    <p>Click &ldquo;Copy Formatted HTML Signature&rdquo; above. In Gmail, click ⚙️ Settings → See all settings → General → Signature → create new, paste into the box, and save.</p>
+                    <p className="flex items-center gap-1.5 flex-wrap">
+                      <span>Click &ldquo;Copy Formatted HTML Signature&rdquo; above. In Gmail, navigate to</span>
+                      <span className="inline-flex items-center gap-1 font-medium text-ink bg-surface-soft px-1.5 py-0.5 rounded border border-hairline text-[11px]">
+                        <Settings size={12} className="text-slate" /> Settings
+                      </span>
+                      <span>→ See all settings → General → Signature → create new, paste into the box, and save.</span>
+                    </p>
                   )}
                   {activeGuideTab === 'outlook' && (
-                    <p>In Outlook Web, click ⚙️ Settings → Mail → Compose and reply → Email signature → paste into the editor and check &ldquo;Automatically include my signature&rdquo;.</p>
+                    <p className="flex items-center gap-1.5 flex-wrap">
+                      <span>In Outlook Web, click</span>
+                      <span className="inline-flex items-center gap-1 font-medium text-ink bg-surface-soft px-1.5 py-0.5 rounded border border-hairline text-[11px]">
+                        <Settings size={12} className="text-slate" /> Settings
+                      </span>
+                      <span>→ Mail → Compose and reply → Email signature → paste into the editor and check &ldquo;Automatically include my signature&rdquo;.</span>
+                    </p>
                   )}
                   {activeGuideTab === 'apple' && (
                     <p>In Apple Mail, open Settings/Preferences → Signatures → click (+), uncheck &ldquo;Always match my default message font&rdquo;, and paste.</p>
@@ -321,14 +334,24 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
                 </div>
               </div>
             </div>
-
-            <div className="pt-4 flex items-center justify-end">
-              <Button variant="primary" type="button" onClick={onClose}>
-                Done
-              </Button>
-            </div>
           </div>
         </div>
+
+        {/* Fixed Modal Footer */}
+        <footer className="shrink-0 px-6 py-3.5 border-t border-hairline bg-surface flex items-center justify-between gap-3">
+          <p className="text-xs text-slate hidden sm:block">
+            Signatures include clean inline styles verified across Gmail, Outlook, and Apple Mail.
+          </p>
+          <div className="flex items-center gap-3 ml-auto">
+            <Button variant="ghost" type="button" onClick={onClose}>
+              Close
+            </Button>
+            <Button variant="primary" disabled={!selectedEmp} onClick={handleCopySignature}>
+              {copied ? <Check size={16} /> : <Copy size={16} />}
+              {copied ? 'Signature Copied' : 'Copy Formatted Signature'}
+            </Button>
+          </div>
+        </footer>
       </div>
     </div>
   );

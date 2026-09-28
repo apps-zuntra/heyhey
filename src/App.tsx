@@ -125,7 +125,98 @@ const MainRouter: React.FC = () => {
     return <AdminLayout />;
   }
 
-  const cardsToDisplay = employees;
+const DEMO_SHOWCASE_CARDS: Employee[] = [
+  {
+    id: 'demo-1',
+    employee_id: 'CORP-01',
+    full_name: 'Alex Morgan',
+    job_title: 'Partner & Design Director',
+    slug: 'sample-alex',
+    company_name: 'Form & Field',
+    card_type: 'business',
+    card_template: 'minimal',
+    is_active: true,
+    department_id: 'design',
+    bio: 'Leading brand and digital product architecture for modern ventures.',
+    email: 'alex@formandfield.co',
+    phone: '+1 (415) 890-2134',
+    profile_photo_url: '',
+    linkedin_url: 'https://linkedin.com',
+    website_url: 'https://formandfield.co',
+    whatsapp_number: '',
+    location: 'San Francisco, CA',
+    created_at: '2026-09-01',
+    updated_at: '2026-09-01',
+  },
+  {
+    id: 'demo-2',
+    employee_id: 'PASS-884',
+    full_name: 'Dr. Elena Rostova',
+    job_title: 'Keynote Speaker · Autonomous Systems',
+    slug: 'elena-rostova',
+    company_name: 'Apex AI Summit 2026',
+    card_type: 'event_pass',
+    card_template: 'event_pass',
+    is_active: true,
+    department_id: 'speakers',
+    bio: 'Keynote on neural architectures and multi-agent coordination.',
+    email: 'e.rostova@summit.ai',
+    phone: '',
+    profile_photo_url: '',
+    linkedin_url: 'https://linkedin.com',
+    website_url: 'https://summit.ai',
+    whatsapp_number: '',
+    location: 'Zurich & San Francisco',
+    created_at: '2026-09-01',
+    updated_at: '2026-09-01',
+  },
+  {
+    id: 'demo-3',
+    employee_id: 'PROP-402',
+    full_name: 'The Glass Pavilion',
+    job_title: 'Modernist Architectural Estate · 4,200 sq ft',
+    slug: 'glass-pavilion',
+    company_name: 'Horizon Luxury Living',
+    card_type: 'product_showcase',
+    card_template: 'showcase',
+    is_active: true,
+    department_id: 'properties',
+    bio: 'Cantilevered glass residence overlooking the Pacific coastline.',
+    email: 'concierge@horizonluxury.com',
+    phone: '+1 (310) 555-0199',
+    profile_photo_url: '',
+    linkedin_url: '',
+    website_url: 'https://horizonluxury.com',
+    whatsapp_number: '+1 (310) 555-0199',
+    location: 'Big Sur, CA',
+    created_at: '2026-09-01',
+    updated_at: '2026-09-01',
+  },
+  {
+    id: 'demo-4',
+    employee_id: 'CRTR-19',
+    full_name: 'Kaelen Vance',
+    job_title: 'Spatial Designer & Creative Technologist',
+    slug: 'kaelen-vance',
+    company_name: 'Studio Prism',
+    card_type: 'creator',
+    card_template: 'creator',
+    is_active: true,
+    department_id: 'creative',
+    bio: 'Crafting spatial interfaces, lighting installations, and tactile objects.',
+    email: 'kaelen@studioprism.design',
+    phone: '',
+    profile_photo_url: '',
+    linkedin_url: 'https://linkedin.com',
+    website_url: 'https://studioprism.design',
+    whatsapp_number: '',
+    location: 'London & Tokyo',
+    created_at: '2026-09-01',
+    updated_at: '2026-09-01',
+  },
+];
+
+  const cardsToDisplay = employees.length > 0 ? employees : DEMO_SHOWCASE_CARDS;
 
   const filteredCards = cardsToDisplay.filter((c) => {
     if (activeArchetype === 'all') return true;
@@ -594,12 +685,22 @@ const MainRouter: React.FC = () => {
                       <ExternalLink size={14} className="text-steel group-hover:text-ink transition-colors" />
                     </div>
 
-                    <div className="w-16 h-16 rounded-full overflow-hidden border border-hairline">
-                      <img
-                        src={card.profile_photo_url || ''}
-                        alt={card.full_name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
+                    <div className="w-16 h-16 rounded-full overflow-hidden border border-hairline bg-surface-soft flex items-center justify-center text-ink font-bold text-sm shrink-0">
+                      {card.profile_photo_url ? (
+                        <img
+                          src={card.profile_photo_url}
+                          alt={card.full_name}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          onError={(e) => {
+                            (e.currentTarget as HTMLElement).style.display = 'none';
+                            if (e.currentTarget.parentElement) {
+                              e.currentTarget.parentElement.innerText = card.full_name.slice(0, 2).toUpperCase();
+                            }
+                          }}
+                        />
+                      ) : (
+                        <span>{card.full_name.slice(0, 2).toUpperCase()}</span>
+                      )}
                     </div>
 
                     <div>

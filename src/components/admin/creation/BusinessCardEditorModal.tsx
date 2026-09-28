@@ -332,7 +332,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
         <div className="studio-mobile-tabs" aria-label="Editor view"><button type="button" aria-pressed={editorView==='edit'} onClick={()=>setEditorView('edit')}>Edit</button><button type="button" aria-pressed={editorView==='preview'} onClick={()=>setEditorView('preview')}>Preview</button></div>
         <div className="studio-body flex-1 min-h-0 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-hairline">
           {/* Left Column: Form Fields (7 cols) */}
-          <form onSubmit={handleSubmit} className="studio-controls lg:col-span-7 p-6 sm:p-8 space-y-6">
+          <form id="business-card-form" onSubmit={handleSubmit} className="studio-controls lg:col-span-7 p-6 sm:p-8 space-y-6">
             {error && (
               <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 flex items-center gap-2">
                 <AlertCircle size={16} />
@@ -693,15 +693,6 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
               </div>
             </div>
 
-            {/* Bottom Actions */}
-            <div className="pt-4 border-t border-hairline flex items-center justify-end gap-3 sticky bottom-0 bg-white py-3">
-              <Button variant="ghost" type="button" onClick={onClose} disabled={saving}>
-                Cancel
-              </Button>
-              <Button variant="primary" type="submit" disabled={saving}>
-                {saving ? 'Saving...' : isEditing ? 'Save Changes' : 'Create Business Card'}
-              </Button>
-            </div>
           </form>
 
           {/* Right Column: Live Real-Time Card Preview (5 cols) */}
@@ -747,6 +738,21 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
             </div>
           </div>
         </div>
+
+        {/* Fixed Modal Footer */}
+        <footer className="shrink-0 px-6 py-3.5 border-t border-hairline bg-surface flex items-center justify-between gap-3">
+          <p className="text-xs text-slate hidden sm:block">
+            {isEditing ? 'Changes update instantly on your live digital card.' : 'Fill in identity details to generate your digital card.'}
+          </p>
+          <div className="flex items-center gap-3 ml-auto">
+            <Button variant="ghost" type="button" onClick={onClose} disabled={saving}>
+              Cancel
+            </Button>
+            <Button variant="primary" form="business-card-form" type="submit" disabled={saving}>
+              {saving ? 'Saving...' : isEditing ? 'Save Changes' : 'Create Business Card'}
+            </Button>
+          </div>
+        </footer>
       </div>
     </div>
   );

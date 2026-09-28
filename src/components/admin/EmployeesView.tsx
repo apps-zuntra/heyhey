@@ -132,26 +132,45 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
       {employees.length > 0 && (
         <div className="space-y-3">
           {/* Segmented Type Switcher */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-            {[
-              { id: 'all', label: `All Cards (${employees.length})` },
-              { id: 'business', label: `📇 Business Cards (${businessCardsCount})` },
-              { id: 'event_pass', label: `🎟️ Event Passes (${eventPassesCount})` },
-            ].map((tab) => (
-              <Button
-                variant="ghost"
-                key={tab.id}
-                type="button"
-                onClick={() => setSelectedType(tab.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-mono transition-all cursor-pointer whitespace-nowrap ${
-                  selectedType === tab.id
-                    ? 'bg-ink text-white font-medium shadow-xs'
-                    : 'bg-white text-slate hover:text-ink border border-hairline'
-                }`}
-              >
-                {tab.label}
-              </Button>
-            ))}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+            <Button
+              variant="ghost"
+              type="button"
+              onClick={() => setSelectedType('all')}
+              className={`px-3 py-1.5 rounded-xl text-xs font-mono transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                selectedType === 'all'
+                  ? 'bg-ink text-white font-medium shadow-xs'
+                  : 'bg-white text-slate hover:text-ink border border-hairline'
+              }`}
+            >
+              All Cards ({employees.length})
+            </Button>
+            <Button
+              variant="ghost"
+              type="button"
+              onClick={() => setSelectedType('business')}
+              className={`px-3 py-1.5 rounded-xl text-xs font-mono transition-all cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 ${
+                selectedType === 'business'
+                  ? 'bg-ink text-white font-medium shadow-xs'
+                  : 'bg-white text-slate hover:text-ink border border-hairline'
+              }`}
+            >
+              <CreditCard size={13} className={selectedType === 'business' ? 'text-white' : 'text-slate'} />
+              <span>Business Cards ({businessCardsCount})</span>
+            </Button>
+            <Button
+              variant="ghost"
+              type="button"
+              onClick={() => setSelectedType('event_pass')}
+              className={`px-3 py-1.5 rounded-xl text-xs font-mono transition-all cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 ${
+                selectedType === 'event_pass'
+                  ? 'bg-ink text-white font-medium shadow-xs'
+                  : 'bg-white text-slate hover:text-ink border border-hairline'
+              }`}
+            >
+              <Ticket size={13} className={selectedType === 'event_pass' ? 'text-white' : 'text-emerald-600'} />
+              <span>Event Passes ({eventPassesCount})</span>
+            </Button>
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3 bg-white p-3.5 rounded-xl border border-hairline shadow-2xs">
@@ -218,9 +237,175 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
           </div>
         </div>
       ) : (
-        /* Employee Management Table */
-        <div className="bg-white border border-hairline rounded-xl shadow-2xs overflow-hidden">
-          <div className="overflow-x-auto">
+        <>
+          {/* Mobile Card List (< 768px) */}
+          <div className="md:hidden space-y-3">
+            {filteredEmployees.length === 0 ? (
+              <div className="bg-white border border-hairline rounded-2xl p-8 text-center text-slate text-xs">
+                No cards matched your filter.
+              </div>
+            ) : (
+              filteredEmployees.map((emp) => {
+                const views = eventCounts[emp.id] || 0;
+                const isEventPass = emp.card_type === 'event_pass';
+                return (
+                  <div
+                    key={emp.id}
+                    className="bg-white border border-hairline rounded-2xl p-4 shadow-2xs space-y-3"
+                  >
+                    {/* Top Identity Row */}
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-11 h-11 rounded-xl overflow-hidden bg-surface border border-hairline shrink-0 relative flex items-center justify-center font-bold text-ink text-sm">
+                          {emp.profile_photo_url ? (
+                            <img
+                              src={emp.profile_photo_url}
+                              alt={emp.full_name}
+                              className="w-full h-full object-cover"
+                              onError={(e) => {
+                                (e.currentTarget as HTMLElement).style.display = 'none';
+                              }}
+                            />
+                          ) : null}
+                          <span className={emp.profile_photo_url ? 'hidden' : 'block'}>
+                            {(emp.full_name ?? '?').charAt(0).toUpperCase()}
+                          </span>
+                        </div>
+
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <h4 className="font-semibold text-ink text-sm truncate">{emp.full_name}</h4>
+                            <span
+                              className={`text-[9px] font-mono uppercase px-1.5 py-0.5 rounded font-bold shrink-0 ${
+                                isEventPass
+                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                  : 'bg-blue-50 text-brand-blue border border-blue-200'
+                              }`}
+                            >
+                              {isEventPass ? 'Pass' : 'Card'}
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate truncate mt-0.5">{emp.job_title || 'No title set'}</p>
+                          {emp.email && <p className="text-[11px] text-steel truncate mt-0.5 font-mono">{emp.email}</p>}
+                        </div>
+                      </div>
+
+                      <span
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium shrink-0 ${
+                          emp.is_active
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            : 'bg-surface text-slate border border-hairline'
+                        }`}
+                      >
+                        {emp.is_active ? <UserCheck size={10} /> : <UserX size={10} />}
+                        <span>{emp.is_active ? 'Active' : 'Inactive'}</span>
+                      </span>
+                    </div>
+
+                    {/* Metadata strip */}
+                    <div className="flex items-center justify-between pt-2.5 border-t border-hairline/60 text-xs">
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-[11px] text-slate bg-surface px-1.5 py-0.5 rounded border border-hairline">
+                          {emp.employee_id}
+                        </span>
+                        <span className="text-[11px] text-slate bg-surface px-1.5 py-0.5 rounded border border-hairline">
+                          {emp.department_name || 'General'}
+                        </span>
+                      </div>
+                      <span className="font-mono text-[11px] text-slate font-medium">
+                        {views} {views === 1 ? 'view' : 'views'}
+                      </span>
+                    </div>
+
+                    {/* Action Bar */}
+                    <div className="flex items-center justify-between pt-2 border-t border-hairline">
+                      <div className="flex items-center gap-1">
+                        <a
+                          href={`/card/${emp.slug}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="p-2 rounded-lg text-slate hover:text-ink hover:bg-surface transition-colors"
+                          title="View Public Card"
+                          aria-label="View Public Card"
+                        >
+                          <ExternalLink size={16} />
+                        </a>
+                        <Button
+                          variant="ghost"
+                          onClick={() => handleCopyLink(emp.slug)}
+                          className="p-2 rounded-lg text-slate hover:text-ink hover:bg-surface transition-colors"
+                          title="Copy Link"
+                          aria-label="Copy Link"
+                        >
+                          {copiedSlug === emp.slug ? (
+                            <Check size={16} className="text-brand-blue" />
+                          ) : (
+                            <Copy size={16} />
+                          )}
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          onClick={() => onEditEmployee(emp)}
+                          className="p-2 rounded-lg text-slate hover:text-ink hover:bg-surface transition-colors"
+                          title="Edit Card"
+                          aria-label="Edit Card"
+                        >
+                          <Edit3 size={16} />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          onClick={() => setDistributionEmployee(emp)}
+                          className="p-2 rounded-lg text-brand-blue hover:text-ink hover:bg-blue-50/50 transition-colors"
+                          title="Distribute QR/Wallet"
+                          aria-label="Distribute Card"
+                        >
+                          <Share2 size={16} />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          onClick={() => setSignatureEmployee(emp)}
+                          className="p-2 rounded-lg text-slate hover:text-ink hover:bg-surface transition-colors"
+                          title="Email Signature"
+                          aria-label="Email Signature"
+                        >
+                          <Mail size={16} />
+                        </Button>
+                      </div>
+
+                      <div className="flex items-center gap-1">
+                        <Button
+                          variant="ghost"
+                          onClick={() => onToggleStatus(emp)}
+                          className={`p-2 rounded-lg transition-colors ${
+                            emp.is_active
+                              ? 'text-slate hover:text-rose-600 hover:bg-rose-50'
+                              : 'text-slate hover:text-emerald-600 hover:bg-emerald-50'
+                          }`}
+                          title={emp.is_active ? 'Deactivate' : 'Activate'}
+                          aria-label={emp.is_active ? 'Deactivate' : 'Activate'}
+                        >
+                          <Power size={16} />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          onClick={() => onDeleteEmployee(emp)}
+                          className="p-2 rounded-lg text-slate hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                          title="Delete Card"
+                          aria-label="Delete Card"
+                        >
+                          <Trash2 size={16} />
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          {/* Desktop Table (>= 768px) */}
+          <div className="hidden md:block bg-white border border-hairline rounded-xl shadow-2xs overflow-hidden">
+            <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-surface border-b border-hairline text-[11px] font-mono uppercase tracking-wider text-slate">
@@ -433,6 +618,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
             </table>
           </div>
         </div>
+        </>
       )}
 
       {/* Signature Modal */}
