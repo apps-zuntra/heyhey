@@ -23,7 +23,7 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
 }) => {
   const [selectedOffering, setSelectedOffering] = useState<number | null>(null);
 
-  const initials = employee.full_name
+  const initials = (employee.full_name ?? '')
     .split(' ')
     .filter(Boolean)
     .map((p) => p[0])

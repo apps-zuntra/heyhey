@@ -22,7 +22,7 @@ export const EventPassCard: React.FC<EventPassCardProps> = ({
   qrDataUrl,
   isPreview = false,
 }) => {
-  const initials = employee.full_name
+  const initials = (employee.full_name ?? '')
     .split(' ')
     .filter(Boolean)
     .map((p) => p[0])

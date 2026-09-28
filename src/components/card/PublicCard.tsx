@@ -146,7 +146,7 @@ export const PublicCard: React.FC<PublicCardProps> = ({
             {company?.logo_url ? (
               <img src={company.logo_url} alt={companyName} className="w-full h-full object-cover rounded-2xl" />
             ) : (
-              (companyName)[0]
+              (companyName)?.[0] ?? '?'
             )}
           </div>
 

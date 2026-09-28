@@ -3,6 +3,7 @@ import { Employee, CompanySettings } from '../../../types';
 import { CardShell } from '../CardShell';
 import { dataStore } from '../../../lib/store';
 import Button from '../../common/Button';
+import { safeWebUrl } from '../../../utils/presentation';
 
 interface CreatorCardProps {
   employee: Employee;
@@ -19,7 +20,7 @@ export const CreatorCard: React.FC<CreatorCardProps> = ({
   qrDataUrl,
   isPreview = false,
 }) => {
-  const initials = employee.full_name
+  const initials = (employee.full_name ?? '')
     .split(' ')
     .filter(Boolean)
     .map((p) => p[0])
@@ -167,9 +168,9 @@ export const CreatorCard: React.FC<CreatorCardProps> = ({
                 <span>GitHub Repos</span>
               </a>
             )}
-            {employee.website_url && (
+            {safeWebUrl(employee.website_url) && (
               <a
-                href={employee.website_url}
+                href={safeWebUrl(employee.website_url)!}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-black/10 dark:border-white/10 text-xs font-mono hover:bg-black/5 transition-colors"

@@ -33,7 +33,7 @@ export const BannerCard: React.FC<BannerCardProps> = ({
   qrDataUrl,
   isPreview = false,
 }) => {
-  const initials = employee.full_name
+  const initials = (employee.full_name ?? '')
     .split(' ')
     .filter(Boolean)
     .map((p) => p[0])

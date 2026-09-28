@@ -31,7 +31,7 @@ export const MinimalCard: React.FC<MinimalCardProps> = ({
   qrDataUrl,
   isPreview = false,
 }) => {
-  const initials = employee.full_name
+  const initials = (employee.full_name ?? '')
     .split(' ')
     .filter(Boolean)
     .map((p) => p[0])

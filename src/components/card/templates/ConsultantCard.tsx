@@ -19,7 +19,7 @@ export const ConsultantCard: React.FC<ConsultantCardProps> = ({
   isPreview = false,
 }) => {
 
-  const initials = employee.full_name
+  const initials = (employee.full_name ?? '')
     .split(' ')
     .filter(Boolean)
     .map((p) => p[0])

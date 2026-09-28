@@ -16,7 +16,7 @@ export function IdentityCard({employee:e, company, theme, qrDataUrl, isPreview=f
   const isNewTemplate = NEW_CARD_TEMPLATES.some(t => t.id === template);
   const variant = isNewTemplate ? template : event ? 'event' : showcase ? 'showcase' : creator ? 'creator' : template;
   const vis = e.channel_visibility || {};
-  const initials = e.full_name.split(' ').filter(Boolean).slice(0,2).map(n=>n[0]).join('');
+  const initials = (e.full_name ?? '').split(' ').filter(Boolean).slice(0,2).map(n=>n[0]).join('');
   const themeAccents: Record<string,string> = {emerald:'#285445',indigo:'#51477a',sunset:'#885443',frost:'#456879'};
   const accent = themeAccents[theme] || (/^#[0-9a-f]{6}$/i.test(company?.primary_color || '') ? company!.primary_color : '#355c48');
   const cardCompany = resolveCardCompanyName(e, company);
@@ -26,7 +26,7 @@ export function IdentityCard({employee:e, company, theme, qrDataUrl, isPreview=f
     {label:'Email',value:e.email,href:vis.email !== false && e.email ? `mailto:${e.email}`:'',icon:Mail,type:'email_click'},
     {label:'Call',value:e.phone,href:vis.phone !== false && company?.card_settings?.showDirectCall !== false && e.phone ? `tel:${e.phone}`:'',icon:Phone,type:'phone_click'},
     {label:'LinkedIn',value:'Connect professionally',href:vis.linkedin !== false ? safeWebUrl(e.linkedin_url):'',icon:Link,type:'linkedin_click'},
-    {label:'Website',value:e.website_url.replace(/^https?:\/\//,''),href:vis.website !== false ? safeWebUrl(e.website_url):'',icon:Globe,type:'website_click'},
+    {label:'Website',value:e.website_url ? e.website_url.replace(/^https?:\/\//,'') : '',href:vis.website !== false ? safeWebUrl(e.website_url):'',icon:Globe,type:'website_click'},
   ].filter(c=>c.href);
   const webLink = (url: string | undefined, label: string, type: CardEventType='website_click') => safeWebUrl(url) ? <a className="identity-resource" href={safeWebUrl(url)} target="_blank" rel="noopener noreferrer" onClick={()=>log(type)}><span>{label}</span><ArrowUpRight size={18}/></a> : null;
   return <CardShell employee={e} company={company} themeName={theme} qrDataUrl={qrDataUrl} isPreview={isPreview} hideActionDock>

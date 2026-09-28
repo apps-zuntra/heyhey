@@ -93,7 +93,7 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
               2-Way Contact Exchange
             </span>
             <h3 className="font-sans text-lg font-normal mt-0.5">
-              Connect with {employee.full_name.split(' ')[0]}
+              Connect with {(employee.full_name ?? '').split(' ')[0]}
             </h3>
           </div>
           <Button variant="ghost"

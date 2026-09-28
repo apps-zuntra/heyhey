@@ -113,7 +113,7 @@ export const CardDistributionModal: React.FC<CardDistributionModalProps> = ({
               </span>
             </div>
             <h2 className="font-sans text-xl sm:text-2xl font-normal text-ink dark:text-surface mt-0.5">
-              Share & Distribute {employee.full_name.split(' ')[0]}&apos;s Card
+              Share & Distribute {(employee.full_name ?? '').split(' ')[0]}&apos;s Card
             </h2>
           </div>
 
