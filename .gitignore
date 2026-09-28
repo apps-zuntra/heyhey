@@ -30,3 +30,6 @@ dist-ssr
 
 # Supabase CLI scratch metadata
 supabase/.temp/
+
+# Playwright artifacts
+.playwright-mcp/

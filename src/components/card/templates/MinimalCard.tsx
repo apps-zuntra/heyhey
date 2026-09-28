@@ -7,7 +7,7 @@ import { ProductShowcaseWidget } from '../widgets/ProductShowcaseWidget';
 import { CreatorPortfolioWidget } from '../widgets/CreatorPortfolioWidget';
 import { dataStore } from '../../../lib/store';
 import { downloadVCard } from '../../../utils/vcard';
-import { resolveCardCompanyName } from '../../../utils/presentation';
+import { resolveCardCompanyName, safeWebUrl } from '../../../utils/presentation';
 import Button from '../../common/Button';
 
 const LinkedinIcon = () => (
@@ -93,10 +93,10 @@ export const MinimalCard: React.FC<MinimalCardProps> = ({
     },
     {
       id: 'linkedin',
-      visible: vis.linkedin !== false && !!employee.linkedin_url,
+      visible: vis.linkedin !== false && !!employee.linkedin_url && !!safeWebUrl(employee.linkedin_url),
       icon: <LinkedinIcon />,
       label: 'LinkedIn',
-      href: employee.linkedin_url,
+      href: safeWebUrl(employee.linkedin_url),
       target: '_blank',
       onClick: () => logChannel('linkedin'),
     },
@@ -119,19 +119,19 @@ export const MinimalCard: React.FC<MinimalCardProps> = ({
     },
     {
       id: 'calendar',
-      visible: vis.calendar !== false && !!employee.calendar_url,
+      visible: vis.calendar !== false && !!employee.calendar_url && !!safeWebUrl(employee.calendar_url),
       icon: <Calendar size={17} />,
       label: 'Meeting',
-      href: employee.calendar_url,
+      href: safeWebUrl(employee.calendar_url),
       target: '_blank',
       onClick: () => logChannel('calendar'),
     },
     {
       id: 'website',
-      visible: vis.website !== false && !!employee.website_url,
+      visible: vis.website !== false && !!employee.website_url && !!safeWebUrl(employee.website_url),
       icon: <Globe size={17} />,
       label: 'Website',
-      href: employee.website_url,
+      href: safeWebUrl(employee.website_url),
       target: '_blank',
       onClick: () => logChannel('website'),
     },

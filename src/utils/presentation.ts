@@ -1,11 +1,22 @@
 /** Shared, safe presentation helpers for previews and downloadable assets. */
 export const escapeHtml = (value: string = '') => value.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 export function safeWebUrl(value: string = '') {
-  try { const url = new URL(value); return ['https:', 'http:'].includes(url.protocol) ? url.href : ''; } catch { return ''; }
+  if (!value || typeof value !== 'string') return '';
+  const trimmed = value.trim();
+  if (!trimmed) return '';
+  if (/^(javascript|data|vbscript|file):/i.test(trimmed)) return '';
+  const target = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    const url = new URL(target);
+    return ['https:', 'http:'].includes(url.protocol) ? url.href : '';
+  } catch {
+    return '';
+  }
 }
 export function publicCardUrl(slug: string) {
   const configured = import.meta.env?.VITE_PUBLIC_SITE_URL;
-  const origin = safeWebUrl(configured || '') || window.location.origin;
+  const browserOrigin = typeof window !== 'undefined' ? window.location.origin : 'https://zuntra.com';
+  const origin = safeWebUrl(configured || '') || browserOrigin;
   return `${origin.replace(/\/$/, '')}/card/${encodeURIComponent(slug)}`;
 }
 export function downloadText(content: string, filename: string, type: string) {

@@ -45,6 +45,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
   const recentEmployees = employees.slice(0, 5);
 
+  const rawName = company.company_name?.trim();
+  const workspaceTitle = rawName
+    ? (/workspace$/i.test(rawName) ? rawName : `${rawName} Workspace`)
+    : 'Organization Workspace';
+
   return (
     <div className="space-y-8">
       {/* Welcome & Context Banner */}
@@ -54,7 +59,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             System Overview
           </span>
           <h1 className="font-sans text-3xl text-ink font-normal tracking-tight mt-0.5">
-            {company.company_name} Workspace
+            {workspaceTitle}
           </h1>
           <p className="text-xs sm:text-sm text-slate mt-1 max-w-xl">
             Multi-tenant workspace for digital business cards, event attendee passes, product showcases, and captured lead telemetry.

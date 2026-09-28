@@ -33,18 +33,20 @@ export async function generateQrDataUrl(
  * Downloads high-res QR code as PNG file
  */
 export async function downloadQrCode(
-  cardUrl: string, 
+  cardUrlOrDataUrl: string, 
   filename: string = 'business-card-qr.png'
 ): Promise<void> {
   try {
-    const dataUrl = await generateQrDataUrl(cardUrl, {
-      width: 1024, // High-res for crisp printing
-      margin: 3,
-      color: {
-        dark: '#141413',
-        light: '#FFFFFF',
-      },
-    });
+    const dataUrl = cardUrlOrDataUrl.startsWith('data:image/')
+      ? cardUrlOrDataUrl
+      : await generateQrDataUrl(cardUrlOrDataUrl, {
+          width: 1024, // High-res for crisp printing
+          margin: 3,
+          color: {
+            dark: '#141413',
+            light: '#FFFFFF',
+          },
+        });
 
     const link = document.createElement('a');
     link.href = dataUrl;

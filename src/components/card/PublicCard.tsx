@@ -10,8 +10,17 @@ import { Employee, CompanySettings } from '../../types';
 import { dataStore } from '../../lib/store';
 import { generateQrDataUrl } from '../../utils/qr';
 import { updateCardSEO } from '../../utils/seo';
-import { IdentityCard } from './templates/IdentityCard';
 import { publicCardUrl } from '../../utils/presentation';
+import { MinimalCard } from './templates/MinimalCard';
+import { BannerCard } from './templates/BannerCard';
+import { ShowcaseCard } from './templates/ShowcaseCard';
+import { ExecutiveCard } from './templates/ExecutiveCard';
+import { CreatorCard } from './templates/CreatorCard';
+import { ConsultantCard } from './templates/ConsultantCard';
+import { EventPassCard } from './templates/EventPassCard';
+import { LocalBusinessCard } from './templates/LocalBusinessCard';
+import { AgencyCard } from './templates/AgencyCard';
+import { IdentityCard } from './templates/IdentityCard';
 
 interface PublicCardProps {
   slug: string;
@@ -184,5 +193,50 @@ export const PublicCard: React.FC<PublicCardProps> = ({
     );
   }
 
-  return <IdentityCard employee={employee} company={company} theme={theme} qrDataUrl={qrDataUrl} isPreview={isPreview} />;
+  /* ─── Template dispatch ──────────────────────────────────────── */
+  const template = employee.card_template || 'minimal';
+  const cardType = employee.card_type || 'business';
+
+  const sharedProps = {
+    employee,
+    company,
+    theme,
+    qrDataUrl,
+    isPreview,
+  };
+
+  if (cardType === 'event_pass' || template === 'event_pass') {
+    return <EventPassCard {...sharedProps} />;
+  }
+
+  if (cardType === 'product_showcase' || template === 'showcase') {
+    return <ShowcaseCard {...sharedProps} />;
+  }
+
+  if (cardType === 'creator' || template === 'creator') {
+    return <CreatorCard {...sharedProps} />;
+  }
+
+  switch (template) {
+    case 'banner':
+      return <BannerCard {...sharedProps} />;
+    case 'executive':
+      return <ExecutiveCard {...sharedProps} />;
+    case 'consultant':
+      return <ConsultantCard {...sharedProps} />;
+    case 'local_business':
+      return <LocalBusinessCard {...sharedProps} />;
+    case 'agency':
+      return <AgencyCard {...sharedProps} />;
+    case 'portrait':
+    case 'linen':
+    case 'folio':
+    case 'signal':
+    case 'botanical':
+    case 'compact':
+      return <IdentityCard {...sharedProps} />;
+    case 'minimal':
+    default:
+      return <MinimalCard {...sharedProps} />;
+  }
 };

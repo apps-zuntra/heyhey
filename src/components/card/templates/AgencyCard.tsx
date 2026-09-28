@@ -1,6 +1,7 @@
 import { Employee, CompanySettings } from '../../../types';
 import { CardShell } from '../CardShell';
 import { resolveCardCompanyName } from '../../../utils/presentation';
+import { ContactActionsRow } from '../widgets/ContactActionsRow';
 
 interface AgencyCardProps {
   employee: Employee;
@@ -86,6 +87,17 @@ export const AgencyCard: React.FC<AgencyCardProps> = ({
                 {employee.job_title}
               </p>
             </div>
+          </div>
+
+          {/* Contact & Professional Channels */}
+          <div className="pt-2">
+            <ContactActionsRow
+              employee={employee}
+              company={company}
+              theme={t}
+              variant="rows"
+              isPreview={isPreview}
+            />
           </div>
 
         </div>

@@ -85,7 +85,8 @@ export const CardDistributionModal: React.FC<CardDistributionModalProps> = ({
     }
   };
 
-  const embedSnippet = `<iframe src="${cardUrl}" width="100%" height="700" frameborder="0" style="border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,0.1);" title="${employee.full_name}'s Digital Card"></iframe>`;
+  const escapedTitle = (employee.full_name || 'Contact').replace(/"/g, '&quot;');
+  const embedSnippet = `<iframe src="${cardUrl}" width="100%" height="700" frameborder="0" style="border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,0.1);" title="${escapedTitle}'s Digital Card"></iframe>`;
 
   const handleCopySnippet = async () => {
     try {

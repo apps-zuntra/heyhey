@@ -60,8 +60,8 @@ export const ShareQrModal: React.FC<ShareQrModalProps> = ({
   };
 
   const handleDownloadQr = () => {
-    if (!qrDataUrl || !allowDownload) return;
-    downloadQrCode(qrDataUrl, employee.slug);
+    if (!allowDownload) return;
+    downloadQrCode(cardUrl || qrDataUrl, `${employee.slug || 'business-card'}-qr.png`);
     onSuccess('QR code downloaded');
   };
 

@@ -1,6 +1,7 @@
 import { Employee, CompanySettings } from '../../../types';
 import { CardShell } from '../CardShell';
 import { resolveCardCompanyName } from '../../../utils/presentation';
+import { ContactActionsRow } from '../widgets/ContactActionsRow';
 
 interface ConsultantCardProps {
   employee: Employee;
@@ -79,9 +80,22 @@ export const ConsultantCard: React.FC<ConsultantCardProps> = ({
             <h1 className="font-sans text-2xl sm:text-[28px] font-medium leading-tight text-ink dark:text-surface">
               {employee.job_title}
             </h1>
-            <p className="text-xs text-slate dark:text-[#A8A49C] leading-relaxed">
-              {employee.bio}
-            </p>
+            {employee.bio && (
+              <p className="text-xs text-slate dark:text-[#A8A49C] leading-relaxed">
+                {employee.bio}
+              </p>
+            )}
+          </div>
+
+          {/* Contact & Professional Channels */}
+          <div className="pt-2">
+            <ContactActionsRow
+              employee={employee}
+              company={company}
+              theme={t}
+              variant="rows"
+              isPreview={isPreview}
+            />
           </div>
 
           </div>

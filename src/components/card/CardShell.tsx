@@ -52,7 +52,6 @@ export const CardShell: React.FC<CardShellProps> = ({
   };
 
   const handleSaveContact = () => {
-    if (!company) return;
     downloadVCard(employee, company);
     if (!isPreview) {
       dataStore.logEvent(employee.id, 'save_contact');

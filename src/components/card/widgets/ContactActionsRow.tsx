@@ -3,6 +3,7 @@ import { Phone, Mail, MessageSquare, Calendar, Globe, ExternalLink } from 'lucid
 import { Employee, CompanySettings } from '../../../types';
 import { ThemeConfig } from '../../../utils/themes';
 import { dataStore } from '../../../lib/store';
+import { safeWebUrl } from '../../../utils/presentation';
 
 const LinkedinIcon = () => (
   <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
@@ -75,31 +76,31 @@ export const ContactActionsRow: React.FC<ContactActionsRowProps> = ({
     },
     {
       id: 'calendar',
-      visible: vis.calendar !== false && !!employee.calendar_url,
+      visible: vis.calendar !== false && !!employee.calendar_url && !!safeWebUrl(employee.calendar_url),
       icon: <Calendar size={14} />,
       label: 'Book Call',
       value: 'Schedule 15 mins',
-      href: employee.calendar_url,
+      href: safeWebUrl(employee.calendar_url),
       target: '_blank',
       onClick: () => logClick('calendar'),
     },
     {
       id: 'linkedin',
-      visible: vis.linkedin !== false && !!employee.linkedin_url,
+      visible: vis.linkedin !== false && !!employee.linkedin_url && !!safeWebUrl(employee.linkedin_url),
       icon: <LinkedinIcon />,
       label: 'LinkedIn',
       value: 'Connect on LinkedIn',
-      href: employee.linkedin_url,
+      href: safeWebUrl(employee.linkedin_url),
       target: '_blank',
       onClick: () => logClick('linkedin'),
     },
     {
       id: 'website',
-      visible: vis.website !== false && !!employee.website_url,
+      visible: vis.website !== false && !!employee.website_url && !!safeWebUrl(employee.website_url),
       icon: <Globe size={14} />,
       label: 'Website',
       value: employee.website_url ? employee.website_url.replace(/^https?:\/\//, '') : '',
-      href: employee.website_url,
+      href: safeWebUrl(employee.website_url),
       target: '_blank',
       onClick: () => logClick('website'),
     },

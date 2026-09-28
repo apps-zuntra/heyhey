@@ -19,7 +19,20 @@ test('banner export contains its real QR image and honors toggles',()=>{
  const svg = bannerSvg(options); assert.ok(svg.includes('width="1584"'));assert.ok(svg.includes(options.qr));assert.ok(svg.includes('Alex &amp; Co'));
  const hidden = bannerSvg({...options,showRole:false,showLogo:false,showUrl:false,showQrCode:false}); assert.ok(!hidden.includes(options.qr));assert.ok(!hidden.includes('Director'));assert.ok(!hidden.includes('https://'));
 });
-test('web destinations allow http and https only',()=>{assert.equal(safeWebUrl('javascript:alert(1)'),'');assert.equal(safeWebUrl('data:text/html,hi'),'');assert.equal(safeWebUrl('https://example.com'),'https://example.com/');});
+import { generateVCardString } from '../src/utils/vcard';
+test('web destinations allow http and https only and normalize schemeless urls',()=>{
+ assert.equal(safeWebUrl('javascript:alert(1)'),'');
+ assert.equal(safeWebUrl('data:text/html,hi'),'');
+ assert.equal(safeWebUrl('https://example.com'),'https://example.com/');
+ assert.equal(safeWebUrl('linkedin.com/in/alex'),'https://linkedin.com/in/alex');
+ assert.equal(safeWebUrl('company.com/team'),'https://company.com/team');
+});
+test('vcard generation succeeds without company settings',()=>{
+ const vcard = generateVCardString(employee, null);
+ assert.ok(vcard.includes('BEGIN:VCARD'));
+ assert.ok(vcard.includes('FN:Alex'));
+ assert.ok(vcard.includes('END:VCARD'));
+});
 
 import { NEW_CARD_TEMPLATES } from '../src/utils/card-templates';
 import { widgetHtml } from '../src/utils/widget';

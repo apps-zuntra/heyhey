@@ -192,8 +192,12 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
       setError('Please provide a contact email');
       return;
     }
-    if (!slug.trim()) {
-      setError('Please provide a unique card URL slug');
+    const cleanSlug = (slug.trim().toLowerCase() || fullName.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-'))
+      .replace(/[^a-z0-9-]+/g, '')
+      .replace(/^-+|-+$/g, '')
+      .replace(/--+/g, '-');
+    if (!cleanSlug) {
+      setError('Please provide a unique card URL slug (letters and numbers)');
       return;
     }
 
@@ -204,7 +208,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
         full_name: fullName.trim(),
         company_name: companyName.trim() || undefined,
         employee_id: employeeId.trim() || `BC-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
-        slug: slug.trim().toLowerCase(),
+        slug: cleanSlug,
         profile_photo_url: profilePhotoUrl.trim(),
         cover_photo_url: coverPhotoUrl.trim(),
         job_title: jobTitle.trim(),

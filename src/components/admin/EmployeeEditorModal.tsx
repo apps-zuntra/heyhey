@@ -262,8 +262,12 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
       setError('Please provide a contact / inquiry email');
       return;
     }
-    if (!slug.trim()) {
-      setError('Please provide a unique card slug');
+    const cleanSlug = (slug.trim().toLowerCase() || fullName.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-'))
+      .replace(/[^a-z0-9-]+/g, '')
+      .replace(/^-+|-+$/g, '')
+      .replace(/--+/g, '-');
+    if (!cleanSlug) {
+      setError('Please provide a unique card slug (letters and numbers)');
       return;
     }
 
@@ -274,7 +278,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
         full_name: fullName.trim(),
         company_name: companyName.trim() || undefined,
         employee_id: employeeId.trim() || `ZD-${Math.floor(1000 + Math.random() * 9000)}`,
-        slug: slug.trim().toLowerCase(),
+        slug: cleanSlug,
         profile_photo_url: profilePhotoUrl.trim(),
         job_title: jobTitle.trim() || (cardType === 'product_showcase' ? tagline.trim() : 'Specialist'),
         department_id: departmentId || (departments[0]?.id ?? ''),

@@ -114,7 +114,13 @@ export const BannerEditorModal: React.FC<BannerEditorModalProps> = ({
   const handleDownloadBanner = async () => {
     setDownloading(true); setExportError('');
     try {
-      const img = new Image(); img.src = previewUrl; await img.decode();
+      const img = new Image();
+      await new Promise<void>((resolve, reject) => {
+        img.onload = () => resolve();
+        img.onerror = () => reject(new Error('Failed to render banner'));
+        img.src = previewUrl;
+        if (img.complete && img.naturalWidth) resolve();
+      });
       const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
       const ctx = canvas.getContext('2d'); if (!ctx) throw new Error('Your browser could not create the image.');
       ctx.drawImage(img, 0, 0);

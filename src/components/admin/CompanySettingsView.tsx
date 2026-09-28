@@ -28,11 +28,13 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
 
   const [saving, setSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     setSavedSuccess(false);
+    setError(null);
     try {
       await onSave({
         company_name: companyName.trim(),
@@ -46,8 +48,8 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
       });
       setSavedSuccess(true);
       setTimeout(() => setSavedSuccess(false), 3000);
-    } catch (err) {
-      console.error('Failed to save settings:', err);
+    } catch (err: unknown) {
+      setError((err as Error)?.message || 'Failed to save settings. Please try again.');
     } finally {
       setSaving(false);
     }
@@ -67,6 +69,19 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
           Global branding, organization identities, default biographies, and card themes.
         </p>
       </div>
+
+      {error && (
+        <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl">
+          {error}
+        </div>
+      )}
+
+      {savedSuccess && (
+        <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs rounded-xl flex items-center gap-2">
+          <Check size={14} />
+          <span>Company settings saved successfully</span>
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Account Operating Mode */}

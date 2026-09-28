@@ -162,8 +162,12 @@ export const EventPassEditorModal: React.FC<EventPassEditorModalProps> = ({
       setError('Please specify the event name');
       return;
     }
-    if (!slug.trim()) {
-      setError('Please specify a unique URL slug for this event pass');
+    const cleanSlug = (slug.trim().toLowerCase() || `${eventName.trim().toLowerCase()}-${fullName.trim().toLowerCase()}`.replace(/[^a-z0-9]+/g, '-'))
+      .replace(/[^a-z0-9-]+/g, '')
+      .replace(/^-+|-+$/g, '')
+      .replace(/--+/g, '-');
+    if (!cleanSlug) {
+      setError('Please specify a unique URL slug for this event pass (letters and numbers)');
       return;
     }
 
@@ -175,7 +179,7 @@ export const EventPassEditorModal: React.FC<EventPassEditorModalProps> = ({
         full_name: fullName.trim(),
         employee_id: ticketCode.trim() || `PASS-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
         job_title: passRole.trim() || 'Attendee',
-        slug: slug.trim().toLowerCase(),
+        slug: cleanSlug,
         profile_photo_url: profilePhotoUrl.trim(),
         department_id: departmentId || (departments[0]?.id ?? ''),
         email: email.trim(),
