@@ -42,9 +42,9 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
 
   const eventRegs = registrations.filter((r) => r.event_id === event.id);
   const filteredRegs = eventRegs.filter((r) =>
-    r.name.toLowerCase().includes(search.toLowerCase()) ||
-    r.email.toLowerCase().includes(search.toLowerCase()) ||
-    r.ticket_code.toLowerCase().includes(search.toLowerCase())
+    (r.name ?? '').toLowerCase().includes(search.toLowerCase()) ||
+    (r.email ?? '').toLowerCase().includes(search.toLowerCase()) ||
+    (r.ticket_code ?? '').toLowerCase().includes(search.toLowerCase())
   );
 
   const checkedInCount = eventRegs.filter((r) => r.checked_in).length;

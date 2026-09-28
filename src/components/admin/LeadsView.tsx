@@ -27,8 +27,8 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees }) => {
   const filteredLeads = leads.filter((lead) => {
     const matchesEmp = selectedEmp === 'all' || lead.employee_id === selectedEmp;
     const matchesSearch =
-      lead.name.toLowerCase().includes(search.toLowerCase()) ||
-      lead.email.toLowerCase().includes(search.toLowerCase()) ||
+      (lead.name ?? '').toLowerCase().includes(search.toLowerCase()) ||
+      (lead.email ?? '').toLowerCase().includes(search.toLowerCase()) ||
       (lead.company && lead.company.toLowerCase().includes(search.toLowerCase())) ||
       (lead.note && lead.note.toLowerCase().includes(search.toLowerCase()));
 

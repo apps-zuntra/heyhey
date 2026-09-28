@@ -30,8 +30,8 @@ export const EventsView: React.FC<EventsViewProps> = ({
   const [search, setSearch] = useState('');
 
   const filteredEvents = events.filter((e) =>
-    e.name.toLowerCase().includes(search.toLowerCase()) ||
-    e.venue.toLowerCase().includes(search.toLowerCase())
+    (e.name ?? '').toLowerCase().includes(search.toLowerCase()) ||
+    (e.venue ?? '').toLowerCase().includes(search.toLowerCase())
   );
 
   return (

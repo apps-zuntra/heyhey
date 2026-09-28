@@ -75,11 +75,11 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
 
   const filteredEmployees = employees.filter((emp) => {
     const matchesSearch =
-      emp.full_name.toLowerCase().includes(search.toLowerCase()) ||
-      emp.job_title.toLowerCase().includes(search.toLowerCase()) ||
-      emp.email.toLowerCase().includes(search.toLowerCase()) ||
-      emp.slug.toLowerCase().includes(search.toLowerCase()) ||
-      emp.employee_id.toLowerCase().includes(search.toLowerCase());
+      (emp.full_name ?? '').toLowerCase().includes(search.toLowerCase()) ||
+      (emp.job_title ?? '').toLowerCase().includes(search.toLowerCase()) ||
+      (emp.email ?? '').toLowerCase().includes(search.toLowerCase()) ||
+      (emp.slug ?? '').toLowerCase().includes(search.toLowerCase()) ||
+      (emp.employee_id ?? '').toLowerCase().includes(search.toLowerCase());
 
     const matchesDept = selectedDept === 'all' || emp.department_id === selectedDept;
     const matchesType = selectedType === 'all' || (emp.card_type || 'business') === selectedType;
