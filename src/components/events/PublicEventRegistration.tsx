@@ -109,7 +109,7 @@ export const PublicEventRegistration: React.FC<PublicEventRegistrationProps> = (
                 Registration Confirmed
               </span>
               <h2 className="font-sans text-2xl font-normal mt-0.5">
-                Here is your official pass, {registeredPass.name.split(' ')[0]}!
+                Here is your official pass, {(registeredPass.name ?? '').split(' ')[0]}!
               </h2>
               <p className="text-xs text-steel mt-1">
                 Present this barcode at the venue entrance scanner for instant check-in.

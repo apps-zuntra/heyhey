@@ -17,7 +17,7 @@ function escapeVCard(text: string): string {
  * Generates an RFC 3.0 compliant vCard (.vcf) formatted string
  */
 export function generateVCardString(employee: Employee, company?: CompanySettings | null): string {
-  const nameParts = employee.full_name.trim().split(/\s+/);
+  const nameParts = (employee.full_name ?? '').trim().split(/\s+/);
   const firstName = nameParts[0] || '';
   const lastName = nameParts.length > 1 ? nameParts.slice(1).join(' ') : '';
   const resolvedCompany = resolveCardCompanyName(employee, company);

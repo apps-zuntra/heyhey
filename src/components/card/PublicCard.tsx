@@ -10,7 +10,7 @@ import { Employee, CompanySettings } from '../../types';
 import { dataStore } from '../../lib/store';
 import { generateQrDataUrl } from '../../utils/qr';
 import { updateCardSEO } from '../../utils/seo';
-import { publicCardUrl } from '../../utils/presentation';
+import { publicCardUrl, safeWebUrl } from '../../utils/presentation';
 import { MinimalCard } from './templates/MinimalCard';
 import { BannerCard } from './templates/BannerCard';
 import { ShowcaseCard } from './templates/ShowcaseCard';
@@ -168,9 +168,9 @@ export const PublicCard: React.FC<PublicCardProps> = ({
               General Business Inquiries
             </span>
             <div className="text-ink font-medium">{companyName} Head Office</div>
-            {company?.website && (
+            {company?.website && safeWebUrl(company.website) && (
               <a
-                href={company.website}
+                href={safeWebUrl(company.website)!}
                 target="_blank"
                 rel="noreferrer"
                 className="text-brand-blue hover:underline block font-mono text-[11px]"
