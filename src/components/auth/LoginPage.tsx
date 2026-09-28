@@ -303,14 +303,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
               <>
                 <div className="pt-2 border-t border-hairline">
                   <label className="block text-xs font-medium text-charcoal mb-1">
-                    First Workspace Name
+                    Company / Organization Name
                   </label>
                   <div className="relative">
                     <input
                       type="text"
                       value={workspaceName}
                       onChange={(e) => setWorkspaceName(e.target.value)}
-                      placeholder="e.g. Acme Studio, Tech Summit 2026, Horizon Realty"
+                      placeholder="e.g. Zuntra Digital, Acme Corp"
                       className="w-full h-10 pl-9 pr-3 text-xs bg-surface border border-hairline rounded-xl focus:outline-hidden focus:border-brand-blue text-ink"
                     />
                     <Building size={14} className="absolute left-3 top-3 text-steel" />

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Employee, CompanySettings } from '../../../types';
 import { downloadQrCode } from '../../../utils/qr';
+import { resolveCardCompanyName } from '../../../utils/presentation';
 import Button from '../../common/Button';
 
 interface CardDistributionModalProps {
@@ -254,7 +255,7 @@ export const CardDistributionModal: React.FC<CardDistributionModalProps> = ({
                       {employee.job_title}
                     </p>
                     <p className="text-[11px] text-white/50 font-mono mt-1">
-                      {company?.company_name || ''}
+                      {resolveCardCompanyName(employee, company)}
                     </p>
                   </div>
 

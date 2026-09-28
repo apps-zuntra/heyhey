@@ -119,6 +119,7 @@ export interface Employee {
   employee_id: string;
   card_type?: CardType;
   full_name: string;
+  company_name?: string;
   slug: string;
   profile_photo_url: string;
   cover_photo_url?: string;

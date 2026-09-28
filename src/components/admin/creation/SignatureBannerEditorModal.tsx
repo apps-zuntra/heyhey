@@ -1,7 +1,7 @@
 import { useDialogFocus } from '../../../hooks/useDialogFocus';
 import React, { useState, useEffect } from 'react';
 import { signatureHtml, SignatureStyle } from '../../../utils/signature';
-import { publicCardUrl, downloadText } from '../../../utils/presentation';
+import { publicCardUrl, downloadText, resolveCardCompanyName } from '../../../utils/presentation';
 import {
   X,
   Mail,
@@ -57,7 +57,8 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
     if (!selectedEmp) return;
     setCopyError('');
     const html = generateSignatureHtml();
-    const plainText = `${selectedEmp.full_name}\n${selectedEmp.job_title} | ${company.company_name}\nDigital Card: ${cardUrl}\n${includePromoBanner ? promoText : ''}`;
+    const compBrand = resolveCardCompanyName(selectedEmp, company);
+    const plainText = `${selectedEmp.full_name}\n${selectedEmp.job_title}${compBrand ? ` | ${compBrand}` : ''}\nDigital Card: ${cardUrl}\n${includePromoBanner ? promoText : ''}`;
 
     try {
       const blob = new Blob([html], { type: 'text/html' });

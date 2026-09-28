@@ -1,5 +1,6 @@
 import { Employee, CompanySettings } from '../../../types';
 import { CardShell } from '../CardShell';
+import { resolveCardCompanyName } from '../../../utils/presentation';
 
 interface AgencyCardProps {
   employee: Employee;
@@ -40,10 +41,7 @@ export const AgencyCard: React.FC<AgencyCardProps> = ({
           {/* Agency Wordmark */}
           <div className="flex items-center justify-between pb-3 border-b border-black/5 dark:border-white/5">
             <span className="font-mono text-xs font-bold tracking-widest uppercase text-ink dark:text-surface">
-              {company?.company_name}
-            </span>
-            <span className="text-[10px] font-mono text-steel uppercase">
-              {company?.company_name}
+              {resolveCardCompanyName(employee, company)}
             </span>
           </div>
 

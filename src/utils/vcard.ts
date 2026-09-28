@@ -1,4 +1,4 @@
-import { publicCardUrl } from './presentation';
+import { publicCardUrl, resolveCardCompanyName } from './presentation';
 import { Employee, CompanySettings } from '../types';
 
 /**
@@ -26,7 +26,7 @@ export function generateVCardString(employee: Employee, company: CompanySettings
     'VERSION:3.0',
     `N:${escapeVCard(lastName)};${escapeVCard(firstName)};;;`,
     `FN:${escapeVCard(employee.full_name)}`,
-    `ORG:${escapeVCard(company.company_name)}`,
+    `ORG:${escapeVCard(resolveCardCompanyName(employee, company))}`,
     `TITLE:${escapeVCard(employee.job_title)}`,
   ];
 

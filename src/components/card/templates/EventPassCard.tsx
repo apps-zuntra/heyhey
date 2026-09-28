@@ -1,6 +1,7 @@
 import { Sparkles, QrCode } from 'lucide-react';
 import { Employee, CompanySettings } from '../../../types';
 import { CardShell } from '../CardShell';
+import { resolveCardCompanyName } from '../../../utils/presentation';
 import { ContactActionsRow } from '../widgets/ContactActionsRow';
 import { EventPassBadge } from '../widgets/EventPassBadge';
 import { CreatorPortfolioWidget } from '../widgets/CreatorPortfolioWidget';
@@ -115,9 +116,9 @@ export const EventPassCard: React.FC<EventPassCardProps> = ({
               {employee.job_title}
               {employee.department_name ? ` · ${employee.department_name}` : ''}
             </p>
-            {company?.company_name && (
+            {resolveCardCompanyName(employee, company) && (
               <p className="text-xs text-steel mt-0.5">
-                {company.company_name}
+                {resolveCardCompanyName(employee, company)}
               </p>
             )}
           </div>

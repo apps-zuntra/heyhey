@@ -1,6 +1,7 @@
 import { MapPin, Phone, Navigation } from 'lucide-react';
 import { Employee, CompanySettings } from '../../../types';
 import { CardShell } from '../CardShell';
+import { resolveCardCompanyName } from '../../../utils/presentation';
 
 interface LocalBusinessCardProps {
   employee: Employee;
@@ -50,7 +51,7 @@ export const LocalBusinessCard: React.FC<LocalBusinessCardProps> = ({
                 {employee.job_title}
               </span>
               <h1 className="font-sans text-3xl font-medium text-ink dark:text-surface leading-tight">
-                {company?.company_name || employee.full_name}
+                {resolveCardCompanyName(employee, company) || employee.full_name}
               </h1>
               <p className="text-xs text-steel mt-1">
                 Hosted by {employee.full_name} ({employee.job_title})

@@ -14,7 +14,11 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
   onSave,
 }) => {
   const [accountMode, setAccountMode] = useState<'company' | 'individual'>(settings.account_mode || 'company');
-  const [companyName, setCompanyName] = useState(settings.company_name);
+  const [companyName, setCompanyName] = useState(
+    settings.company_name && !/['’]s\s+workspace$/i.test(settings.company_name)
+      ? settings.company_name
+      : ''
+  );
   const [logoUrl, setLogoUrl] = useState(settings.logo_url || '');
   const [website, setWebsite] = useState(settings.website || '');
   const [primaryColor, setPrimaryColor] = useState(settings.primary_color || '#CC785C');
@@ -145,6 +149,9 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
                 placeholder="Zuntra Digital"
                 className="w-full h-10 px-3.5 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
               />
+              <p className="text-[10px] text-slate mt-1 font-sans">
+                This company name will display on all digital business cards, email signatures, and virtual backgrounds.
+              </p>
             </div>
 
             <div>

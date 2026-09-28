@@ -6,6 +6,7 @@ import { ContactActionsRow } from '../widgets/ContactActionsRow';
 import { EventPassBadge } from '../widgets/EventPassBadge';
 import { ProductShowcaseWidget } from '../widgets/ProductShowcaseWidget';
 import { CreatorPortfolioWidget } from '../widgets/CreatorPortfolioWidget';
+import { resolveCardCompanyName } from '../../../utils/presentation';
 import Button from '../../common/Button';
 
 const BANNER_GRADIENTS: Record<string, string> = {
@@ -91,9 +92,9 @@ export const BannerCard: React.FC<BannerCardProps> = ({
               )}
             </div>
 
-            {company?.company_name && (
+            {resolveCardCompanyName(employee, company) && (
               <span className="text-[11px] font-mono uppercase tracking-widest text-steel pb-1 truncate max-w-[180px]">
-                {company.company_name}
+                {resolveCardCompanyName(employee, company)}
               </span>
             )}
           </div>

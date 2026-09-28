@@ -3,6 +3,7 @@ import { Share2, ArrowRight, FileText, Check, ChevronRight } from 'lucide-react'
 import { Employee, CompanySettings } from '../../../types';
 import { CardShell } from '../CardShell';
 import { dataStore } from '../../../lib/store';
+import { resolveCardCompanyName } from '../../../utils/presentation';
 import Button from '../../common/Button';
 
 interface ShowcaseCardProps {
@@ -98,7 +99,7 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
                   {employee.full_name}
                 </h3>
                 <p className="text-[11px] font-mono text-steel truncate">
-                  {employee.job_title} · {company?.company_name || 'Advisor'}
+                  {employee.job_title}{resolveCardCompanyName(employee, company) ? ` · ${resolveCardCompanyName(employee, company)}` : ''}
                 </p>
               </div>
             </div>

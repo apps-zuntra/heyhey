@@ -1,5 +1,6 @@
 import { Employee, CompanySettings } from '../../../types';
 import { CardShell } from '../CardShell';
+import { resolveCardCompanyName } from '../../../utils/presentation';
 
 interface ConsultantCardProps {
   employee: Employee;
@@ -65,7 +66,7 @@ export const ConsultantCard: React.FC<ConsultantCardProps> = ({
                 {employee.job_title}
               </p>
               <p className="text-[11px] text-steel">
-                {company?.company_name}
+                {resolveCardCompanyName(employee, company)}
               </p>
             </div>
           </div>

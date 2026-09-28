@@ -4,7 +4,7 @@ import { ArrowUpRight, MapPin, QrCode, CalendarDays, ArrowDownToLine, Users, Mai
 import { Employee, CompanySettings, CardEventType } from '../../../types';
 import { CardShell } from '../CardShell';
 import { dataStore } from '../../../lib/store';
-import { safeWebUrl } from '../../../utils/presentation';
+import { safeWebUrl, resolveCardCompanyName } from '../../../utils/presentation';
 import './identity-card.css';
 
 interface Props {employee: Employee; company: CompanySettings | null; theme: string; qrDataUrl: string; isPreview?: boolean}
@@ -19,6 +19,8 @@ export function IdentityCard({employee:e, company, theme, qrDataUrl, isPreview=f
   const initials = e.full_name.split(' ').filter(Boolean).slice(0,2).map(n=>n[0]).join('');
   const themeAccents: Record<string,string> = {emerald:'#285445',indigo:'#51477a',sunset:'#885443',frost:'#456879'};
   const accent = themeAccents[theme] || (/^#[0-9a-f]{6}$/i.test(company?.primary_color || '') ? company!.primary_color : '#355c48');
+  const cardCompany = resolveCardCompanyName(e, company);
+  const brandTitle = event ? e.event_details?.event_name || cardCompany : cardCompany;
   const log = (type: CardEventType) => {if(!isPreview) void dataStore.logEvent(e.id,type);};
   const channels = [
     {label:'Email',value:e.email,href:vis.email !== false && e.email ? `mailto:${e.email}`:'',icon:Mail,type:'email_click'},
@@ -32,7 +34,7 @@ export function IdentityCard({employee:e, company, theme, qrDataUrl, isPreview=f
       <header className="identity-cover">
         {e.cover_photo_url && <img src={e.cover_photo_url} alt="" className="identity-cover-image"/>}
         <div className="identity-cover-pattern" aria-hidden="true"/>
-        <div className="identity-topline"><span className="identity-brand">{company?.logo_url && <img src={company.logo_url} alt=""/>}{event ? e.event_details?.event_name || company?.company_name : company?.company_name}</span><button aria-label="Share card and QR code" onClick={openQrModal}><QrCode size={19}/></button></div>
+        <div className="identity-topline">{(brandTitle || company?.logo_url) ? <span className="identity-brand">{company?.logo_url && <img src={company.logo_url} alt=""/>}{brandTitle}</span> : <div/>}<button aria-label="Share card and QR code" onClick={openQrModal}><QrCode size={19}/></button></div>
         {event && <div className="identity-event-label"><span>EVENT PROFILE</span><strong>{e.event_details?.pass_role || 'Attendee'}</strong></div>}
         {showcase && <div className="identity-cover-caption">{e.product_details?.price_label && <span>{e.product_details.price_label}</span>}</div>}
       </header>

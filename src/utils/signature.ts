@@ -1,5 +1,5 @@
 import { Employee, CompanySettings } from '../types';
-import { escapeHtml as e, safeWebUrl } from './presentation';
+import { escapeHtml as e, safeWebUrl, resolveCardCompanyName } from './presentation';
 export type SignatureStyle = 'executive_banner' | 'modern_compact' | 'promo_strip';
 export function signatureHtml(employee: Employee, company: CompanySettings, options: {style: SignatureStyle; cardUrl: string; promo?: {text: string; url: string; color: string}}) {
   const accent = /^#[0-9a-f]{6}$/i.test(company.primary_color) ? company.primary_color : '#315b48';
@@ -7,7 +7,9 @@ export function signatureHtml(employee: Employee, company: CompanySettings, opti
   const photo = safeWebUrl(employee.profile_photo_url);
   const vis = employee.channel_visibility || {};
   const contact = [vis.email !== false && employee.email ? `<a style="color:#414b47;text-decoration:none" href="mailto:${e(employee.email)}">${e(employee.email)}</a>` : '', vis.phone !== false && company.card_settings?.showDirectCall !== false && employee.phone ? `<a style="color:#414b47;text-decoration:none" href="tel:${e(employee.phone)}">${e(employee.phone)}</a>` : ''].filter(Boolean).join(' &nbsp;·&nbsp; ');
-  const identity = `<div style="font-size:${compact ? 18 : 23}px;font-weight:700;letter-spacing:-.6px;color:#18251f">${e(employee.full_name)}</div><div style="margin-top:4px;color:#526059">${e(employee.job_title)}</div><div style="margin-top:4px;font-size:11px;font-weight:700;letter-spacing:1px;color:${accent}">${e(company.company_name.toUpperCase())}</div><div style="margin-top:12px;font-size:12px">${contact}</div><div style="margin-top:14px"><a href="${e(safeWebUrl(options.cardUrl))}" style="color:${accent};font-size:12px;font-weight:700;text-decoration:underline">Connect with me &rarr;</a></div>`;
+  const companyName = resolveCardCompanyName(employee, company);
+  const companyBlock = companyName ? `<div style="margin-top:4px;font-size:11px;font-weight:700;letter-spacing:1px;color:${accent}">${e(companyName.toUpperCase())}</div>` : '';
+  const identity = `<div style="font-size:${compact ? 18 : 23}px;font-weight:700;letter-spacing:-.6px;color:#18251f">${e(employee.full_name)}</div><div style="margin-top:4px;color:#526059">${e(employee.job_title)}</div>${companyBlock}<div style="margin-top:12px;font-size:12px">${contact}</div><div style="margin-top:14px"><a href="${e(safeWebUrl(options.cardUrl))}" style="color:${accent};font-size:12px;font-weight:700;text-decoration:underline">Connect with me &rarr;</a></div>`;
   const portrait = photo ? `<img src="${e(photo)}" width="80" height="80" alt="${e(employee.full_name)}" style="display:block;border-radius:16px;object-fit:cover" />` : `<div style="width:80px;height:80px;line-height:80px;text-align:center;background:${accent};color:white;border-radius:16px;font-size:28px;font-weight:700">${e(employee.full_name.split(' ').filter(Boolean).slice(0,2).map(n=>n[0]).join(''))}</div>`;
   const promo = options.promo;
   const color = promo && /^#[0-9a-f]{6}$/i.test(promo.color) ? promo.color : accent;

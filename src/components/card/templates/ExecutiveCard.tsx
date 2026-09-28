@@ -3,6 +3,7 @@ import { Calendar, Share2, Mail, Phone, ExternalLink } from 'lucide-react';
 import { Employee, CompanySettings } from '../../../types';
 import { CardShell } from '../CardShell';
 import { dataStore } from '../../../lib/store';
+import { resolveCardCompanyName } from '../../../utils/presentation';
 import Button from '../../common/Button';
 
 interface ExecutiveCardProps {
@@ -65,7 +66,7 @@ export const ExecutiveCard: React.FC<ExecutiveCardProps> = ({
           {/* Top Wordmark & Share */}
           <div className="flex items-center justify-between">
             <span className="font-sans text-sm tracking-widest uppercase text-steel">
-              {company?.company_name}
+              {resolveCardCompanyName(employee, company)}
             </span>
             <Button variant="ghost"
               type="button"

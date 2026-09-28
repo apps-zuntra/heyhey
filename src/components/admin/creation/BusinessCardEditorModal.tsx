@@ -23,6 +23,7 @@ import {
 import { PublicCard } from '../../card/PublicCard';
 import { ImageUpload } from '../../common/ImageUpload';
 import { THEMES, CardThemeId, resolveTheme } from '../../../utils/themes';
+import { dataStore } from '../../../lib/store';
 import Button from '../../common/Button';
 import Input from '../../common/Input';
 
@@ -50,6 +51,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
 
   // Form states
   const [fullName, setFullName] = useState('');
+  const [companyName, setCompanyName] = useState(employee?.company_name || (company.company_name && !/['’]s\s+workspace$/i.test(company.company_name) ? company.company_name : ''));
   const [employeeId, setEmployeeId] = useState('');
   const [slug, setSlug] = useState('');
   const [profilePhotoUrl, setProfilePhotoUrl] = useState('');
@@ -87,6 +89,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
   useEffect(() => {
     if (employee) {
       setFullName(employee.full_name || '');
+      setCompanyName(employee.company_name || (company.company_name && !/['’]s\s+workspace$/i.test(company.company_name) ? company.company_name : ''));
       setEmployeeId(employee.employee_id || '');
       setSlug(employee.slug || '');
       setProfilePhotoUrl(employee.profile_photo_url || '');
@@ -118,6 +121,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
       setSlugManuallyEdited(true);
     } else {
       setFullName('');
+      setCompanyName(company.company_name && !/['’]s\s+workspace$/i.test(company.company_name) ? company.company_name : '');
       setEmployeeId(`BC-${crypto.randomUUID().slice(0, 8).toUpperCase()}`);
       setSlug('');
       setProfilePhotoUrl('');
@@ -198,6 +202,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
       const payload: Partial<Employee> = {
         card_type: 'business',
         full_name: fullName.trim(),
+        company_name: companyName.trim() || undefined,
         employee_id: employeeId.trim() || `BC-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
         slug: slug.trim().toLowerCase(),
         profile_photo_url: profilePhotoUrl.trim(),
@@ -225,6 +230,12 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
         is_active: isActive,
       };
 
+      if (companyName.trim() && (!company.company_name || /['’]s\s+workspace$/i.test(company.company_name))) {
+        try {
+          await dataStore.updateCompanySettings({ company_name: companyName.trim() });
+        } catch { /* ignore */ }
+      }
+
       await onSave(payload);
       onClose();
     } catch (err: unknown) {
@@ -242,6 +253,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
     employee_id: employeeId || 'BC-0001',
     card_type: 'business',
     full_name: fullName || 'Jane Doe',
+    company_name: companyName.trim() || undefined,
     slug: slug || 'jane-doe',
     profile_photo_url: profilePhotoUrl || '',
     cover_photo_url: coverPhotoUrl || '',
@@ -343,6 +355,16 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
                   placeholder="e.g. Alex Morgan"
                 />
                 <Input
+                  label="Company / Organization"
+                  type="text"
+                  value={companyName}
+                  onChange={(e) => setCompanyName(e.target.value)}
+                  placeholder="e.g. Zuntra Digital"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Input
                   label="Job Title / Role *"
                   type="text"
                   required
@@ -350,9 +372,6 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
                   onChange={(e) => setJobTitle(e.target.value)}
                   placeholder="e.g. VP of Operations"
                 />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Input
                   as="select"
                   label="Department / Team"
@@ -365,6 +384,9 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
                     </option>
                   ))}
                 </Input>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Input
                   label="Location / Office"
                   type="text"

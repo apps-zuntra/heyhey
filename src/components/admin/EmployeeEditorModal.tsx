@@ -19,6 +19,7 @@ import { PublicCard } from '../card/PublicCard';
 import { ImageUpload } from '../common/ImageUpload';
 import { THEMES } from '../../utils/themes';
 import { TemplateGalleryModal, TEMPLATES_CATALOG } from '../card/gallery/TemplateGalleryModal';
+import { dataStore } from '../../lib/store';
 import Button from '../common/Button';
 import Input from '../common/Input';
 
@@ -46,6 +47,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
 
   // Core profile fields
   const [fullName, setFullName] = useState('');
+  const [companyName, setCompanyName] = useState(employee?.company_name || (company.company_name && !/['’]s\s+workspace$/i.test(company.company_name) ? company.company_name : ''));
   const [employeeId, setEmployeeId] = useState('');
   const [slug, setSlug] = useState('');
   const [profilePhotoUrl, setProfilePhotoUrl] = useState('');
@@ -105,6 +107,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
     if (employee) {
       setCardType(employee.card_type || 'business');
       setFullName(employee.full_name || '');
+      setCompanyName(employee.company_name || (company.company_name && !/['’]s\s+workspace$/i.test(company.company_name) ? company.company_name : ''));
       setEmployeeId(employee.employee_id || '');
       setSlug(employee.slug || '');
       setProfilePhotoUrl(employee.profile_photo_url || '');
@@ -163,6 +166,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
     } else {
       setCardType('business');
       setFullName('');
+      setCompanyName(company.company_name && !/['’]s\s+workspace$/i.test(company.company_name) ? company.company_name : '');
       setEmployeeId(`ZD-${Math.floor(1000 + Math.random() * 9000)}`);
       setSlug('');
       setProfilePhotoUrl('');
@@ -268,6 +272,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
       const payload: Partial<Employee> = {
         card_type: cardType,
         full_name: fullName.trim(),
+        company_name: companyName.trim() || undefined,
         employee_id: employeeId.trim() || `ZD-${Math.floor(1000 + Math.random() * 9000)}`,
         slug: slug.trim().toLowerCase(),
         profile_photo_url: profilePhotoUrl.trim(),
@@ -293,6 +298,12 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
         location: location.trim(),
         is_active: isActive,
       };
+
+      if (companyName.trim() && (!company.company_name || /['’]s\s+workspace$/i.test(company.company_name))) {
+        try {
+          await dataStore.updateCompanySettings({ company_name: companyName.trim() });
+        } catch { /* ignore */ }
+      }
 
       if (cardType === 'event_pass') {
         payload.event_details = {
@@ -340,6 +351,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
     employee_id: employeeId || '',
     card_type: cardType,
     full_name: fullName,
+    company_name: companyName.trim() || undefined,
     slug: slug || 'preview-card',
     profile_photo_url: profilePhotoUrl || '',
     job_title: jobTitle,
@@ -646,6 +658,19 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                     value={fullName}
                     onChange={(e) => handleNameChange(e.target.value)}
                     placeholder={cardType === 'product_showcase' ? 'Enter product name' : 'Enter full name'}
+                    className="w-full h-10 px-3.5 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-charcoal mb-1.5">
+                    Company / Organization
+                  </label>
+                  <input
+                    type="text"
+                    value={companyName}
+                    onChange={(e) => setCompanyName(e.target.value)}
+                    placeholder="e.g. Zuntra Digital"
                     className="w-full h-10 px-3.5 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
                   />
                 </div>

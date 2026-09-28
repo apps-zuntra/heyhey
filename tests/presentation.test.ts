@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { signatureHtml } from '../src/utils/signature';
 import { bannerSvg } from '../src/utils/banner';
-import { safeWebUrl } from '../src/utils/presentation';
+import { safeWebUrl, resolveCardCompanyName } from '../src/utils/presentation';
 import type { Employee, CompanySettings } from '../src/types';
 const employee = {full_name:'Alex <script>alert(1)</script>',job_title:'Director',email:'hidden@example.com',phone:'123456',profile_photo_url:'javascript:alert(1)',channel_visibility:{email:false,phone:false}} as Employee;
 const company = {company_name:'Brand & Co',primary_color:'#355c48'} as CompanySettings;
@@ -31,4 +31,10 @@ test('widget exports are self-contained and escape profile content',()=>{
 test('new template catalog has six unique usable template IDs',()=>{
  assert.equal(NEW_CARD_TEMPLATES.length,6);assert.equal(new Set(NEW_CARD_TEMPLATES.map(t=>t.id)).size,6);
  assert.ok(NEW_CARD_TEMPLATES.every(t=>t.name && t.tagline && t.features.length));
+});
+test('resolveCardCompanyName filters out raw workspace containers and respects overrides',()=>{
+ assert.equal(resolveCardCompanyName({company_name:'Zuntra Digital'},{company_name:"Praneethsivala's Workspace"}),'Zuntra Digital');
+ assert.equal(resolveCardCompanyName({},{company_name:"Praneethsivala's Workspace"}),'');
+ assert.equal(resolveCardCompanyName({},{company_name:"Praneeth's Workspace"}),'');
+ assert.equal(resolveCardCompanyName({},{company_name:'Form & Field'}),'Form & Field');
 });

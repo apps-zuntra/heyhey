@@ -15,7 +15,8 @@ import {
   Receipt,
   Share2,
   ShieldCheck,
-  Calendar
+  Calendar,
+  Pencil
 } from 'lucide-react';
 import {
   Employee,
@@ -423,9 +424,31 @@ export const AdminLayout: React.FC = () => {
                 <span className="text-[10px] font-mono uppercase tracking-wider text-steel block">
                   {isSoloMode ? 'Personal Profile' : 'Company / Organization'}
                 </span>
-                <span className="font-sans text-xs font-semibold text-ink truncate block mt-0.5" title={currentOrg.name}>
-                  {isSoloMode ? (currentUser.full_name || currentOrg.name) : currentOrg.name}
-                </span>
+                <div className="flex items-center gap-1.5 mt-0.5">
+                  <span className="font-sans text-xs font-semibold text-ink truncate block" title={currentOrg.name}>
+                    {isSoloMode ? (currentUser.full_name || currentOrg.name) : currentOrg.name}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const initial = /['’]s\s+workspace$/i.test(currentOrg.name) ? '' : currentOrg.name;
+                      const newName = window.prompt('Enter your company or organization name:', initial);
+                      if (newName && newName.trim()) {
+                        try {
+                          await dataStore.updateCompanySettings({ company_name: newName.trim() });
+                          await refreshData();
+                        } catch (err) {
+                          setLoadError(errorMessage(err));
+                        }
+                      }
+                    }}
+                    title="Rename company / organization"
+                    aria-label="Rename company"
+                    className="p-1 rounded text-steel hover:text-ink hover:bg-black/5 transition-colors shrink-0 cursor-pointer"
+                  >
+                    <Pencil size={11} />
+                  </button>
+                </div>
               </div>
               <span className="inline-flex items-center text-[10px] font-mono px-2 py-0.5 rounded-full bg-brand-blue/10 text-brand-blue font-medium shrink-0">
                 {employees.length} {employees.length === 1 ? 'Card' : 'Cards'}

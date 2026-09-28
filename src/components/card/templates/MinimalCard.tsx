@@ -7,6 +7,7 @@ import { ProductShowcaseWidget } from '../widgets/ProductShowcaseWidget';
 import { CreatorPortfolioWidget } from '../widgets/CreatorPortfolioWidget';
 import { dataStore } from '../../../lib/store';
 import { downloadVCard } from '../../../utils/vcard';
+import { resolveCardCompanyName } from '../../../utils/presentation';
 import Button from '../../common/Button';
 
 const LinkedinIcon = () => (
@@ -243,7 +244,7 @@ export const MinimalCard: React.FC<MinimalCardProps> = ({
             </p>
 
             <p className="font-mono text-[10px] tracking-wider text-steel uppercase mt-0.5">
-              {company?.company_name || ''}
+              {resolveCardCompanyName(employee, company)}
               {employee.department_name ? ` • ${employee.department_name.toUpperCase()}` : ''}
             </p>
 
