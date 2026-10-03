@@ -239,6 +239,14 @@ export const PublicCard: React.FC<PublicCardProps> = ({
     case 'signal':
     case 'botanical':
     case 'compact':
+    case 'monochrome':
+    case 'atelier':
+    case 'ledger':
+    case 'blueprint':
+    case 'terracotta':
+    case 'coastal':
+    case 'noir':
+    case 'glass':
       return <IdentityCard {...sharedProps} />;
     case 'minimal':
     default:

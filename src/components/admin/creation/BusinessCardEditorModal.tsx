@@ -296,7 +296,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
   ];
 
   return (
-    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Card editor" tabIndex={-1} data-view={editorView} className="creation-studio fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Card editor" tabIndex={-1} data-view={editorView} className="creation-studio fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-hidden">
       <div className="studio-panel bg-white border border-hairline rounded-2xl w-full max-w-6xl max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden animate-scale-up">
         {/* Modal Header */}
         <div className="studio-header flex items-center justify-between gap-4 px-6 py-4 border-b border-hairline bg-white">

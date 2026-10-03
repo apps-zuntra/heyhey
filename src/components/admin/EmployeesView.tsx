@@ -303,23 +303,23 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                     </div>
 
                     {/* Metadata strip */}
-                    <div className="flex items-center justify-between pt-2.5 border-t border-hairline/60 text-xs">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-[11px] text-slate bg-surface px-1.5 py-0.5 rounded border border-hairline">
+                    <div className="flex min-w-0 items-center justify-between gap-2 pt-2.5 border-t border-hairline/60 text-xs">
+                      <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                        <span className="min-w-0 max-w-[42%] truncate font-mono text-[11px] text-slate bg-surface px-1.5 py-0.5 rounded border border-hairline">
                           {emp.employee_id}
                         </span>
-                        <span className="text-[11px] text-slate bg-surface px-1.5 py-0.5 rounded border border-hairline">
+                        <span className="min-w-0 truncate text-[11px] text-slate bg-surface px-1.5 py-0.5 rounded border border-hairline">
                           {emp.department_name || 'General'}
                         </span>
                       </div>
-                      <span className="font-mono text-[11px] text-slate font-medium">
+                      <span className="shrink-0 font-mono text-[11px] text-slate font-medium">
                         {views} {views === 1 ? 'view' : 'views'}
                       </span>
                     </div>
 
                     {/* Action Bar */}
-                    <div className="flex items-center justify-between pt-2 border-t border-hairline">
-                      <div className="flex items-center gap-1">
+                    <div className="flex flex-wrap items-center justify-between gap-1 pt-2 border-t border-hairline">
+                      <div className="flex flex-wrap items-center gap-0.5">
                         <a
                           href={`/card/${emp.slug}`}
                           target="_blank"
@@ -370,9 +370,18 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                         >
                           <Mail size={16} />
                         </Button>
+                        <Button
+                          variant="ghost"
+                          onClick={() => handleDownloadQr(emp)}
+                          className="p-2 rounded-lg text-slate hover:text-ink hover:bg-surface transition-colors"
+                          title="Download QR code"
+                          aria-label="Download QR code"
+                        >
+                          <Download size={16} />
+                        </Button>
                       </div>
 
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center gap-0.5">
                         <Button
                           variant="ghost"
                           onClick={() => onToggleStatus(emp)}

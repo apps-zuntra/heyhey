@@ -111,7 +111,15 @@ export type CardTemplateId =
   | 'folio'
   | 'signal'
   | 'botanical'
-  | 'compact';
+  | 'compact'
+  | 'monochrome'
+  | 'atelier'
+  | 'ledger'
+  | 'blueprint'
+  | 'terracotta'
+  | 'coastal'
+  | 'noir'
+  | 'glass';
 
 export interface Employee {
   id: string;

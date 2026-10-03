@@ -1,6 +1,22 @@
 import { NEW_CARD_TEMPLATES } from '../../../utils/card-templates';
 import React, { useState } from 'react';
-import { X, Check, Smartphone, Eye, ArrowRight } from 'lucide-react';
+import {
+  X,
+  Check,
+  Smartphone,
+  Eye,
+  ArrowRight,
+  CircleDot,
+  RectangleHorizontal,
+  Building2,
+  PenTool,
+  Sparkles,
+  Lightbulb,
+  Ticket,
+  MapPin,
+  Zap,
+  type LucideIcon,
+} from 'lucide-react';
 import { CardTemplateId, Employee, CompanySettings, CardTheme } from '../../../types';
 import { THEMES } from '../../../utils/themes';
 import { PublicCard } from '../PublicCard';
@@ -13,7 +29,7 @@ interface TemplateDef {
   tagline: string;
   defaultTheme: CardTheme;
   features: string[];
-  icon: string;
+  icon: LucideIcon;
 }
 
 export const TEMPLATES_CATALOG: TemplateDef[] = [
@@ -25,7 +41,7 @@ export const TEMPLATES_CATALOG: TemplateDef[] = [
     tagline: 'Preserved Flagship — Centered portrait, glowing aurora, and quick action dock.',
     defaultTheme: 'ivory',
     features: ['Centered Avatar', 'Soft Ambient Glow', 'Side-by-side CTA Pills', 'Prominent QR Code'],
-    icon: '◎',
+    icon: CircleDot,
   },
   {
     id: 'banner',
@@ -34,7 +50,7 @@ export const TEMPLATES_CATALOG: TemplateDef[] = [
     tagline: 'Brand cover photograph with overlapping portrait and clean contact rows.',
     defaultTheme: 'frost',
     features: ['176px Cover Banner', 'Overlapping Avatar', 'Contact Detail Rows', 'Company Logo Slot'],
-    icon: '▬',
+    icon: RectangleHorizontal,
   },
   {
     id: 'showcase',
@@ -43,7 +59,7 @@ export const TEMPLATES_CATALOG: TemplateDef[] = [
     tagline: 'Property, product, and sales portfolio with detail sheet & enquiry dock.',
     defaultTheme: 'emerald',
     features: ['4:3 Offering Cards', 'Price Highlights', 'Interactive Detail Sheet', 'Direct Enquiry CTA'],
-    icon: '🏛️',
+    icon: Building2,
   },
   {
     id: 'executive',
@@ -52,7 +68,7 @@ export const TEMPLATES_CATALOG: TemplateDef[] = [
     tagline: 'Understated editorial typography, 3:2 portrait, and strategic appointment CTA.',
     defaultTheme: 'obsidian',
     features: ['Editorial Serif', '3:2 Rectangular Portrait', 'Practice Area List', 'Consultation Link'],
-    icon: '🖋️',
+    icon: PenTool,
   },
   {
     id: 'creator',
@@ -61,7 +77,7 @@ export const TEMPLATES_CATALOG: TemplateDef[] = [
     tagline: 'Bold opening statement, project preview tiles, and collaboration links.',
     defaultTheme: 'indigo',
     features: ['Statement Hook', 'Selected Project Tiles', 'GitHub & Portfolio', 'Collaborate CTA'],
-    icon: '✨',
+    icon: Sparkles,
   },
   {
     id: 'consultant',
@@ -70,7 +86,7 @@ export const TEMPLATES_CATALOG: TemplateDef[] = [
     tagline: 'Value proposition headline, service rows with rates, and client testimonial.',
     defaultTheme: 'emerald',
     features: ['Value Heading', 'Service Retainer Rows', 'Testimonial Quote', 'FAQ Accordion'],
-    icon: '💡',
+    icon: Lightbulb,
   },
   {
     id: 'event_pass',
@@ -79,7 +95,7 @@ export const TEMPLATES_CATALOG: TemplateDef[] = [
     tagline: 'Conference badge lanyard slot, speaker/attendee chip, and gate check-in QR.',
     defaultTheme: 'sunset',
     features: ['Lanyard Badge Header', 'Role Pill (Speaker/VIP)', 'Gate Scan QR', 'Venue & Schedule'],
-    icon: '🎟️',
+    icon: Ticket,
   },
   {
     id: 'local_business',
@@ -88,7 +104,7 @@ export const TEMPLATES_CATALOG: TemplateDef[] = [
     tagline: '16:9 storefront cover, address map directions, and weekly business hours.',
     defaultTheme: 'sunset',
     features: ['Storefront Cover', '1-Tap Directions & Call', 'Weekly Hours Schedule', 'Local Menu'],
-    icon: '📍',
+    icon: MapPin,
   },
   {
     id: 'agency',
@@ -97,7 +113,7 @@ export const TEMPLATES_CATALOG: TemplateDef[] = [
     tagline: 'Studio wordmark, 2-column capabilities grid, and featured engagement case study.',
     defaultTheme: 'frost',
     features: ['Agency Statement', 'Team Representative', 'Capability Grid', 'Case Study Showcase'],
-    icon: '⚡',
+    icon: Zap,
   },
 ];
 
@@ -242,7 +258,7 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
                       {/* Top icon and selected badge */}
                       <div className="flex items-start justify-between mb-3">
                         <div className="w-10 h-10 rounded-xl bg-surface dark:bg-[#22201D] border border-black/5 dark:border-white/5 flex items-center justify-center text-lg font-bold">
-                          {tpl.icon}
+                          <tpl.icon size={18} strokeWidth={1.8} aria-hidden="true" />
                         </div>
 
                         {isSelected ? (

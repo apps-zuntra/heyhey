@@ -41,8 +41,8 @@ test('widget exports are self-contained and escape profile content',()=>{
  assert.ok(!html.includes('<script'));assert.ok(!html.includes('widget.js'));assert.ok(html.includes('&lt;script&gt;'));assert.ok(html.includes('position:fixed'));
  const embed=widgetHtml(employee,{url:'https://example.com/card/alex',style:'full_frame',theme:'light',position:'bottom-right',brand:'#355c48',qr:''});assert.ok(embed.startsWith('<iframe'));assert.ok(!embed.includes('title="Alex <script>'));
 });
-test('new template catalog has six unique usable template IDs',()=>{
- assert.equal(NEW_CARD_TEMPLATES.length,6);assert.equal(new Set(NEW_CARD_TEMPLATES.map(t=>t.id)).size,6);
+test('new template catalog has fourteen unique usable template IDs',()=>{
+ assert.equal(NEW_CARD_TEMPLATES.length,14);assert.equal(new Set(NEW_CARD_TEMPLATES.map(t=>t.id)).size,14);
  assert.ok(NEW_CARD_TEMPLATES.every(t=>t.name && t.tagline && t.features.length));
 });
 test('resolveCardCompanyName filters out raw workspace containers and respects overrides',()=>{
