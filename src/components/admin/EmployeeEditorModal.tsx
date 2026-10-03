@@ -989,7 +989,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                   className="w-full mt-2.5 py-2 px-3 rounded-xl border border-dashed border-brand-blue/40 bg-brand-blue/5 hover:bg-brand-blue/10 transition-colors flex items-center justify-between text-xs font-mono text-brand-blue cursor-pointer"
                 >
                   <span className="flex items-center gap-1.5">
-                    <span>✨</span>
+                    <Sparkles size={13} aria-hidden="true" />
                     <span>Active: <strong>{TEMPLATES_CATALOG.find(t => t.id === cardTemplate)?.name || cardTemplate}</strong></span>
                   </span>
                   <span className="font-semibold underline">Explore all {TEMPLATES_CATALOG.length} styles →</span>
