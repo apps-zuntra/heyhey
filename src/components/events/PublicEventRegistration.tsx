@@ -77,7 +77,7 @@ export const PublicEventRegistration: React.FC<PublicEventRegistrationProps> = (
         >
           <div className="flex items-center gap-2 mb-2">
             <span className="text-[10px] font-mono tracking-widest uppercase text-brand-blue font-semibold">
-              Official Event Intake & Passes
+              Event registration
             </span>
           </div>
 
@@ -112,7 +112,7 @@ export const PublicEventRegistration: React.FC<PublicEventRegistrationProps> = (
                 Here is your official pass, {(registeredPass.name ?? '').split(' ')[0]}!
               </h2>
               <p className="text-xs text-steel mt-1">
-                Present this barcode at the venue entrance scanner for instant check-in.
+                Present this QR code at the venue entrance scanner for instant check-in.
               </p>
             </div>
 
@@ -166,7 +166,7 @@ export const PublicEventRegistration: React.FC<PublicEventRegistrationProps> = (
         ) : (
           <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-4">
             <p className="text-xs text-slate leading-relaxed">
-              Register below to claim your digital event pass and networking badge. Instant confirmation with QR barcode.
+              Register below to claim your digital event pass and networking badge. Your admission QR will appear after registration.
             </p>
 
             <div>

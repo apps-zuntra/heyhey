@@ -1,273 +1,815 @@
-# UI/UX Flow Report
+# Zuntra UX Flow — Page by Page
 
-## Digital Business Card & Event Platform (including Enterprise)
-
-**Version:** 2.0 **Companion to:** PRD — Digital Business Card & Networking Platform v3.0
+This file maps every major page in the product, showing the purpose, entry point, user actions, UI sections, core states, and exit points for each screen. It is organized page-first so a designer, PM, or frontend engineer can build each screen accurately.
 
 ---
 
-## 1. Purpose
+## 1. Login Page
 
-This document maps every screen a user touches, in sequence, for each major flow in the product — individual, team, event, and enterprise organization use cases. It's meant to be handed to a designer/frontend dev as the blueprint for wireframes and component structure.
+Route: `/login`
 
----
+### Purpose
+The first screen for returning users. It provides secure login and direct access to the protected admin workspace.
 
-## 2. Navigation Structure
+### User flow
+1. User lands on the Zuntra auth screen.
+2. User chooses between Sign In and Create Account.
+3. User enters email and password.
+4. System validates credentials.
+5. On success, app redirects to `/admin`.
+6. If already authenticated, app automatically routes to `/admin`.
 
-**Individual / Team member (once logged in)**
+### UI structure
+- Top header with back-to-home link
+- Brand block: Zuntra Cards OS
+- Security status indicator
+- Form card with:
+  - email field
+  - password field with show/hide toggle
+  - sign in CTA
+  - forgot password link
+  - switch to signup flow
+- Error state panel for invalid credentials
+- Success state for account recovery guidance
 
-```
- ├─ Home / Dashboard
- ├─ My Cards
- ├─ Contacts
- ├─ Events               (organizer-facing)
- ├─ Signature & Assets    (email sig, backgrounds, badges, widgets)
- ├─ Team                  (org accounts only)
- ├─ Integrations
- └─ Settings / Profile
-```
+### Supporting states
+- Empty email
+- Invalid password
+- Auth failure
+- Account verification required
+- Password reset path
 
-**Enterprise admin (additional nav, scoped by role)**
-
-```
- ├─ Org Overview          (Org Owner only — full rollup)
- ├─ Departments           (create/manage departments, nested structure)
- ├─ Provisioning          (SSO/SCIM status, HRIS sync log)
- ├─ Brand Governance       (master brand kit, approval queue)
- ├─ Audit Log
- └─ Reports & Compliance  (leadership exports, retention policy, SOC 2 status)
-```
-
-**Department admin (scoped nav — sees only their department)**
-
-```
- ├─ Department Dashboard
- ├─ Team Cards (within dept template)
- ├─ Department Contacts/Analytics
- └─ Customization Requests (submit to org admin)
-```
-
-Public-facing (no login) surfaces: `/p/[slug]` card page, `/event/[eventSlug]` registration page, `/checkin/[eventId]` staff scanner view.
+### Exit points
+- Go to `/signup`
+- Go to `/reset-password`
+- Go to `/admin`
+- Go back home
 
 ---
 
-## 3. Flow: Onboarding → First Card (individual)
+## 2. Signup Page
 
-| Step | Screen | Key elements | User action |
-| --- | --- | --- | --- |
-| 1 | **Sign up** | Email/Google OAuth toggle, minimal form | Creates account |
-| 2 | **Account type** | Two cards: "Just me" vs "My team" | Picks individual or org path |
-| 3 | **Template picker** | Grid of card templates, filter chips (Minimal / Bold / Classic) | Selects a template |
-| 4 | **Card editor** (core screen) | Split view: left = form fields (photo, name, title, company, phone, email, socials, links, bio), right = live phone-frame preview updating in real time | Fills profile |
-| 5 | **Branding step** | Color picker, logo upload, font dropdown, button style toggle | Sets brand |
-| 6 | **Publish confirmation** | Success state, big QR code preview, slug/link shown | Publishes card |
-| 7 | **"What's next" panel** | Cards: Add to Wallet / Download QR / Pair NFC / Create Signature | Picks next distribution step (optional, can skip to dashboard) |
+Route: `/signup`
 
-**Design notes:** Step 4 is the most-used screen in the product — the live preview must never lag behind typing. Autosave on every field blur so nothing is lost.
+### Purpose
+Creates a new Zuntra account and starts the workspace setup flow.
 
----
+### User flow
+1. User chooses Create Account.
+2. User inputs full name, email, password, and optional workspace name.
+3. User selects workspace purpose.
+4. App calls sign-up logic.
+5. If email verification is required, onboarding pauses until confirmation.
+6. Otherwise, the user is directed to the workspace dashboard.
 
-## 4. Flow: Card Distribution
+### UI structure
+- Same auth shell as login
+- Toggle between Sign In and Create Account
+- Inputs:
+  - full name
+  - email
+  - password
+  - workspace name
+  - workspace purpose selection
+- CTA: Create account
+- Validation and error messaging
 
-| Step | Screen | Key elements | User action |
-| --- | --- | --- | --- |
-| 1 | **Distribution hub** (tab on card detail page) | Cards for: QR, Wallet Pass, NFC, Widget, Link | Picks a channel |
-| 2a | **QR panel** | Large QR preview, download PNG/SVG, "copy link" button | Downloads/copies |
-| 2b | **NFC pairing** | Instructions + "Tap to write" button (Web NFC prompt), status indicator (writing.../success) | Taps NFC card against phone |
-| 2c | **Wallet pass** | Preview of pass card, "Add to Apple Wallet" / "Add to Google Wallet" buttons | Adds pass |
-| 2d | **Widget embed** | Code snippet box (copy button), live preview of embedded widget, size/style options | Copies snippet |
+### Supporting states
+- Missing full name
+- Email already in use
+- Weak password
+- Verification email sent
 
----
-
-## 5. Flow: Receiver Experience (public card page)
-
-| Step | Screen | Key elements | User action |
-| --- | --- | --- | --- |
-| 1 | **Public card page** (`/p/slug`) | Mobile-first, photo, name, title, company, tappable contact icons, social icons, prominent "Save Contact" button | Views card |
-| 2 | **Save action** | Tap "Save Contact" → triggers `.vcf` download → OS native "Add Contact" sheet | Saves to phone |
-| 3 | **Reciprocal share prompt** (optional, owner-configurable) | Small inline card: "Share your info back with \[Name\]?" — name, email, one-tap | Shares back or dismisses |
-
-**Design notes:** This page must load fast (sub-1s) since it's reached mid-conversation at a networking event — no login wall, no heavy JS before first paint.
-
----
-
-## 6. Flow: Contacts Dashboard
-
-| Step | Screen | Key elements | User action |
-| --- | --- | --- | --- |
-| 1 | **Contacts list** | Table/card list: name, company, source (card/event), date captured, tags | Browses/searches/filters |
-| 2 | **Contact detail (drawer/modal)** | Full captured fields, notes field, tag chips, AI notetaker attach button, "Sync to CRM" action | Adds notes/tags |
-| 3 | **Export** | Button → CSV download or CRM sync modal (pick target: HubSpot/Salesforce) | Exports |
+### Exit points
+- Back to sign in
+- Redirect to `/admin`
+- Redirect to pending verification message
 
 ---
 
-## 7. Flow: Team/Org Admin (small team, non-enterprise)
+## 3. Forgot Password / Reset Password Page
 
-| Step | Screen | Key elements | User action |
-| --- | --- | --- | --- |
-| 1 | **Team overview** | Member list, cards-issued count, aggregate analytics summary | Views team |
-| 2 | **Template lock editor** | Same card editor as individual flow, but with "lock" toggles per field (logo/color locked, name/title editable) | Defines locked template |
-| 3 | **Bulk invite/import** | CSV upload or email-invite form | Invites members |
-| 4 | **Member row detail** | Per-member card preview, view/save stats | Reviews individual performance |
+Route: `/reset-password`
 
----
+### Purpose
+Lets the user recover access to an existing account.
 
-## 8. Flow: Event Management (Organizer)
+### User flow
+1. User chooses the reset path from login.
+2. They are told to sign in and update the password from the account settings flow.
+3. The product explains secure reset behavior instead of forcing a fake email reset path.
 
-| Step | Screen | Key elements | User action |
-| --- | --- | --- | --- |
-| 1 | **Events list** | List of events (upcoming/past), "Create Event" button | Starts new event |
-| 2 | **Create event — basics** | Name, date, venue, expected attendees, event branding upload | Fills event info |
-| 3 | **Ticket types setup** | Add rows: type name (Attendee/Speaker/VIP/Staff), badge style per type | Defines ticket types |
-| 4 | **Registration setup** | Toggle: public self-serve page vs CSV import; if public, preview of the registration page | Configures intake |
-| 5 | **Registration page** (`/event/slug`, public) | Event branding banner, short form (name, email, company, ticket type if applicable) | Attendee registers |
-| 6 | **Pass template editor** | Badge layout picker, field placement (name/photo/QR/ticket type), event branding applied | Designs pass |
-| 7 | **Attendee list** | Table: name, ticket type, registered date, checked-in status, pass sent status | Monitors registrations |
-| 8 | **Bulk actions** | "Send passes" / "Export badges as PDF" / "Resend pass" buttons | Issues passes |
-| 9 | **Live event dashboard** (day-of) | Real-time counters: registered / checked-in / no-show rate, feed of recent check-ins | Monitors live |
-| 10 | **Post-event report** | Check-in rate chart, attendee export, per-sponsor lead list downloads, badge-exchange stats | Reviews results |
+### UI structure
+- Recovery title and description
+- Static instruction card
+- CTA to return to login
+
+### Key principle
+This is a secure account recovery flow that preserves the app’s custom auth model and avoids unsafe recovery logic.
 
 ---
 
-## 9. Flow: Event Check-in (Staff)
+## 4. Workspace Creation Page
 
-| Step | Screen | Key elements | User action |
-| --- | --- | --- | --- |
-| 1 | **Staff login/gate select** | Simple PIN or link-based access, pick gate/location label | Enters check-in mode |
-| 2 | **Scanner view** (`/checkin/eventId`) | Full-screen camera viewfinder, NFC-read fallback button, last-scanned result banner (green = success, red = already checked in / invalid) | Scans attendee QR/NFC |
-| 3 | **Manual lookup fallback** | Search box by name/email for walk-ins without a pass | Finds/checks in manually |
-| 4 | **On-the-spot registration** | Mini form (name, email, ticket type) → generates pass instantly | Registers walk-in |
+Route: `/admin` when no active organization exists
 
----
+### Purpose
+Creates the first workspace for a new user so the product can save cards, departments, analytics, and settings.
 
-## 10. Flow: Attendee Experience (Event)
+### User flow
+1. User signs in.
+2. App checks for an active organization.
+3. If none exists, it shows a workspace creation view.
+4. User enters a workspace/company name.
+5. User confirms the action.
+6. Workspace is created and the admin shell loads.
 
-| Step | Screen | Key elements | User action |
-| --- | --- | --- | --- |
-| 1 | **Registration confirmation email** | Wallet pass attachment + PDF, event details, link to edit linked profile | Opens pass |
-| 2 | **Linked profile editor** (optional) | Same card-editor pattern, pre-filled from registration data | Personalizes badge |
-| 3 | **At venue: check-in** | Presents QR/NFC pass to staff scanner | Gets checked in |
-| 4 | **During event: badge exchange** | Taps badge against another attendee's badge/phone → both save each other's contact | Networks |
-| 5 | **Sponsor booth scan** | Scans booth's QR (Event Mode) → optional quick form | Leaves contact info |
+### UI structure
+- Empty state card
+- Title: Create your workspace
+- Short explanation
+- CTA: Create workspace
+- Alternative: sign out action
 
----
+### Supporting states
+- No organization found
+- Rename company / workspace
+- Workspace cannot be loaded
 
-## 11. Flow: Supporting Asset Generators
-
-| Asset | Screen pattern |
-| --- | --- |
-| **Email signature** | Layout picker → auto-filled preview from card data → "Copy HTML" / "Install guide" (Gmail/Outlook tabs) |
-| **Virtual background** | Template gallery → preview with name/logo overlay → download PNG |
-| **Badge (standalone, non-event)** | Same badge editor as Event Management pass template, minus event/ticket fields |
-
----
-
-## 12. Flow: Enterprise Org Setup (Org Owner)
-
-| Step | Screen | Key elements | User action |
-| --- | --- | --- | --- |
-| 1 | **Org creation wizard** | Org name, industry, expected headcount | Creates org |
-| 2 | **Master brand kit** | Approved color palette, logo variants, font, "lock level" settings (what departments can/can't override) | Defines governance rules |
-| 3 | **SSO setup** | Provider picker (Okta/Azure AD/Google Workspace), metadata/config fields, test-login button | Connects SSO |
-| 4 | **SCIM/HRIS sync setup** | Connect HRIS, field mapping (HRIS field → card field), sync frequency | Enables auto-provisioning |
-| 5 | **Department builder** | Tree view — add departments, nest sub-departments, assign department admins | Builds org structure |
-| 6 | **Org Overview dashboard** | Rollup analytics by department, adoption %, provisioning status feed | Monitors org health |
+### Exit points
+- Continue into `/admin`
+- Retry cloud connection
+- Sign out
 
 ---
 
-## 13. Flow: Automated Onboarding (new hire, enterprise)
+## 5. Admin Shell / Workspace Layout
 
-| Step | Screen / touchpoint | Key elements | User action |
-| --- | --- | --- | --- |
-| 1 | *(background)* HR adds hire in HRIS | — | HR action (outside platform) |
-| 2 | *(background)* SCIM sync creates account + card | Card auto-generated from department's locked template | System action, no user input |
-| 3 | **Day-one email** | Wallet pass attached, welcome message, link to "personalize your card" (within locked field limits) | New hire opens pass |
-| 4 | **Card editor (limited)** | Same editor UI, but locked fields are visibly greyed/badged "Set by your organization" | Fills only unlocked fields |
+Route: `/admin`
 
----
+### Purpose
+The main workspace shell that surrounds all app operations. It gives user context, navigation, and the active section frame.
 
-## 14. Flow: Automated Offboarding (enterprise)
+### Layout architecture
+- Mobile top bar with brand and menu toggle
+- Sidebar navigation
+- Active workspace header
+- Current company or personal profile label
+- Card count badge
+- Contextual action menu for creating content
 
-| Step | Screen / touchpoint | Key elements | User action |
-| --- | --- | --- | --- |
-| 1 | *(background)* HR marks termination in HRIS | — | HR action |
-| 2 | *(background)* SCIM sync deactivates account | Card status → deactivated | System action |
-| 3 | **Public card page (post-deactivation)** | Redirects visitors to a neutral "This person is no longer with \[Org\]" page instead of 404 | Any future visitor sees this |
-| 4 | **Org Overview dashboard** | Departed employee removed from active-adoption metrics; historical interaction data retained per retention policy | Admin sees updated rollup |
+### Navigation behavior
+The app checks whether the workspace is in solo or company mode.
 
----
+#### Solo mode nav
+- My Digital Card
+- Contacts & Leads
+- Signature & QR Assets
+- Theme & Styling
+- My Analytics
+- Account Settings
 
-## 15. Flow: Department Admin (scoped)
+#### Company mode nav
+- Overview
+- My Cards & Team
+- Contacts & Leads
+- Events Hub
+- Signature & Assets
+- Departments
+- Card Themes & Styling
+- Analytics & Insights
+- Enterprise Governance
+- Billing & Plans
+- Company Settings
 
-| Step | Screen | Key elements | User action |
-| --- | --- | --- | --- |
-| 1 | **Department dashboard** | Scoped view — only their department's members/cards/analytics | Logs in via SSO, lands here (not full org view) |
-| 2 | **Department template editor** | Card editor with org-locked fields greyed out, department-level fields editable | Adjusts department template within guardrails |
-| 3 | **Customization request** | Form: field/asset requested, reason → submits to org admin queue | Requests exception to brand guardrails |
-| 4 | **Department analytics** | Adoption rate, contacts captured, event participation — scoped to department | Reviews performance |
-
----
-
-## 16. Flow: Brand Governance Approval (Org Admin)
-
-| Step | Screen | Key elements | User action |
-| --- | --- | --- | --- |
-| 1 | **Approval queue** | List of pending customization requests from department admins, with preview of requested change | Reviews requests |
-| 2 | **Request detail** | Side-by-side: current locked template vs requested change, requester's reason | Approves/rejects |
-| 3 | **Decision confirmation** | Approve → change applied to department template; Reject → requester notified with optional comment | Finalizes decision |
-
----
-
-## 17. Flow: Audit Log & Compliance (Org Admin)
-
-| Step | Screen | Key elements | User action |
-| --- | --- | --- | --- |
-| 1 | **Audit log viewer** | Filterable table: actor, action type, target, timestamp; filters by department/date range/action type | Investigates activity |
-| 2 | **Reports & Compliance** | SOC 2 status indicator, data residency setting, retention policy configuration (days/months contacts are kept) | Configures compliance settings |
-| 3 | **Leadership export** | Button → generates PDF/CSV summary report (adoption, engagement, event stats) for executive review | Exports report |
+### Key principle
+The sidebar changes with the mode so the user never sees irrelevant team or governance screens in a personal-only flow.
 
 ---
 
-## 18. Cross-cutting UX Principles
+## 6. Overview Page
 
-- **Live preview everywhere**: any editor (card, signature, background, badge, pass) shows a real-time preview pane — never a "save then see" pattern.
-- **No login for receivers**: public card pages, registration pages, and reciprocal-share forms never require an account.
-- **Mobile-first for public pages**: card pages, registration pages, and check-in scanner are used on phones in the field — desktop is secondary for these three.
-- **Progressive disclosure for event setup**: organizer flow is a wizard (basics → tickets → registration → pass design), not one long form.
-- **Offline resilience on check-in**: scanner view queues scans locally and syncs when connectivity returns, with a visible "pending sync" indicator.
-- **Scoped visibility by role**: department admins never see other departments' data; the nav itself changes based on role, not just permission checks buried in settings.
-- **Visible governance, not silent restriction**: locked fields in enterprise card editors are clearly labeled ("Set by your organization") rather than simply disabled with no explanation.
+Route: `/admin` with active tab: `overview`
+
+### Purpose
+This is the executive summary for a company workspace and the main place to understand business health at a glance.
+
+### Content blocks
+- KPI summary cards
+- Employee / card count overview
+- Recent activity
+- Leads summary
+- Event performance summary
+- Company brand and status signals
+
+### User actions
+- View recent org metrics
+- Drill into team engagement
+- Jump to employees or leads
+- Navigate to events or departments
+
+### States
+- Empty data set
+- Loading analytics
+- Error retrieving metrics
+
+### Exit points
+- Go to Employees
+- Go to Departments
+- Go to Leads
+- Go to Events
+- Go to Company Settings
 
 ---
 
-## 19. Screen Inventory (quick reference)
+## 7. My Digital Card / Employee Card Page
 
-```
-Authenticated app (individual / team):
-  /dashboard
-  /cards, /cards/[id]/edit, /cards/[id]/distribute
-  /contacts, /contacts/[id]
-  /team, /team/template, /team/invite
-  /events, /events/new, /events/[id]/{basics,tickets,registration,pass,attendees,live,report}
-  /assets/signature, /assets/background, /assets/badge
-  /settings
+Route: `/admin` with active tab: `employees`
 
-Enterprise admin:
-  /org/overview
-  /org/departments, /org/departments/[id]
-  /org/provisioning        (SSO + SCIM/HRIS status)
-  /org/brand               (master brand kit + approval queue)
-  /org/audit-log
-  /org/reports
+### Purpose
+This page lets the user manage the primary digital card and team cards. In solo mode, it represents the user’s own card. In company mode, it can include team cards and employee management.
 
-Department admin:
-  /department/dashboard
-  /department/template
-  /department/requests
-  /department/analytics
+### User flow
+1. User opens the employee-card manager.
+2. User sees a list of cards.
+3. User creates a new card or edits an existing one.
+4. User changes details such as:
+   - name
+   - title
+   - email
+   - phone
+   - company
+   - department
+   - photo
+   - bio
+   - links
+   - theme
+5. User saves and refreshes card records.
 
-Public (no auth):
-  /p/[slug]                    — card page (incl. deactivated-employee redirect state)
-  /event/[eventSlug]           — registration page
-  /checkin/[eventId]           — staff scanner
-```
+### UI elements
+- Search or filter controls
+- Card list with status indicators
+- Action buttons for add, edit, delete, publish, and toggle active state
+- Card editor modal or flyout for field editing
+- Live preview area when creating or editing
+
+### States
+- Active card
+- Inactive card
+- Draft unsaved card
+- Card deleted
+- Card loading state
+
+### Exit points
+- Open public card link
+- Open leads tied to the card
+- Open sharing / QR assets
+- Return to overview
+
+---
+
+## 8. Contacts & Leads Page
+
+Route: `/admin` with active tab: `leads`
+
+### Purpose
+Capture, view, and manage inbound contacts, networking leads, and customer details generated by cards and events.
+
+### User flow
+1. User lands on lead dashboard.
+2. App loads the current list of contacts.
+3. User searches or filters by name, company, or date.
+4. User opens a lead to inspect details.
+5. User adds notes or tags if needed.
+6. User exports or reviews leads for follow-up.
+
+### UI elements
+- Lead list
+- Contact summary cards
+- Search/filter toolbar
+- Detail drawer or modal
+- CSV export controls
+
+### Supporting states
+- Empty lead list
+- Lead detail view
+- Follow-up state
+- Error loading leads
+
+### Exit points
+- Back to overview
+- Open a card-specific lead list
+- Export lead data
+
+---
+
+## 9. Signature & QR Assets Page
+
+Route: `/admin` with active tab: `assets`
+
+### Purpose
+This page creates reusable branded sharing assets from the user’s card data, including QR codes, signature banners, and distribution-linked outputs.
+
+### User flow
+1. User opens the asset hub.
+2. User picks an asset type: QR, signature banner, widget, pass, or share card.
+3. User fills in information or chooses a template.
+4. User previews the output.
+5. User copies or downloads the asset.
+
+### UI elements
+- Asset chooser cards
+- Preview panel
+- Download and copy actions
+- Template and style controls
+- Status indicator
+
+### Asset examples
+- QR code image
+- Email signature HTML
+- Banner or badge
+- Shareable widget embed
+- Wallet-style pass output
+
+### Exit points
+- Download media file
+- Copy HTML / embed code
+- Return to card management
+
+---
+
+## 10. Theme & Styling Page
+
+Route: `/admin` with active tab: `card-settings`
+
+### Purpose
+This page controls visual branding for the digital card: theme, colors, accents, layout settings, and style rules.
+
+### User flow
+1. User opens the styling editor.
+2. User selects a card theme or custom palette.
+3. User updates background, accent color, and layout preferences.
+4. User previews the card in real time.
+5. User saves the template.
+
+### UI elements
+- Theme gallery
+- Color picker
+- Font or layout controls
+- Card preview pane
+- Save CTA
+
+### States
+- Default theme
+- Custom brand styling
+- Unsaved changes
+- Preview lag or loading
+
+### Exit points
+- Save and return to card editor
+- Apply new branding to selected cards
+
+---
+
+## 11. Analytics Page
+
+Route: `/admin` with active tab: `analytics`
+
+### Purpose
+Shows performance metrics for the user or company: card views, contact generation, engagement, and activity trends.
+
+### User flow
+1. User opens analytics.
+2. Product loads summary cards and chart data.
+3. User inspects time-range metrics.
+4. User reads lead trends and view counts.
+5. User can interpret performance by card, department, or event.
+
+### UI elements
+- Summary metric cards
+- Trend charts
+- Activity feed
+- Date-range controls
+- Breakdown by card, event, or department
+
+### States
+- Loading analytics
+- Empty states
+- Data unavailable
+- Successful output
+
+### Exit points
+- Drill into leads
+- Review cards
+- Move to overview
+
+---
+
+## 12. Departments Page
+
+Route: `/admin` with active tab: `departments`
+
+### Purpose
+Creates and manages organization structure for company workspaces. Department assignment is a key operational layer in the product.
+
+### User flow
+1. User opens Department Manager.
+2. User creates a department name.
+3. User assigns cards or employees to that department.
+4. User reviews department counts and usage.
+5. User may remove or rename a department.
+
+### UI elements
+- Department list
+- Add department prompt
+- Delete confirmation dialog
+- Card assignment reference
+
+### State handling
+- Department with no cards
+- Department deletion confirmation
+- Department rename
+- Empty organization state
+
+### Exit points
+- Go to company overview
+- Go to card management
+- Go to enterprise settings
+
+---
+
+## 13. Events Hub Page
+
+Route: `/admin` with active tab: `events`
+
+### Purpose
+This is the organizer command center for events, registration, passes, attendance, and post-event reporting.
+
+### User flow
+1. User opens Events Hub.
+2. User views upcoming and past events.
+3. User creates a new event.
+4. User defines pass types and registration setup.
+5. User tracks attendee activity.
+6. User creates reports after the event ends.
+
+### UI elements
+- Event list
+- Create event action
+- Event cards with counts
+- Event detail modal or page
+- Registration and attendee management
+
+### State handling
+- New event form
+- Event draft
+- Publish event
+- Live registration state
+- Post-event report
+
+### Exit points
+- Open event detail
+- Open check-in page
+- Open public registration page
+
+---
+
+## 14. Create Event Page / Event Detail Page
+
+Route: `/admin` and event modal or detail screen
+
+### Purpose
+Define the event’s public-facing identity and its registration flow.
+
+### User flow
+1. User clicks Create Event.
+2. User enters event name, date, venue, and expected audience.
+3. User selects ticket or attendee types.
+4. User configures registration experience.
+5. User saves and publishes the event.
+6. User opens or shares the public event page.
+
+### UI sections
+- Basics
+- Ticket types
+- Registration settings
+- Pass template design
+- Attendee list dashboard
+- Live event summary
+
+### Supporting states
+- Draft mode
+- Published mode
+- Registration closed
+- Event archived
+
+### Exit points
+- Public event page
+- Staff check-in view
+- Event analytics
+
+---
+
+## 15. Public Event Registration Page
+
+Route: `/event/:slug`
+
+### Purpose
+Lets attendees register for an event without signing in.
+
+### User flow
+1. User opens the registration page from event invite or link.
+2. User sees event branding and details.
+3. User fills in contact info.
+4. User chooses a ticket type when relevant.
+5. User submits registration.
+6. Event confirms attendance and sends pass or follow-up info.
+
+### UI elements
+- Event banner and branding
+- Registration form
+- Ticket selection
+- CTA for submit
+- Confirmation state
+
+### States
+- Public page load
+- Registration success
+- Validation error
+- Already registered
+
+### Exit points
+- Continue to pass or event confirmation
+- Return to event landing page
+
+---
+
+## 16. Staff Check-In Page
+
+Route: `/checkin/:eventId`
+
+### Purpose
+Lets event staff validate attendees, scan QR or NFC passes, and register walk-ins.
+
+### User flow
+1. Staff opens check-in view.
+2. App loads event context and check-in tooling.
+3. Staff scans attendee QR / NFC pass.
+4. App validates the registration and marks as checked in.
+5. If invalid or duplicate, UI shows an error or already-checked-in banner.
+6. Staff can also perform manual lookup or walk-in registration.
+
+### UI elements
+- Full-screen scanner view
+- Success / error banners
+- Manual search fallback
+- Walk-in registration form
+- Last scan status
+
+### States
+- Valid check-in
+- Duplicate scan
+- Invalid attendee
+- Manual override
+- Offline / pending sync
+
+### Exit points
+- Return to event admin
+- Keep scanning
+- Submit walk-in attendee
+
+---
+
+## 17. Public Card Page
+
+Route: `/card/:slug` or `/p/:slug`
+
+### Purpose
+This is the public-facing digital business card. It is designed for mobile-first networking and quick contact capture.
+
+### User flow
+1. Someone opens a public link.
+2. They see the card owner’s details and social buttons.
+3. They tap the contact action.
+4. They save contact or open a destination.
+5. Optionally, they share their own contact information back if enabled.
+
+### UI elements
+- Profile image
+- Name and title
+- Company and bio
+- Contact buttons
+- Social links
+- Save contact / download vCard
+- QR or share actions
+
+### States
+- Card exists
+- Deactivated card
+- Invalid slug
+- Mobile load state
+
+### Exit points
+- Save vCard
+- Open email/phone/social
+- Go back to previous page
+
+---
+
+## 18. Enterprise Governance Page
+
+Route: `/admin` with active tab: `enterprise`
+
+### Purpose
+Handles strategy-level governance, company controls, and admin-level oversight for larger orgs.
+
+### User flow
+1. Company admin opens governance screen.
+2. User reviews structure, policies, and controls.
+3. User manages protected brand and field-level settings.
+4. User confirms governance actions and sees operational impact.
+
+### UI elements
+- Governance summary
+- Policy or field lock status
+- Audit or control controls
+- Access-related settings
+
+### Exit points
+- Return to overview
+- Go to company settings
+- Review departments
+
+---
+
+## 19. Billing & Plans Page
+
+Route: `/admin` with active tab: `billing`
+
+### Purpose
+Controls subscription tiers, plan details, and account upgrade status.
+
+### User flow
+1. User opens Billing & Plans.
+2. User reviews available plans.
+3. User selects a plan or checks active subscription.
+4. User can upgrade or review billing status.
+
+### UI elements
+- Plan comparison cards
+- Current plan status
+- Upgrade CTA
+- Billing summary
+
+### States
+- Free
+- Pro / paid plan
+- Upgrade requested
+- Billing issue
+
+---
+
+## 20. Company Settings Page
+
+Route: `/admin` with active tab: `company-settings`
+
+### Purpose
+Defines the company identity, account context, and organizational preferences.
+
+### User flow
+1. User opens settings.
+2. User renames the company / workspace.
+3. User modifies personalization or brand defaults.
+4. User saves the configuration.
+5. The workspace header updates instantly.
+
+### UI elements
+- Company name
+- Brand profile details
+- Account mode settings
+- Workspace actions
+- Save and retry states
+
+### States
+- Company loaded
+- Rename modal
+- Save in progress
+- Save error
+
+### Exit points
+- Return to workspace dashboard
+- Update header branding
+- Go to billing or governance
+
+---
+
+## 21. Account Settings (Solo Mode)
+
+Route: `/admin` with active tab: `company-settings` in personal mode
+
+### Purpose
+Gives the solo user control over personal profile preferences without exposing team features.
+
+### User flow
+1. User enters account settings.
+2. User changes profile or security information.
+3. User updates preferences.
+4. User returns to solo dashboard.
+
+### UI elements
+- Personal profile summary
+- Password and account information
+- Account preferences
+- Save actions
+
+### Exit points
+- Return to My Digital Card
+- Go to analytics
+
+---
+
+## 22. Design Studio Page
+
+Route: `/design-studio`
+
+### Purpose
+A dedicated design and preview workspace for visual exploration and experimentation.
+
+### User flow
+1. User opens Design Studio.
+2. User tests visual patterns or asset prototypes.
+3. User previews the brand and layout system.
+4. User exits back to product flows or continues building assets.
+
+### UI emphasis
+- visual experimentation
+- proof of concept
+- system-level preview
+
+---
+
+## 23. Recovery / Legacy Data Page
+
+Route: `/recover-data`
+
+### Purpose
+Allows legacy or browser-stored data to be recovered and imported if the user is rebuilding from older data sources.
+
+### User flow
+1. User opens recovery page.
+2. They review data import instructions.
+3. They choose to recover older records.
+4. System restores them to the cloud workspace if possible.
+
+### State handling
+- Import success
+- Import failure
+- Data not found
+
+---
+
+## 24. End-to-end product journey
+
+The experience is a full loop:
+
+1. Sign up or sign in
+2. Create or select a workspace
+3. Manage the account identity
+4. Create or edit the commercial card
+5. Publish the public card
+6. Capture leads through networking or events
+7. Share QR, signature, and other assets
+8. Review analytics and company performance
+9. Manage departments, events, governance, and billing
+10. Scale from personal identity to organization-wide digital presence
+
+This is the deeper UX meaning of the app: from identity creation to live connection, tracking, and business operations.
+
+---
+
+## 25. Screen priority map
+
+### Most important screens
+1. Login / Signup
+2. Admin dashboard shell
+3. My Digital Card
+4. Contacts & Leads
+5. Public Card
+6. Events Hub
+7. Check-in page
+8. Company settings
+
+### Secondary but critical screens
+- Signature & QR Assets
+- Analytics
+- Theme & Styling
+- Departments
+- Billing
+- Governance
+
+### Public-facing screens
+- Public card page
+- Event registration page
+- Check-in page
+
+These screens are intentionally separate from the authenticated workspace to reduce friction for visitors and event staff.

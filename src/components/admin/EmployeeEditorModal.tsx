@@ -438,9 +438,9 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
-      <div className="bg-[#FFFFFF] border border-hairline rounded-2xl w-full max-w-6xl max-h-[92vh] flex flex-col shadow-xl overflow-hidden animate-scale-up">
+      <div className="flex flex-col h-[90vh] max-h-[800px] w-full max-w-6xl overflow-hidden rounded-3xl bg-white border border-hairline shadow-xl animate-scale-up">
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-hairline bg-surface">
+        <header className="shrink-0 flex items-center justify-between px-6 py-4 border-b border-hairline bg-surface">
           <div className="flex items-center gap-3">
             <h2 className="font-sans text-xl text-ink">
               {isEditing ? `Edit: ${employee?.full_name}` : 'Create New Card / Pass'}
@@ -455,12 +455,12 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
           >
             <X size={18} />
           </Button>
-        </div>
+        </header>
 
         {/* Modal Body: Split Form + Live Card Preview */}
-        <div className="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-hairline">
+        <div className="flex-1 min-h-0 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-hairline">
           {/* Left Column: Form Fields (7 cols) */}
-          <form onSubmit={handleSubmit} className="lg:col-span-7 p-6 sm:p-8 space-y-6">
+          <form id="employee-editor-form" onSubmit={handleSubmit} className="lg:col-span-7 p-6 sm:p-8 space-y-6">
             {error && (
               <div className="p-3.5 bg-[#FEF2F2] border border-[#FCA5A5] rounded-xl text-xs text-[#B91C1C] flex items-center gap-2">
                 <AlertCircle size={16} />
@@ -1033,23 +1033,6 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
               </div>
             </div>
 
-            {/* Actions */}
-            <div className="pt-4 border-t border-hairline flex items-center justify-end gap-3">
-              <Button variant="ghost"
-                type="button"
-                onClick={onClose}
-                className="px-4 py-2 text-xs font-medium text-slate hover:text-ink transition-colors cursor-pointer"
-              >
-                Cancel
-              </Button>
-              <Button
-                type="submit"
-                disabled={saving}
-                className="px-6 py-2.5 rounded-xl bg-ink text-surface hover:bg-charcoal text-xs font-semibold uppercase tracking-wider transition-colors shadow-xs cursor-pointer disabled:opacity-50"
-              >
-                {saving ? 'Saving...' : isEditing ? 'Save Changes' : 'Publish Card'}
-              </Button>
-            </div>
           </form>
 
           {/* Right Column: Real-time Live Preview (5 cols) */}
@@ -1073,6 +1056,12 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
             </div>
           </div>
         </div>
+        <footer className="shrink-0 px-6 py-4 border-t border-hairline bg-surface flex items-center justify-end gap-3">
+          <Button variant="ghost" type="button" onClick={onClose} className="px-4 py-2 text-xs font-medium text-slate hover:text-ink transition-colors cursor-pointer">Cancel</Button>
+          <Button type="submit" form="employee-editor-form" disabled={saving} className="px-6 py-2.5 rounded-xl bg-ink text-surface hover:bg-charcoal text-xs font-semibold uppercase tracking-wider transition-colors shadow-xs cursor-pointer disabled:opacity-50">
+            {saving ? 'Saving...' : isEditing ? 'Save Changes' : 'Publish Card'}
+          </Button>
+        </footer>
       </div>
 
       {/* 9-Template Gallery Modal with Live Viewport Simulator */}

@@ -35,6 +35,7 @@ interface EmployeesViewProps {
   onOpenWidget?: () => void;
   onOpenBanner?: () => void;
   onOpenSignatureBanner?: () => void;
+  onOpenCard?: (emp: Employee) => void;
   onEditEmployee: (emp: Employee) => void;
   onToggleStatus: (emp: Employee) => Promise<void> | void;
   onDeleteEmployee: (emp: Employee) => Promise<void> | void;
@@ -50,11 +51,13 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
   onOpenWidget,
   onOpenBanner,
   onOpenSignatureBanner,
+  onOpenCard,
   onEditEmployee,
   onToggleStatus,
   onDeleteEmployee,
 }) => {
   const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('all');
   const [selectedDept, setSelectedDept] = useState<string>('all');
   const [selectedType, setSelectedType] = useState<string>('all');
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
@@ -74,6 +77,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
   const eventPassesCount = employees.filter((e) => e.card_type === 'event_pass').length;
 
   const filteredEmployees = employees.filter((emp) => {
+    if (status !== 'all' && emp.is_active !== (status === 'published')) return false;
     const matchesSearch =
       (emp.full_name ?? '').toLowerCase().includes(search.toLowerCase()) ||
       (emp.job_title ?? '').toLowerCase().includes(search.toLowerCase()) ||
@@ -109,10 +113,10 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-hairline">
         <div>
           <h1 className="font-sans text-2xl sm:text-3xl text-ink font-normal">
-            Cards & Passes
+            Cards
           </h1>
           <p className="text-xs sm:text-sm text-slate mt-1">
-            Manage your organization&apos;s verified digital business cards, event attendee passes, widgets, and brand assets.
+            Create, review, and share the professional identities in your workspace.
           </p>
         </div>
 
@@ -185,9 +189,11 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
               />
             </div>
 
+            <select aria-label="Filter publication status" value={status} onChange={e => setStatus(e.target.value)} className="text-sm"><option value="all">All statuses</option><option value="published">Published</option><option value="unpublished">Unpublished</option></select>
             <div className="sm:w-52">
               <Input
                 as="select"
+                aria-label="Filter cards by department"
                 value={selectedDept}
                 onChange={(e) => setSelectedDept(e.target.value)}
                 className="w-full py-2 px-3 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
@@ -274,7 +280,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
 
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <h4 className="font-semibold text-ink text-sm truncate">{emp.full_name}</h4>
+                            <button className="font-semibold text-ink text-sm truncate text-left hover:underline" onClick={() => (onOpenCard ?? onEditEmployee)(emp)}>{emp.full_name}</button>
                             <span
                               className={`text-[9px] font-mono uppercase px-1.5 py-0.5 rounded font-bold shrink-0 ${
                                 isEventPass
@@ -298,7 +304,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                         }`}
                       >
                         {emp.is_active ? <UserCheck size={10} /> : <UserX size={10} />}
-                        <span>{emp.is_active ? 'Active' : 'Inactive'}</span>
+                        <span>{emp.is_active ? 'Published' : 'Unpublished'}</span>
                       </span>
                     </div>
 
@@ -333,8 +339,9 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                         <Button
                           variant="ghost"
                           onClick={() => handleCopyLink(emp.slug)}
+                          disabled={!emp.is_active}
                           className="p-2 rounded-lg text-slate hover:text-ink hover:bg-surface transition-colors"
-                          title="Copy Link"
+                          title={emp.is_active ? "Copy Link" : "Publish this card to enable sharing"}
                           aria-label="Copy Link"
                         >
                           {copiedSlug === emp.slug ? (
@@ -355,8 +362,9 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                         <Button
                           variant="ghost"
                           onClick={() => setDistributionEmployee(emp)}
+                          disabled={!emp.is_active}
                           className="p-2 rounded-lg text-brand-blue hover:text-ink hover:bg-blue-50/50 transition-colors"
-                          title="Distribute QR/Wallet"
+                          title={emp.is_active ? "Distribute QR/Wallet" : "Publish this card to enable sharing"}
                           aria-label="Distribute Card"
                         >
                           <Share2 size={16} />
@@ -364,8 +372,9 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                         <Button
                           variant="ghost"
                           onClick={() => setSignatureEmployee(emp)}
+                          disabled={!emp.is_active}
                           className="p-2 rounded-lg text-slate hover:text-ink hover:bg-surface transition-colors"
-                          title="Email Signature"
+                          title={emp.is_active ? "Email Signature" : "Publish this card to enable sharing"}
                           aria-label="Email Signature"
                         >
                           <Mail size={16} />
@@ -373,8 +382,9 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                         <Button
                           variant="ghost"
                           onClick={() => handleDownloadQr(emp)}
+                          disabled={!emp.is_active}
                           className="p-2 rounded-lg text-slate hover:text-ink hover:bg-surface transition-colors"
-                          title="Download QR code"
+                          title={emp.is_active ? "Download QR code" : "Publish this card to enable sharing"}
                           aria-label="Download QR code"
                         >
                           <Download size={16} />
@@ -390,8 +400,8 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                               ? 'text-slate hover:text-rose-600 hover:bg-rose-50'
                               : 'text-slate hover:text-emerald-600 hover:bg-emerald-50'
                           }`}
-                          title={emp.is_active ? 'Deactivate' : 'Activate'}
-                          aria-label={emp.is_active ? 'Deactivate' : 'Activate'}
+                          title={emp.is_active ? 'Unpublish' : 'Publish'}
+                          aria-label={emp.is_active ? 'Unpublish' : 'Publish'}
                         >
                           <Power size={16} />
                         </Button>
@@ -468,7 +478,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                             </div>
                             <div>
                               <div className="font-medium text-ink flex items-center gap-1.5 flex-wrap">
-                                <span>{emp.full_name}</span>
+                                <button className="text-left hover:underline" onClick={() => (onOpenCard ?? onEditEmployee)(emp)}>{emp.full_name}</button>
                                 <span className="text-[10px] font-mono text-slate bg-surface border border-hairline px-1.5 py-0.2 rounded">
                                   {emp.employee_id}
                                 </span>
@@ -509,8 +519,9 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                             <Button
                               variant="ghost"
                               onClick={() => handleCopyLink(emp.slug)}
+                              disabled={!emp.is_active}
                               className="p-1 rounded hover:bg-surface text-slate hover:text-ink transition-colors"
-                              title="Copy link"
+                              title={emp.is_active ? "Copy link" : "Publish this card to enable sharing"}
                             >
                               {copiedSlug === emp.slug ? (
                                 <Check size={12} className="text-brand-blue" />
@@ -531,7 +542,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                             }`}
                           >
                             {emp.is_active ? <UserCheck size={11} /> : <UserX size={11} />}
-                            <span>{emp.is_active ? 'Active' : 'Inactive'}</span>
+                            <span>{emp.is_active ? 'Published' : 'Unpublished'}</span>
                           </span>
                         </td>
 
@@ -568,8 +579,9 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                             <Button
                               variant="ghost"
                               onClick={() => setDistributionEmployee(emp)}
+                              disabled={!emp.is_active}
                               className="p-1.5 rounded-lg text-brand-blue hover:text-ink hover:bg-blue-50/50 transition-colors cursor-pointer"
-                              title="Distribute Card (QR, Apple/Google Wallet, NFC)"
+                              title={emp.is_active ? "Distribute Card (QR, Apple/Google Wallet, NFC)" : "Publish this card to enable sharing"}
                             >
                               <Share2 size={15} />
                             </Button>
@@ -578,8 +590,9 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                             <Button
                               variant="ghost"
                               onClick={() => setSignatureEmployee(emp)}
+                              disabled={!emp.is_active}
                               className="p-1.5 rounded-lg text-slate hover:text-ink hover:bg-surface transition-colors cursor-pointer"
-                              title="Email Signature"
+                              title={emp.is_active ? "Email Signature" : "Publish this card to enable sharing"}
                             >
                               <Mail size={15} />
                             </Button>
@@ -588,8 +601,9 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                             <Button
                               variant="ghost"
                               onClick={() => handleDownloadQr(emp)}
+                              disabled={!emp.is_active}
                               className="p-1.5 rounded-lg text-slate hover:text-ink hover:bg-surface transition-colors cursor-pointer"
-                              title="Download QR code"
+                              title={emp.is_active ? "Download QR code" : "Publish this card to enable sharing"}
                             >
                               <Download size={15} />
                             </Button>
@@ -603,7 +617,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                                   ? 'text-slate hover:text-rose-600 hover:bg-rose-50'
                                   : 'text-slate hover:text-emerald-600 hover:bg-emerald-50'
                               }`}
-                              title={emp.is_active ? 'Deactivate' : 'Activate'}
+                              title={emp.is_active ? 'Unpublish' : 'Publish'}
                             >
                               <Power size={15} />
                             </Button>

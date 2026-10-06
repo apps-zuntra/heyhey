@@ -26,6 +26,7 @@ import { THEMES, CardThemeId, resolveTheme } from '../../../utils/themes';
 import { dataStore } from '../../../lib/store';
 import Button from '../../common/Button';
 import Input from '../../common/Input';
+import { ConfirmDialog } from '../../common/ConfirmDialog';
 
 interface BusinessCardEditorModalProps {
   isOpen: boolean;
@@ -45,8 +46,8 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
   company,
 }) => {
   const [editorView, setEditorView] = useState<'edit' | 'preview'>('edit');
-  const dialogRef = useDialogFocus(isOpen, onClose);
-  useEffect(() => { dialogRef.current?.querySelector('.studio-body')?.scrollTo({top:0}); }, [editorView]);
+  const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
+  const initialSnapshotRef = React.useRef<string>('');
   const isEditing = Boolean(employee);
 
   // Form states
@@ -86,7 +87,61 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
   const [error, setError] = useState<string | null>(null);
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
 
+  const buildSnapshot = (data: {
+    fullName: string;
+    companyName: string;
+    jobTitle: string;
+    departmentId: string;
+    bio: string;
+    location: string;
+    isActive: boolean;
+    email: string;
+    phone: string;
+    linkedinUrl: string;
+    websiteUrl: string;
+    whatsappNumber: string;
+    calendarUrl: string;
+    themePreference: string;
+    cardTemplate: string;
+  }) => JSON.stringify(data);
+
+  const isDirty = () => {
+    if (!initialSnapshotRef.current) return false;
+    const current = buildSnapshot({
+      fullName,
+      companyName,
+      jobTitle,
+      departmentId,
+      bio,
+      location,
+      isActive,
+      email,
+      phone,
+      linkedinUrl,
+      websiteUrl,
+      whatsappNumber,
+      calendarUrl,
+      themePreference,
+      cardTemplate,
+    });
+    return current !== initialSnapshotRef.current;
+  };
+
+  const handleRequestClose = () => {
+    if (isDirty() && !saving) {
+      setShowDiscardConfirm(true);
+    } else {
+      onClose();
+    }
+  };
+
+  const dialogRef = useDialogFocus(isOpen, handleRequestClose);
   useEffect(() => {
+    dialogRef.current?.querySelector('.studio-body')?.scrollTo({ top: 0 });
+  }, [editorView]);
+
+  useEffect(() => {
+    setShowDiscardConfirm(false);
     if (employee) {
       setFullName(employee.full_name || '');
       setCompanyName(employee.company_name || (company.company_name && !/['’]s\s+workspace$/i.test(company.company_name) ? company.company_name : ''));
@@ -119,6 +174,24 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
       setShareWebsite(vis.website !== false);
 
       setSlugManuallyEdited(true);
+
+      initialSnapshotRef.current = buildSnapshot({
+        fullName: employee.full_name || '',
+        companyName: employee.company_name || (company.company_name && !/['’]s\s+workspace$/i.test(company.company_name) ? company.company_name : ''),
+        jobTitle: employee.job_title || '',
+        departmentId: employee.department_id || '',
+        bio: employee.bio || '',
+        location: employee.location || '',
+        isActive: employee.is_active ?? true,
+        email: employee.email || '',
+        phone: employee.phone || '',
+        linkedinUrl: employee.linkedin_url || '',
+        websiteUrl: employee.website_url || '',
+        whatsappNumber: employee.whatsapp_number || '',
+        calendarUrl: employee.calendar_url || '',
+        themePreference: (employee.theme_preference as CardThemeId) || 'ivory',
+        cardTemplate: (employee.card_template as CardTemplateId) || 'minimal',
+      });
     } else {
       setFullName('');
       setCompanyName(company.company_name && !/['’]s\s+workspace$/i.test(company.company_name) ? company.company_name : '');
@@ -128,9 +201,9 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
       setCoverPhotoUrl('');
       setJobTitle('');
       setDepartmentId('');
-      setBio(company.default_bio || 'Building the future of connected digital identity.');
+      setBio(company.default_bio || '');
       setLocation('');
-      setIsActive(true);
+      setIsActive(false);
 
       setEmail('');
       setPhone('');
@@ -150,6 +223,24 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
       setShareWebsite(true);
 
       setSlugManuallyEdited(false);
+
+      initialSnapshotRef.current = buildSnapshot({
+        fullName: '',
+        companyName: company.company_name && !/['’]s\s+workspace$/i.test(company.company_name) ? company.company_name : '',
+        jobTitle: '',
+        departmentId: '',
+        bio: company.default_bio || '',
+        location: '',
+        isActive: false,
+        email: '',
+        phone: '',
+        linkedinUrl: '',
+        websiteUrl: company.website || '',
+        whatsappNumber: '',
+        calendarUrl: '',
+        themePreference: (company.default_theme as CardThemeId) || 'ivory',
+        cardTemplate: 'minimal',
+      });
     }
     setError(null);
   }, [employee, isOpen, departments, company]);
@@ -241,6 +332,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
       }
 
       await onSave(payload);
+      initialSnapshotRef.current = '';
       onClose();
     } catch (err: unknown) {
       setError((err as Error)?.message || 'Failed to save business card');
@@ -320,7 +412,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
           </div>
           <Button
             variant="ghost"
-            onClick={onClose}
+            onClick={handleRequestClose}
             aria-label="Close editor"
             className="w-8 h-8 rounded-lg flex items-center justify-center text-slate hover:text-ink hover:bg-black/5 transition-colors cursor-pointer"
           >
@@ -468,7 +560,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
                       required
                       aria-label="Email address" value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="alex.morgan@company.com"
+                      placeholder="Email address (required) — alex.morgan@company.com"
                       className="input"
                     />
                   </div>
@@ -693,6 +785,13 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
               </div>
             </div>
 
+            <section className="rounded-xl border border-hairline p-4 bg-surface">
+              <h3 className="text-sm font-semibold">Publication</h3>
+              <label className="flex items-start gap-3 mt-3 cursor-pointer">
+                <input type="checkbox" checked={isActive} onChange={e => setIsActive(e.target.checked)} className="mt-1"/>
+                <span><span className="block text-sm">Publish this card</span><span className="block text-xs text-slate mt-1">When enabled, anyone with the link can view your selected public details. Leave off to save an unpublished card.</span></span>
+              </label>
+            </section>
           </form>
 
           {/* Right Column: Live Real-Time Card Preview (5 cols) */}
@@ -742,18 +841,33 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
         {/* Fixed Modal Footer */}
         <footer className="shrink-0 px-6 py-3.5 border-t border-hairline bg-surface flex items-center justify-between gap-3">
           <p className="text-xs text-slate hidden sm:block">
-            {isEditing ? 'Changes update instantly on your live digital card.' : 'Fill in identity details to generate your digital card.'}
+            {isActive ? 'Saving makes these details available at your public link.' : 'Your card will be saved without public access.'}
           </p>
           <div className="flex items-center gap-3 ml-auto">
-            <Button variant="ghost" type="button" onClick={onClose} disabled={saving}>
+            <Button variant="ghost" type="button" onClick={handleRequestClose} disabled={saving}>
               Cancel
             </Button>
             <Button variant="primary" form="business-card-form" type="submit" disabled={saving}>
-              {saving ? 'Saving...' : isEditing ? 'Save Changes' : 'Create Business Card'}
+              {saving ? 'Saving...' : isEditing ? 'Save Changes' : isActive ? 'Create & publish' : 'Save unpublished card'}
             </Button>
           </div>
         </footer>
       </div>
+
+      <ConfirmDialog
+        isOpen={showDiscardConfirm}
+        title="Discard unsaved changes?"
+        message="You have unsaved changes in this card. If you leave now, your changes will be discarded."
+        confirmLabel="Discard changes"
+        cancelLabel="Keep editing"
+        danger={true}
+        onConfirm={() => {
+          setShowDiscardConfirm(false);
+          initialSnapshotRef.current = '';
+          onClose();
+        }}
+        onCancel={() => setShowDiscardConfirm(false)}
+      />
     </div>
   );
 };

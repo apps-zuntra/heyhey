@@ -17,6 +17,7 @@ import { ImageUpload } from '../../common/ImageUpload';
 import { THEMES, CardThemeId, resolveTheme } from '../../../utils/themes';
 import Button from '../../common/Button';
 import Input from '../../common/Input';
+import { ConfirmDialog } from '../../common/ConfirmDialog';
 
 const EMPTY_EVENTS: EventItem[] = [];
 
@@ -40,8 +41,8 @@ export const EventPassEditorModal: React.FC<EventPassEditorModalProps> = ({
   company,
 }) => {
   const [editorView, setEditorView] = useState<'edit' | 'preview'>('edit');
-  const dialogRef = useDialogFocus(isOpen, onClose);
-  useEffect(() => { dialogRef.current?.querySelector('.studio-body')?.scrollTo({top:0}); }, [editorView]);
+  const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
+  const initialSnapshotRef = React.useRef<string>('');
   const isEditing = Boolean(employee);
 
   // Attendee Info
@@ -67,12 +68,68 @@ export const EventPassEditorModal: React.FC<EventPassEditorModalProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
 
+  const buildSnapshot = (data: {
+    fullName: string;
+    email: string;
+    phone: string;
+    linkedinUrl: string;
+    slug: string;
+    profilePhotoUrl: string;
+    departmentId: string;
+    eventName: string;
+    passRole: string;
+    ticketCode: string;
+    eventDates: string;
+    venue: string;
+    scheduleUrl: string;
+    themePreference: string;
+    isActive: boolean;
+  }) => JSON.stringify(data);
+
+  const isDirty = () => {
+    if (!initialSnapshotRef.current) return false;
+    return (
+      initialSnapshotRef.current !==
+      buildSnapshot({
+        fullName,
+        email,
+        phone,
+        linkedinUrl,
+        slug,
+        profilePhotoUrl,
+        departmentId,
+        eventName,
+        passRole,
+        ticketCode,
+        eventDates,
+        venue,
+        scheduleUrl,
+        themePreference,
+        isActive,
+      })
+    );
+  };
+
+  const handleRequestClose = () => {
+    if (isDirty() && !saving) {
+      setShowDiscardConfirm(true);
+    } else {
+      onClose();
+    }
+  };
+
+  const dialogRef = useDialogFocus(isOpen, handleRequestClose);
+  useEffect(() => {
+    dialogRef.current?.querySelector('.studio-body')?.scrollTo({ top: 0 });
+  }, [editorView]);
+
   const generateTicketCode = () => {
     const code = `PASS-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
     setTicketCode(code);
   };
 
   useEffect(() => {
+    setShowDiscardConfirm(false);
     if (employee) {
       setFullName(employee.full_name || '');
       setEmail(employee.email || '');
@@ -84,21 +141,58 @@ export const EventPassEditorModal: React.FC<EventPassEditorModalProps> = ({
       setThemePreference((employee.theme_preference as CardThemeId) || 'obsidian');
       setIsActive(employee.is_active ?? true);
 
+      let eName = '';
+      let pRole = 'VIP Delegate';
+      let tCode = '';
+      let eDates = '';
+      let vLoc = '';
+      let sUrl = '';
+
       if (employee.event_details) {
-        setEventName(employee.event_details.event_name || '');
-        setPassRole(employee.event_details.pass_role || employee.job_title || 'VIP Delegate');
-        setTicketCode(employee.event_details.ticket_code || employee.employee_id || '');
-        setEventDates(employee.event_details.event_dates || '');
-        setVenue(employee.event_details.venue || '');
-        setScheduleUrl(employee.event_details.schedule_url || '');
+        eName = employee.event_details.event_name || '';
+        pRole = employee.event_details.pass_role || employee.job_title || 'VIP Delegate';
+        tCode = employee.event_details.ticket_code || employee.employee_id || '';
+        eDates = employee.event_details.event_dates || '';
+        vLoc = employee.event_details.venue || '';
+        sUrl = employee.event_details.schedule_url || '';
       } else {
-        setEventName(company.company_name || 'Global Summit');
-        setPassRole(employee.job_title || 'VIP Delegate');
-        setTicketCode(employee.employee_id || `PASS-${crypto.randomUUID().slice(0, 8).toUpperCase()}`);
+        eName = company.company_name || 'Global Summit';
+        pRole = employee.job_title || 'VIP Delegate';
+        tCode = employee.employee_id || `PASS-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
       }
+
+      setEventName(eName);
+      setPassRole(pRole);
+      setTicketCode(tCode);
+      setEventDates(eDates);
+      setVenue(vLoc);
+      setScheduleUrl(sUrl);
       setSlugManuallyEdited(true);
+
+      initialSnapshotRef.current = buildSnapshot({
+        fullName: employee.full_name || '',
+        email: employee.email || '',
+        phone: employee.phone || '',
+        linkedinUrl: employee.linkedin_url || '',
+        slug: employee.slug || '',
+        profilePhotoUrl: employee.profile_photo_url || '',
+        departmentId: employee.department_id || '',
+        eventName: eName,
+        passRole: pRole,
+        ticketCode: tCode,
+        eventDates: eDates,
+        venue: vLoc,
+        scheduleUrl: sUrl,
+        themePreference: (employee.theme_preference as CardThemeId) || 'obsidian',
+        isActive: employee.is_active ?? true,
+      });
     } else {
       const defaultEvent = events[0];
+      const initialName = defaultEvent ? defaultEvent.name : `${company.company_name} Conference 2026`;
+      const initialDates = defaultEvent?.date || '';
+      const initialVenue = defaultEvent?.venue || '';
+      const initialCode = `PASS-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
+
       setFullName('');
       setEmail('');
       setPhone('');
@@ -106,15 +200,33 @@ export const EventPassEditorModal: React.FC<EventPassEditorModalProps> = ({
       setSlug('');
       setProfilePhotoUrl('');
       setDepartmentId('');
-      setEventName(defaultEvent ? defaultEvent.name : `${company.company_name} Conference 2026`);
+      setEventName(initialName);
       setPassRole('VIP Delegate');
-      setTicketCode(`PASS-${crypto.randomUUID().slice(0, 8).toUpperCase()}`);
-      setEventDates(defaultEvent?.date || '');
-      setVenue(defaultEvent?.venue || '');
+      setTicketCode(initialCode);
+      setEventDates(initialDates);
+      setVenue(initialVenue);
       setScheduleUrl('');
       setThemePreference('obsidian');
-      setIsActive(true);
+      setIsActive(false);
       setSlugManuallyEdited(false);
+
+      initialSnapshotRef.current = buildSnapshot({
+        fullName: '',
+        email: '',
+        phone: '',
+        linkedinUrl: '',
+        slug: '',
+        profilePhotoUrl: '',
+        departmentId: '',
+        eventName: initialName,
+        passRole: 'VIP Delegate',
+        ticketCode: initialCode,
+        eventDates: initialDates,
+        venue: initialVenue,
+        scheduleUrl: '',
+        themePreference: 'obsidian',
+        isActive: false,
+      });
     }
     setError(null);
   }, [employee, isOpen, events, departments, company]);
@@ -200,6 +312,7 @@ export const EventPassEditorModal: React.FC<EventPassEditorModalProps> = ({
       };
 
       await onSave(payload);
+      initialSnapshotRef.current = '';
       onClose();
     } catch (err: unknown) {
       setError((err as Error)?.message || 'Failed to save event pass');
@@ -254,15 +367,16 @@ export const EventPassEditorModal: React.FC<EventPassEditorModalProps> = ({
   ];
 
   return (
-    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Event profile editor" tabIndex={-1} data-view={editorView} className="creation-studio fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-      <div className="studio-panel bg-white border border-hairline rounded-2xl w-full max-w-6xl max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden animate-scale-up">
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Event profile editor" tabIndex={-1} data-view={editorView} className="creation-studio event-pass-studio fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+      <div className="studio-panel flex flex-col h-[90vh] max-h-[800px] w-full max-w-6xl overflow-hidden rounded-3xl bg-white border border-hairline shadow-2xl animate-scale-up">
         {/* Modal Header */}
-        <div className="studio-header flex items-center justify-between gap-4 px-6 py-4 border-b border-hairline bg-white">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-brand-blue text-white flex items-center justify-center">
-              <Ticket size={18} />
-            </div>
-            <div>
+        <header className="studio-header shrink-0 flex flex-col gap-3 px-6 py-4 border-b border-hairline bg-white">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-lg bg-brand-blue text-white flex items-center justify-center">
+                <Ticket size={18} />
+              </div>
+              <div>
               <div className="flex items-center gap-2">
                 <h2 className="font-sans text-xl text-ink font-normal">
                   {isEditing ? `Edit Event Pass: ${employee?.full_name}` : 'Create Event Pass & Badge'}
@@ -274,23 +388,24 @@ export const EventPassEditorModal: React.FC<EventPassEditorModalProps> = ({
               <p className="text-xs text-slate mt-0.5">
                 Create a shareable event profile with your role, venue and schedule. Admission tickets are issued through event registration.
               </p>
+              </div>
             </div>
+            <Button
+              variant="ghost"
+              onClick={handleRequestClose}
+              aria-label="Close editor"
+              className="w-8 h-8 rounded-lg flex items-center justify-center text-slate hover:text-ink hover:bg-black/5 transition-colors cursor-pointer"
+            >
+              <X size={18} />
+            </Button>
           </div>
-          <Button
-            variant="ghost"
-            onClick={onClose}
-            aria-label="Close editor"
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-slate hover:text-ink hover:bg-black/5 transition-colors cursor-pointer"
-          >
-            <X size={18} />
-          </Button>
-        </div>
+          <div className="studio-mobile-tabs" aria-label="Editor view"><button type="button" aria-pressed={editorView==='edit'} onClick={()=>setEditorView('edit')}>Edit</button><button type="button" aria-pressed={editorView==='preview'} onClick={()=>setEditorView('preview')}>Preview</button></div>
+        </header>
 
         {/* Modal Body: Split Form + Live Card Preview */}
-        <div className="studio-mobile-tabs" aria-label="Editor view"><button type="button" aria-pressed={editorView==='edit'} onClick={()=>setEditorView('edit')}>Edit</button><button type="button" aria-pressed={editorView==='preview'} onClick={()=>setEditorView('preview')}>Preview</button></div>
         <div className="studio-body flex-1 min-h-0 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-hairline">
           {/* Left Column: Form Fields (7 cols) */}
-          <form onSubmit={handleSubmit} className="studio-controls lg:col-span-7 p-6 sm:p-8 space-y-6">
+          <form id="event-pass-editor-form" onSubmit={handleSubmit} className="studio-controls lg:col-span-7 p-6 sm:p-8 space-y-6">
             {error && (
               <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 flex items-center gap-2">
                 <AlertCircle size={16} />
@@ -513,15 +628,6 @@ export const EventPassEditorModal: React.FC<EventPassEditorModalProps> = ({
               </div>
             </div>
 
-            {/* Bottom Actions */}
-            <div className="pt-4 border-t border-hairline flex items-center justify-end gap-3 sticky bottom-0 bg-white py-3">
-              <Button variant="ghost" type="button" onClick={onClose} disabled={saving}>
-                Cancel
-              </Button>
-              <Button variant="primary" type="submit" disabled={saving}>
-                {saving ? 'Generating...' : isEditing ? 'Save Pass Changes' : 'Create Event Pass'}
-              </Button>
-            </div>
           </form>
 
           {/* Right Column: Live Pass Preview */}
@@ -567,7 +673,28 @@ export const EventPassEditorModal: React.FC<EventPassEditorModalProps> = ({
             </div>
           </div>
         </div>
+        <footer className="shrink-0 px-6 py-4 border-t border-hairline bg-surface flex items-center justify-end gap-3">
+          <Button variant="ghost" type="button" onClick={handleRequestClose} disabled={saving}>Cancel</Button>
+          <Button variant="primary" type="submit" form="event-pass-editor-form" disabled={saving}>
+            {saving ? 'Generating...' : isEditing ? 'Save Pass Changes' : 'Create Event Pass'}
+          </Button>
+        </footer>
       </div>
+
+      <ConfirmDialog
+        isOpen={showDiscardConfirm}
+        title="Discard unsaved changes?"
+        message="You have unsaved changes in this event pass. If you leave now, your changes will be discarded."
+        confirmLabel="Discard changes"
+        cancelLabel="Keep editing"
+        danger={true}
+        onConfirm={() => {
+          setShowDiscardConfirm(false);
+          initialSnapshotRef.current = '';
+          onClose();
+        }}
+        onCancel={() => setShowDiscardConfirm(false)}
+      />
     </div>
   );
 };

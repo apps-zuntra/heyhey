@@ -191,7 +191,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   ): Promise<{ requiresVerification: boolean }> => {
     setAuthError(null);
     if (!email.trim())    throw new Error('Please enter a valid email address.');
-    if (password.length < 6) throw new Error('Password must be at least 6 characters.');
+    if (password.length < 8) throw new Error('Password must be at least 8 characters.');
     if (!fullName.trim()) throw new Error('Please enter your full name.');
 
     const avatarUrl = `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(email.trim())}`;
@@ -206,10 +206,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!data) throw new Error('Registration failed. Please try again.');
 
     const newSession = mapRpcToSession(data as RpcAuthResult);
-    setSession(newSession);
-    saveSession(newSession);
 
-    // Auto-provision a workspace for this user via secure RPC
+    // Auto-provision a workspace for this user via secure RPC before activating the session in UI
     try {
       const orgName = workspaceName?.trim() || `${fullName.trim()}'s Workspace`;
       const slug = `${orgName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'workspace'}-${Date.now().toString(36)}`;
@@ -227,8 +225,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         try { localStorage.setItem(`zuntra_workspace:${newSession.user.id}`, parsedWs.id); } catch { /* ignore */ }
       }
     } catch (e) {
-      setAuthError('Your account was created, but company setup failed. Create your company from the dashboard to continue.');
+      setAuthError('Your account was created, but workspace setup failed. Create your workspace from the dashboard to continue.');
     }
+
+    setSession(newSession);
+    saveSession(newSession);
 
     return { requiresVerification: false }; // Instant login — no email confirmation
   };
@@ -258,7 +259,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // ── Change Password ────────────────────────────────────────────────────────
   const changePassword = async (oldPassword: string, newPassword: string): Promise<void> => {
     if (!session?.token) throw new Error('You must be signed in to change your password.');
-    if (newPassword.length < 6) throw new Error('New password must be at least 6 characters.');
+    if (newPassword.length < 8) throw new Error('New password must be at least 8 characters.');
 
     const { error } = await db().rpc('zuntra_change_password', {
       p_token:        session.token,

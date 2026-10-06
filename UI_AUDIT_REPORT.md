@@ -224,3 +224,26 @@ Please implement the P0 and P1 design and layout fixes specified in `UI_AUDIT_RE
 5. Rebalance the overview stats grid to eliminate orphaned tiles and clashing pastel backgrounds.
 6. Verify with `npx tsc --noEmit` and `npm test`.
 ```
+
+---
+
+## 7. Status Update — October 5, 2026
+
+Verified by `npx tsc --noEmit`, `npm run build` and `npm test` (48/48). No authenticated browser QA has been performed.
+
+| Item | Status |
+|---|---|
+| Modal footers (3-tier layout) | Done |
+| Mobile card list for Employees | Done |
+| Landing page showcase fallback | Done (original landing page restored at `/`) |
+| Lucide icons instead of emojis | Done |
+| Overview stats / Leads CRM cards | Done |
+| Event creation awaits persistence and shows errors | Done |
+| Signup provisions workspace before activating session | Done |
+| Unsaved-changes confirmation on editor close | Done (close button, Escape, backdrop only; not browser back or workspace switch) |
+| Share, copy-link, QR and signature actions disabled for unpublished cards | Done |
+| Initial bundle size | 529 kB to 451 kB; heavy routes lazy-loaded |
+| Sign-in redirect no longer mutates history during render | Done |
+| Authenticated routing/workspace-switch QA | Not done; requires a test account |
+| Routed editor pages instead of dialogs | Not done; editors are URL-driven dialogs |
+| Invitations, roles, SSO, audit log, billing, credential recovery | Not done; requires backend work |

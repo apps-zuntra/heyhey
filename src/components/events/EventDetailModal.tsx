@@ -15,6 +15,7 @@ import {
 import { EventItem, EventRegistration } from '../../types';
 import Button from '../common/Button';
 import Input from '../common/Input';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 
 interface EventDetailModalProps {
   isOpen: boolean;
@@ -33,6 +34,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
   onToggleCheckIn,
   onAddRegistration,
 }) => {
+  const dialogRef = useDialogFocus(isOpen, onClose);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
   const [search, setSearch] = useState('');
@@ -84,7 +86,13 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in font-sans">
-      <div className="w-full max-w-4xl bg-white border border-hairline rounded-3xl shadow-2xl flex flex-col overflow-hidden max-h-[92vh]">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="event-detail-title"
+        className="w-full max-w-4xl bg-white border border-hairline rounded-3xl shadow-2xl flex flex-col overflow-hidden max-h-[92vh]"
+      >
         {saveError && <p role="alert" className="p-4 text-sm text-red-700">{saveError}</p>}
         {/* Header */}
         <div className="p-6 border-b border-hairline flex items-center justify-between bg-surface">
@@ -97,7 +105,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                 {checkedInCount} / {eventRegs.length} Checked In
               </span>
             </div>
-            <h2 className="font-sans text-2xl font-normal text-ink mt-0.5">
+            <h2 id="event-detail-title" className="font-sans text-2xl font-normal text-ink mt-0.5">
               {event.name}
             </h2>
             <div className="flex items-center gap-4 text-xs font-mono text-steel mt-1">
@@ -106,9 +114,11 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
             </div>
           </div>
 
-          <Button variant="ghost"
+          <Button
+            variant="ghost"
             type="button"
             onClick={onClose}
+            aria-label="Close dialog"
             className="w-9 h-9 rounded-full bg-black/5 flex items-center justify-center text-steel hover:text-black transition-colors"
           >
             <X size={17} />

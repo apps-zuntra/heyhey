@@ -1,21 +1,19 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
-/* Miro reference: white canvas, yellow brand accents, pastel panels, black pill CTAs.
-   DM Sans is the available geometric alternative to the proprietary Roobert PRO. */
 @theme {
-  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-display: "DM Sans", sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, monospace;
-  --color-primary: #1c1c1e;
+  --font-sans: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Outfit", "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-primary: #111827;
   --color-canvas: #ffffff;
-  --color-surface: #f7f8fa;
+  --color-surface: #f8fafc;
   --color-surface-soft: #fafbfc;
   --color-surface-yellow: #fff8e0;
   --color-surface-pricing-featured: #f5f3ff;
-  --color-hairline: #e0e2e8;
-  --color-hairline-soft: #eef0f3;
-  --color-hairline-strong: #c7cad5;
+  --color-hairline: #e2e8f0;
+  --color-hairline-soft: #f1f5f9;
+  --color-hairline-strong: #cbd5e1;
   --color-ink-deep: #050038;
   --color-ink: #1c1c1e;
   --color-charcoal: #2c2c34;
@@ -301,6 +299,8 @@
 
 /* All five asset editors use the same bounded, accessible editing layout. */
 .creation-studio .studio-panel {height:min(900px,calc(100dvh - 48px));max-height:calc(100dvh - 48px);min-width:0}
+.creation-studio.event-pass-studio .studio-panel {height:min(90vh,800px);max-height:800px}
+.creation-studio.event-pass-studio .studio-header > div > div:first-child {flex-shrink:1}
 .creation-studio .studio-header {flex-shrink:0;min-width:0;gap:16px;padding:18px 24px}
 .creation-studio .studio-header > div {min-width:0}
 .creation-studio .studio-header > div > div:first-child {flex-shrink:0}
@@ -335,3 +335,100 @@
  .creation-studio .studio-preview > .sticky {position:static}
  .creation-studio .studio-controls .sticky {padding-bottom:max(12px,env(safe-area-inset-bottom));z-index:2}
 }
+
+/* Product shell and public experience */
+:root { --color-brand-blue: #355c48; --color-blue-pressed: #244432; }
+.eyebrow { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .16em; color: var(--color-slate); }
+.skip-link { position: fixed; left: 16px; top: -100px; z-index: 100; background: white; padding: 12px 20px; border: 2px solid var(--color-brand-blue); border-radius: 8px; }
+.skip-link:focus { top: 12px; }
+.workspace { background: #f6f7f5; }
+.workspace .product-sidebar { width: 248px; min-width: 248px; height: 100dvh; position: sticky; top: 0; flex-direction: column; overflow-y: auto; padding: 22px 16px 14px; background: #fff; border-right: 1px solid #e4e8e2; gap: 24px; }
+.workspace-picker { padding: 14px 10px; border: 1px solid #e4e8e2; border-radius: 12px; background: #f8f9f7; }
+.workspace-picker select { width: 100%; border: 0; background: transparent; font-size: 13px; font-weight: 600; padding: 8px 0; }
+.workspace .workspace-link { display: flex; align-items: center; gap: 12px; padding: 11px 13px; margin-bottom: 3px; color: #657064; border-radius: 9px; font-size: 13px; text-decoration: none; }
+.workspace .workspace-link:hover { background: #f3f5f1; color: #263f30; }
+.workspace .workspace-link.is-active { background: #eaf0e8; color: #284c36; font-weight: 600; }
+.workspace .workspace-link svg { flex-shrink: 0; }
+.workspace .workspace-breadcrumb { display: flex; gap: 12px; color: #717a70; font-size: 12px; padding-bottom: 22px; margin-bottom: 26px; border-bottom: 1px solid #e4e8e2; }
+.workspace .workspace-breadcrumb span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 50%; }
+.account-summary { display: flex; align-items: center; gap: 10px; padding-top: 16px; border-top: 1px solid #e4e8e2; }
+.initial-avatar { width: 38px; height: 38px; border-radius: 12px; background: #edf1e9; color: #355c48; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 600; line-height: 1; }
+.workspace-mobile-header { background: white; border-bottom: 1px solid #e4e8e2; padding: 12px 16px; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 30; }
+.home-feature { background: #e9efdf; border: 1px solid #dce5d4; color: #20392a; }
+.workspace .btn-primary { background: #263f30; border-radius: 10px; }
+.workspace .btn-secondary { border-radius: 10px; }
+.workspace .card { border-color: #e4e8e2; }
+.marketing-page { background: #fafbf8; color: #21392b; }
+.marketing-page .btn-primary { background: #294b36; border-radius: 9px; color: white; }
+.marketing-page .btn-secondary { background: transparent; color: #294b36; border-color: #bfcbbd; border-radius: 9px; }
+.marketing-page .eyebrow { color: #5e735e; }
+.marketing-header { max-width: 1400px; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 24px 6%; border-bottom: 1px solid #e1e7dd; }
+.wordmark { font-size: 29px; font-weight: 700; letter-spacing: -1.5px; }
+.wordmark span { color: #7c946a; }
+.marketing-nav { display: flex; align-items: center; gap: 28px; font-size: 13px; color: #5b6c5c; }
+.marketing-nav a:hover { color: #20392a; }
+.marketing-hero { max-width: 1400px; margin: auto; padding: 80px 6% 88px; display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 7%; }
+.hero-copy h1 { font-size: clamp(48px, 6vw, 84px); line-height: 1.04; letter-spacing: -.055em; margin: 25px 0; }
+.hero-description { font-size: 17px; line-height: 1.8; color: #637260; max-width: 460px; }
+.hero-preview { border-radius: 24px; background: #e7eddf; padding: 24px 34px; }
+.preview-caption { display: flex; justify-content: space-between; font-size: 8px; letter-spacing: .14em; color: #63765e; gap: 10px; margin-bottom: 24px; }
+.sample-card { max-width: 340px; margin: auto; border-radius: 19px; overflow: hidden; background: #fff; box-shadow: 0 24px 50px #23361b14; transform: rotate(-2deg); }
+.sample-cover { height: 100px; background: #c4d3b5; padding: 22px; display: flex; justify-content: space-between; font-size: 10px; letter-spacing: .18em; }
+.sample-body { padding: 0 25px 24px; text-align: center; }
+.sample-avatar { width: 76px; height: 76px; margin: -35px auto 0; position: relative; border: 5px solid white; border-radius: 50%; background: #e4e9dd; display: flex; align-items: center; justify-content: center; line-height: 1; font-weight: 500; font-size: 24px; }
+.sample-body h2 { font-size: 28px; margin: 10px 0 6px; }
+.sample-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sample-actions .btn { padding: 11px 8px; font-size: 10px; }
+.preview-note { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 10px; color: #52694b; margin-top: 24px; }
+.marketing-section { max-width: 1400px; margin: auto; padding: 76px 6%; border-top: 1px solid #e1e7dd; scroll-margin-top: 20px; }
+.section-heading h2, .design-section h2 { font-size: clamp(30px, 3.5vw, 46px); line-height: 1.13; margin-top: 15px; letter-spacing: -.045em; }
+.marketing-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px; margin-top: 44px; }
+.step-number { color: #79916c; font-size: 12px; letter-spacing: .1em; }
+.marketing-steps h3 { font-size: 22px; margin-top: 16px; }
+.marketing-steps p { color: #637260; font-size: 14px; line-height: 1.8; margin-top: 12px; }
+.solutions-section { background: #f0f3ea; }
+.audience-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 30px; }
+.audience-tabs button { display: flex; align-items: center; gap: 10px; border: 1px solid #d5ddcf; padding: 13px 19px; border-radius: 9px; font-size: 13px; }
+.audience-tabs button[aria-pressed=true] { background: #294b36; color: white; border-color: #294b36; }
+.audience-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 8%; margin-top: 35px; padding: 34px; border: 1px solid #dbe2d5; border-radius: 17px; background: #fff; }
+.audience-panel h3 { font-size: 30px; margin: 14px 0; line-height: 1.2; }
+.audience-panel p:not(.eyebrow) { font-size: 14px; line-height: 1.8; color: #637260; }
+.audience-features { display: flex; flex-direction: column; justify-content: center; }
+.audience-features > div { display: flex; align-items: center; gap: 14px; padding: 23px 0; border-bottom: 1px solid #e4e8df; font-size: 14px; }
+.audience-features svg { flex-shrink: 0; color: #607e51; }
+.design-section { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+.design-swatches { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.swatch { min-height: 260px; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; }
+.swatch span { font-size: 9px; letter-spacing: .13em; }
+.swatch strong { font-size: 28px; line-height: 1.1; font-weight: 500; letter-spacing: -1px; }
+.swatch-one { background: #e4e9db; }
+.swatch-two { background: #2b4232; color: #f3f4e8; transform: translateY(20px); }
+.faq-list { margin-top: 35px; max-width: 800px; }
+.faq-list details { border-bottom: 1px solid #dde4d7; padding: 22px 0; }
+.faq-list summary { cursor: pointer; font-size: 16px; }
+.faq-list p { margin-top: 15px; color: #637260; line-height: 1.8; font-size: 14px; }
+.marketing-final { padding: 70px 20px; text-align: center; background: #e8edde; }
+.marketing-final h2 { font-size: clamp(38px, 5vw, 62px); margin-top: 20px; line-height: 1.1; letter-spacing: -.045em; }
+.marketing-footer { max-width: 1400px; margin: auto; padding: 35px 6%; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.marketing-footer p { font-size: 12px; color: #637260; }
+.marketing-footer > a:last-child { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+@media(max-width: 767px) {
+ .workspace-mobile-header { display: flex; }
+ .workspace .product-sidebar { position: fixed; top: 61px; bottom: 0; left: 0; height: calc(100dvh - 61px); width: min(320px, 100%); z-index: 25; box-shadow: 12px 0 40px #15201a22; }
+ .marketing-header { padding: 18px 5%; }
+ .marketing-nav { display: none; }
+ .marketing-nav.open { display: flex; position: absolute; top: 78px; left: 0; right: 0; padding: 24px; flex-direction: column; background: #fafbf8; z-index: 40; border-bottom: 1px solid #dde4d7; }
+ .marketing-hero { grid-template-columns: 1fr; padding: 48px 6%; gap: 38px; }
+ .hero-copy h1 { font-size: 53px; }
+ .hero-description { font-size: 15px; }
+ .hero-preview { padding: 22px; }
+ .marketing-section { padding: 48px 6%; }
+ .marketing-steps, .audience-panel, .design-section { grid-template-columns: 1fr; gap: 28px; }
+ .audience-panel { padding: 24px; }
+ .audience-tabs button { font-size: 11px; padding: 11px; gap: 6px; }
+ .design-swatches { margin-bottom: 20px; }
+ .swatch { min-height: 220px; padding: 18px; }
+ .marketing-footer { flex-wrap: wrap; }
+ .marketing-footer p { order: 3; width: 100%; }
+}
+@media(prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

@@ -228,7 +228,7 @@ export const MinimalCard: React.FC<MinimalCardProps> = ({
                     className="w-full h-full rounded-full object-cover shadow-inner"
                   />
                 ) : (
-                  <div className="w-full h-full rounded-full bg-[#EFECE6] dark:bg-charcoal flex items-center justify-center font-sans text-2xl font-light text-steel">
+                  <div className="w-full h-full rounded-full bg-[#EFECE6] dark:bg-charcoal flex items-center justify-center font-medium leading-none font-sans text-2xl text-steel">
                     {initials}
                   </div>
                 )}
@@ -264,7 +264,7 @@ export const MinimalCard: React.FC<MinimalCardProps> = ({
                 backgroundColor: t.accent || '#141413',
                 color: '#FFFFFF',
               }}
-              className="flex items-center justify-center gap-2 py-3 px-3 rounded-full text-xs font-semibold uppercase tracking-wider shadow-md active:scale-[0.98] transition-all hover:opacity-90 cursor-pointer"
+              className="min-h-11 flex items-center justify-center gap-2 py-3 px-3 rounded-xl text-xs font-semibold uppercase tracking-wider shadow-sm active:scale-[0.98] transition-all hover:opacity-90 cursor-pointer"
             >
               <Download size={14} className="stroke-[2.5]" />
               <span>SAVE CONTACT</span>
@@ -273,7 +273,7 @@ export const MinimalCard: React.FC<MinimalCardProps> = ({
             <Button variant="ghost"
               type="button"
               onClick={openExchangeModal}
-              className="flex items-center justify-center gap-2 py-3 px-3 rounded-full text-xs font-semibold uppercase tracking-wider bg-white dark:bg-[#22201D] text-ink dark:text-surface border border-black/10 dark:border-white/10 hover:border-black/30 shadow-md active:scale-[0.98] transition-all cursor-pointer"
+              className="min-h-11 flex items-center justify-center gap-2 py-3 px-3 rounded-xl text-xs font-semibold uppercase tracking-wider bg-white dark:bg-[#22201D] text-ink dark:text-surface border border-black/10 dark:border-white/10 hover:border-black/30 shadow-sm active:scale-[0.98] transition-all cursor-pointer"
             >
               <UserPlus size={14} />
               <span>CONNECT</span>

@@ -63,12 +63,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
     if (mode === 'forgot') {
       // Our custom auth uses secure server-side verification — password resets
       // require the user to be signed in and know their current password.
-      setSuccessInfo('To change your password, sign in to your account, then go to Account Settings → Change Password.');
+      setSuccessInfo('To change your password, sign in to your account, then go to Account & security.');
       return;
     }
 
-    if (!password || password.length < 6) {
-      setError('Password must be at least 6 characters long.');
+    if (!password || (mode === 'signup' && password.length < 8)) {
+      setError(!password ? 'Please enter your password.' : 'Password must be at least 8 characters long.');
       return;
     }
 
@@ -142,13 +142,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
             Z
           </div>
           <span className="text-sm font-bold tracking-tight text-ink">
-            Zuntra Cards OS
+            Zuntra
           </span>
         </div>
 
         <div className="text-[11px] font-mono text-slate uppercase tracking-wider hidden sm:flex items-center gap-1.5">
           <ShieldCheck size={13} className="text-[#1ba673]" />
-          <span>Database Auth</span>
+          <span>Your professional identity</span>
         </div>
       </header>
 
@@ -158,17 +158,17 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
           {/* Headline */}
           <div className="text-center space-y-2">
             <span className="text-[10px] font-mono uppercase tracking-widest text-brand-blue font-bold">
-              {mode === 'forgot' ? 'Account Recovery' : 'Platform Identity'}
+              {mode === 'forgot' ? 'Account Recovery' : 'Welcome to Zuntra'}
             </span>
             <h1 className="text-3xl text-ink font-semibold tracking-tight">
               {mode === 'signin' && 'Sign in to workspace'}
               {mode === 'signup' && 'Create your account'}
-              {mode === 'forgot' && 'Reset your password'}
+              {mode === 'forgot' && 'Account access help'}
             </h1>
             <p className="text-xs text-slate max-w-xs mx-auto leading-relaxed">
               {mode === 'signin' && 'Access your digital smart cards, analytics, leads, and workspaces.'}
-              {mode === 'signup' && 'Sign up once to launch unlimited workspaces for team cards, passes, or showcases.'}
-              {mode === 'forgot' && 'Enter your account email to receive a secure password recovery link.'}
+              {mode === 'signup' && 'Create your workspace, then choose a personal, team, or event setup.'}
+              {mode === 'forgot' && 'Email password reset is not available yet. If you know your current password, sign in and open Account & security to change it.'}
             </p>
           </div>
 
@@ -303,7 +303,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
               <>
                 <div className="pt-2 border-t border-hairline">
                   <label className="block text-xs font-medium text-charcoal mb-1">
-                    Company / Organization Name
+                    Workspace name (optional)
                   </label>
                   <div className="relative">
                     <input
@@ -319,7 +319,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
 
                 <div>
                   <label className="block text-xs font-medium text-charcoal mb-1">
-                    Workspace Purpose
+                    What would you like to create?
                   </label>
                   <div className="grid grid-cols-2 gap-1.5 text-[11px]">
                     <Button
@@ -332,7 +332,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
                           : 'border-hairline text-slate'
                       }`}
                     >
-                      B2B Team Cards
+                      Professional cards
                     </Button>
                     <Button
                       type="button"
@@ -356,7 +356,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
                           : 'border-hairline text-slate'
                       }`}
                     >
-                      Showcase / Realty
+                      Product showcase
                     </Button>
                     <Button
                       type="button"
@@ -388,7 +388,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
                   ? 'Sign In to Workspace'
                   : mode === 'signup'
                   ? 'Create Account & Workspace'
-                  : 'Send Reset Link'}
+                  : 'Show account access guidance'}
               </span>
               <ArrowRight size={14} />
             </Button>
@@ -413,7 +413,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
       {/* Footer */}
       <footer className="border-t border-hairline bg-white py-4 px-6 text-center text-xs text-steel flex flex-col sm:flex-row items-center justify-between max-w-7xl mx-auto w-full">
         <span>Zuntra Digital Cards SaaS Platform • Multi-Tenant Architecture</span>
-        <span className="font-mono text-[10px] mt-1 sm:mt-0">Encrypted with Supabase Auth</span>
+        <span className="font-mono text-[10px] mt-1 sm:mt-0">Encrypted Server Sessions • RPC Security</span>
       </footer>
     </div>
   );

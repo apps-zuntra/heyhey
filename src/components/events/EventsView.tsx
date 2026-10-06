@@ -42,17 +42,17 @@ export const EventsView: React.FC<EventsViewProps> = ({
         <div>
           <div className="flex items-center gap-2">
             <span className="text-[11px] font-mono uppercase tracking-widest text-brand-blue">
-              Event Lifecycle & Digital Passes
+              Registration & networking
             </span>
             <span className="text-[10px] font-mono text-steel bg-surface px-2 py-0.5 rounded border border-hairline">
               {company?.company_name || 'Organization'}
             </span>
           </div>
           <h1 className="font-sans text-2xl sm:text-3xl text-ink font-normal tracking-tight mt-0.5">
-            Event Management Hub
+            Events
           </h1>
           <p className="text-xs sm:text-sm text-slate mt-1">
-            Run full event lifecycles: public registration, digital passes, staff check-in scanning, and attendee lead collection.
+            Bring registration, attendee passes, and check-in together.
           </p>
         </div>
 
@@ -61,7 +61,7 @@ export const EventsView: React.FC<EventsViewProps> = ({
           className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-ink text-surface hover:bg-charcoal transition-colors text-xs font-medium tracking-wide uppercase cursor-pointer self-start sm:self-auto shadow-xs"
         >
           <Plus size={16} />
-          <span>Create New Event</span>
+          <span>Create event</span>
         </Button>
       </div>
 
@@ -99,20 +99,21 @@ export const EventsView: React.FC<EventsViewProps> = ({
             {registrations.filter(r => r.checked_in).length}
           </div>
           <span className="text-[11px] font-mono text-brand-blue mt-1 block">
-            Verified at door via Gate Scanner
+            Verified at door via Check-in
           </span>
         </div>
       </div>
 
       {/* Events Grid */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <h3 className="font-sans text-lg font-normal text-ink">
-            All Hosted Events
+            Your events
           </h3>
-          <div className="relative w-64">
+          <div className="relative w-full sm:w-64">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-steel" />
             <input
+              aria-label="Search events"
               type="text"
               placeholder="Search events..."
               value={search}
@@ -122,6 +123,7 @@ export const EventsView: React.FC<EventsViewProps> = ({
           </div>
         </div>
 
+        {filteredEvents.length === 0 && <section className="card py-12 text-center"><Calendar className="mx-auto text-steel"/><h2 className="text-xl mt-4">{search ? 'No matching events' : 'Bring people together'}</h2><p className="text-sm text-slate mt-2">{search ? 'Try a different name or venue.' : 'Create your first event to open registration and issue attendee passes.'}</p>{!search && <Button className="mt-5" onClick={onOpenCreateModal}>Create an event</Button>}</section>}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {filteredEvents.map((evt) => {
             const evtRegs = registrations.filter(r => r.event_id === evt.id);
@@ -179,17 +181,17 @@ export const EventsView: React.FC<EventsViewProps> = ({
                       className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-hairline text-xs font-mono text-ink hover:border-black transition-colors text-center"
                     >
                       <ExternalLink size={12} />
-                      <span>Intake Page</span>
+                      <span>Registration page</span>
                     </a>
 
                     <a
                       href={checkinUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-brand-blue/30 bg-brand-blue/10 text-xs font-mono text-brand-blue hover:bg-brand-blue/20 transition-colors text-center"
+                      className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-hairline bg-white text-xs font-mono text-slate hover:border-ink hover:text-ink transition-colors text-center"
                     >
                       <QrCode size={12} />
-                      <span>Gate Scanner</span>
+                      <span>Check-in</span>
                     </a>
                   </div>
 
@@ -198,7 +200,7 @@ export const EventsView: React.FC<EventsViewProps> = ({
                     onClick={() => onSelectEvent(evt)}
                     className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-medium uppercase tracking-wider text-white bg-ink hover:bg-charcoal shadow-xs cursor-pointer"
                   >
-                    <span>Manage Attendees & Passes ({evtRegs.length})</span>
+                    <span>Manage attendees ({evtRegs.length})</span>
                     <ArrowRight size={13} />
                   </Button>
                 </div>

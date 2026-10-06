@@ -38,7 +38,7 @@ export function ResetPasswordPage() {
             onSubmit={async e => {
               e.preventDefault();
               if (password !== confirm) { setError('The passwords do not match.'); return; }
-              if (password.length < 6) { setError('Password must be at least 6 characters.'); return; }
+              if (password.length < 8) { setError('Password must be at least 8 characters.'); return; }
               setBusy(true); setError('');
               try {
                 await changePassword(oldPassword, password);
@@ -51,8 +51,8 @@ export function ResetPasswordPage() {
             }}
           >
             <Input label="Current password" type="password" autoComplete="current-password" required value={oldPassword} onChange={e => setOldPassword(e.target.value)} />
-            <Input label="New password" type="password" autoComplete="new-password" minLength={6} required value={password} onChange={e => setPassword(e.target.value)} />
-            <Input label="Confirm new password" type="password" autoComplete="new-password" minLength={6} required value={confirm} onChange={e => setConfirm(e.target.value)} />
+            <Input label="New password" type="password" autoComplete="new-password" minLength={8} required value={password} onChange={e => setPassword(e.target.value)} />
+            <Input label="Confirm new password" type="password" autoComplete="new-password" minLength={8} required value={confirm} onChange={e => setConfirm(e.target.value)} />
             <Button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Update password'}</Button>
           </form>
         )}

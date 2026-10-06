@@ -60,10 +60,10 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
       {/* Header */}
       <div className="pb-4 border-b border-hairline">
         <span className="text-[11px] font-mono uppercase tracking-widest text-steel">
-          Platform Configuration
+          Workspace administration
         </span>
         <h1 className="font-sans text-2xl sm:text-3xl text-ink font-normal tracking-tight mt-0.5">
-          Company Settings
+          Brand & workspace
         </h1>
         <p className="text-xs sm:text-sm text-slate mt-1">
           Global branding, organization identities, default biographies, and card themes.

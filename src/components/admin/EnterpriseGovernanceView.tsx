@@ -1,53 +1,6 @@
-import React, { useState } from 'react';
-import { ShieldCheck, Building2 } from 'lucide-react';
-import { CompanySettings, Department } from '../../types';
-import Button from '../common/Button';
-
-interface EnterpriseGovernanceViewProps {
-  company: CompanySettings;
-  departments: Department[];
-  onSaveCompany?: (updates: Partial<CompanySettings>) => void;
+import { ShieldCheck, LockKeyhole, Building2, ArrowUpRight } from 'lucide-react';
+import type { CompanySettings, Department } from '../../types';
+interface Props { company: CompanySettings; departments: Department[]; onSaveCompany?: (updates: Partial<CompanySettings>) => void; }
+export function EnterpriseGovernanceView({ company, departments }: Props) {
+  return <div className="space-y-6 max-w-4xl"><header><p className="eyebrow">Workspace administration</p><h1 className="text-3xl mt-2">Access & governance</h1><p className="text-sm text-slate mt-2">Access controls and capability availability for {company.company_name || 'your workspace'}.</p></header><section className="card"><div className="flex items-start gap-4"><div className="initial-avatar"><LockKeyhole size={20}/></div><div><h2 className="text-xl">Workspace ownership</h2><p className="text-sm text-slate leading-relaxed mt-2">Workspace access currently follows the ownership model. A card profile or department assignment does not create a user account or grant access.</p><a href="/account/security" className="btn btn-secondary mt-5">Manage your password <ArrowUpRight size={15}/></a></div></div></section><div className="grid sm:grid-cols-2 gap-4"><section className="card"><Building2 size={22} className="text-brand-blue"/><h2 className="text-lg mt-3">Organization structure</h2><p className="text-sm text-slate mt-2">{departments.length} {departments.length === 1 ? 'department' : 'departments'} organize cards in this workspace. Departments are organizational groups, not access roles.</p></section><section className="card"><ShieldCheck size={22} className="text-brand-blue"/><h2 className="text-lg mt-3">Public card controls</h2><p className="text-sm text-slate mt-2">Choose contact visibility in each card's editor. Unpublish a card to remove its public availability.</p></section></div><section className="card"><h2 className="text-lg">Advanced administration</h2><p className="text-sm text-slate mt-2 leading-relaxed">Member invitations, delegated roles, SSO, SCIM, approval workflows, and audit reporting are not available in this deployment. No identity provider or automated access policy is configured here.</p></section></div>;
 }
-
-const sections = ['Organization', 'Provisioning', 'Brand Kit', 'Approvals', 'Audit Log', 'Compliance'] as const;
-
-export const EnterpriseGovernanceView: React.FC<EnterpriseGovernanceViewProps> = ({ company, departments }) => {
-  const [activeTab, setActiveTab] = useState<typeof sections[number]>('Organization');
-  return (
-    <div className="space-y-6">
-      <div className="border-b border-hairline pb-6">
-        <ShieldCheck className="text-brand-blue mb-3" size={24} />
-        <h1 className="text-2xl font-sans text-ink">Enterprise Governance</h1>
-        <p className="text-sm text-slate mt-2">{company.company_name}</p>
-      </div>
-      <div className="flex gap-2 overflow-x-auto">
-        {sections.map(section => (
-          <Button variant="ghost" key={section} onClick={() => setActiveTab(section)} className={`px-4 py-2 rounded-lg text-sm whitespace-nowrap ${activeTab === section ? 'bg-ink text-white' : 'bg-white border border-hairline'}`}>
-            {section}
-          </Button>
-        ))}
-      </div>
-      <div className="bg-white border border-hairline rounded-2xl p-6 space-y-4">
-        {activeTab === 'Organization' && <>
-          <h2 className="font-sans text-lg">Departments</h2>
-          {departments.length === 0 && <p className="text-sm text-slate">No departments yet. Add departments from Departments / Groups.</p>}
-          {departments.map(department => <div key={department.id} className="flex items-center gap-3 border-b border-hairline py-3">
-            <Building2 size={18} /><span>{department.name}</span>
-            {department.employee_count !== undefined && <span className="ml-auto text-sm text-slate">{department.employee_count} cards</span>}
-          </div>)}
-        </>}
-        {activeTab === 'Brand Kit' && <>
-          <h2 className="font-sans text-lg">Workspace Branding</h2>
-          <p className="text-sm text-slate">Manage your logo, colors, and default card theme in Workspace Branding.</p>
-          <div className="flex gap-4">
-            {[company.primary_color, company.secondary_color].filter(Boolean).map((color, i) => <span key={i} className="inline-flex items-center gap-2 text-sm"><span className="w-5 h-5 rounded border" style={{ backgroundColor: color }} />{color}</span>)}
-          </div>
-        </>}
-        {activeTab === 'Provisioning' && <p className="text-sm text-slate">No identity provider is connected. SSO and SCIM provisioning are not configured.</p>}
-        {activeTab === 'Approvals' && <p className="text-sm text-slate">Approval workflows are not configured. No requests are available.</p>}
-        {activeTab === 'Audit Log' && <p className="text-sm text-slate">Audit logging is not connected. No audit records are available.</p>}
-        {activeTab === 'Compliance' && <p className="text-sm text-slate">No compliance reports or verified certifications are available.</p>}
-      </div>
-    </div>
-  );
-};

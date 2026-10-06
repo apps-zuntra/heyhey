@@ -1,3 +1,7 @@
+import { WorkspaceHome } from '../components/admin/WorkspaceHome';
+import { PeopleView } from '../components/admin/PeopleView';
+import { CardOverview } from '../components/admin/CardOverview';
+import { ContactDetail } from '../components/admin/ContactDetail';
 /** Development-only visual fixture. No account access and no backend writes. */
 import { useState } from 'react';
 import { OverviewView } from '../components/admin/OverviewView';
@@ -30,15 +34,19 @@ const org: Organization={id:'fixture',name:company.company_name,slug:'fixture',l
 const noop=()=>{}; const save=async()=>{};
 const loadAnalytics=async()=>({...INITIAL_ANALYTICS,totalViews:120,eventsByDate:[{date:'2026-09-24',views:30,interactions:8},{date:'2026-09-25',views:40,interactions:16},{date:'2026-09-26',views:50,interactions:20}]});
 const policyStore={getCardPolicy:async()=>({indexable:true,allowPublicQrDownload:true,showDirectCall:true,showWhatsApp:true}),saveCardPolicy:async()=>{}};
-const pages=['overview','employees','leads','events','assets','departments','settings','analytics','enterprise','billing','branding','registration'];
+const pages=['home','people','card-detail','contact-detail','overview','employees','leads','events','assets','departments','settings','analytics','enterprise','billing','branding','registration'];
 export default function UiAudit(){
- const [page,setPage]=useState(new URLSearchParams(location.search).get('page') || 'overview');
+ const [page,setPage]=useState(new URLSearchParams(location.search).get('page') || 'home');
  const [empty,setEmpty]=useState(false);const [modal,setModal]=useState('');
  const employees=empty?[]:[employee], departments=empty?[]:[department];
  const actions={onOpenBusinessCard:()=>setModal('card'),onOpenEventPass:()=>setModal('pass'),onOpenWidget:()=>setModal('widget'),onOpenBanner:()=>setModal('banner'),onOpenSignatureBanner:()=>setModal('signature')};
  return <div className="workspace min-h-screen md:flex">
  <aside className="workspace-sidebar w-full md:w-64 shrink-0 bg-white p-4 border-r border-hairline"><p className="text-sm font-bold mb-2">LOCAL UI REVIEW</p><p className="text-xs mb-3">Fictional data. No backend writes.</p><label className="flex gap-2 mb-4 text-xs"><input type="checkbox" checked={empty} onChange={e=>setEmpty(e.target.checked)}/>Empty states</label><nav className="workspace-nav flex flex-wrap md:flex-col gap-1">{pages.map(p=><button className="btn btn-ghost justify-between" aria-current={page===p?'page':undefined} key={p} onClick={()=>{setPage(p);setModal('');}}>{p}<span className="nav-count rounded-full px-2">{empty?0:1}</span></button>)}</nav></aside>
  <main className="workspace-content min-w-0 flex-1 p-4 sm:p-6 xl:p-8 max-w-7xl">
+ {page==='home'&&<WorkspaceHome employees={employees} company={company} analytics={INITIAL_ANALYTICS} leads={empty?[]:[lead]} events={empty?[]:[event]} name="Alex Morgan" onNavigate={setPage} onCreate={actions.onOpenBusinessCard} onEdit={actions.onOpenBusinessCard} onChooseMode={save}/>}
+ {page==='people'&&<PeopleView employees={employees} departments={departments} onEdit={actions.onOpenBusinessCard} onCreate={actions.onOpenBusinessCard}/>}
+ {page==='card-detail'&&<CardOverview card={employee} company={company} onBack={()=>setPage('employees')} onEdit={actions.onOpenBusinessCard} onShare={()=>{}} sharing/>}
+ {page==='contact-detail'&&<ContactDetail contact={lead} onBack={()=>setPage('leads')}/>}
  {page==='overview'&&<OverviewView employees={employees} company={company} analytics={INITIAL_ANALYTICS} onNavigate={setPage} onAddBusinessCard={actions.onOpenBusinessCard} onAddEventPass={actions.onOpenEventPass} {...actions}/>}
  {page==='employees'&&<EmployeesView employees={employees} departments={departments} company={company} eventCounts={{}} onAddBusinessCard={actions.onOpenBusinessCard} onAddEventPass={actions.onOpenEventPass} onEditEmployee={()=>setModal('card')} onToggleStatus={save} onDeleteEmployee={save} {...actions}/>}
  {page==='leads'&&<LeadsView employees={employees} leads={empty?[]:[lead]}/>}

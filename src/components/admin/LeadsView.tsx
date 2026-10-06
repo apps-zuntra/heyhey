@@ -18,39 +18,86 @@ import Input from '../common/Input';
 interface LeadsViewProps {
   leads: LeadContact[];
   employees: Employee[];
+  onOpenContact?: (lead: LeadContact) => void;
 }
 
-export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees }) => {
+export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenContact }) => {
   const [search, setSearch] = useState('');
   const [selectedEmp, setSelectedEmp] = useState('all');
+  const [dateFilter, setDateFilter] = useState<'all' | '7d' | '30d' | '90d'>('all');
+  const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'name' | 'company'>('newest');
   const [copyError, setCopyError] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copiedField, setCopiedField] = useState<string | null>(null);
 
-  const filteredLeads = leads.filter((lead) => {
-    const matchesEmp = selectedEmp === 'all' || lead.employee_id === selectedEmp;
-    const matchesSearch =
-      (lead.name ?? '').toLowerCase().includes(search.toLowerCase()) ||
-      (lead.email ?? '').toLowerCase().includes(search.toLowerCase()) ||
-      (lead.company && lead.company.toLowerCase().includes(search.toLowerCase())) ||
-      (lead.note && lead.note.toLowerCase().includes(search.toLowerCase()));
+  const now = Date.now();
+  const filteredLeads = leads
+    .filter((lead) => {
+      const matchesEmp = selectedEmp === 'all' || lead.employee_id === selectedEmp;
+      const matchesSearch =
+        (lead.name ?? '').toLowerCase().includes(search.toLowerCase()) ||
+        (lead.email ?? '').toLowerCase().includes(search.toLowerCase()) ||
+        (lead.company ?? '').toLowerCase().includes(search.toLowerCase()) ||
+        (lead.note ?? '').toLowerCase().includes(search.toLowerCase());
 
-    return matchesEmp && matchesSearch;
-  });
+      let matchesDate = true;
+      if (dateFilter !== 'all') {
+        const leadTime = new Date(lead.created_at).getTime();
+        const days = dateFilter === '7d' ? 7 : dateFilter === '30d' ? 30 : 90;
+        matchesDate = Number.isFinite(leadTime) && now - leadTime <= days * 24 * 60 * 60 * 1000;
+      }
+
+      return matchesEmp && matchesSearch && matchesDate;
+    })
+    .sort((a, b) => {
+      if (sortBy === 'newest') return (b.created_at ?? '').localeCompare(a.created_at ?? '');
+      if (sortBy === 'oldest') return (a.created_at ?? '').localeCompare(b.created_at ?? '');
+      if (sortBy === 'name') return (a.name ?? '').localeCompare(b.name ?? '');
+      if (sortBy === 'company') return (a.company ?? '').localeCompare(b.company ?? '');
+      return 0;
+    });
+
+  const hasActiveFilters = search.trim() !== '' || selectedEmp !== 'all' || dateFilter !== 'all';
 
   const handleCopy = async (lead: LeadContact) => {
     const text = `${lead.name} (${lead.company || 'N/A'})\nEmail: ${lead.email}\nPhone: ${lead.phone || 'N/A'}\nNote: ${lead.note || 'N/A'}`;
     try {
-    setCopyError('');
-    await navigator.clipboard.writeText(text);
-    setCopiedId(lead.id);
-    setTimeout(() => setCopiedId(null), 2000);
-    } catch { setCopyError('Could not copy this contact. Please try again.'); }
+      setCopyError('');
+      await navigator.clipboard.writeText(text);
+      setCopiedId(lead.id);
+      setTimeout(() => setCopiedId(null), 2000);
+    } catch {
+      setCopyError('Could not copy this contact. Please try again.');
+    }
+  };
+
+  const handleCopyField = async (lead: LeadContact, field: 'email' | 'phone', value: string) => {
+    try {
+      setCopyError('');
+      await navigator.clipboard.writeText(value);
+      setCopiedField(`${lead.id}:${field}`);
+      setTimeout(() => setCopiedField(null), 1600);
+    } catch {
+      setCopyError(`Could not copy this ${field}. Please try again.`);
+    }
   };
 
   const handleExportCsv = () => {
     const headers = ['Date', 'Lead Name', 'Email', 'Phone', 'Company', 'Received By', 'Note'];
-    const rows = filteredLeads.map(l => [new Date(l.created_at).toLocaleDateString(), l.name, l.email, l.phone, l.company, l.employee_name, l.note]);
-    downloadText(csvDocument([headers, ...rows]), `zuntra-captured-leads-${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8;');
+    const rows = filteredLeads.map((l) => [
+      new Date(l.created_at).toLocaleDateString(),
+      l.name,
+      l.email,
+      l.phone,
+      l.company,
+      l.employee_name,
+      l.note,
+    ]);
+    downloadText(
+      csvDocument([headers, ...rows]),
+      `zuntra-captured-leads-${new Date().toISOString().slice(0, 10)}.csv`,
+      'text/csv;charset=utf-8;'
+    );
   };
 
   return (
@@ -60,74 +107,134 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees }) => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-hairline">
         <div>
           <span className="text-[11px] font-mono uppercase tracking-widest text-brand-blue">
-            Inbound Relationships
+            Your network
           </span>
           <h1 className="font-sans text-2xl sm:text-3xl text-ink font-normal tracking-tight mt-0.5">
-            Captured Leads & Connections
+            Contacts
           </h1>
           <p className="text-xs sm:text-sm text-slate mt-1">
-            Contacts submitted by prospects and clients via public employee cards.
+            Details shared through your cards. Every introduction, in one place.
           </p>
         </div>
 
-        <Button variant="ghost"
+        <Button
+          variant="ghost"
           onClick={handleExportCsv}
           disabled={filteredLeads.length === 0}
           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FFFFFF] border border-hairline hover:border-ink text-xs font-medium text-ink transition-colors cursor-pointer disabled:opacity-50 self-start sm:self-auto"
         >
           <Download size={14} />
-          <span>Export CSV</span>
+          <span>Export CSV ({filteredLeads.length})</span>
         </Button>
       </div>
 
       {/* Filter / Search Bar */}
-      <div className="flex flex-col sm:flex-row gap-3 bg-[#FFFFFF] p-3.5 rounded-xl border border-hairline shadow-2xs">
-        <div className="relative flex-1">
+      <div className="flex flex-col lg:flex-row flex-wrap gap-3 bg-[#FFFFFF] p-3.5 rounded-xl border border-hairline shadow-2xs">
+        <div className="relative flex-1 min-w-[200px]">
           <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-steel" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            aria-label="Search leads"
-            placeholder="Search leads by name, email, company, notes..."
+            aria-label="Search contacts"
+            placeholder="Search by name, email, company, notes..."
             className="w-full pl-9 pr-4 py-2 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
           />
         </div>
 
-        <div className="sm:w-60">
-          <Input as="select" aria-label="Filter by receiving card"
+        <div className="flex flex-wrap gap-2 items-center">
+          <Input
+            as="select"
+            aria-label="Filter by source card"
             value={selectedEmp}
             onChange={(e) => setSelectedEmp(e.target.value)}
-            className="w-full py-2 px-3 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
+            className="py-2 px-3 text-xs bg-surface border border-hairline rounded-lg text-ink"
           >
-            <option value="all">All Receiving Cards ({leads.length})</option>
+            <option value="all">All Source Cards ({leads.length})</option>
             {employees.map((emp) => (
               <option key={emp.id} value={emp.id}>
                 {emp.full_name}
               </option>
             ))}
           </Input>
+
+          <Input
+            as="select"
+            aria-label="Filter by date range"
+            value={dateFilter}
+            onChange={(e) => setDateFilter(e.target.value as 'all' | '7d' | '30d' | '90d')}
+            className="py-2 px-3 text-xs bg-surface border border-hairline rounded-lg text-ink"
+          >
+            <option value="all">All Time</option>
+            <option value="7d">Last 7 Days</option>
+            <option value="30d">Last 30 Days</option>
+            <option value="90d">Last 90 Days</option>
+          </Input>
+
+          <Input
+            as="select"
+            aria-label="Sort contacts"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as 'newest' | 'oldest' | 'name' | 'company')}
+            className="py-2 px-3 text-xs bg-surface border border-hairline rounded-lg text-ink"
+          >
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="name">Name (A–Z)</option>
+            <option value="company">Company (A–Z)</option>
+          </Input>
+
+          {hasActiveFilters && (
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setSearch('');
+                setSelectedEmp('all');
+                setDateFilter('all');
+              }}
+              className="text-xs text-brand-blue hover:underline py-2 px-2"
+            >
+              Reset
+            </Button>
+          )}
         </div>
       </div>
 
-      {/* Leads Table */}
-      <div className="bg-[#FFFFFF] border border-hairline rounded-xl shadow-2xs overflow-hidden">
+      {/* CRM contact cards */}
+      <div>
         {filteredLeads.length === 0 ? (
-          <div className="p-12 text-center text-steel space-y-2">
+          <div className="p-12 text-center text-steel space-y-2 card">
             <UserPlus size={28} className="mx-auto text-steel stroke-1" />
-            <div className="text-sm font-medium text-ink">No captured leads found</div>
+            <div className="text-sm font-medium text-ink">
+              {hasActiveFilters ? 'No matching contacts found' : 'No captured contacts yet'}
+            </div>
             <p className="text-xs text-slate max-w-sm mx-auto">
-              When clients or conference attendees tap "Exchange details" on any employee card, their details will appear here.
+              {hasActiveFilters
+                ? 'Try adjusting your search terms, date range, or card filter.'
+                : 'When clients or conference attendees tap "Exchange details" on any card, their contact details will appear here.'}
             </p>
+            {hasActiveFilters && (
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setSearch('');
+                  setSelectedEmp('all');
+                  setDateFilter('all');
+                }}
+                className="mt-3 text-xs"
+              >
+                Clear all filters
+              </Button>
+            )}
           </div>
         ) : (
-          <div className="divide-y divide-hairline">
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
             {filteredLeads.map((lead) => (
-              <div key={lead.id} className="p-5 hover:bg-surface transition-colors flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                <div className="space-y-1.5 flex-1 min-w-0">
+              <article key={lead.id} className="p-5 bg-white border border-hairline rounded-2xl shadow-2xs hover:shadow-sm transition-shadow flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                <div className="space-y-3 flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2.5">
                     <span className="font-sans text-base text-ink font-medium">
-                      {lead.name}
+                      <button className="text-left hover:underline" onClick={() => onOpenContact?.(lead)} disabled={!onOpenContact}>{lead.name}</button>
                     </span>
                     {lead.company && (
                       <span className="inline-flex items-center gap-1 text-[11px] font-sans text-slate bg-surface-yellow border border-hairline px-2 py-0.5 rounded-full">
@@ -137,30 +244,27 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees }) => {
                     )}
                   </div>
 
-                  {/* Direct Contact links */}
-                  <div className="flex flex-wrap items-center gap-4 text-xs text-slate">
-                    <a
-                      href={`mailto:${lead.email}`}
-                      className="inline-flex items-center gap-1.5 hover:text-ink transition-colors"
-                    >
-                      <Mail size={13} className="text-steel" />
+                  {/* Contact details with one-click copy */}
+                  <div className="flex flex-col items-start gap-2 text-xs text-slate">
+                    {lead.email && <div className="inline-flex min-w-0 items-center gap-2">
+                      <Mail size={13} className="shrink-0 text-steel" />
                       <span className="break-all">{lead.email}</span>
-                    </a>
-
-                    {lead.phone && (
-                      <a
-                        href={`tel:${lead.phone}`}
-                        className="inline-flex items-center gap-1.5 hover:text-ink transition-colors"
-                      >
-                        <Phone size={13} className="text-steel" />
-                        <span>{lead.phone}</span>
-                      </a>
-                    )}
+                      <Button type="button" variant="ghost" onClick={() => handleCopyField(lead, 'email', lead.email)} aria-label={`Copy email for ${lead.name}`} title="Copy email" className="shrink-0 p-1 rounded-md text-steel hover:text-ink hover:bg-surface">
+                        {copiedField === `${lead.id}:email` ? <Check size={13} className="text-emerald-700" /> : <Copy size={13} />}
+                      </Button>
+                    </div>}
+                    {lead.phone && <div className="inline-flex min-w-0 items-center gap-2">
+                      <Phone size={13} className="shrink-0 text-steel" />
+                      <span>{lead.phone}</span>
+                      <Button type="button" variant="ghost" onClick={() => handleCopyField(lead, 'phone', lead.phone)} aria-label={`Copy phone for ${lead.name}`} title="Copy phone" className="shrink-0 p-1 rounded-md text-steel hover:text-ink hover:bg-surface">
+                        {copiedField === `${lead.id}:phone` ? <Check size={13} className="text-emerald-700" /> : <Copy size={13} />}
+                      </Button>
+                    </div>}
                   </div>
 
                   {/* Lead Note */}
                   {lead.note && (
-                    <blockquote className="mt-2.5 pl-3 border-l-2 border-brand-blue/40 text-xs text-slate italic leading-relaxed max-w-2xl bg-surface-soft/40 py-1.5 pr-3 rounded-r-lg">
+                    <blockquote className="border-l-2 border-brand-blue/30 pl-3 py-1 text-xs text-slate italic leading-relaxed max-w-2xl bg-surface/50 pr-3 rounded-r-lg">
                       &ldquo;{lead.note}&rdquo;
                     </blockquote>
                   )}
@@ -197,7 +301,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees }) => {
                     )}
                   </Button>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         )}
