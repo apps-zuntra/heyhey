@@ -2,6 +2,7 @@ import { MapPin, Phone, Navigation } from 'lucide-react';
 import { Employee, CompanySettings } from '../../../types';
 import { CardShell } from '../CardShell';
 import { resolveCardCompanyName } from '../../../utils/presentation';
+import { CardBrandLogo } from './CardBrandLogo';
 
 interface LocalBusinessCardProps {
   employee: Employee;
@@ -47,6 +48,7 @@ export const LocalBusinessCard: React.FC<LocalBusinessCardProps> = ({
           <div className="p-6 sm:p-7 space-y-6">
             {/* Identity & Category */}
             <div>
+              {company?.logo_url?.trim() && <CardBrandLogo company={company} label={resolveCardCompanyName(employee, company)} className="mb-3" />}
               <span className="text-[10px] font-mono tracking-widest uppercase text-steel block mb-1">
                 {employee.job_title}
               </span>

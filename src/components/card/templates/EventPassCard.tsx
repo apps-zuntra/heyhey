@@ -6,6 +6,7 @@ import { ContactActionsRow } from '../widgets/ContactActionsRow';
 import { EventPassBadge } from '../widgets/EventPassBadge';
 import { CreatorPortfolioWidget } from '../widgets/CreatorPortfolioWidget';
 import { ProductShowcaseWidget } from '../widgets/ProductShowcaseWidget';
+import { CardBrandLogo } from './CardBrandLogo';
 
 interface EventPassCardProps {
   employee: Employee;
@@ -66,6 +67,9 @@ export const EventPassCard: React.FC<EventPassCardProps> = ({
               borderColor: t.isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
             }}
           >
+            <div className="mb-3 flex justify-center">
+              <CardBrandLogo company={company} compact />
+            </div>
             <span className="text-[10px] font-mono tracking-widest uppercase text-steel block mb-1">
               Official Digital Pass
             </span>

@@ -2,6 +2,7 @@ import { Employee, CompanySettings } from '../../../types';
 import { CardShell } from '../CardShell';
 import { resolveCardCompanyName } from '../../../utils/presentation';
 import { ContactActionsRow } from '../widgets/ContactActionsRow';
+import { CardBrandLogo } from './CardBrandLogo';
 
 interface ConsultantCardProps {
   employee: Employee;
@@ -66,9 +67,7 @@ export const ConsultantCard: React.FC<ConsultantCardProps> = ({
               <p className="text-xs font-mono uppercase tracking-wider text-steel mt-0.5">
                 {employee.job_title}
               </p>
-              <p className="text-[11px] text-steel">
-                {resolveCardCompanyName(employee, company)}
-              </p>
+              <CardBrandLogo company={company} label={resolveCardCompanyName(employee, company)} compact />
             </div>
           </div>
 

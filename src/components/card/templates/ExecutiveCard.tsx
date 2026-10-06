@@ -5,6 +5,7 @@ import { CardShell } from '../CardShell';
 import { dataStore } from '../../../lib/store';
 import { resolveCardCompanyName } from '../../../utils/presentation';
 import Button from '../../common/Button';
+import { CardBrandLogo } from './CardBrandLogo';
 
 interface ExecutiveCardProps {
   employee: Employee;
@@ -65,9 +66,7 @@ export const ExecutiveCard: React.FC<ExecutiveCardProps> = ({
           <div className="p-7 sm:p-8 space-y-6">
           {/* Top Wordmark & Share */}
           <div className="flex items-center justify-between">
-            <span className="font-sans text-sm tracking-widest uppercase text-steel">
-              {resolveCardCompanyName(employee, company)}
-            </span>
+            <CardBrandLogo company={company} label={resolveCardCompanyName(employee, company)} />
             <Button variant="ghost"
               type="button"
               onClick={() => handleShare(showToast)}

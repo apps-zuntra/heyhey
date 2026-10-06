@@ -8,6 +8,7 @@ import { ProductShowcaseWidget } from '../widgets/ProductShowcaseWidget';
 import { CreatorPortfolioWidget } from '../widgets/CreatorPortfolioWidget';
 import { resolveCardCompanyName } from '../../../utils/presentation';
 import Button from '../../common/Button';
+import { CardBrandLogo } from './CardBrandLogo';
 
 const BANNER_GRADIENTS: Record<string, string> = {
   ivory:    'linear-gradient(135deg, #e8d9c8 0%, #d4b896 50%, #c9a882 100%)',
@@ -93,9 +94,7 @@ export const BannerCard: React.FC<BannerCardProps> = ({
             </div>
 
             {resolveCardCompanyName(employee, company) && (
-              <span className="text-[11px] font-mono uppercase tracking-widest text-steel pb-1 truncate max-w-[180px]">
-                {resolveCardCompanyName(employee, company)}
-              </span>
+              <CardBrandLogo company={company} label={resolveCardCompanyName(employee, company)} compact />
             )}
           </div>
 

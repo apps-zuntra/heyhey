@@ -9,6 +9,7 @@ import { dataStore } from '../../../lib/store';
 import { downloadVCard } from '../../../utils/vcard';
 import { resolveCardCompanyName, safeWebUrl } from '../../../utils/presentation';
 import Button from '../../common/Button';
+import { CardBrandLogo } from './CardBrandLogo';
 
 const LinkedinIcon = () => (
   <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -162,8 +163,8 @@ export const MinimalCard: React.FC<MinimalCardProps> = ({
           <div className="flex items-center justify-between">
             {/* Logo */}
             <div className="flex items-center gap-2">
-              {company?.logo_url ? (
-                <img src={company.logo_url} alt="Logo" className="h-6 w-auto object-contain" />
+              {company?.logo_url?.trim() ? (
+                <CardBrandLogo company={company} />
               ) : (
                 <div className="flex items-center gap-2">
                   <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-brand-blue via-[#D97706] to-[#3B82F6] p-[1.5px] shadow-xs">

@@ -2,6 +2,7 @@ import { Employee, CompanySettings } from '../../../types';
 import { CardShell } from '../CardShell';
 import { resolveCardCompanyName } from '../../../utils/presentation';
 import { ContactActionsRow } from '../widgets/ContactActionsRow';
+import { CardBrandLogo } from './CardBrandLogo';
 
 interface AgencyCardProps {
   employee: Employee;
@@ -41,9 +42,7 @@ export const AgencyCard: React.FC<AgencyCardProps> = ({
         <div className="p-6 sm:p-7 space-y-6">
           {/* Agency Wordmark */}
           <div className="flex items-center justify-between pb-3 border-b border-black/5 dark:border-white/5">
-            <span className="font-mono text-xs font-bold tracking-widest uppercase text-ink dark:text-surface">
-              {resolveCardCompanyName(employee, company)}
-            </span>
+            <CardBrandLogo company={company} label={resolveCardCompanyName(employee, company)} />
           </div>
 
           {/* Brand Statement (Spec §12: 32px bold statement) */}

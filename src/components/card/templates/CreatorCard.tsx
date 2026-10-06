@@ -3,7 +3,8 @@ import { Employee, CompanySettings } from '../../../types';
 import { CardShell } from '../CardShell';
 import { dataStore } from '../../../lib/store';
 import Button from '../../common/Button';
-import { safeWebUrl } from '../../../utils/presentation';
+import { resolveCardCompanyName, safeWebUrl } from '../../../utils/presentation';
+import { CardBrandLogo } from './CardBrandLogo';
 
 interface CreatorCardProps {
   employee: Employee;
@@ -70,6 +71,7 @@ export const CreatorCard: React.FC<CreatorCardProps> = ({
       {({ theme: t, showToast }) => (
         <div className="p-6 sm:p-7 space-y-6">
           {/* Top Avatar & Share Row */}
+          <CardBrandLogo company={company} label={resolveCardCompanyName(employee, company)} compact />
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div

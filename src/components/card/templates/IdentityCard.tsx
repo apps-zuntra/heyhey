@@ -5,6 +5,7 @@ import { Employee, CompanySettings, CardEventType } from '../../../types';
 import { CardShell } from '../CardShell';
 import { dataStore } from '../../../lib/store';
 import { safeWebUrl, resolveCardCompanyName } from '../../../utils/presentation';
+import { CardBrandLogo } from './CardBrandLogo';
 import './identity-card.css';
 
 interface Props {employee: Employee; company: CompanySettings | null; theme: string; qrDataUrl: string; isPreview?: boolean}
@@ -34,7 +35,7 @@ export function IdentityCard({employee:e, company, theme, qrDataUrl, isPreview=f
       <header className="identity-cover">
         {e.cover_photo_url && <img src={e.cover_photo_url} alt="" className="identity-cover-image"/>}
         <div className="identity-cover-pattern" aria-hidden="true"/>
-        <div className="identity-topline">{(brandTitle || company?.logo_url) ? <span className="identity-brand">{company?.logo_url && <img src={company.logo_url} alt=""/>}{brandTitle}</span> : <div/>}<button aria-label="Share card and QR code" onClick={openQrModal}><QrCode size={19}/></button></div>
+        <div className="identity-topline">{(brandTitle || company?.logo_url) ? <CardBrandLogo company={company} label={brandTitle} /> : <div/>}<button aria-label="Share card and QR code" onClick={openQrModal}><QrCode size={19}/></button></div>
         {event && <div className="identity-event-label"><span>EVENT PROFILE</span><strong>{e.event_details?.pass_role || 'Attendee'}</strong></div>}
         {showcase && <div className="identity-cover-caption">{e.product_details?.price_label && <span>{e.product_details.price_label}</span>}</div>}
       </header>

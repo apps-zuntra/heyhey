@@ -5,6 +5,7 @@ import { CardShell } from '../CardShell';
 import { dataStore } from '../../../lib/store';
 import { resolveCardCompanyName } from '../../../utils/presentation';
 import Button from '../../common/Button';
+import { CardBrandLogo } from './CardBrandLogo';
 
 interface ShowcaseCardProps {
   employee: Employee;
@@ -98,9 +99,10 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
                 <h3 className="font-sans text-base font-normal text-ink dark:text-surface leading-tight truncate">
                   {employee.full_name}
                 </h3>
-                <p className="text-[11px] font-mono text-steel truncate">
-                  {employee.job_title}{resolveCardCompanyName(employee, company) ? ` · ${resolveCardCompanyName(employee, company)}` : ''}
-                </p>
+                <p className="text-[11px] font-mono text-steel truncate">{employee.job_title}</p>
+                {resolveCardCompanyName(employee, company) && (
+                  <CardBrandLogo company={company} label={resolveCardCompanyName(employee, company)} compact />
+                )}
               </div>
             </div>
 
