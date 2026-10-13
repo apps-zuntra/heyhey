@@ -30,6 +30,11 @@ export interface ChannelVisibility {
   website?: boolean;
 }
 
+export interface CardArtworkSettings {
+  focal_x: number;
+  overlay_strength: number;
+}
+
 export interface EventPassDetails {
   event_name?: string;
   pass_role?: string; // e.g. "Keynote Speaker", "VIP Delegate", "Exhibitor", "Attendee"
@@ -68,12 +73,13 @@ export interface UserProfile {
 export interface WorkspaceMember {
   id: string;
   workspace_id: string;
-  user_id: string;
+  user_id?: string;
   user_email: string;
   user_name: string;
   user_avatar?: string;
   role: MemberRole;
   invited_at: string;
+  status?: 'pending' | 'active';
 }
 
 export interface Organization {
@@ -82,6 +88,9 @@ export interface Organization {
   slug: string;
   purpose?: WorkspacePurpose;
   owner_id?: string;
+  zuntra_owner_id?: string;
+  card_settings?: Record<string, unknown>;
+  member_role?: MemberRole;
   logo_url: string;
   website: string;
   primary_color: string;
@@ -131,6 +140,7 @@ export interface Employee {
   slug: string;
   profile_photo_url: string;
   cover_photo_url?: string;
+  artwork_settings?: CardArtworkSettings;
   job_title: string;
   department_id: string;
   department_name?: string;

@@ -10,23 +10,32 @@ import Input from '../common/Input';
  * Automatically revokes all other sessions after a successful change.
  */
 export function ResetPasswordPage() {
-  const { user, changePassword, authError } = useAuth();
+  const { user, changePassword, recoverAccount, authError } = useAuth();
+  const [email, setEmail] = useState('');
+  const [recoveryCode, setRecoveryCode] = useState('');
   const [oldPassword, setOldPassword] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [replacementCode, setReplacementCode] = useState('');
 
   return (
     <main className="min-h-screen bg-surface-yellow flex items-center justify-center p-6">
       <section className="bg-white rounded-3xl border border-hairline p-8 max-w-md w-full space-y-4">
-        <h1 className="text-3xl">Change password</h1>
+        <h1 className="text-3xl">{user ? 'Account security' : 'Account access help'}</h1>
         {!user ? (
-          <>
-            <p>You must be signed in to change your password.</p>
-            <a href="/login" className="text-brand-blue">Return to sign in</a>
-          </>
+          replacementCode ? <><p className="text-green-700">Password updated. Save your new recovery code; the previous code no longer works.</p><div className="z-recovery-code">{replacementCode}</div><Button type="button" onClick={()=>void navigator.clipboard.writeText(replacementCode)}>Copy new code</Button><a href="/login" className="text-brand-blue">Continue to sign in</a></> :
+          <form className="space-y-4" onSubmit={async e=>{e.preventDefault();if(password!==confirm){setError('The passwords do not match.');return;}setBusy(true);setError('');try{setReplacementCode(await recoverAccount(email,recoveryCode,password));}catch(err){setError(errorMessage(err));}finally{setBusy(false);}}}>
+            <p className="text-sm text-slate">Use the private recovery code you saved when creating your account.</p>
+            <Input label="Account email" type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)}/>
+            <Input label="Recovery code" autoComplete="off" required value={recoveryCode} onChange={e=>setRecoveryCode(e.target.value.toUpperCase())}/>
+            <Input label="New password" type="password" autoComplete="new-password" minLength={8} required value={password} onChange={e=>setPassword(e.target.value)}/>
+            <Input label="Confirm new password" type="password" autoComplete="new-password" minLength={8} required value={confirm} onChange={e=>setConfirm(e.target.value)}/>
+            <Button type="submit" disabled={busy}>{busy?'Recovering…':'Reset password'}</Button>
+            <a href="/login" className="block text-brand-blue">Return to sign in</a>
+          </form>
         ) : success ? (
           <>
             <p className="text-green-700">Password updated successfully. All other devices have been signed out.</p>

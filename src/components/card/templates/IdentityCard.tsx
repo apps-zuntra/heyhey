@@ -19,7 +19,10 @@ export function IdentityCard({employee:e, company, theme, qrDataUrl, isPreview=f
   const vis = e.channel_visibility || {};
   const initials = (e.full_name ?? '').split(' ').filter(Boolean).slice(0,2).map(n=>n[0]).join('');
   const themeAccents: Record<string,string> = {emerald:'#285445',indigo:'#51477a',sunset:'#885443',frost:'#456879'};
-  const accent = themeAccents[theme] || (/^#[0-9a-f]{6}$/i.test(company?.primary_color || '') ? company!.primary_color : '#355c48');
+  const validBrandColor = /^#[0-9a-f]{6}$/i.test(company?.primary_color || '') ? company!.primary_color : '';
+  const accent = validBrandColor || themeAccents[theme] || '#355c48';
+  const coverRgb = accent.slice(1).match(/.{2}/g)?.map(value => Number.parseInt(value, 16)) || [53, 92, 72];
+  const coverInk = (coverRgb[0] * 299 + coverRgb[1] * 587 + coverRgb[2] * 114) / 1000 > 155 ? '#14221b' : '#ffffff';
   const cardCompany = resolveCardCompanyName(e, company);
   const brandTitle = event ? e.event_details?.event_name || cardCompany : cardCompany;
   const log = (type: CardEventType) => {if(!isPreview) void dataStore.logEvent(e.id,type);};
@@ -31,9 +34,14 @@ export function IdentityCard({employee:e, company, theme, qrDataUrl, isPreview=f
   ].filter(c=>c.href);
   const webLink = (url: string | undefined, label: string, type: CardEventType='website_click') => safeWebUrl(url) ? <a className="identity-resource" href={safeWebUrl(url)} target="_blank" rel="noopener noreferrer" onClick={()=>log(type)}><span>{label}</span><ArrowUpRight size={18}/></a> : null;
   return <CardShell employee={e} company={company} themeName={theme} qrDataUrl={qrDataUrl} isPreview={isPreview} hideActionDock>
-    {({openExchangeModal, openQrModal, saveContact}) => <article className={`identity-card identity-${variant}`} style={{'--identity-accent':accent} as CSSProperties}>
+    {({openExchangeModal, openQrModal, saveContact}) => <article className={`identity-card identity-${variant}`} style={{'--identity-accent':accent,'--identity-cover-ink':coverInk} as CSSProperties}>
       <header className="identity-cover">
-        {e.cover_photo_url && <img src={e.cover_photo_url} alt="" className="identity-cover-image"/>}
+        {e.cover_photo_url && (
+          <img src={e.cover_photo_url} alt="" className="identity-cover-image" style={{ objectPosition: `${e.artwork_settings?.focal_x ?? 50}% center` }} />
+        )}
+        {e.cover_photo_url && (
+          <span aria-hidden="true" className="absolute inset-0 bg-black" style={{ opacity: Math.min(55, Math.max(0, e.artwork_settings?.overlay_strength ?? 18)) / 100 }} />
+        )}
         <div className="identity-cover-pattern" aria-hidden="true"/>
         <div className="identity-topline">{(brandTitle || company?.logo_url) ? <CardBrandLogo company={company} label={brandTitle} /> : <div/>}<button aria-label="Share card and QR code" onClick={openQrModal}><QrCode size={19}/></button></div>
         {event && <div className="identity-event-label"><span>EVENT PROFILE</span><strong>{e.event_details?.pass_role || 'Attendee'}</strong></div>}

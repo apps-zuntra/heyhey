@@ -34,3 +34,11 @@ export function resolveCardCompanyName(employee?: { company_name?: string } | nu
   return cName;
 }
 
+export function generateSlug(fullName: string = '') {
+  return fullName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'page';
+}
+
+export function resolveRoleLabel(isOwner: boolean, memberRole?: string) {
+  return isOwner || memberRole === 'owner' ? 'Owner' : memberRole === 'admin' ? 'Admin' : 'Member';
+}
+

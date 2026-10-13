@@ -2,6 +2,7 @@ import React from 'react';
 import { FileText, ArrowRight, Check } from 'lucide-react';
 import { ProductShowcaseDetails } from '../../../types';
 import { ThemeConfig } from '../../../utils/themes';
+import { safeWebUrl } from '../../../utils/presentation';
 import Button from '../../common/Button';
 
 interface ProductShowcaseWidgetProps {
@@ -79,9 +80,9 @@ export const ProductShowcaseWidget: React.FC<ProductShowcaseWidgetProps> = ({
 
       {/* Actions */}
       <div className="pt-2 border-t border-black/5 dark:border-white/5 flex items-center justify-between gap-2">
-        {details.brochure_url ? (
+        {safeWebUrl(details.brochure_url) ? (
           <a
-            href={details.brochure_url}
+            href={safeWebUrl(details.brochure_url)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 text-xs text-steel hover:text-black dark:hover:text-white font-mono"

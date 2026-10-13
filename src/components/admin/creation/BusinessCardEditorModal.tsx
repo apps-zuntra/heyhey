@@ -1,4 +1,4 @@
-import { NEW_CARD_TEMPLATES } from '../../../utils/card-templates';
+import { BUSINESS_CARD_TEMPLATE_IDS, NEW_CARD_TEMPLATES } from '../../../utils/card-templates';
 import { useDialogFocus } from '../../../hooks/useDialogFocus';
 import React, { useState, useEffect } from 'react';
 import {
@@ -19,6 +19,7 @@ import {
   Department,
   CompanySettings,
   CardTemplateId,
+  CardArtworkSettings,
 } from '../../../types';
 import { PublicCard } from '../../card/PublicCard';
 import { ImageUpload } from '../../common/ImageUpload';
@@ -27,6 +28,7 @@ import { dataStore } from '../../../lib/store';
 import Button from '../../common/Button';
 import Input from '../../common/Input';
 import { ConfirmDialog } from '../../common/ConfirmDialog';
+import { TemplateGalleryModal } from '../../card/gallery/TemplateGalleryModal';
 
 interface BusinessCardEditorModalProps {
   isOpen: boolean;
@@ -57,6 +59,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
   const [slug, setSlug] = useState('');
   const [profilePhotoUrl, setProfilePhotoUrl] = useState('');
   const [coverPhotoUrl, setCoverPhotoUrl] = useState('');
+  const [artworkSettings, setArtworkSettings] = useState<CardArtworkSettings>({ focal_x: 50, overlay_strength: 18 });
   const [jobTitle, setJobTitle] = useState('');
   const [departmentId, setDepartmentId] = useState('');
   const [bio, setBio] = useState('');
@@ -86,6 +89,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
+  const [showTemplateGallery, setShowTemplateGallery] = useState(false);
 
   const buildSnapshot = (data: {
     fullName: string;
@@ -149,6 +153,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
       setSlug(employee.slug || '');
       setProfilePhotoUrl(employee.profile_photo_url || '');
       setCoverPhotoUrl(employee.cover_photo_url || '');
+      setArtworkSettings(employee.artwork_settings || { focal_x: 50, overlay_strength: 18 });
       setJobTitle(employee.job_title || '');
       setDepartmentId(employee.department_id || '');
       setBio(employee.bio || '');
@@ -199,6 +204,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
       setSlug('');
       setProfilePhotoUrl('');
       setCoverPhotoUrl('');
+      setArtworkSettings({ focal_x: 50, overlay_strength: 18 });
       setJobTitle('');
       setDepartmentId('');
       setBio(company.default_bio || '');
@@ -302,6 +308,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
         slug: cleanSlug,
         profile_photo_url: profilePhotoUrl.trim(),
         cover_photo_url: coverPhotoUrl.trim(),
+        artwork_settings: artworkSettings,
         job_title: jobTitle.trim(),
         department_id: departmentId,
         bio: bio.trim(),
@@ -353,6 +360,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
     slug: slug || 'jane-doe',
     profile_photo_url: profilePhotoUrl || '',
     cover_photo_url: coverPhotoUrl || '',
+    artwork_settings: artworkSettings,
     job_title: jobTitle || 'Head of Product',
     department_id: departmentId,
     department_name: departments.find((d) => d.id === departmentId)?.name || 'General',
@@ -382,9 +390,11 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
   const businessTemplates: { id: CardTemplateId; name: string; desc: string }[] = [
     ...NEW_CARD_TEMPLATES.map(t => ({id:t.id,name:t.name,desc:t.tagline})),
     { id: 'minimal', name: 'Essential', desc: 'Clean identity, clear actions and thoughtful spacing' },
+    { id: 'banner', name: 'Cover Story', desc: 'A wide brand image with an overlapping portrait and live actions' },
     { id: 'executive', name: 'Editorial', desc: 'Warm paper, serif typography and a considered layout' },
     { id: 'consultant', name: 'Consultant', desc: 'Trust-first design with bio & credentials' },
     { id: 'agency', name: 'Agency Bold', desc: 'Contemporary grid for creative pros' },
+    { id: 'local_business', name: 'Local Business', desc: 'Location-first layout for shops, venues and independent services' },
   ];
 
   return (
@@ -527,6 +537,15 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
                 value={profilePhotoUrl}
                 onChange={(url: string) => setProfilePhotoUrl(url)}
                 shape="circle"
+              />
+
+              <ImageUpload
+                label="Cover photo / brand background"
+                description="Optional. Upload a wide image; Zuntra keeps your identity, actions, and QR live above it."
+                value={coverPhotoUrl}
+                onChange={(url: string) => setCoverPhotoUrl(url)}
+                shape="wide"
+                placeholderText="Upload a cover image"
               />
 
               <Input
@@ -730,27 +749,24 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
 
               {/* Template Style */}
               <div>
-                <label className="form-label mb-2">Card Template Style</label>
-                <div className="grid grid-cols-2 gap-2">
-                  {businessTemplates.map((t) => (
-                    <Button
-                      variant="ghost"
-                      key={t.id}
-                      type="button"
-                      aria-pressed={cardTemplate === t.id}
-                      onClick={() => setCardTemplate(t.id)}
-                      className={`p-3 rounded-xl border text-left transition-all ${
-                        cardTemplate === t.id
-                          ? 'bg-ink text-white border-ink shadow-sm'
-                          : 'bg-surface text-ink border-hairline hover:border-brand-blue'
-                      }`}
-                    >
-                      <div className="font-sans text-xs font-semibold">{t.name}</div>
-                      <div className={`text-[10px] mt-0.5 ${cardTemplate === t.id ? 'text-white/70' : 'text-slate'}`}>
-                        {t.desc}
-                      </div>
-                    </Button>
-                  ))}
+                <label className="form-label mb-2">Card layout</label>
+                <div className="rounded-2xl border border-hairline bg-surface p-4 flex items-center justify-between gap-4">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-ink">
+                      {businessTemplates.find(template => template.id === cardTemplate)?.name || 'Essential'}
+                    </p>
+                    <p className="mt-1 text-[11px] leading-relaxed text-slate">
+                      {businessTemplates.find(template => template.id === cardTemplate)?.desc || 'Clean identity, clear actions and thoughtful spacing'}
+                    </p>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    type="button"
+                    onClick={() => setShowTemplateGallery(true)}
+                    className="shrink-0 rounded-full border border-ink bg-white px-4 py-2 text-xs font-semibold text-ink hover:bg-ink hover:text-white"
+                  >
+                    Browse layouts
+                  </Button>
                 </div>
               </div>
 
@@ -867,6 +883,19 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
           onClose();
         }}
         onCancel={() => setShowDiscardConfirm(false)}
+      />
+
+      <TemplateGalleryModal
+        isOpen={showTemplateGallery}
+        onClose={() => setShowTemplateGallery(false)}
+        selectedTemplate={cardTemplate}
+        allowedTemplateIds={BUSINESS_CARD_TEMPLATE_IDS}
+        currentEmployee={previewData}
+        company={company}
+        onSelectTemplate={(templateId, defaultTheme) => {
+          setCardTemplate(templateId);
+          if (defaultTheme) setThemePreference(defaultTheme as CardThemeId);
+        }}
       />
     </div>
   );

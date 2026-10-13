@@ -1,858 +1,694 @@
 import React, { useState, useEffect } from 'react';
-import { ExternalLink, ArrowRight, Layers, Check, ChevronDown, Users, BarChart3, Smartphone } from 'lucide-react';
-import { dataStore } from '../../lib/store';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BadgeCheck,
+  Check,
+  ChevronDown,
+  Copy,
+  Download,
+  Globe2,
+  QrCode,
+  ShieldCheck,
+  Sparkles,
+  Users,
+  X,
+  Palette,
+} from 'lucide-react';
 import { useAuth } from '../../lib/auth';
-import type { Employee } from '../../types';
-import Button from '../common/Button';
-import { ConnectionBoard } from '../common/ConnectionBoard';
+import { MarketingNav } from './MarketingNav';
+import { MarketingFooter } from './MarketingFooter';
+import { InteractiveCardShowcase } from './InteractiveCardShowcase';
+import { updatePageSEO } from '../../utils/seo';
 
-const DEMO_SHOWCASE_CARDS: Employee[] = [
+const curatedTemplates = [
   {
-    id: 'demo-1',
-    employee_id: 'CORP-01',
-    full_name: 'Alex Morgan',
-    job_title: 'Partner & Design Director',
-    slug: 'sample-alex',
-    company_name: 'Form & Field',
-    card_type: 'business',
-    card_template: 'minimal',
-    is_active: true,
-    department_id: 'design',
-    bio: 'Leading brand and digital product architecture for modern ventures.',
-    email: 'alex@formandfield.co',
-    phone: '+1 (415) 890-2134',
-    profile_photo_url: '',
-    linkedin_url: 'https://linkedin.com',
-    website_url: 'https://formandfield.co',
-    whatsapp_number: '',
-    location: 'San Francisco, CA',
-    created_at: '2026-09-01',
-    updated_at: '2026-09-01',
+    id: 'portrait',
+    name: 'Portrait',
+    tag: 'Executive & Advisory',
+    desc: 'Centered introduction, balanced contact dock, and warm ivory paper.',
+    paper: '#f7f2e8',
+    ink: '#22352c',
+    accent: '#6c8267',
+    role: 'Managing Partner · Meridian Capital',
+    initials: 'EB',
+    namePerson: 'Elena Brooks',
   },
   {
-    id: 'demo-2',
-    employee_id: 'PASS-884',
-    full_name: 'Dr. Elena Rostova',
-    job_title: 'Keynote Speaker · Autonomous Systems',
-    slug: 'elena-rostova',
-    company_name: 'Apex AI Summit 2026',
-    card_type: 'event_pass',
-    card_template: 'event_pass',
-    is_active: true,
-    department_id: 'speakers',
-    bio: 'Keynote on neural architectures and multi-agent coordination.',
-    email: 'e.rostova@summit.ai',
-    phone: '',
-    profile_photo_url: '',
-    linkedin_url: 'https://linkedin.com',
-    website_url: 'https://summit.ai',
-    whatsapp_number: '',
-    location: 'Zurich & San Francisco',
-    created_at: '2026-09-01',
-    updated_at: '2026-09-01',
+    id: 'linen',
+    name: 'Linen',
+    tag: 'Legal & Consulting',
+    desc: 'Warm tactile aesthetic, refined serif typography, and fine ruled frame.',
+    paper: '#f8f3e9',
+    ink: '#433b32',
+    accent: '#9b8b72',
+    role: 'Principal Counsel · Hayes & Cole',
+    initials: 'TH',
+    namePerson: 'Thomas Hayes',
   },
   {
-    id: 'demo-3',
-    employee_id: 'PROP-402',
-    full_name: 'The Glass Pavilion',
-    job_title: 'Modernist Architectural Estate · 4,200 sq ft',
-    slug: 'glass-pavilion',
-    company_name: 'Horizon Luxury Living',
-    card_type: 'product_showcase',
-    card_template: 'showcase',
-    is_active: true,
-    department_id: 'properties',
-    bio: 'Cantilevered glass residence overlooking the Pacific coastline.',
-    email: 'concierge@horizonluxury.com',
-    phone: '+1 (310) 555-0199',
-    profile_photo_url: '',
-    linkedin_url: '',
-    website_url: 'https://horizonluxury.com',
-    whatsapp_number: '+1 (310) 555-0199',
-    location: 'Big Sur, CA',
-    created_at: '2026-09-01',
-    updated_at: '2026-09-01',
+    id: 'signal',
+    name: 'Signal',
+    tag: 'Founders & Tech',
+    desc: 'Confident high-contrast typography, graphic banner, and square action pills.',
+    paper: '#f2f146',
+    ink: '#161817',
+    accent: '#1f2925',
+    role: 'Founder & CEO · Relay Systems',
+    initials: 'AR',
+    namePerson: 'Aria Rossi',
   },
   {
-    id: 'demo-4',
-    employee_id: 'CRTR-19',
-    full_name: 'Kaelen Vance',
-    job_title: 'Spatial Designer & Creative Technologist',
-    slug: 'kaelen-vance',
-    company_name: 'Studio Prism',
-    card_type: 'creator',
-    card_template: 'creator',
-    is_active: true,
-    department_id: 'creative',
-    bio: 'Crafting spatial interfaces, lighting installations, and tactile objects.',
-    email: 'kaelen@studioprism.design',
-    phone: '',
-    profile_photo_url: '',
-    linkedin_url: 'https://linkedin.com',
-    website_url: 'https://studioprism.design',
-    whatsapp_number: '',
-    location: 'London & Tokyo',
-    created_at: '2026-09-01',
-    updated_at: '2026-09-01',
+    id: 'noir',
+    name: 'Noir',
+    tag: 'Luxury & Architecture',
+    desc: 'Dark obsidian paper, warm metallic gold accents, and quiet elegance.',
+    paper: '#191b1a',
+    ink: '#f2eee4',
+    accent: '#c3a66e',
+    role: 'Design Principal · Studio V',
+    initials: 'MV',
+    namePerson: 'Marcus Vance',
   },
+  {
+    id: 'folio',
+    name: 'Folio',
+    tag: 'Designers & Creatives',
+    desc: 'Asymmetric portrait placement, bold editorial titles, and numbered sections.',
+    paper: '#f3f5f2',
+    ink: '#17251f',
+    accent: '#315447',
+    role: 'Creative Director · Form & Field',
+    initials: 'AM',
+    namePerson: 'Alex Morgan',
+  },
+  {
+    id: 'botanical',
+    name: 'Botanical',
+    tag: 'Independent & Hospitality',
+    desc: 'Soft arch silhouette, organic sage tones, and airy card composition.',
+    paper: '#f1f5eb',
+    ink: '#294438',
+    accent: '#63806d',
+    role: 'Founder & Sommelier · Terroir',
+    initials: 'SL',
+    namePerson: 'Sophie Laurent',
+  },
+];
+
+const comparisonPoints = [
+  {
+    feature: 'Recipient experience',
+    paper: 'Manual retyping of numbers from crumpled paper',
+    linktree: 'Cluttered link hub with third-party ads',
+    zuntra: 'Clean browser profile with instant 1-tap vCard save',
+  },
+  {
+    feature: 'Updating information',
+    paper: 'Reprints required; past cards are permanently obsolete',
+    linktree: 'Links update, but contacts don’t save to address book',
+    zuntra: 'Update once; every shared card reflects edits live',
+  },
+  {
+    feature: 'Two-way lead exchange',
+    paper: 'Requires recipient to carry physical paper cards',
+    linktree: 'Requires third-party forms and extra tools',
+    zuntra: 'Built-in reciprocal form lands in your directory',
+  },
+  {
+    feature: 'Hardware sharing',
+    paper: 'Physical stack that runs out at conferences',
+    linktree: 'Manual URL typing or static QR sticker',
+    zuntra: 'High-contrast dynamic QR + NFC hardware tap',
+  },
+  {
+    feature: 'Professional impression',
+    paper: 'Lost, bent, or discarded within days',
+    linktree: 'Casual link aggregator look',
+    zuntra: 'Bespoke native layout with your verified workspace branding',
+  },
+];
+
+const pricingTiers = [
+  {
+    name: 'Free',
+    price: '$0',
+    cadence: 'Forever',
+    badge: 'No credit card required',
+    desc: 'Everything an individual professional needs to share and capture contacts.',
+    features: [
+      '2 active digital business cards',
+      'High-contrast dynamic QR codes',
+      'Instant 1-tap vCard contact downloads',
+      'Two-way contact exchange form',
+      'Core native layout templates',
+      'Full mobile browser responsive rendering',
+    ],
+    cta: 'Create Your Card',
+    ctaHref: '/signup',
+    featured: false,
+  },
+  {
+    name: 'Pro',
+    price: '$4.99',
+    cadence: 'per month, billed annually',
+    badge: 'For Active Professionals',
+    desc: 'For active consultants, founders, and professionals who network regularly.',
+    features: [
+      'Unlimited digital business cards',
+      'Custom vanity URL (zuntra.cards/you)',
+      'NFC smart card tap writing scripts',
+      'Branded email signature generator',
+      'Zoom & Teams virtual backgrounds',
+      'CSV / vCard directory contact exports',
+      'Priority support',
+    ],
+    cta: 'Start Pro Free Trial',
+    ctaHref: '/signup',
+    featured: true,
+  },
+  {
+    name: 'Teams',
+    price: '$3.99',
+    cadence: 'per user / month, billed annually',
+    badge: 'For Organizations',
+    desc: 'Centralized brand controls, departments, and unified contact directories.',
+    features: [
+      'Everything in Pro for all members',
+      'Centralized workspace admin console',
+      'Department grouping & role controls',
+      'Enforced company logo & brand color themes',
+      'Shared contacts directory & lead tracking',
+      'Bulk member onboarding',
+    ],
+    cta: 'Explore Teams',
+    ctaHref: '/contact-us',
+    featured: false,
+  },
+];
+
+const solutions = [
+  {
+    name: 'For people',
+    title: 'One link for every version of you.',
+    copy: 'Share a clean professional identity, your work, and the exact ways you want people to reach you.',
+    note: 'Personal cards · portfolios · direct contact',
+    tone: 'yellow',
+  },
+  {
+    name: 'For teams',
+    title: 'Everyone on-brand. Nobody boxed in.',
+    copy: 'Organize cards by department, keep company details consistent, and let every person still feel like themselves.',
+    note: 'Team cards · brand controls · shared insights',
+    tone: 'blue',
+  },
+  {
+    name: 'For events',
+    title: 'Registration, arrival, connection.',
+    copy: 'Give guests a focused registration page, a private admission pass, and a simpler way to stay connected after the room clears.',
+    note: 'Event pages · QR passes · staff check-in',
+    tone: 'mint',
+  },
+];
+
+const faqs = [
+  [
+    'Does the person I meet need Zuntra?',
+    'No. Your card opens in their browser. They can view it, save your contact, or share their details without downloading an app or creating an account.',
+  ],
+  [
+    'Can I control what is public?',
+    'Yes. You choose which supported contact channels and details appear on your public card, and can review the preview before sharing.',
+  ],
+  [
+    'Can I use Zuntra with an NFC card?',
+    'Yes. Write your public Zuntra link to a standard NFC tag or card, or share the same link through your QR code, email signature, and website.',
+  ],
+  [
+    'What can a company manage?',
+    'A workspace brings employee cards, departments, brand settings, captured contacts, events, and engagement views together in one place.',
+  ],
+  [
+    'What is the free plan boundary?',
+    'The Free plan includes 2 full digital cards with dynamic QR codes, 1-tap vCard downloads, and 2-way contact exchange. There is no trial expiration on free cards.',
+  ],
+  [
+    'What is the difference between a card QR and an event pass?',
+    'A card QR opens a public profile. An event admission QR is a private credential for check-in and should not be shared publicly.',
+  ],
 ];
 
 export const LegacyLanding: React.FC = () => {
   const { user } = useAuth();
-  const [employees, setEmployees] = useState<Employee[]>([]);
-  const [directoryError, setDirectoryError] = useState('');
-  const [activeArchetype, setActiveArchetype] = useState<string>('all');
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [solution, setSolution] = useState(0);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const primaryHref = user ? '/admin' : '/signup';
+  const primaryCtaLabel = user ? 'Open your workspace' : 'Create Your Card';
 
   useEffect(() => {
-    let active = true;
-    setEmployees([]); setDirectoryError('');
-    if (user) {
-      dataStore.getActiveOrganization().then(org => org ? dataStore.getEmployees() : []).then(cards => { if (active) setEmployees(cards); }).catch(() => { if (active) setDirectoryError('Your card previews could not be loaded. Open your workspace to retry.'); });
-    }
-    return () => { active = false; };
-  }, [user?.id]);
-
-  const cardsToDisplay = employees.length > 0 ? employees : DEMO_SHOWCASE_CARDS;
-
-  const filteredCards = cardsToDisplay.filter((c) => {
-    if (activeArchetype === 'all') return true;
-    return (c.card_type || 'business') === activeArchetype;
-  });
-
-  const faqs = [
-    {
-      q: 'How does physical NFC and QR code sharing work?',
-      a: 'Every card generates a permanent, SEO-friendly link and dynamic QR code. When tapped against any modern iPhone or Android via NFC, or when scanned via camera, the card opens instantly in the browser without requiring any mobile app installation.'
-    },
-    {
-      q: 'Can recipients save my contact directly to their phone address book?',
-      a: 'Yes. With 1 click on "Save Contact", an industry-standard vCard (.vcf) file is automatically downloaded and added directly into Apple Contacts, Google Contacts, or Outlook.'
-    },
-    {
-      q: 'How do workspaces and multi-tenancy work?',
-      a: 'A single user account can create unlimited independent workspaces (e.g. one for company business cards, one for an event pass, one for a real estate showcase). You can invite team members with specific roles (Owner, Admin, Member) and switch between workspaces in 1 click.'
-    },
-    {
-      q: 'How does lead capture work from a digital card?',
-      a: 'When someone views your card, they can tap "Connect / Exchange Info" to send you their name, email, phone, company, and notes. These leads are immediately synced to your workspace Lead CRM and can be exported as a CSV.'
-    }
-  ];
+    updatePageSEO({
+      title: 'Zuntra — Digital Business Cards for Real-World Connections',
+      description: 'A polished, living professional identity people can open, save, and act on instantly. No app for them. No stale details for you.',
+      canonicalPath: '/',
+    });
+  }, []);
 
   return (
-    <div className="marketing min-h-screen bg-white text-ink flex flex-col justify-between font-sans selection:bg-brand-blue/20 selection:text-ink">
-      {/* Miro Signature Top Announcement Bar */}
-      <div className="announcement bg-ink text-white py-2.5 px-4 text-center text-xs border-b border-charcoal flex items-center justify-center gap-3">
-        <span className="bg-brand-blue text-white px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider">
-          NEW
-        </span>
-        <span className="text-muted text-xs">
-          Zuntra OS 3.0: Modern Multi-Tenant NFC Digital Passes & Live Lead CRM.
-        </span>
-        <a href="#archetypes" className="text-white hover:text-brand-blue font-semibold underline underline-offset-4 transition-colors hidden sm:inline-flex items-center gap-1 text-xs">
-          <span>Meet your next card</span>
-          <ArrowRight size={11} />
-        </a>
-      </div>
+    <div className="marketing z-landing">
+      <a className="skip-link" href="#content">
+        Skip to content
+      </a>
+      <MarketingNav />
 
-      {/* Miro Clean White Sticky Navigation Bar */}
-      <header className="border-b border-hairline bg-white/95 backdrop-blur-md sticky top-0 z-40 transition-all">
-        <div className="max-w-7xl mx-auto w-full px-6 lg:px-12 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-8">
-            <a href="/" className="flex items-center gap-2.5">
-              <div className="brand-mark w-8 h-8 flex items-center justify-center font-bold text-sm shadow-xs">
-                Z
-              </div>
-              <div className="flex flex-col">
-                <span className="text-base font-bold text-ink tracking-tight leading-none">
-                  Zuntra
-                </span>
-                <span className="text-[9px] font-mono tracking-widest uppercase text-slate mt-0.5">
-                  Cards OS
-                </span>
-              </div>
-            </a>
-
-            <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate">
-              <a href="#archetypes" className="hover:text-ink transition-colors">Products</a>
-              <a href="#features" className="hover:text-ink transition-colors">Features</a>
-              <a href="#pricing" className="hover:text-ink transition-colors">Pricing</a>
-              <a href="#faq" className="hover:text-ink transition-colors">FAQ</a>
-            </nav>
-          </div>
-
-          <div className="flex items-center gap-3">
-            {user ? (
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2 pr-1">
-                  {user.avatar_url ? (
-                    <img
-                      src={user.avatar_url}
-                      alt={user.full_name}
-                      className="w-7 h-7 rounded-full object-cover border border-hairline shrink-0"
-                    />
-                  ) : (
-                    <div className="w-7 h-7 rounded-full bg-ink text-white flex items-center justify-center text-xs font-bold shrink-0">
-                      {(user.full_name ?? '?').charAt(0)}
-                    </div>
-                  )}
-                  <span className="text-xs font-medium text-ink hidden sm:inline truncate max-w-36">
-                    {user.full_name}
-                  </span>
-                </div>
-                <a
-                  href="/admin"
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 text-xs font-semibold text-white bg-ink hover:bg-charcoal rounded-full transition-all shadow-xs cursor-pointer"
-                >
-                  <span>Dashboard</span>
-                  <ArrowRight size={13} />
-                </a>
-              </div>
-            ) : (
-              <div className="flex items-center gap-3">
-                <a
-                  href="/login"
-                  className="px-4 py-2 text-xs font-semibold text-ink hover:text-brand-blue transition-colors cursor-pointer"
-                >
-                  Log In
-                </a>
-                <a
-                  href="/signup"
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 text-xs font-semibold text-white bg-ink hover:bg-charcoal rounded-full transition-all shadow-xs cursor-pointer"
-                >
-                  <span>Get Started</span>
-                  <ArrowRight size={13} />
-                </a>
-              </div>
-            )}
-          </div>
-        </div>
-      </header>
-
-      {/* Main SaaS Marketing Landing Page */}
-      <main className="flex-1">
-        {/* Miro Hero Section (Oversized 80px typography & Pill CTAs) */}
-        <section className="hero relative overflow-hidden pt-16 pb-20 lg:pt-28 lg:pb-32 border-b border-hairline">
-          <div className="max-w-7xl mx-auto px-6 lg:px-12 text-center space-y-8">
-            <div className="hero-tag inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-surface border border-hairline text-xs font-medium text-slate shadow-2xs">
-              <span className="w-2 h-2 rounded-full bg-brand-blue animate-pulse" />
-              <span>A little card. A world of possibilities.</span>
-            </div>
-
-            <h1 className="text-5xl sm:text-7xl lg:text-8xl text-ink font-semibold tracking-[-2px] max-w-5xl mx-auto leading-[1.05]">
-              Great connections.<br />One simple card.
-            </h1>
-
-            <p className="text-base sm:text-xl text-slate max-w-2xl mx-auto leading-relaxed font-normal">
-              Bring your people, events, and ideas together. Create a digital card, share it with a tap, and turn every introduction into a connection.
+      <main id="content">
+        {/* HERO SECTION */}
+        <section className="z-hero">
+          <div className="z-hero-copy">
+            <p className="z-kicker">
+              <Sparkles size={15} /> Digital cards for real-world connections
             </p>
-
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-4">
-              <a
-                href={user ? "/admin" : "/signup"}
-                className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-ink hover:bg-charcoal text-white text-sm font-semibold transition-all shadow-md inline-flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <span>{user ? 'Open Workspace Dashboard' : 'Start Free Workspace'}</span>
-                <ArrowRight size={15} />
+            <h1>
+              You made an impression.<br />
+              Make it <span>stay.</span>
+            </h1>
+            <p className="z-lede">
+              A polished, living professional identity people can open, save, and act on instantly. No app for them. No stale details for you.
+            </p>
+            <div className="z-hero-actions">
+              <a className="z-pill z-pill-signal" href={primaryHref}>
+                {primaryCtaLabel} <ArrowRight size={17} />
               </a>
-              <a
-                href="#matrix"
-                className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-white border border-ink hover:bg-surface text-ink text-sm font-semibold transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <span>Explore the cards</span>
+              <a className="z-text-link" href="/studio">
+                Explore card designs <ArrowUpRight size={15} />
               </a>
             </div>
+            <p className="z-fineprint">
+              <Check size={14} /> Free forever for 2 cards • Share by QR, link, NFC, or email signature
+            </p>
+          </div>
 
-            <ConnectionBoard />
-
-            {/* Social Proof */}
-            <div className="pt-12 text-center">
-              <p className="text-xs font-mono uppercase tracking-widest text-steel mb-4">
-                Powering forward-thinking organizations, conferences & showcases
-              </p>
-              <div className="flex flex-wrap items-center justify-center gap-8 text-xs font-semibold text-slate tracking-wider">
-                <span>ZUNTRA DIGITAL</span>
-                <span>•</span>
-                <span>APEX AI SUMMIT</span>
-                <span>•</span>
-                <span>HORIZON LUXURY</span>
-                <span>•</span>
-                <span>STUDIO PRISM</span>
+          <div className="z-handoff" aria-label="Illustration of a Zuntra card being saved to a phone">
+            <div className="z-handoff-head">
+              <span>THE HANDOFF</span>
+              <span>SCAN → OPEN → SAVE</span>
+            </div>
+            <div className="z-stage">
+              <div className="z-qr-card">
+                <div className="z-mini-brand">FF</div>
+                <div>
+                  <strong>Alex Morgan</strong>
+                  <span>Design director · Form & Field</span>
+                </div>
+                <div className="z-fake-qr">
+                  <QrCode size={74} />
+                </div>
+                <small>Point your camera here</small>
               </div>
+              <div className="z-transfer">
+                <span>1 tap</span>
+                <ArrowRight size={28} />
+              </div>
+              <div className="z-phone">
+                <div className="z-phone-bar" />
+                <div className="z-avatar">AM</div>
+                <span className="z-phone-label">CONTACT PREVIEW</span>
+                <h2>Alex Morgan</h2>
+                <p>
+                  Design director<br />Form & Field
+                </p>
+                <div className="z-save">
+                  <Download size={15} /> Save to contacts
+                </div>
+                <div className="z-contact-lines">
+                  <span />
+                  <span />
+                  <span />
+                </div>
+              </div>
+            </div>
+            <div className="z-handoff-foot">
+              <BadgeCheck size={17} />
+              <span>The recipient stays in their browser. Their address book does the rest.</span>
             </div>
           </div>
         </section>
 
-        {/* MIRO SIGNATURE: 4-Column Vibrant Product Identity Matrix (The "Album Cover" Row) */}
-        <section id="matrix" className="py-20 lg:py-28 border-b border-hairline bg-surface">
-          <div className="max-w-7xl mx-auto px-6 lg:px-12 space-y-12">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <div>
-                <span className="text-xs font-mono uppercase tracking-widest text-brand-blue font-bold">
-                  Made for your world
-                </span>
-                <h2 className="text-3xl sm:text-5xl text-ink font-semibold tracking-[-1px] mt-2">
-                  Tailored identities for every use case.
-                </h2>
-                <p className="text-sm sm:text-base text-slate mt-2 max-w-xl">
-                  From your first introduction to your next big event, find a card that feels like you.
-                </p>
-              </div>
+        {/* PROOF STRIP */}
+        <section className="z-proof-strip" aria-label="Verified product facts">
+          <span>
+            <strong>No recipient app</strong> Browser-first sharing in Safari, Chrome, and Android
+          </span>
+          <span>
+            <strong>Always current</strong> Edit details once; every shared card updates live
+          </span>
+          <span>
+            <strong>Two-way exchange</strong> Capture incoming leads directly into your workspace
+          </span>
+        </section>
 
-              <a
-                href="/signup"
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-ink text-white text-xs font-semibold hover:bg-charcoal transition-colors shrink-0"
-              >
-                <span>Create your card</span>
-                <ArrowRight size={13} />
-              </a>
-            </div>
-
-            {/* 4 Vibrant Miro Cards (Coral, Magenta, Blue, Purple) */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {/* 1. Volcanic Coral: Corporate B2B (M2.7) */}
-              <div className="product-tile p-8 rounded-[28px] bg-yellow-light flex flex-col justify-between min-h-[380px] shadow-lg transition-transform hover:-translate-y-1.5 duration-200">
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-xs text-[10px] font-mono uppercase tracking-wider font-bold">
-                      Business 3.0
-                    </span>
-                    <span className="text-xs font-mono opacity-80">NFC Ready</span>
-                  </div>
-                  <h3 className="text-2xl font-bold tracking-tight">
-                    Corporate Team Cards
-                  </h3>
-                  <p className="text-xs text-white/90 leading-relaxed">
-                    Deploy unified employee smart cards with 1-click vCard save, corporate domain branding, and real-time CRM capture.
-                  </p>
-                </div>
-                <div className="pt-6 border-t border-white/20">
-                  <a
-                    href="/design-studio?template=minimal"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="w-full py-2.5 px-4 rounded-full bg-white text-brand-blue hover:bg-white/90 font-semibold text-xs transition-colors flex items-center justify-between"
-                  >
-                    <span>Preview Live B2B Card</span>
-                    <ArrowRight size={13} />
-                  </a>
-                </div>
-              </div>
-
-              {/* 2. Vibrant Magenta: Event & Speaker Passes (Music 2.6) */}
-              <div className="product-tile p-8 rounded-[28px] bg-rose-light flex flex-col justify-between min-h-[380px] shadow-lg transition-transform hover:-translate-y-1.5 duration-200">
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-xs text-[10px] font-mono uppercase tracking-wider font-bold">
-                      Summit Pass
-                    </span>
-                    <span className="text-xs font-mono opacity-80">QR Dynamic</span>
-                  </div>
-                  <h3 className="text-2xl font-bold tracking-tight">
-                    VIP & Speaker Passes
-                  </h3>
-                  <p className="text-xs text-white/90 leading-relaxed">
-                    Digital conference badges, keynote speaker profiles, and VIP access passes with live scanning and schedule links.
-                  </p>
-                </div>
-                <div className="pt-6 border-t border-white/20">
-                  <a
-                    href="/design-studio?template=event_pass"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="w-full py-2.5 px-4 rounded-full bg-white text-[#c026d3] hover:bg-white/90 font-semibold text-xs transition-colors flex items-center justify-between"
-                  >
-                    <span>Preview Live Event Pass</span>
-                    <ArrowRight size={13} />
-                  </a>
-                </div>
-              </div>
-
-              {/* 3. Electric Blue: Luxury Real Estate & Showcase (Hailuo) */}
-              <div className="product-tile p-8 rounded-[28px] bg-teal-light flex flex-col justify-between min-h-[380px] shadow-lg transition-transform hover:-translate-y-1.5 duration-200">
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-xs text-[10px] font-mono uppercase tracking-wider font-bold">
-                      Showcase
-                    </span>
-                    <span className="text-xs font-mono opacity-80">Media Rich</span>
-                  </div>
-                  <h3 className="text-2xl font-bold tracking-tight">
-                    Real Estate & Products
-                  </h3>
-                  <p className="text-xs text-white/90 leading-relaxed">
-                    Interactive architectural spec sheets, penthouse portfolios, and direct high-value buyer inquiry capture.
-                  </p>
-                </div>
-                <div className="pt-6 border-t border-white/20">
-                  <a
-                    href="/design-studio?template=showcase"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="w-full py-2.5 px-4 rounded-full bg-white text-blue-pressed hover:bg-white/90 font-semibold text-xs transition-colors flex items-center justify-between"
-                  >
-                    <span>Preview Luxury Listing</span>
-                    <ArrowRight size={13} />
-                  </a>
-                </div>
-              </div>
-
-              {/* 4. Royal Purple: Creator & Portfolio (Speech 2.8) */}
-              <div className="product-tile p-8 rounded-[28px] bg-orange-light flex flex-col justify-between min-h-[380px] shadow-lg transition-transform hover:-translate-y-1.5 duration-200">
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-xs text-[10px] font-mono uppercase tracking-wider font-bold">
-                      Creator 3D
-                    </span>
-                    <span className="text-xs font-mono opacity-80">Spatial</span>
-                  </div>
-                  <h3 className="text-2xl font-bold tracking-tight">
-                    Creator & Portfolios
-                  </h3>
-                  <p className="text-xs text-white/90 leading-relaxed">
-                    Curated brand identities for artists, spatial designers, and influencers with direct social and commission links.
-                  </p>
-                </div>
-                <div className="pt-6 border-t border-white/20">
-                  <a
-                    href="/design-studio?template=creator"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="w-full py-2.5 px-4 rounded-full bg-white text-[#7e22ce] hover:bg-white/90 font-semibold text-xs transition-colors flex items-center justify-between"
-                  >
-                    <span>Preview Creator Portfolio</span>
-                    <ArrowRight size={13} />
-                  </a>
-                </div>
-              </div>
-            </div>
+        {/* 01 / HOW IT WORKS */}
+        <section id="how" className="z-section z-how">
+          <div className="z-section-intro">
+            <p className="z-index">01 / THE SIMPLE PART</p>
+            <h2>
+              From introduction<br />to saved contact.
+            </h2>
+            <p>Three small steps. No awkward explanation while someone waits.</p>
+          </div>
+          <div className="z-steps">
+            <article>
+              <span>1</span>
+              <QrCode />
+              <h3>Show your card</h3>
+              <p>Open your high-contrast QR code, tap an NFC card, or send your personal link.</p>
+            </article>
+            <article>
+              <span>2</span>
+              <Globe2 />
+              <h3>They open it</h3>
+              <p>Your profile loads in the browser they already use. Nothing for them to install.</p>
+            </article>
+            <article>
+              <span>3</span>
+              <Download />
+              <h3>They save you</h3>
+              <p>One tap downloads your verified vCard straight into their phone’s contact book.</p>
+            </article>
           </div>
         </section>
 
-        {/* Feature Grid: 4 Core Pillars */}
-        <section id="features" className="py-20 lg:py-28 border-b border-hairline bg-white">
-          <div className="max-w-7xl mx-auto px-6 lg:px-12 space-y-16">
-            <div className="text-center max-w-2xl mx-auto space-y-3">
-              <span className="text-xs font-mono uppercase tracking-widest text-brand-blue font-bold">
-                Platform Architecture
-              </span>
-              <h2 className="text-3xl sm:text-5xl text-ink font-semibold tracking-[-1px]">
-                Built for scale, privacy & instant speed.
-              </h2>
-              <p className="text-sm sm:text-base text-slate">
-                Every component is crafted for high reliability and zero app installation requirements.
-              </p>
+        {/* INTERACTIVE SHOWCASE STAGE */}
+        <section className="py-12 px-6 bg-surface-soft border-y border-hairline">
+          <div className="max-w-5xl mx-auto">
+            <div className="text-center mb-8">
+              <p className="text-xs font-mono uppercase tracking-widest text-brand-blue font-bold">Try It Yourself</p>
+              <h2 className="text-2xl sm:text-3xl font-bold text-ink mt-2">Test the card recipient experience.</h2>
+              <p className="text-xs sm:text-sm text-slate mt-1">See how the digital card, QR scanner, NFC tap, and two-way exchange perform in real time.</p>
             </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              <div className="p-8 rounded-[24px] bg-surface border border-hairline space-y-4">
-                <div className="w-12 h-12 rounded-full bg-ink text-white flex items-center justify-center shadow-xs">
-                  <Layers size={22} />
-                </div>
-                <h3 className="text-xl font-semibold text-ink">
-                  Multi-Tenant Workspaces
-                </h3>
-                <p className="text-xs text-slate leading-relaxed">
-                  One account powers unlimited isolated workspaces. Switch between companies, conferences, and clients in 1 click.
-                </p>
-              </div>
-
-              <div className="p-8 rounded-[24px] bg-surface border border-hairline space-y-4">
-                <div className="w-12 h-12 rounded-full bg-ink text-white flex items-center justify-center shadow-xs">
-                  <Smartphone size={22} />
-                </div>
-                <h3 className="text-xl font-semibold text-ink">
-                  Universal NFC & QR
-                </h3>
-                <p className="text-xs text-slate leading-relaxed">
-                  Tap against any modern phone or scan with native camera. Opens directly in the browser with 100dvh responsiveness.
-                </p>
-              </div>
-
-              <div className="p-8 rounded-[24px] bg-surface border border-hairline space-y-4">
-                <div className="w-12 h-12 rounded-full bg-ink text-white flex items-center justify-center shadow-xs">
-                  <Users size={22} />
-                </div>
-                <h3 className="text-xl font-semibold text-ink">
-                  Two-Way Lead CRM
-                </h3>
-                <p className="text-xs text-slate leading-relaxed">
-                  Recipients exchange their contact info in 1 tap, automatically syncing directly to your workspace CRM with CSV export.
-                </p>
-              </div>
-
-              <div className="p-8 rounded-[24px] bg-surface border border-hairline space-y-4">
-                <div className="w-12 h-12 rounded-full bg-ink text-white flex items-center justify-center shadow-xs">
-                  <BarChart3 size={22} />
-                </div>
-                <h3 className="text-xl font-semibold text-ink">
-                  Real-time Telemetry
-                </h3>
-                <p className="text-xs text-slate leading-relaxed">
-                  Audit views, QR scans, vCard saves, and link interactions with 7d, 30d, and 90d analytics and department breakdown.
-                </p>
-              </div>
-            </div>
+            <InteractiveCardShowcase compact />
           </div>
         </section>
 
-        {/* Live Interactive Filter & Preview Matrix */}
-        <section id="archetypes" className="py-20 lg:py-28 border-b border-hairline bg-surface">
-          <div className="max-w-7xl mx-auto px-6 lg:px-12 space-y-10">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <div>
-                <span className="text-xs font-mono uppercase tracking-widest text-brand-blue font-bold">
-                  Interactive Preview
-                </span>
-                <h2 className="text-3xl sm:text-4xl text-ink font-semibold tracking-[-1px] mt-1">
-                  Test drive deployed live passes
-                </h2>
-              </div>
+        {/* 02 / NATIVE TEMPLATES GALLERY */}
+        <section id="templates" className="z-section">
+          <div className="z-section-intro">
+            <p className="z-index">02 / CRAFTED TEMPLATES</p>
+            <h2>
+              Twenty layouts.<br />Zero design software.
+            </h2>
+            <p>
+              Choose from layouts made for executives, consultants, founders, and creatives. Your brand colors and typography adapt automatically.
+            </p>
+          </div>
 
-              {directoryError && <p role="alert" className="text-sm text-red-700">{directoryError}</p>}
-              {/* Miro Pill Tabs */}
-              <div className="flex flex-wrap items-center gap-1 bg-white p-1 rounded-full border border-hairline shadow-2xs">
-                <Button variant="ghost"
-                  onClick={() => setActiveArchetype('all')}
-                  className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                    activeArchetype === 'all'
-                      ? 'bg-ink text-white shadow-xs'
-                      : 'text-slate hover:text-ink'
-                  }`}
+          <div className="z-template-grid">
+            {curatedTemplates.map((t) => (
+              <div key={t.id} className="z-template-card">
+                <div
+                  className="z-template-preview"
+                  style={{
+                    backgroundColor: t.paper,
+                    color: t.ink,
+                  }}
                 >
-                  All Models
-                </Button>
-                <Button variant="ghost"
-                  onClick={() => setActiveArchetype('business')}
-                  className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                    activeArchetype === 'business'
-                      ? 'bg-ink text-white shadow-xs'
-                      : 'text-slate hover:text-ink'
-                  }`}
-                >
-                  Corporate
-                </Button>
-                <Button variant="ghost"
-                  onClick={() => setActiveArchetype('event_pass')}
-                  className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                    activeArchetype === 'event_pass'
-                      ? 'bg-ink text-white shadow-xs'
-                      : 'text-slate hover:text-ink'
-                  }`}
-                >
-                  Event Passes
-                </Button>
-                <Button variant="ghost"
-                  onClick={() => setActiveArchetype('product_showcase')}
-                  className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                    activeArchetype === 'product_showcase'
-                      ? 'bg-ink text-white shadow-xs'
-                      : 'text-slate hover:text-ink'
-                  }`}
-                >
-                  Showcase
-                </Button>
-                <Button variant="ghost"
-                  onClick={() => setActiveArchetype('creator')}
-                  className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                    activeArchetype === 'creator'
-                      ? 'bg-ink text-white shadow-xs'
-                      : 'text-slate hover:text-ink'
-                  }`}
-                >
-                  Creators
-                </Button>
-              </div>
-            </div>
+                  <div className="flex items-center justify-between">
+                    <span
+                      className="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider"
+                      style={{
+                        backgroundColor: t.accent,
+                        color: t.paper,
+                      }}
+                    >
+                      {t.id}
+                    </span>
+                    <div
+                      className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold"
+                      style={{
+                        backgroundColor: t.ink,
+                        color: t.paper,
+                      }}
+                    >
+                      {t.initials}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="z-mini-name">{t.namePerson}</div>
+                    <div className="z-mini-role">{t.role}</div>
+                  </div>
+                  <div
+                    className="py-1 px-3 rounded-full text-[9px] font-bold text-center"
+                    style={{
+                      backgroundColor: t.accent,
+                      color: '#ffffff',
+                    }}
+                  >
+                    Save Contact
+                  </div>
+                </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {filteredCards.map((card) => (
-                <a
-                  key={card.id}
-                  href={`/card/${card.slug}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="group bg-white border border-hairline hover:border-ink rounded-[28px] p-6 transition-all duration-200 shadow-2xs hover:shadow-lg flex flex-col justify-between space-y-4"
-                >
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-mono uppercase tracking-wider font-bold px-2.5 py-1 rounded-full bg-surface-soft text-slate">
-                        {card.card_type === 'event_pass' ? 'Event Pass' : card.card_type === 'product_showcase' ? 'Showcase' : card.card_type === 'creator' ? 'Creator' : 'Business'}
+                <div className="z-template-info">
+                  <span className="z-template-tag">{t.tag}</span>
+                  <h4>{t.name}</h4>
+                  <p>{t.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-10 text-center">
+            <a href="/studio" className="z-pill z-pill-dark inline-flex items-center gap-2">
+              <Palette size={16} /> Explore All 20+ Layouts in Studio <ArrowRight size={16} />
+            </a>
+          </div>
+        </section>
+
+        {/* 03 / REAL COMPARISON SECTION */}
+        <section id="comparison" className="z-section bg-surface-soft border-y border-hairline">
+          <div className="z-section-intro">
+            <p className="z-index">03 / THE DIFFERENCE</p>
+            <h2>
+              Why modern teams<br />retire paper cards.
+            </h2>
+            <p>
+              Paper business cards get lost. Static link trees feel like social aggregators. Zuntra is built for real client meetings.
+            </p>
+          </div>
+
+          <div className="z-comparison-wrap">
+            <table className="z-comparison-table" aria-label="Comparison between paper cards, link in bio, and Zuntra">
+              <thead>
+                <tr>
+                  <th>Feature</th>
+                  <th>Paper Business Card</th>
+                  <th>Static Link-In-Bio</th>
+                  <th>Zuntra Living Card</th>
+                </tr>
+              </thead>
+              <tbody>
+                {comparisonPoints.map((point) => (
+                  <tr key={point.feature}>
+                    <td>
+                      <strong>{point.feature}</strong>
+                    </td>
+                    <td>
+                      <span className="flex items-start gap-1.5 text-slate">
+                        <X size={15} className="text-red-500 shrink-0 mt-0.5" />
+                        {point.paper}
                       </span>
-                      <ExternalLink size={14} className="text-steel group-hover:text-ink transition-colors" />
-                    </div>
+                    </td>
+                    <td>
+                      <span className="flex items-start gap-1.5 text-slate">
+                        <X size={15} className="text-amber-600 shrink-0 mt-0.5" />
+                        {point.linktree}
+                      </span>
+                    </td>
+                    <td>
+                      <span className="flex items-start gap-1.5 font-semibold text-ink">
+                        <Check size={16} className="text-emerald-600 shrink-0 mt-0.5" />
+                        {point.zuntra}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
 
-                    <div className="w-16 h-16 rounded-full overflow-hidden border border-hairline bg-surface-soft flex items-center justify-center text-ink font-bold text-sm shrink-0">
-                      {card.profile_photo_url ? (
-                        <img
-                          src={card.profile_photo_url}
-                          alt={card.full_name}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          onError={(e) => {
-                            (e.currentTarget as HTMLElement).style.display = 'none';
-                            if (e.currentTarget.parentElement) {
-                              e.currentTarget.parentElement.innerText = card.full_name.slice(0, 2).toUpperCase();
-                            }
-                          }}
-                        />
-                      ) : (
-                        <span>{card.full_name.slice(0, 2).toUpperCase()}</span>
-                      )}
-                    </div>
-
-                    <div>
-                      <h4 className="text-lg font-bold text-ink group-hover:text-brand-blue transition-colors">
-                        {card.full_name}
-                      </h4>
-                      <p className="text-xs text-slate mt-0.5 font-medium line-clamp-1">
-                        {card.job_title}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="pt-3 border-t border-surface-soft flex items-center justify-between text-xs font-semibold text-ink">
-                    <span>Open Live Pass</span>
-                    <ArrowRight size={13} className="text-brand-blue group-hover:translate-x-1 transition-transform" />
-                  </div>
-                </a>
+        {/* 04 / SOLUTIONS */}
+        <section id="solutions" className="z-section z-solutions">
+          <div className="z-section-intro">
+            <p className="z-index">04 / BUILT AROUND YOU</p>
+            <h2>
+              One platform.<br />Different introductions.
+            </h2>
+          </div>
+          <div className="z-solution-layout">
+            <div className="z-solution-tabs" role="tablist" aria-label="Zuntra solutions">
+              {solutions.map((item, index) => (
+                <button
+                  key={item.name}
+                  role="tab"
+                  aria-selected={solution === index}
+                  onClick={() => setSolution(index)}
+                >
+                  <span>0{index + 1}</span>
+                  {item.name}
+                  <ArrowRight size={17} />
+                </button>
               ))}
             </div>
-          </div>
-        </section>
-
-        {/* Miro Pricing Surface ("Token Plan" Clean Tiers) */}
-        <section id="pricing" className="py-20 lg:py-28 border-b border-hairline bg-white">
-          <div className="max-w-7xl mx-auto px-6 lg:px-12 space-y-16">
-            <div className="text-center max-w-2xl mx-auto space-y-3">
-              <span className="text-xs font-mono uppercase tracking-widest text-brand-blue font-bold">
-                Pricing & Subscription
-              </span>
-              <h2 className="text-3xl sm:text-5xl text-ink font-semibold tracking-[-1px]">
-                Simple, transparent pricing.
-              </h2>
-              <p className="text-sm sm:text-base text-slate">
-                Choose the capacity your team or conference needs. Cancel anytime.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-              {/* Starter */}
-              <div className="p-8 rounded-[32px] bg-white border border-hairline flex flex-col justify-between space-y-8 shadow-xs">
-                <div className="space-y-4">
-                  <span className="text-xs font-mono uppercase tracking-wider text-slate font-bold">
-                    Starter
-                  </span>
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-5xl font-bold text-ink">$0</span>
-                    <span className="text-xs font-mono text-steel">/month</span>
-                  </div>
-                  <p className="text-xs text-slate leading-relaxed">
-                    Perfect for individuals, creators, and testing your first card passes.
-                  </p>
-                  <ul className="space-y-3 text-xs text-charcoal pt-4 border-t border-hairline">
-                    <li className="flex items-center gap-2"><Check size={15} className="text-brand-blue" /> 1 Workspace</li>
-                    <li className="flex items-center gap-2"><Check size={15} className="text-brand-blue" /> Up to 10 Active Cards & Passes</li>
-                    <li className="flex items-center gap-2"><Check size={15} className="text-brand-blue" /> Standard Ivory & Obsidian Themes</li>
-                    <li className="flex items-center gap-2"><Check size={15} className="text-brand-blue" /> Instant vCard Contact Downloads</li>
-                  </ul>
-                </div>
-
-                <a
-                  href="/signup"
-                  className="w-full py-3 rounded-full bg-white border border-ink hover:bg-surface text-ink text-xs font-semibold text-center block transition-colors"
-                >
-                  Get Started Free
-                </a>
-              </div>
-
-              {/* Pro (Highlighted with Miro pill) */}
-              <div className="pricing-featured p-8 rounded-[32px] bg-white border-2 border-ink flex flex-col justify-between space-y-8 relative shadow-xl">
-                <div className="absolute -top-3.5 left-8 px-3.5 py-1 rounded-full bg-brand-blue text-white text-[10px] font-mono uppercase font-bold tracking-wider">
-                  Most Popular
-                </div>
-                <div className="space-y-4">
-                  <span className="text-xs font-mono uppercase tracking-wider text-brand-blue font-bold">
-                    Professional
-                  </span>
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-5xl font-bold text-ink">$29</span>
-                    <span className="text-xs font-mono text-steel">/month</span>
-                  </div>
-                  <p className="text-xs text-slate leading-relaxed">
-                    For growing teams, event organizers, and active multi-workspace production.
-                  </p>
-                  <ul className="space-y-3 text-xs text-charcoal pt-4 border-t border-hairline">
-                    <li className="flex items-center gap-2"><Check size={15} className="text-brand-blue" /> Up to 5 Workspaces</li>
-                    <li className="flex items-center gap-2"><Check size={15} className="text-brand-blue" /> Up to 50 Active Cards & Passes</li>
-                    <li className="flex items-center gap-2"><Check size={15} className="text-brand-blue" /> All Curated Model Themes</li>
-                    <li className="flex items-center gap-2"><Check size={15} className="text-brand-blue" /> Two-Way Lead Capture & CSV Export</li>
-                    <li className="flex items-center gap-2"><Check size={15} className="text-brand-blue" /> Team Collaboration with RBAC (Roles)</li>
-                  </ul>
-                </div>
-
-                <a
-                  href="/signup"
-                  className="w-full py-3 rounded-full bg-ink hover:bg-charcoal text-white text-xs font-semibold text-center block transition-colors shadow-md"
-                >
-                  Start 14-Day Free Trial
-                </a>
-              </div>
-
-              {/* Enterprise */}
-              <div className="p-8 rounded-[32px] bg-white border border-hairline flex flex-col justify-between space-y-8 shadow-xs">
-                <div className="space-y-4">
-                  <span className="text-xs font-mono uppercase tracking-wider text-slate font-bold">
-                    Enterprise
-                  </span>
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-5xl font-bold text-ink">$99</span>
-                    <span className="text-xs font-mono text-steel">/month</span>
-                  </div>
-                  <p className="text-xs text-slate leading-relaxed">
-                    Dedicated infrastructure for enterprise organizations and event producers.
-                  </p>
-                  <ul className="space-y-3 text-xs text-charcoal pt-4 border-t border-hairline">
-                    <li className="flex items-center gap-2"><Check size={15} className="text-brand-blue" /> Unlimited Workspaces & Passes</li>
-                    <li className="flex items-center gap-2"><Check size={15} className="text-brand-blue" /> Custom Subdomains & Branding</li>
-                    <li className="flex items-center gap-2"><Check size={15} className="text-brand-blue" /> 99.9% Dedicated Uptime SLA</li>
-                    <li className="flex items-center gap-2"><Check size={15} className="text-brand-blue" /> Priority Dedicated Support</li>
-                  </ul>
-                </div>
-
-                <a
-                  href="/signup"
-                  className="w-full py-3 rounded-full bg-white border border-ink hover:bg-surface text-ink text-xs font-semibold text-center block transition-colors"
-                >
-                  Contact Sales
-                </a>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* FAQ Accordion Section */}
-        <section id="faq" className="py-20 lg:py-28 border-b border-hairline bg-surface">
-          <div className="max-w-4xl mx-auto px-6 space-y-10">
-            <div className="text-center space-y-2">
-              <span className="text-xs font-mono uppercase tracking-widest text-brand-blue font-bold">
-                Knowledge Base
-              </span>
-              <h2 className="text-3xl sm:text-4xl text-ink font-semibold tracking-[-1px]">
-                Frequently Asked Questions
-              </h2>
-            </div>
-
-            <div className="space-y-4">
-              {faqs.map((faq, i) => {
-                const isOpen = openFaq === i;
-                return (
-                  <div key={i} className="bg-white border border-hairline rounded-[20px] overflow-hidden shadow-2xs">
-                    <Button variant="ghost"
-                      aria-expanded={isOpen}
-                      aria-controls={`faq-answer-${i}`}
-                      onClick={() => setOpenFaq(isOpen ? null : i)}
-                      className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 cursor-pointer"
-                    >
-                      <span className="text-base font-semibold text-ink">
-                        {faq.q}
-                      </span>
-                      <ChevronDown
-                        size={18}
-                        className={`text-steel transition-transform duration-200 shrink-0 ${isOpen ? 'rotate-180 text-ink' : ''}`}
-                      />
-                    </Button>
-                    {isOpen && (
-                      <div id={`faq-answer-${i}`} className="px-6 pb-6 text-sm text-slate leading-relaxed border-t border-surface pt-4 animate-fade-in">
-                        {faq.a}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* High-Impact Miro Bottom CTA Strip */}
-        <section className="py-20 lg:py-28 bg-ink text-white">
-          <div className="max-w-4xl mx-auto px-6 text-center space-y-8">
-            <span className="px-3.5 py-1 rounded-full bg-white/10 text-white text-[11px] font-mono uppercase tracking-wider font-semibold">
-              Instant Deployment
-            </span>
-            <h2 className="text-4xl sm:text-6xl font-semibold tracking-[-2px] leading-tight">
-              Ready to modernize your company's identity?
-            </h2>
-            <p className="text-sm sm:text-base text-muted max-w-xl mx-auto leading-relaxed">
-              Create your first multi-tenant workspace in 60 seconds. Powered by Supabase Auth and vCard 3.0 standards.
-            </p>
-            <div className="pt-2">
-              <a
-                href={user ? "/admin" : "/signup"}
-                className="px-9 py-4 rounded-full bg-brand-blue hover:bg-[#e04522] text-white text-sm font-semibold uppercase tracking-wider transition-all shadow-lg inline-flex items-center gap-2 cursor-pointer"
-              >
-                <span>{user ? 'Open Workspace' : 'Create Free Workspace Now'}</span>
-                <ArrowRight size={16} />
+            <article className={`z-solution-card ${solutions[solution].tone}`}>
+              <p>{solutions[solution].name}</p>
+              <h3>{solutions[solution].title}</h3>
+              <p>{solutions[solution].copy}</p>
+              <div>{solutions[solution].note}</div>
+              <a href="/studio">
+                See it in the design studio <ArrowUpRight size={16} />
               </a>
-            </div>
+            </article>
+          </div>
+        </section>
+
+        {/* 05 / THE WHOLE CONNECTION */}
+        <section id="features" className="z-section z-features">
+          <div className="z-section-intro">
+            <p className="z-index">05 / THE PLATFORM</p>
+            <h2>More than a prettier QR code.</h2>
+            <p>Zuntra carries the relationship beyond the first scan.</p>
+          </div>
+          <div className="z-feature-grid">
+            <article className="z-feature-lead">
+              <div className="z-orbit">
+                <div>AM</div>
+                <span>
+                  <QrCode />
+                </span>
+                <i>
+                  <Check />
+                </i>
+              </div>
+              <h3>A living professional identity</h3>
+              <p>
+                Change your title, links, or story once. Every place you have shared your card points to the latest version.
+              </p>
+            </article>
+            <article>
+              <Copy />
+              <h3>Share it everywhere</h3>
+              <p>Use a clean link, downloadable QR, email signature, or NFC tag.</p>
+            </article>
+            <article>
+              <Users />
+              <h3>Exchange details</h3>
+              <p>Turn a one-way profile into a new contact saved in your workspace directory.</p>
+            </article>
+            <article>
+              <ShieldCheck />
+              <h3>Choose what is public</h3>
+              <p>Control supported contact channels before your card goes live.</p>
+            </article>
+            <article>
+              <Sparkles />
+              <h3>Fit the moment</h3>
+              <p>Use layouts made for executives, consultants, creatives, and events.</p>
+            </article>
+          </div>
+        </section>
+
+        {/* 06 / EDITORIAL MANIFESTO */}
+        <section className="z-editorial">
+          <blockquote>“The best business card is the one that becomes a saved contact.”</blockquote>
+          <div>
+            <p>ZUNTRA PRINCIPLE №1</p>
+            <span>Design every step for the person receiving it. Zero apps. Zero friction.</span>
+          </div>
+        </section>
+
+        {/* 07 / TRANSPARENT PRICING */}
+        <section id="pricing" className="z-section">
+          <div className="z-section-intro">
+            <p className="z-index">07 / HONEST PRICING</p>
+            <h2>
+              Start free.<br />Upgrade when you grow.
+            </h2>
+            <p>
+              No credit card required to start. Individual professionals can use the 2-card free plan indefinitely.
+            </p>
+          </div>
+
+          <div className="z-pricing-grid">
+            {pricingTiers.map((tier) => (
+              <div key={tier.name} className={`z-pricing-card ${tier.featured ? 'is-featured' : ''}`}>
+                <span className="z-pricing-badge">{tier.badge}</span>
+                <h3 className="text-xl font-bold">{tier.name}</h3>
+                <div className="z-pricing-price">
+                  {tier.price}
+                  <span className="z-pricing-cadence">/ {tier.cadence}</span>
+                </div>
+                <p className="z-pricing-desc">{tier.desc}</p>
+
+                <ul className="z-pricing-features">
+                  {tier.features.map((feat) => (
+                    <li key={feat}>
+                      <Check size={15} />
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <a
+                  href={user ? '/admin' : tier.ctaHref}
+                  className={`z-pill ${tier.featured ? 'z-pill-signal' : 'z-pill-dark'} w-full text-center`}
+                >
+                  {user ? 'Go to Workspace' : tier.cta} <ArrowRight size={15} />
+                </a>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 08 / FAQS */}
+        <section id="questions" className="z-section z-faq">
+          <div className="z-section-intro">
+            <p className="z-index">08 / GOOD TO KNOW</p>
+            <h2>
+              Questions before<br />you share.
+            </h2>
+          </div>
+          <div className="z-faq-list">
+            {faqs.map((item, index) => (
+              <div className="z-faq-item" key={item[0]}>
+                <button
+                  type="button"
+                  onClick={() => setOpenFaq(openFaq === index ? null : index)}
+                  aria-expanded={openFaq === index}
+                >
+                  <span>{item[0]}</span>
+                  <ChevronDown className={openFaq === index ? 'is-open' : ''} />
+                </button>
+                {openFaq === index && <p>{item[1]}</p>}
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* FINAL CTA */}
+        <section className="z-final">
+          <p className="z-index">YOUR NEXT INTRODUCTION</p>
+          <h2>
+            Give people a better<br />way to remember you.
+          </h2>
+          <div>
+            <a className="z-pill z-pill-signal" href={primaryHref}>
+              {primaryCtaLabel} <ArrowRight size={17} />
+            </a>
+            <span>No app required for recipients • Free plan includes 2 cards</span>
           </div>
         </section>
       </main>
 
-      {/* Miro Deep Black Footer */}
-      <footer className="border-t border-charcoal bg-ink text-white py-14 px-6 lg:px-12 text-sm">
-        <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-10 mb-12">
-          <div>
-            <h4 className="font-semibold text-white mb-4 text-sm tracking-wider uppercase font-mono">Product Matrix</h4>
-            <ul className="space-y-2.5 text-xs text-muted">
-              <li><a href="#matrix" className="hover:text-white transition-colors">Corporate Team Cards</a></li>
-              <li><a href="#matrix" className="hover:text-white transition-colors">VIP Summit Passes</a></li>
-              <li><a href="#matrix" className="hover:text-white transition-colors">Luxury Real Estate</a></li>
-              <li><a href="#matrix" className="hover:text-white transition-colors">Creator Portfolios</a></li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="font-semibold text-white mb-4 text-sm tracking-wider uppercase font-mono">Solutions</h4>
-            <ul className="space-y-2.5 text-xs text-muted">
-              <li><a href="/login" className="hover:text-white transition-colors">Enterprise Sales Teams</a></li>
-              <li><a href="/login" className="hover:text-white transition-colors">Conferences & Summits</a></li>
-              <li><a href="/login" className="hover:text-white transition-colors">Luxury Residences</a></li>
-              <li><a href="/login" className="hover:text-white transition-colors">Creator Networks</a></li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="font-semibold text-white mb-4 text-sm tracking-wider uppercase font-mono">Platform</h4>
-            <ul className="space-y-2.5 text-xs text-muted">
-              <li><a href="/admin" className="hover:text-white transition-colors">Admin Console</a></li>
-              <li><a href="/login" className="hover:text-white transition-colors">Multi-Tenant Workspaces</a></li>
-              <li><a href="/login" className="hover:text-white transition-colors">Lead Capture CRM</a></li>
-              <li><a href="/login" className="hover:text-white transition-colors">Subscription Billing</a></li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="font-semibold text-white mb-4 text-sm tracking-wider uppercase font-mono">Infrastructure</h4>
-            <div className="space-y-3">
-              <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#1ba673] animate-pulse" />
-                <span className="text-white text-xs font-medium">All Models Operational</span>
-              </div>
-              <p className="text-[11px] text-steel leading-relaxed">
-                PostgreSQL • Supabase Cloud • Realtime Webhooks • vCard 3.0 Standard
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="max-w-7xl mx-auto pt-8 border-t border-charcoal flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-steel">
-          <p>© {new Date().getFullYear()} Zuntra Digital Cards Inc. All rights reserved.</p>
-          <div className="flex items-center gap-6">
-            <a href="/login" className="hover:text-white transition-colors">Privacy Policy</a>
-            <span>•</span>
-            <a href="/login" className="hover:text-white transition-colors">Terms of Service</a>
-            <span>•</span>
-            <a href="/admin" className="hover:text-white transition-colors">Admin Portal</a>
-          </div>
-        </div>
-      </footer>
+      <MarketingFooter />
     </div>
   );
 };

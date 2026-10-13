@@ -19,7 +19,8 @@ import {
 import { PublicCard } from '../card/PublicCard';
 import { ImageUpload } from '../common/ImageUpload';
 import { THEMES } from '../../utils/themes';
-import { TemplateGalleryModal, TEMPLATES_CATALOG } from '../card/gallery/TemplateGalleryModal';
+import { TEMPLATES_CATALOG } from '../../utils/card-templates';
+import { TemplateGalleryModal } from '../card/gallery/TemplateGalleryModal';
 import { dataStore } from '../../lib/store';
 import Button from '../common/Button';
 import Input from '../common/Input';

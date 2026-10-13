@@ -43,6 +43,8 @@ export const BannerCard: React.FC<BannerCardProps> = ({
     .toUpperCase();
 
   const bannerGradient = BANNER_GRADIENTS[theme] || BANNER_GRADIENTS.ivory;
+  const focalX = Math.min(100, Math.max(0, employee.artwork_settings?.focal_x ?? 50));
+  const overlayStrength = Math.min(55, Math.max(0, employee.artwork_settings?.overlay_strength ?? 18));
 
   return (
     <CardShell
@@ -60,14 +62,15 @@ export const BannerCard: React.FC<BannerCardProps> = ({
           <div>
           {/* Cover Banner with QR Button */}
           <div
-            className="w-full h-32 sm:h-36 relative flex items-start justify-end p-3 transition-all"
-            style={{ background: bannerGradient }}
+            className="w-full h-32 sm:h-36 relative flex items-start justify-end p-3 transition-colors overflow-hidden"
+            style={employee.cover_photo_url ? { backgroundImage: `url(${employee.cover_photo_url})`, backgroundSize: 'cover', backgroundPosition: `${focalX}% center` } : { background: bannerGradient }}
           >
+            {employee.cover_photo_url && <span aria-hidden="true" className="absolute inset-0 bg-black" style={{ opacity: overlayStrength / 100 }} />}
             {/* Direct QR button on top-right of banner */}
             <Button variant="ghost"
               type="button"
               onClick={openQrModal}
-              className="w-8 h-8 rounded-full bg-black/30 hover:bg-black/50 text-white backdrop-blur-sm flex items-center justify-center transition-all shadow-sm active:scale-95"
+              className="relative w-8 h-8 rounded-full bg-black/30 hover:bg-black/50 text-white backdrop-blur-sm flex items-center justify-center transition-colors shadow-sm active:scale-95"
               aria-label="Enlarge QR Code"
             >
               <QrCode size={15} />

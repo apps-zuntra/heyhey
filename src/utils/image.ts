@@ -122,3 +122,44 @@ export async function processLogoFile(
     reader.readAsDataURL(file);
   });
 }
+
+/** Preserves artwork aspect ratio while bounding its stored data size. */
+export async function processArtworkFile(
+  file: File,
+  maxWidth: number,
+  maxHeight: number,
+  quality: number = 0.86
+): Promise<{ dataUrl: string; width: number; height: number }> {
+  return new Promise((resolve, reject) => {
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+      reject(new Error('Choose a PNG, JPG, or WebP image.'));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('The image could not be read. Try exporting it again.'));
+    reader.onload = event => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('The image could not be opened. Try a PNG or JPG export.'));
+      img.onload = () => {
+        try {
+          const scale = Math.min(1, maxWidth / img.naturalWidth, maxHeight / img.naturalHeight);
+          const width = Math.max(1, Math.round(img.naturalWidth * scale));
+          const height = Math.max(1, Math.round(img.naturalHeight * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) throw new Error('Your browser could not prepare the artwork.');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve({ dataUrl: canvas.toDataURL('image/webp', quality), width: img.naturalWidth, height: img.naturalHeight });
+        } catch (error) {
+          reject(error);
+        }
+      };
+      img.src = String(event.target?.result || '');
+    };
+    reader.readAsDataURL(file);
+  });
+}

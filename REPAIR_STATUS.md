@@ -48,7 +48,7 @@ Never run `supabase/schema.sql`, `clean_fresh_reset.sql`, or `master_complete_se
 2. Verify independent-device cloud save/read/public slug against that actual project. Embedded PostgreSQL tests do not establish live Supabase availability.
 3. Recover local records from the browser that still contains them using the backup-first recovery flow. No live data was imported/deleted during this work.
 4. Configure `VITE_PUBLIC_SITE_URL` to the public deployed origin so signatures, QR codes, and vCards do not use localhost. Central helper is used by the new card/share/export surfaces; older standalone distribution/template code may still use window.location.origin.
-5. Broader product gaps remain: billing integrations, native Wallet passes, third-party CRM sync, actual NFC provisioning, multi-member collaboration, and production reliability/SLA validation. Do not claim feature parity with Blinq. Existing marketing claims need a separate full factual review.
+5. Broader product gaps remain: billing integrations, native Wallet passes, third-party CRM sync, actual NFC provisioning, multi-member collaboration, and production reliability/SLA validation. Do not claim unverified feature parity. Existing marketing claims need a separate full factual review.
 6. Additional follow-ups: migrate legacy company branding safely (current recovery focuses on arrays), test analytics edge cases and all template combinations, validate exports in real email clients, and test real physical-device QR scanning. Design/export preferences are currently session-only; saved card/workspace content uses the cloud store.
 
 ## Tools / docs checked

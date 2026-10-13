@@ -23,7 +23,7 @@
 
 Traditional SaaS products borrowed the term **"Workspace"** from team messaging tools like Slack or project wikis like Notion. In those tools, a user frequently switches between multiple disconnected work environments.
 
-However, in **Digital Business Cards & Professional Identity** (exemplified by industry leaders like Popl Teams, Blinq for Business, and HiHello):
+However, in **Digital Business Cards & Professional Identity** (exemplified by industry platforms for teams and enterprise identity):
 - A digital business card represents a person's identity at an **Organization / Company**.
 - Nobody hands out a business card saying *"I am the VP of Sales at Neet's Workspace"*; they say *"I am the VP of Sales at Acme Global"*.
 - Forcing a prominent `Workspace [ Neet's Workspace ▾ ]` dropdown at the top of the sidebar adds cognitive friction, confuses single-company owners, and makes the **Departments** feature feel disconnected.
@@ -135,7 +135,7 @@ CREATE TABLE zuntra_workspaces (
     zuntra_owner_id  UUID NOT NULL REFERENCES zuntra_user_accounts(id) ON DELETE CASCADE,
     name             TEXT NOT NULL,               -- Company Name (e.g. "Acme Corp") or User Name for Solo
     slug             TEXT UNIQUE NOT NULL,        -- Company Slug
-    brand_color      TEXT NOT NULL DEFAULT '#0052FF',
+    brand_color      TEXT NOT NULL DEFAULT '#4262FF',
     logo_url         TEXT NOT NULL DEFAULT '',
     account_mode     TEXT NOT NULL DEFAULT 'company', -- 'company' | 'individual'
     settings         JSONB NOT NULL DEFAULT '{}'::jsonb,

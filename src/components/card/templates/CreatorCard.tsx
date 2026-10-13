@@ -49,11 +49,12 @@ export const CreatorCard: React.FC<CreatorCardProps> = ({
     }
   };
 
-  const projects = employee.creator_details?.featured_project_title && employee.creator_details.featured_project_url ? [{
+  const projectUrl = safeWebUrl(employee.creator_details?.featured_project_url);
+  const projects = employee.creator_details?.featured_project_title && projectUrl ? [{
     id: 1,
     title: employee.creator_details.featured_project_title,
     category: '',
-    url: employee.creator_details.featured_project_url,
+    url: projectUrl,
     image: employee.cover_photo_url,
   }] : [];
 
@@ -159,9 +160,9 @@ export const CreatorCard: React.FC<CreatorCardProps> = ({
 
           {/* Direct Collaboration Links */}
           <div className="pt-2 flex items-center gap-3">
-            {employee.creator_details?.github_url && (
+            {safeWebUrl(employee.creator_details?.github_url) && (
               <a
-                href={employee.creator_details.github_url}
+                href={safeWebUrl(employee.creator_details!.github_url)!}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-black/10 dark:border-white/10 text-xs font-mono hover:bg-black/5 transition-colors"

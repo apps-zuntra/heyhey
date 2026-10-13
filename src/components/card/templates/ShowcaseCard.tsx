@@ -3,7 +3,7 @@ import { Share2, ArrowRight, FileText, Check, ChevronRight } from 'lucide-react'
 import { Employee, CompanySettings } from '../../../types';
 import { CardShell } from '../CardShell';
 import { dataStore } from '../../../lib/store';
-import { resolveCardCompanyName } from '../../../utils/presentation';
+import { resolveCardCompanyName, safeWebUrl } from '../../../utils/presentation';
 import Button from '../../common/Button';
 import { CardBrandLogo } from './CardBrandLogo';
 
@@ -244,9 +244,9 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
           )}
 
           {/* Brochure link */}
-          {employee.product_details?.brochure_url && (
+          {safeWebUrl(employee.product_details?.brochure_url) && (
             <a
-              href={employee.product_details.brochure_url}
+              href={safeWebUrl(employee.product_details!.brochure_url)}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center justify-between p-3.5 rounded-xl border border-black/10 dark:border-white/10 hover:border-black/30 transition-all text-xs"

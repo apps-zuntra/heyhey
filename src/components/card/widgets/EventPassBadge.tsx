@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Ticket, Calendar, MapPin, ExternalLink, Copy, Check, Sparkles } from 'lucide-react';
 import { EventPassDetails } from '../../../types';
 import { ThemeConfig } from '../../../utils/themes';
+import { safeWebUrl } from '../../../utils/presentation';
 import Button from '../../common/Button';
 
 interface EventPassBadgeProps {
@@ -108,13 +109,13 @@ export const EventPassBadge: React.FC<EventPassBadgeProps> = ({
       </div>
 
       {/* Schedule / Slides Link */}
-      {details.schedule_url && (
+      {safeWebUrl(details.schedule_url) && (
         <div className="mt-3 pt-3 border-t border-black/5 dark:border-white/5 flex items-center justify-between">
           <span className="text-[10px] font-mono uppercase tracking-wider text-steel">
             Event Agenda & Slides
           </span>
           <a
-            href={details.schedule_url}
+            href={safeWebUrl(details.schedule_url)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 text-xs font-mono font-medium hover:underline"

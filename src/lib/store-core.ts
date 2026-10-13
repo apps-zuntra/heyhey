@@ -1,6 +1,6 @@
 import { employeeFromRecord, employeeToRecord } from './card-record';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { AnalyticsSummary, CardEvent, CompanySettings, Department, Employee, EventItem, EventRegistration, LeadContact, Organization, UserProfile } from '../types';
+import type { AnalyticsSummary, CardEvent, CompanySettings, Department, Employee, EventItem, EventRegistration, LeadContact, Organization, UserProfile, WorkspaceMember, MemberRole } from '../types';
 import { assertResult } from './errors';
 
 export const INITIAL_COMPANY_SETTINGS: CompanySettings = { id: '', company_name: 'Your Company', logo_url: '', website: '', primary_color: '#ffd02f', secondary_color: '#4262ff', default_bio: '', default_theme: 'ivory' };
@@ -48,6 +48,7 @@ function companyFromOrg(org: Organization): CompanySettings {
     default_bio: org.default_bio || '',
     default_theme: org.default_theme,
     account_mode: mode,
+    card_settings: { ...DEFAULT_CARD_POLICY, ...(org.card_settings || {}) } as CompanySettings['card_settings'],
   };
 }
 
@@ -89,11 +90,13 @@ export function createDataStore(getClient: () => SupabaseClient, storage: Pick<S
 
     // ── Workspaces ────────────────────────────────────────────────────────────
     async getOrganizations(): Promise<Organization[]> {
-      return assertResult(await db().rpc('zuntra_get_workspaces', { p_token: getToken() })) as Organization[];
+      const rows = assertResult(await db().rpc('zuntra_get_workspaces', { p_token: getToken() })) as Organization[];
+      return rows.map(org => ({ ...org, owner_id: org.owner_id ?? org.zuntra_owner_id }));
     },
     async getActiveOrganization(): Promise<Organization | null> {
       const token = getToken();
-      const orgs = assertResult(await db().rpc('zuntra_get_workspaces', { p_token: token })) as Organization[];
+      const rows = assertResult(await db().rpc('zuntra_get_workspaces', { p_token: token })) as Organization[];
+      const orgs = rows.map(org => ({ ...org, owner_id: org.owner_id ?? org.zuntra_owner_id }));
       let selected: string | null = null;
       try {
         const uid = JSON.parse(storage.getItem('zuntra_secure_session') || '{}')?.user?.id;
@@ -109,6 +112,19 @@ export function createDataStore(getClient: () => SupabaseClient, storage: Pick<S
         if (uid) storage.setItem(`zuntra_workspace:${uid}`, id);
       } catch { /* ignore */ }
     },
+
+    async getWorkspaceMembers(workspaceId: string): Promise<WorkspaceMember[]> {
+      return assertResult(await db().rpc('zuntra_list_members', { p_token: getToken(), p_workspace_id: workspaceId })) as WorkspaceMember[];
+    },
+    async inviteWorkspaceMember(workspaceId: string, email: string, role: Exclude<MemberRole, 'owner'>): Promise<void> {
+      assertResult(await db().rpc('zuntra_invite_member', { p_token: getToken(), p_workspace_id: workspaceId, p_email: email.trim().toLowerCase(), p_role: role }));
+    },
+    async updateWorkspaceMember(workspaceId: string, memberId: string, role: Exclude<MemberRole, 'owner'>): Promise<void> {
+      assertResult(await db().rpc('zuntra_update_member_role', { p_token: getToken(), p_workspace_id: workspaceId, p_member_id: memberId, p_role: role }));
+    },
+    async removeWorkspaceMember(workspaceId: string, memberId: string): Promise<void> {
+      assertResult(await db().rpc('zuntra_remove_member', { p_token: getToken(), p_workspace_id: workspaceId, p_member_id: memberId }));
+    },
     async createWorkspace(data: Partial<Organization>): Promise<void> {
       const token = getToken();
       const name = data.name?.trim();
@@ -123,6 +139,9 @@ export function createDataStore(getClient: () => SupabaseClient, storage: Pick<S
         p_secondary_color: data.secondary_color || '#4262ff',
         p_default_theme: data.default_theme || 'ivory',
       })) as { id: string };
+      if (data.account_mode) {
+        assertResult(await db().rpc('zuntra_update_workspace', { p_token: token, p_workspace_id: result.id, p_changes: { card_settings: { account_mode: data.account_mode } } }));
+      }
       try {
         const uid = JSON.parse(storage.getItem('zuntra_secure_session') || '{}')?.user?.id;
         if (uid && result?.id) storage.setItem(`zuntra_workspace:${uid}`, result.id);
@@ -205,6 +224,7 @@ export function createDataStore(getClient: () => SupabaseClient, storage: Pick<S
       if (changes.default_bio !== undefined) changesJson.default_bio = changes.default_bio;
       if (changes.default_theme !== undefined) changesJson.default_theme = changes.default_theme;
       if (changes.purpose !== undefined) changesJson.purpose = changes.purpose;
+      if (changes.card_settings !== undefined) changesJson.card_settings = changes.card_settings;
       if (changes.account_mode !== undefined) {
         const org = (await store.getOrganizations()).find(item => item.id === id);
         if (!org) throw new Error('Workspace access denied.');
@@ -234,16 +254,19 @@ export function createDataStore(getClient: () => SupabaseClient, storage: Pick<S
 
     // ── Event Items ────────────────────────────────────────────────────────────
     async getEventItems(): Promise<EventItem[]> {
-      return assertResult(await db().rpc('zuntra_list_events', { p_token: getToken(), p_org_id: await orgId() })) as EventItem[];
+      const rows = assertResult(await db().rpc('zuntra_list_events', { p_token: getToken(), p_org_id: await orgId() })) as Record<string, any>[];
+      return rows.map(row => ({ ...row, organization_id: row.org_id, name: row.name ?? row.title ?? '', date: row.date ?? row.start_at ?? '', banner_url: row.banner_url ?? row.cover_url ?? '', expected_attendees: row.expected_attendees ?? row.meta?.expected_attendees ?? 0, ticket_types: row.ticket_types ?? row.meta?.ticket_types ?? [] })) as EventItem[];
     },
     async getPublicEvent(slug: string): Promise<EventItem | null> {
-      return assertResult(await db().rpc('zuntra_public_event', { event_slug: slug }));
+      const row = assertResult(await db().rpc('zuntra_public_event', { event_slug: slug })) as Record<string, any> | null;
+      return row ? ({ ...row, organization_id: row.org_id, name: row.name ?? row.title ?? '', date: row.date ?? row.start_at ?? '', banner_url: row.banner_url ?? row.cover_url ?? '', expected_attendees: row.expected_attendees ?? row.meta?.expected_attendees ?? 0, ticket_types: row.ticket_types ?? row.meta?.ticket_types ?? [] } as EventItem) : null;
     },
     async createEventItem(data: Partial<EventItem>): Promise<void> {
-      assertResult(await db().rpc('zuntra_create_event', { p_token: getToken(), p_org_id: await orgId(), p_data: data }));
+      assertResult(await db().rpc('zuntra_create_event', { p_token: getToken(), p_org_id: await orgId(), p_data: { ...data, title: data.name, start_at: data.date || null, cover_url: data.banner_url || '', meta: { expected_attendees: data.expected_attendees || 0, ticket_types: data.ticket_types || [] } } }));
     },
     async getStaffEvent(id: string): Promise<EventItem | null> {
-      return assertResult(await db().rpc('zuntra_get_event', { p_token: getToken(), p_event_id: id }));
+      const row = assertResult(await db().rpc('zuntra_get_event', { p_token: getToken(), p_event_id: id })) as Record<string, any> | null;
+      return row ? ({ ...row, organization_id: row.org_id, name: row.title ?? '', date: row.start_at ?? '', banner_url: row.cover_url ?? '', expected_attendees: row.meta?.expected_attendees ?? 0, ticket_types: row.meta?.ticket_types ?? [] } as EventItem) : null;
     },
     async getRegistrationsForEvent(id: string): Promise<EventRegistration[]> {
       const oid = await orgId();

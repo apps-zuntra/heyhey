@@ -5,7 +5,7 @@ import { csvDocument } from '../src/utils/csv';
 import { publicPageUrl } from '../src/utils/presentation';
 
 test('custom RPC storage round-trips card identity, template, contacts and specialist details', () => {
-  const data = {full_name:'Alex', job_title:'Designer', card_template:'linen' as const, department_id:'design', email:'private@example.test', channel_visibility:{email:false}, event_details:{event_name:'Summit'}, slug:'alex'};
+  const data = {full_name:'Alex', job_title:'Designer', card_template:'linen' as const, department_id:'design', email:'private@example.test', channel_visibility:{email:false}, artwork_settings:{focal_x:72,overlay_strength:24}, event_details:{event_name:'Summit'}, slug:'alex'};
   const encoded=employeeToRecord(data);
   // Emulate the fields persisted by the checked-in custom-auth SQL.
   const decoded=employeeFromRecord({id:'card',name:encoded.name,title:encoded.title,template_id:encoded.template_id,channels:encoded.channels,meta:encoded.meta});
@@ -13,6 +13,7 @@ test('custom RPC storage round-trips card identity, template, contacts and speci
   assert.equal(decoded.card_template,'linen'); assert.equal(decoded.department_id,'design');
   assert.equal(decoded.email,data.email); assert.equal(decoded.channel_visibility?.email,false);
   assert.equal(decoded.event_details?.event_name,'Summit');
+  assert.deepEqual(decoded.artwork_settings,{focal_x:72,overlay_strength:24});
   assert.equal(JSON.stringify(encoded.meta).includes(data.email),false);
 });
 test('status-only edits preserve contacts and metadata', () => {

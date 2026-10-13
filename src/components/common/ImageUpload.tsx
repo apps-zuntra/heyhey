@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { UploadCloud, X, RefreshCw, Link as LinkIcon, AlertCircle } from 'lucide-react';
-import { processImageFile, processLogoFile } from '../../utils/image';
+import { processArtworkFile, processImageFile, processLogoFile } from '../../utils/image';
 import Button from './Button';
 
 interface ImageUploadProps {
@@ -44,7 +44,9 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
     try {
       const processed = isLogo
         ? await processLogoFile(file, 160, 600, 0.92)
-        : await processImageFile(file, 500, 0.88);
+        : shape === 'wide'
+          ? (await processArtworkFile(file, 1600, 900, 0.88)).dataUrl
+          : await processImageFile(file, 500, 0.88);
       onChange(processed);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to process image';

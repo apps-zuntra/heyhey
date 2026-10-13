@@ -25,7 +25,6 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
   const [secondaryColor, setSecondaryColor] = useState(settings.secondary_color || '#D97706');
   const [defaultBio, setDefaultBio] = useState(settings.default_bio || '');
   const [defaultTheme, setDefaultTheme] = useState<CardTheme>(settings.default_theme || 'ivory');
-
   const [saving, setSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -45,6 +44,12 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
         default_bio: defaultBio.trim(),
         default_theme: defaultTheme,
         account_mode: accountMode,
+        card_settings: {
+          indexable: settings.card_settings?.indexable ?? true,
+          allowPublicQrDownload: settings.card_settings?.allowPublicQrDownload ?? true,
+          showDirectCall: settings.card_settings?.showDirectCall ?? true,
+          showWhatsApp: settings.card_settings?.showWhatsApp ?? true,
+        },
       });
       setSavedSuccess(true);
       setTimeout(() => setSavedSuccess(false), 3000);
