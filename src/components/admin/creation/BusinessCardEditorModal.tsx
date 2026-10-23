@@ -92,22 +92,38 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
   const [showTemplateGallery, setShowTemplateGallery] = useState(false);
 
   const buildSnapshot = (data: {
-    fullName: string;
-    companyName: string;
-    jobTitle: string;
-    departmentId: string;
-    bio: string;
-    location: string;
+    fullName?: string;
+    companyName?: string;
+    jobTitle?: string;
+    departmentId?: string;
+    bio?: string;
+    location?: string;
     isActive: boolean;
-    email: string;
-    phone: string;
-    linkedinUrl: string;
-    websiteUrl: string;
-    whatsappNumber: string;
-    calendarUrl: string;
-    themePreference: string;
-    cardTemplate: string;
-  }) => JSON.stringify(data);
+    email?: string;
+    phone?: string;
+    linkedinUrl?: string;
+    websiteUrl?: string;
+    whatsappNumber?: string;
+    calendarUrl?: string;
+    themePreference?: string;
+    cardTemplate?: string;
+  }) => JSON.stringify({
+    fullName: (data.fullName ?? '').trim(),
+    companyName: (data.companyName ?? '').trim(),
+    jobTitle: (data.jobTitle ?? '').trim(),
+    departmentId: (data.departmentId ?? '').trim(),
+    bio: (data.bio ?? '').trim(),
+    location: (data.location ?? '').trim(),
+    isActive: Boolean(data.isActive),
+    email: (data.email ?? '').trim(),
+    phone: (data.phone ?? '').trim(),
+    linkedinUrl: (data.linkedinUrl ?? '').trim(),
+    websiteUrl: (data.websiteUrl ?? '').trim(),
+    whatsappNumber: (data.whatsappNumber ?? '').trim(),
+    calendarUrl: (data.calendarUrl ?? '').trim(),
+    themePreference: data.themePreference || 'ivory',
+    cardTemplate: data.cardTemplate || 'minimal',
+  });
 
   const isDirty = () => {
     if (!initialSnapshotRef.current) return false;
@@ -749,7 +765,8 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
 
               {/* Template Style */}
               <div>
-                <label className="form-label mb-2">Card layout</label>
+                <label className="form-label mb-0.5">Card layout (Structure)</label>
+                <p className="text-[11px] text-slate mb-2">Controls layout structure, photo framing, and action button arrangement.</p>
                 <div className="rounded-2xl border border-hairline bg-surface p-4 flex items-center justify-between gap-4">
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-ink">
@@ -772,7 +789,8 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
 
               {/* Color Theme Selector */}
               <div>
-                <label className="form-label mb-2">Color Theme Palette</label>
+                <label className="form-label mb-0.5">Color Palette (Theme)</label>
+                <p className="text-[11px] text-slate mb-2">Sets card surface wash, button fills, and accent tones.</p>
                 <div className="grid grid-cols-3 gap-2">
                   {(Object.keys(THEMES) as CardThemeId[]).map((themeKey) => {
                     const t = THEMES[themeKey];

@@ -14,7 +14,10 @@ import {
   Calendar,
   ArrowRight,
   ShieldCheck,
-  Send
+  Send,
+  BatteryFull,
+  Signal,
+  MapPin
 } from 'lucide-react';
 
 interface InteractiveCardShowcaseProps {
@@ -167,59 +170,60 @@ export const InteractiveCardShowcase: React.FC<InteractiveCardShowcaseProps> = (
       </div>
 
       {/* Main Interactive Stage */}
-      <div className="pt-8 flex flex-col lg:flex-row items-center justify-center gap-10">
+      <div className="pt-8">
         {/* TAB 1: Digital Card Phone Simulator */}
         {activeTab === 'card' && (
-          <div role="tabpanel" id="panel-card" aria-labelledby="tab-card" className="flex flex-col lg:flex-row items-center justify-center gap-10 w-full">
+          <div role="tabpanel" id="panel-card" aria-labelledby="tab-card" className="grid lg:grid-cols-[auto_minmax(0,1fr)] items-center justify-items-center lg:justify-items-stretch gap-10 lg:gap-16 max-w-4xl mx-auto w-full">
             {/* Phone Mockup Frame */}
-            <div className="w-[320px] rounded-[44px] bg-charcoal p-3 shadow-2xl border-[4px] border-hairline/80 relative">
-              {/* Camera Notch */}
-              <div className="absolute top-5 left-1/2 -translate-x-1/2 w-24 h-4 bg-charcoal rounded-full z-20 flex items-center justify-center">
-                <div className="w-2.5 h-2.5 rounded-full bg-black/60" />
-              </div>
-
+            <div className="w-full max-w-[332px] mx-auto rounded-[48px] bg-[#080b12] p-[7px] shadow-[0_30px_70px_rgba(15,23,42,.28)] border border-[#334155] relative">
               {/* Mobile Screen */}
-              <div className="w-full rounded-[36px] bg-surface-soft overflow-hidden border border-hairline/40 text-ink flex flex-col">
+              <div className="w-full rounded-[40px] bg-[#f8fafc] overflow-hidden border border-white/10 text-ink flex flex-col">
+                {/* Realistic Status Bar */}
+                <div className="relative px-6 pt-3 pb-2 flex items-center justify-between bg-[#0f172a] text-white text-[9px] font-bold tracking-tight">
+                  <span>9:41</span>
+                  <div className="absolute left-1/2 top-2.5 -translate-x-1/2 w-[82px] h-[20px] rounded-full bg-[#05070b] border border-white/5 shadow-inner" aria-hidden="true">
+                    <span className="absolute right-2 top-1/2 -translate-y-1/2 w-[5px] h-[5px] rounded-full bg-[#192235] ring-1 ring-[#26334a]" />
+                  </div>
+                  <span className="flex items-center gap-1.5"><Signal size={10} strokeWidth={2.6} /><span>5G</span><BatteryFull size={14} strokeWidth={2.4} /></span>
+                </div>
+
                 {/* Header Banner */}
-                <div className="h-28 bg-gradient-to-tr from-brand-blue via-indigo-600 to-purple-600 relative p-4 flex items-end">
-                  <div className="absolute top-4 right-4 px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-[9px] font-mono text-white font-bold tracking-wider uppercase">
-                    Verified
+                <div
+                  className="h-28 bg-gradient-to-br from-[#1E293B] via-[#0F172A] to-[#1E293B] relative p-4 overflow-hidden"
+                  style={{ backgroundImage: 'radial-gradient(circle at 22% 18%, rgba(214,242,121,.18), transparent 34%), radial-gradient(rgba(255,255,255,.12) .7px, transparent .7px), linear-gradient(135deg,#1E293B,#0F172A 54%,#1E293B)' }}
+                >
+                  <div className="relative z-10 flex items-center justify-between text-white">
+                    <span className="text-[11px] font-extrabold tracking-[-.04em]">zuntra<span className="text-[#D6F279]">↗</span></span>
+                    <div className="flex items-center gap-2">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2 py-1 text-[8px] font-semibold text-white/90"><ShieldCheck size={10} className="text-[#D6F279]" /> Verified</span>
+                      <button type="button" className="w-7 h-7 rounded-full border border-white/15 bg-white/10 text-white grid place-items-center hover:bg-white/20" aria-label="Show QR code"><QrCode size={13} /></button>
+                    </div>
                   </div>
                 </div>
 
                 {/* Profile Card Body */}
-                <div className="px-5 pt-0 pb-6 -mt-10 flex flex-col space-y-4">
+                <div className="px-5 pb-6 -mt-9 relative z-10 flex flex-col gap-4">
                   {/* Avatar */}
-                  <div className="flex items-end justify-between">
-                    <div className="w-20 h-20 rounded-full border-4 border-white bg-slate text-white flex items-center justify-center text-xl font-bold shadow-md relative overflow-hidden">
-                      <div className="w-full h-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white font-bold text-2xl">
-                        AM
-                      </div>
-                      <div className="absolute bottom-1 right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white" />
-                    </div>
-
-                    <div className="text-right pb-1">
-                      <span className="text-[10px] font-mono text-steel uppercase tracking-wider block">Company</span>
-                      <span className="text-xs font-bold text-ink">Vertex Labs</span>
-                    </div>
+                  <div className="w-[74px] h-[74px] rounded-full border-[4px] border-white bg-gradient-to-br from-[#2f8067] to-[#102e26] text-white flex items-center justify-center text-xl font-extrabold shadow-[0_9px_24px_rgba(15,23,42,.22)] relative">
+                    AM
+                    <span className="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-[#28b67a] border-[3px] border-white" aria-label="Active" />
                   </div>
 
                   {/* Name and Bio */}
-                  <div>
-                    <h4 className="text-lg font-bold text-ink leading-tight">Alex Morgan</h4>
-                    <p className="text-xs text-brand-blue font-semibold">VP of Product Strategy</p>
-                    <p className="text-[11px] text-slate mt-1 leading-snug">
-                      Scaling distributed platforms & digital identities across modern enterprises.
-                    </p>
+                  <div className="space-y-1">
+                    <h4 className="text-[20px] font-extrabold text-[#0f172a] leading-none tracking-[-.04em]">Alex Morgan</h4>
+                    <p className="text-[13px] text-[#4262ff] font-semibold">VP of Product Strategy</p>
+                    <p className="text-[11px] text-[#64748b] flex items-start gap-1.5 leading-snug"><MapPin size={12} className="mt-px shrink-0" /><span><strong className="text-[#334155] font-semibold">Vertex Labs</strong> · San Francisco &amp; London</span></p>
+                    <p className="text-[11px] text-[#64748b] pt-1 leading-[1.55]">Building useful identity systems for modern teams and making every introduction easier to keep.</p>
                   </div>
 
                   {/* Primary 1-Tap Action Button */}
                   <button
                     onClick={handleSaveContact}
-                    className={`w-full py-3 rounded-full text-xs font-bold uppercase tracking-wider transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-md ${
+                    className={`w-full py-3 rounded-full text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md ${
                       savedSuccess
                         ? 'bg-emerald-600 text-white'
-                        : 'bg-brand-blue hover:bg-blue-pressed text-white'
+                        : 'bg-[#0F172A] hover:bg-[#1E293B] text-white hover:-translate-y-0.5'
                     }`}
                   >
                     {savedSuccess ? (
@@ -229,7 +233,7 @@ export const InteractiveCardShowcase: React.FC<InteractiveCardShowcaseProps> = (
                       </>
                     ) : (
                       <>
-                        <Download size={15} />
+                        <Download size={15} className="text-[#D6F279]" />
                         <span>Save Contact (vCard)</span>
                       </>
                     )}
@@ -251,7 +255,7 @@ export const InteractiveCardShowcase: React.FC<InteractiveCardShowcaseProps> = (
                     <button
                       type="button"
                       onClick={() => handleSimulatedAction('Call', '+1 (555) 019-2834')}
-                      className="p-2.5 rounded-2xl bg-white border border-hairline hover:bg-surface text-ink flex flex-col items-center gap-1 transition-colors cursor-pointer"
+                      className="p-2.5 rounded-xl bg-white border border-[#e2e8f0] hover:border-[#94a3b8] hover:-translate-y-0.5 hover:shadow-sm text-[#0f172a] flex flex-col items-center gap-1 transition-all cursor-pointer"
                       title="Simulated: Call"
                     >
                       <Phone size={15} className="text-brand-blue" />
@@ -260,7 +264,7 @@ export const InteractiveCardShowcase: React.FC<InteractiveCardShowcaseProps> = (
                     <button
                       type="button"
                       onClick={() => handleSimulatedAction('Email', 'alex@vertexlabs.io')}
-                      className="p-2.5 rounded-2xl bg-white border border-hairline hover:bg-surface text-ink flex flex-col items-center gap-1 transition-colors cursor-pointer"
+                      className="p-2.5 rounded-xl bg-white border border-[#e2e8f0] hover:border-[#94a3b8] hover:-translate-y-0.5 hover:shadow-sm text-[#0f172a] flex flex-col items-center gap-1 transition-all cursor-pointer"
                       title="Simulated: Email"
                     >
                       <Mail size={15} className="text-brand-blue" />
@@ -269,7 +273,7 @@ export const InteractiveCardShowcase: React.FC<InteractiveCardShowcaseProps> = (
                     <button
                       type="button"
                       onClick={() => handleSimulatedAction('Profile link', 'linkedin.com/in/alexmorgan')}
-                      className="p-2.5 rounded-2xl bg-white border border-hairline hover:bg-surface text-ink flex flex-col items-center gap-1 transition-colors cursor-pointer"
+                      className="p-2.5 rounded-xl bg-white border border-[#e2e8f0] hover:border-[#94a3b8] hover:-translate-y-0.5 hover:shadow-sm text-[#0f172a] flex flex-col items-center gap-1 transition-all cursor-pointer"
                       title="Simulated: Connect"
                     >
                       <Share2 size={15} className="text-brand-blue" />
@@ -278,7 +282,7 @@ export const InteractiveCardShowcase: React.FC<InteractiveCardShowcaseProps> = (
                     <button
                       type="button"
                       onClick={() => handleSimulatedAction('Calendar', 'Schedule meeting')}
-                      className="p-2.5 rounded-2xl bg-white border border-hairline hover:bg-surface text-ink flex flex-col items-center gap-1 transition-colors cursor-pointer"
+                      className="p-2.5 rounded-xl bg-white border border-[#e2e8f0] hover:border-[#94a3b8] hover:-translate-y-0.5 hover:shadow-sm text-[#0f172a] flex flex-col items-center gap-1 transition-all cursor-pointer"
                       title="Simulated: Book"
                     >
                       <Calendar size={15} className="text-brand-blue" />
@@ -287,14 +291,14 @@ export const InteractiveCardShowcase: React.FC<InteractiveCardShowcaseProps> = (
                   </div>
 
                   {/* Secondary Details */}
-                  <div className="p-3 rounded-2xl bg-white border border-hairline space-y-2 text-xs">
+                  <div className="p-3 rounded-xl bg-white border border-[#e2e8f0] space-y-2 text-xs shadow-[0_1px_2px_rgba(15,23,42,.03)]">
                     <div className="flex items-center justify-between text-[11px]">
                       <span className="text-steel flex items-center gap-1.5"><Globe size={12} /> Website</span>
                       <span className="font-semibold text-ink">vertexlabs.io</span>
                     </div>
                     <div className="flex items-center justify-between text-[11px] border-t border-hairline pt-2">
                       <span className="text-steel flex items-center gap-1.5"><ShieldCheck size={12} /> Security</span>
-                      <span className="font-semibold text-emerald-600">Enterprise Verified</span>
+                      <span className="font-semibold text-[#167457] inline-flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-[#28b67a]" /> Enterprise Verified</span>
                     </div>
                   </div>
                 </div>
@@ -302,7 +306,7 @@ export const InteractiveCardShowcase: React.FC<InteractiveCardShowcaseProps> = (
             </div>
 
             {/* Feature Description Sidebar */}
-            <div className="max-w-md space-y-5">
+            <div className="w-full max-w-md space-y-5 self-center">
               <span className="text-xs font-mono uppercase tracking-widest text-brand-blue font-bold">
                 Frictionless Recipient Experience
               </span>
@@ -338,7 +342,7 @@ export const InteractiveCardShowcase: React.FC<InteractiveCardShowcaseProps> = (
 
         {/* TAB 2: Dynamic QR Code Simulator */}
         {activeTab === 'qr' && (
-          <div role="tabpanel" id="panel-qr" aria-labelledby="tab-qr" className="flex flex-col lg:flex-row items-center justify-center gap-10 w-full">
+          <div role="tabpanel" id="panel-qr" aria-labelledby="tab-qr" className="grid lg:grid-cols-[auto_minmax(0,1fr)] items-center justify-items-center lg:justify-items-stretch gap-10 lg:gap-16 max-w-4xl mx-auto w-full">
             <div className="w-[320px] rounded-[36px] bg-surface-soft border border-hairline p-8 flex flex-col items-center text-center space-y-6 shadow-xl">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-hairline text-[10px] font-mono font-bold uppercase text-slate">
                 <QrCode size={12} className="text-brand-blue" />
@@ -403,7 +407,7 @@ export const InteractiveCardShowcase: React.FC<InteractiveCardShowcaseProps> = (
               </button>
             </div>
 
-            <div className="max-w-md space-y-5">
+            <div className="w-full max-w-md space-y-5">
               <span className="text-xs font-mono uppercase tracking-widest text-brand-blue font-bold">
                 High-Contrast Camera Readiness
               </span>
@@ -439,7 +443,7 @@ export const InteractiveCardShowcase: React.FC<InteractiveCardShowcaseProps> = (
 
         {/* TAB 3: NFC Hardware Tap Simulator */}
         {activeTab === 'nfc' && (
-          <div role="tabpanel" id="panel-nfc" aria-labelledby="tab-nfc" className="flex flex-col lg:flex-row items-center justify-center gap-10 w-full">
+          <div role="tabpanel" id="panel-nfc" aria-labelledby="tab-nfc" className="grid lg:grid-cols-[auto_minmax(0,1fr)] items-center justify-items-center lg:justify-items-stretch gap-10 lg:gap-16 max-w-4xl mx-auto w-full">
             <div className="w-[340px] rounded-[36px] bg-surface-soft border border-hairline p-8 flex flex-col items-center text-center space-y-6 shadow-xl">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-hairline text-[10px] font-mono font-bold uppercase text-slate">
                 <Wifi size={12} className="text-brand-blue" />
@@ -495,7 +499,7 @@ export const InteractiveCardShowcase: React.FC<InteractiveCardShowcaseProps> = (
               </button>
             </div>
 
-            <div className="max-w-md space-y-5">
+            <div className="w-full max-w-md space-y-5">
               <span className="text-xs font-mono uppercase tracking-widest text-brand-blue font-bold">
                 Hardware Tap-to-Share
               </span>
@@ -531,7 +535,7 @@ export const InteractiveCardShowcase: React.FC<InteractiveCardShowcaseProps> = (
 
         {/* TAB 4: Reciprocal 2-Way Lead Form */}
         {activeTab === 'exchange' && (
-          <div role="tabpanel" id="panel-exchange" aria-labelledby="tab-exchange" className="flex flex-col lg:flex-row items-center justify-center gap-10 w-full">
+          <div role="tabpanel" id="panel-exchange" aria-labelledby="tab-exchange" className="grid lg:grid-cols-[auto_minmax(0,1fr)] items-center justify-items-center lg:justify-items-stretch gap-10 lg:gap-16 max-w-4xl mx-auto w-full">
             <div className="w-[340px] rounded-[36px] bg-white border border-hairline p-7 shadow-xl space-y-5">
               <div className="space-y-1">
                 <span className="text-[10px] font-mono uppercase tracking-wider text-brand-blue font-bold">Two-Way Exchange</span>
@@ -612,7 +616,7 @@ export const InteractiveCardShowcase: React.FC<InteractiveCardShowcaseProps> = (
               )}
             </div>
 
-            <div className="max-w-md space-y-5">
+            <div className="w-full max-w-md space-y-5">
               <span className="text-xs font-mono uppercase tracking-widest text-brand-blue font-bold">
                 Active Lead Generation
               </span>
@@ -648,7 +652,7 @@ export const InteractiveCardShowcase: React.FC<InteractiveCardShowcaseProps> = (
 
         {/* TAB 5: Virtual Background Simulator */}
         {activeTab === 'virtual' && (
-          <div role="tabpanel" id="panel-virtual" aria-labelledby="tab-virtual" className="flex flex-col lg:flex-row items-center justify-center gap-10 w-full">
+          <div role="tabpanel" id="panel-virtual" aria-labelledby="tab-virtual" className="grid lg:grid-cols-[auto_minmax(0,1fr)] items-center justify-items-center lg:justify-items-stretch gap-10 lg:gap-16 max-w-4xl mx-auto w-full">
             <div className="w-[360px] rounded-[28px] bg-charcoal p-3 shadow-2xl border border-hairline/60">
               {/* Video Window Mockup */}
               <div className="w-full aspect-video rounded-2xl bg-gradient-to-tr from-slate via-charcoal to-ink relative overflow-hidden flex flex-col justify-between p-4">
@@ -687,7 +691,7 @@ export const InteractiveCardShowcase: React.FC<InteractiveCardShowcaseProps> = (
               </div>
             </div>
 
-            <div className="max-w-md space-y-5">
+            <div className="w-full max-w-md space-y-5">
               <span className="text-xs font-mono uppercase tracking-widest text-brand-blue font-bold">
                 Virtual Video Calls
               </span>

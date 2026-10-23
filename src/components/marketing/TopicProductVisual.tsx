@@ -48,7 +48,8 @@ export const TopicProductVisual: React.FC<TopicProductVisualProps> = ({ visual, 
 
       {visual.caption && (
         <figcaption className="topic-visual-caption">
-          {visual.caption}
+          <span className="w-1.5 h-1.5 rounded-full bg-brand-blue shrink-0 animate-pulse" aria-hidden="true" />
+          <span>{visual.caption}</span>
         </figcaption>
       )}
     </figure>

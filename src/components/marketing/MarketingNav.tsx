@@ -53,7 +53,7 @@ export const MarketingNav: React.FC = () => {
       <div className="marketing-nav-inner max-w-7xl mx-auto w-full px-6 lg:px-12 py-3.5 flex items-center justify-between">
         {/* Brand Lockup */}
         <div className="flex items-center gap-8">
-          <a href="/" className="marketing-wordmark group" aria-label="Zuntra home">
+          <a href="/" className="marketing-wordmark group" aria-label="Heyheyy home">
             <BrandWordmark />
           </a>
 

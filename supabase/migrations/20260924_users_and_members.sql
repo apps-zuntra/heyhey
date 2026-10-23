@@ -40,15 +40,17 @@ CREATE TABLE IF NOT EXISTS workspace_members (
 
 
 
--- 6. Enable Row Level Security
+-- 6. Enable Row Level Security (deny all direct access; access via RPCs)
 ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE workspace_members ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Profiles are readable by authenticated and anon" ON profiles FOR SELECT TO anon, authenticated USING (true);
-CREATE POLICY "Users can edit own profile" ON profiles FOR ALL TO anon, authenticated USING (true);
+DROP POLICY IF EXISTS "Profiles are readable by authenticated and anon" ON profiles;
+DROP POLICY IF EXISTS "Users can edit own profile" ON profiles;
+DROP POLICY IF EXISTS "Members can view workspace rosters" ON workspace_members;
+DROP POLICY IF EXISTS "Owners and admins can manage members" ON workspace_members;
 
-CREATE POLICY "Members can view workspace rosters" ON workspace_members FOR SELECT TO anon, authenticated USING (true);
-CREATE POLICY "Owners and admins can manage members" ON workspace_members FOR ALL TO anon, authenticated USING (true);
+CREATE POLICY "deny_all_profiles" ON profiles FOR ALL TO anon, authenticated USING (false) WITH CHECK (false);
+CREATE POLICY "deny_all_workspace_members" ON workspace_members FOR ALL TO anon, authenticated USING (false) WITH CHECK (false);
 
 -- 7. Notify PostgREST to reload schema
 NOTIFY pgrst, 'reload schema';

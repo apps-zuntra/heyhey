@@ -23,6 +23,7 @@ import { TEMPLATES_CATALOG } from '../../utils/card-templates';
 import { TemplateGalleryModal } from '../card/gallery/TemplateGalleryModal';
 import { dataStore } from '../../lib/store';
 import Button from '../common/Button';
+import { isWorkspaceContainerName } from '../../utils/presentation';
 import Input from '../common/Input';
 
 interface EmployeeEditorModalProps {
@@ -49,7 +50,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
 
   // Core profile fields
   const [fullName, setFullName] = useState('');
-  const [companyName, setCompanyName] = useState(employee?.company_name || (company.company_name && !/['’]s\s+workspace$/i.test(company.company_name) ? company.company_name : ''));
+  const [companyName, setCompanyName] = useState(employee?.company_name || (company.company_name && !isWorkspaceContainerName(company.company_name) ? company.company_name : ''));
   const [employeeId, setEmployeeId] = useState('');
   const [slug, setSlug] = useState('');
   const [profilePhotoUrl, setProfilePhotoUrl] = useState('');
@@ -109,7 +110,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
     if (employee) {
       setCardType(employee.card_type || 'business');
       setFullName(employee.full_name || '');
-      setCompanyName(employee.company_name || (company.company_name && !/['’]s\s+workspace$/i.test(company.company_name) ? company.company_name : ''));
+      setCompanyName(employee.company_name || (company.company_name && !isWorkspaceContainerName(company.company_name) ? company.company_name : ''));
       setEmployeeId(employee.employee_id || '');
       setSlug(employee.slug || '');
       setProfilePhotoUrl(employee.profile_photo_url || '');
@@ -168,7 +169,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
     } else {
       setCardType('business');
       setFullName('');
-      setCompanyName(company.company_name && !/['’]s\s+workspace$/i.test(company.company_name) ? company.company_name : '');
+      setCompanyName(company.company_name && !isWorkspaceContainerName(company.company_name) ? company.company_name : '');
       setEmployeeId(`ZD-${Math.floor(1000 + Math.random() * 9000)}`);
       setSlug('');
       setProfilePhotoUrl('');
@@ -305,7 +306,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
         is_active: isActive,
       };
 
-      if (companyName.trim() && (!company.company_name || /['’]s\s+workspace$/i.test(company.company_name))) {
+      if (companyName.trim() && (!company.company_name || isWorkspaceContainerName(company.company_name))) {
         try {
           await dataStore.updateCompanySettings({ company_name: companyName.trim() });
         } catch { /* ignore */ }

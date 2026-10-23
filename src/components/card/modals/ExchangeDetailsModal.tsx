@@ -39,7 +39,11 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
       setError('Please provide your name.');
       return;
     }
-    if (!email.trim() || !email.includes('@')) {
+    if (!email.trim() && !phone.trim()) {
+      setError('Please provide either an email address or a phone number.');
+      return;
+    }
+    if (email.trim() && !email.includes('@')) {
       setError('Please provide a valid email address.');
       return;
     }
@@ -68,7 +72,7 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
         setCompany('');
         setNote('');
         onClose();
-      }, 1400);
+      }, 2800);
     } catch (err) {
       console.error('Failed to submit exchange details:', err);
       setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
@@ -107,16 +111,31 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
         </div>
 
         {submitted ? (
-          <div className="py-12 flex flex-col items-center justify-center text-center animate-fade-in">
+          <div className="py-10 flex flex-col items-center justify-center text-center animate-fade-in">
             <div className="w-14 h-14 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center mb-3">
               <CheckCircle2 size={32} />
             </div>
             <h4 className="font-sans text-lg text-emerald-600 dark:text-emerald-400 font-medium">
-              {isPreview ? 'Preview complete' : 'Details exchanged'}
+              {isPreview ? 'Preview complete' : 'Details exchanged!'}
             </h4>
-            <p className="text-xs text-steel mt-1 max-w-xs">
+            <p className="text-xs text-steel mt-1 max-w-xs mb-4">
               {isPreview ? 'No details were sent or stored in this preview.' : `Your contact details have been shared with ${employee.full_name}.`}
             </p>
+            <Button
+              type="button"
+              onClick={() => {
+                setSubmitted(false);
+                setName('');
+                setEmail('');
+                setPhone('');
+                setCompany('');
+                setNote('');
+                onClose();
+              }}
+              className="px-6 py-2 rounded-full text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white"
+            >
+              Done
+            </Button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
@@ -154,13 +173,12 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-1">
-                  Email <span className="text-red-400">*</span>
+                  Email <span className="text-[9px] text-slate font-normal">(or Phone)</span>
                 </label>
                 <div className="relative">
                   <Mail size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-steel" />
                   <input
                     type="email"
-                    required
                     placeholder="alex@domain.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -175,7 +193,7 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
 
               <div>
                 <label className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-1">
-                  Phone (Optional)
+                  Phone <span className="text-[9px] text-slate font-normal">(or Email)</span>
                 </label>
                 <div className="relative">
                   <Phone size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-steel" />

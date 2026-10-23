@@ -23,7 +23,7 @@ interface LoginPageProps {
 
 export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = 'signin' }) => {
   const { signIn, signUp, user, authError } = useAuth();
-  const [mode, setMode] = useState<'signin' | 'signup' | 'forgot'>(defaultMode);
+  const [mode, setMode] = useState<'signin' | 'signup'>(defaultMode === 'signup' ? 'signup' : 'signin');
 
   // Form fields
   const [email, setEmail] = useState('');
@@ -57,13 +57,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
     const cleanEmail = email.trim();
     if (!cleanEmail) {
       setError('Please provide a valid email address.');
-      return;
-    }
-
-    if (mode === 'forgot') {
-      // Our custom auth uses secure server-side verification — password resets
-      // require the user to be signed in and know their current password.
-      setSuccessInfo('To change your password, sign in to your account, then go to Account & security.');
       return;
     }
 
@@ -158,23 +151,20 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
           {/* Headline */}
           <div className="text-center space-y-2">
             <span className="text-[10px] font-mono uppercase tracking-widest text-brand-blue font-bold">
-              {mode === 'forgot' ? 'Account Recovery' : 'Welcome to Zuntra'}
+              Welcome to Zuntra
             </span>
             <h1 className="text-3xl text-ink font-semibold tracking-tight">
-              {mode === 'signin' && 'Sign in to workspace'}
-              {mode === 'signup' && 'Create your account'}
-              {mode === 'forgot' && 'Account access help'}
+              {mode === 'signin' ? 'Sign in to workspace' : 'Create your account'}
             </h1>
             <p className="text-xs text-slate max-w-xs mx-auto leading-relaxed">
-              {mode === 'signin' && 'Access your digital smart cards, analytics, leads, and workspaces.'}
-              {mode === 'signup' && 'Create your workspace, then choose a personal, team, or event setup.'}
-              {mode === 'forgot' && 'Email password reset is not available yet. If you know your current password, sign in and open Account & security to change it.'}
+              {mode === 'signin'
+                ? 'Access your digital smart cards, analytics, leads, and workspaces.'
+                : 'Create your workspace, then choose a personal, team, or event setup.'}
             </p>
           </div>
 
           {/* Mode Switcher Tabs (Miro Pill Tabs) */}
-          {mode !== 'forgot' && (
-            <div className="grid grid-cols-2 p-1 bg-surface-soft rounded-full text-xs font-semibold">
+          <div className="grid grid-cols-2 p-1 bg-surface-soft rounded-full text-xs font-semibold">
               <Button
                 type="button"
                     variant="ghost"
@@ -200,7 +190,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
                 Create Account
               </Button>
             </div>
-          )}
 
           {/* Error Message */}
           {(error || authError) && (
@@ -258,28 +247,18 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
               </div>
             </div>
 
-            {/* Password is never requested before email recovery verification. */}
-            {mode !== 'forgot' && <div>
+            {/* Password input */}
+            <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="text-xs font-semibold text-ink">
                   Password *
                 </label>
-                {mode === 'signin' && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => { setMode('forgot'); setError(null); setSuccessInfo(null); }}
-                    className="text-[11px] text-slate hover:text-brand-blue transition-colors cursor-pointer"
-                  >
-                    Forgot password?
-                  </Button>
-                )}
               </div>
               <div className="relative">
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
-                  minLength={mode === 'signup' ? 8 : 6}
+                  minLength={mode === 'signin' ? 6 : 8}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={mode === 'signup' ? 'Min 8 characters' : 'Enter your password'}
@@ -288,7 +267,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
                 <Lock size={14} className="absolute left-3 top-3.5 text-steel" />
                 <Button
                   type="button"
-                    variant="ghost"
+                  variant="ghost"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-2 top-1.5 p-2 text-steel hover:text-ink transition-colors"
@@ -296,7 +275,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
                   {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
                 </Button>
               </div>
-            </div>}
+            </div>
 
             {/* Workspace Setup (Sign Up only) */}
             {mode === 'signup' && (
@@ -386,27 +365,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
                   ? 'Processing...'
                   : mode === 'signin'
                   ? 'Sign In to Workspace'
-                  : mode === 'signup'
-                  ? 'Create Account & Workspace'
-                  : 'Show account access guidance'}
+                  : 'Create Account & Workspace'}
               </span>
               <ArrowRight size={14} />
             </Button>
-
-            {/* Back to sign in button from forgot password */}
-            {mode === 'forgot' && (
-              <Button
-                type="button"
-                    variant="ghost"
-                onClick={() => { setMode('signin'); setError(null); setSuccessInfo(null); }}
-                className="w-full text-center text-xs text-slate hover:text-ink transition-colors cursor-pointer pt-2"
-              >
-                ← Back to Sign In
-              </Button>
-            )}
           </form>
-          <p className="text-xs text-slate">Accounts from the older browser-only version may need to register with the same email. Locally saved cards remain available for recovery.</p>
-          <a href="/recover-data" className="block text-xs text-brand-blue underline">Recover cards saved on this device</a>
         </div>
       </main>
 

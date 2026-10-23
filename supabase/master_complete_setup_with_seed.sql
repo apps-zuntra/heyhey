@@ -159,24 +159,15 @@ ALTER TABLE employees ENABLE ROW LEVEL SECURITY;
 ALTER TABLE leads ENABLE ROW LEVEL SECURITY;
 ALTER TABLE card_events ENABLE ROW LEVEL SECURITY;
 
--- Permissive public policies for instant client reads and card interactions
-CREATE POLICY "Public read profiles" ON profiles FOR SELECT TO anon, authenticated USING (true);
-CREATE POLICY "Public manage profiles" ON profiles FOR ALL TO anon, authenticated USING (true);
-
-CREATE POLICY "Public read organizations" ON organizations FOR SELECT TO anon, authenticated USING (true);
-CREATE POLICY "Public manage organizations" ON organizations FOR ALL TO anon, authenticated USING (true);
-
-CREATE POLICY "Public read workspace members" ON workspace_members FOR SELECT TO anon, authenticated USING (true);
-CREATE POLICY "Public manage workspace members" ON workspace_members FOR ALL TO anon, authenticated USING (true);
-
-CREATE POLICY "Public read departments" ON departments FOR SELECT TO anon, authenticated USING (true);
-CREATE POLICY "Public manage departments" ON departments FOR ALL TO anon, authenticated USING (true);
-
-CREATE POLICY "Public read employees" ON employees FOR SELECT TO anon, authenticated USING (true);
-CREATE POLICY "Public manage employees" ON employees FOR ALL TO anon, authenticated USING (true);
-
-CREATE POLICY "Public insert leads" ON leads FOR ALL TO anon, authenticated USING (true);
-CREATE POLICY "Public insert events" ON card_events FOR ALL TO anon, authenticated USING (true);
+-- Strict deny-all RLS policies. All database access must go through SECURITY DEFINER RPCs.
+-- See supabase/migrations/20260926_full_setup_custom_auth.sql for canonical secure deployment.
+CREATE POLICY "Deny direct access to profiles" ON profiles FOR ALL TO anon, authenticated USING (false) WITH CHECK (false);
+CREATE POLICY "Deny direct access to organizations" ON organizations FOR ALL TO anon, authenticated USING (false) WITH CHECK (false);
+CREATE POLICY "Deny direct access to workspace members" ON workspace_members FOR ALL TO anon, authenticated USING (false) WITH CHECK (false);
+CREATE POLICY "Deny direct access to departments" ON departments FOR ALL TO anon, authenticated USING (false) WITH CHECK (false);
+CREATE POLICY "Deny direct access to employees" ON employees FOR ALL TO anon, authenticated USING (false) WITH CHECK (false);
+CREATE POLICY "Deny direct access to leads" ON leads FOR ALL TO anon, authenticated USING (false) WITH CHECK (false);
+CREATE POLICY "Deny direct access to card events" ON card_events FOR ALL TO anon, authenticated USING (false) WITH CHECK (false);
 
 -- ------------------------------------------------------------------------------
 -- 5. RELOAD POSTGREST SCHEMA CACHE

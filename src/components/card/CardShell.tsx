@@ -48,7 +48,7 @@ export const CardShell: React.FC<CardShellProps> = ({
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 2400);
+    setTimeout(() => setToastMessage(null), 3200);
   };
 
   const handleSaveContact = () => {
@@ -56,7 +56,7 @@ export const CardShell: React.FC<CardShellProps> = ({
     if (!isPreview) {
       dataStore.logEvent(employee.id, 'save_contact');
     }
-    showToast('Contact file downloaded (.vcf)');
+    showToast('Contact downloaded — open file to add to Contacts');
   };
 
   const handleOpenExchange = () => {

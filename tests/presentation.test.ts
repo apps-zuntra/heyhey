@@ -49,5 +49,6 @@ test('resolveCardCompanyName filters out raw workspace containers and respects o
  assert.equal(resolveCardCompanyName({company_name:'Zuntra Digital'},{company_name:"Praneethsivala's Workspace"}),'Zuntra Digital');
  assert.equal(resolveCardCompanyName({},{company_name:"Praneethsivala's Workspace"}),'');
  assert.equal(resolveCardCompanyName({},{company_name:"Praneeth's Workspace"}),'');
+ assert.equal(resolveCardCompanyName({},{company_name:"SIVA's personal space"}),'');
  assert.equal(resolveCardCompanyName({},{company_name:'Form & Field'}),'Form & Field');
 });

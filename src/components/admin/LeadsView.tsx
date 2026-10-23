@@ -10,6 +10,7 @@ import {
   Download,
   Copy,
   Check,
+  CreditCard,
 } from 'lucide-react';
 import { LeadContact, Employee } from '../../types';
 import Button from '../common/Button';
@@ -213,7 +214,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenCo
                 ? 'Try adjusting your search terms, date range, or card filter.'
                 : 'When clients or conference attendees tap "Exchange details" on any card, their contact details will appear here.'}
             </p>
-            {hasActiveFilters && (
+            {hasActiveFilters ? (
               <Button
                 variant="secondary"
                 onClick={() => {
@@ -225,6 +226,14 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenCo
               >
                 Clear all filters
               </Button>
+            ) : (
+              <a
+                href="/employees"
+                className="inline-flex items-center gap-1.5 px-4 py-2 mt-2 rounded-full bg-ink text-white hover:bg-charcoal text-xs font-semibold transition-colors"
+              >
+                <CreditCard size={14} />
+                <span>View &amp; Share Your Cards</span>
+              </a>
             )}
           </div>
         ) : (

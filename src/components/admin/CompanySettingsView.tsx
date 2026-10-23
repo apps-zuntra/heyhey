@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Save, Check, Building2, Palette, FileText, Sparkles, Users, UserCheck } from 'lucide-react';
-import { CompanySettings, CardTheme } from '../../types';
-import { THEMES } from '../../utils/themes';
+import { Save, Check, Building2, Palette, FileText, Users, UserCheck } from 'lucide-react';
+import { CompanySettings } from '../../types';
 import Button from '../common/Button';
+import { ImageUpload } from '../common/ImageUpload';
+import { isWorkspaceContainerName } from '../../utils/presentation';
 
 interface CompanySettingsViewProps {
   settings: CompanySettings;
@@ -15,7 +16,7 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
 }) => {
   const [accountMode, setAccountMode] = useState<'company' | 'individual'>(settings.account_mode || 'company');
   const [companyName, setCompanyName] = useState(
-    settings.company_name && !/['’]s\s+workspace$/i.test(settings.company_name)
+    settings.company_name && !isWorkspaceContainerName(settings.company_name)
       ? settings.company_name
       : ''
   );
@@ -24,7 +25,6 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
   const [primaryColor, setPrimaryColor] = useState(settings.primary_color || '#CC785C');
   const [secondaryColor, setSecondaryColor] = useState(settings.secondary_color || '#D97706');
   const [defaultBio, setDefaultBio] = useState(settings.default_bio || '');
-  const [defaultTheme, setDefaultTheme] = useState<CardTheme>(settings.default_theme || 'ivory');
   const [saving, setSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -42,7 +42,7 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
         primary_color: primaryColor.trim(),
         secondary_color: secondaryColor.trim(),
         default_bio: defaultBio.trim(),
-        default_theme: defaultTheme,
+        default_theme: settings.default_theme,
         account_mode: accountMode,
         card_settings: {
           indexable: settings.card_settings?.indexable ?? true,
@@ -187,31 +187,16 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
               />
             </div>
 
-            <div className="sm:col-span-2 space-y-2">
-              <label className="block text-xs font-medium text-charcoal">
-                Company Logo Picture Address / URL
-              </label>
-              <div className="flex items-center gap-3">
-                <input
-                  type="url"
-                  value={logoUrl}
-                  onChange={(e) => setLogoUrl(e.target.value)}
-                  placeholder="https://example.com/logo.png"
-                  className="flex-1 h-10 px-3.5 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
-                />
-                {logoUrl && (
-                  <div className="h-10 px-3 rounded-lg border border-hairline overflow-hidden bg-surface shrink-0 flex items-center justify-center">
-                    <img
-                      src={logoUrl}
-                      alt="Logo preview"
-                      className="max-h-8 max-w-[130px] w-auto object-contain"
-                    />
-                  </div>
-                )}
-              </div>
-              <p className="text-[11px] text-steel">
-                Direct picture address to your company logo (PNG, SVG, or JPG).
-              </p>
+            <div className="sm:col-span-2">
+              <ImageUpload
+                isLogo
+                label="Company Logo"
+                description="Upload your company logo (PNG, SVG, or JPG). Displays on cards, headers, and exports."
+                value={logoUrl}
+                onChange={(url: string) => setLogoUrl(url)}
+                shape="square"
+                placeholderText="Upload company logo"
+              />
             </div>
           </div>
         </div>
@@ -272,41 +257,6 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
           </div>
         </div>
 
-        {/* Organization Default Background Theme */}
-        <div className="bg-[#FFFFFF] p-6 rounded-xl border border-hairline shadow-2xs space-y-4">
-          <div className="flex items-center gap-2 pb-3 border-b border-hairline text-xs font-mono uppercase tracking-wider text-steel">
-            <Sparkles size={14} />
-            <span>Organization Default Background Theme</span>
-          </div>
-
-          <p className="text-xs text-slate">
-            Select the organization-wide default card background theme. Themes are set and controlled exclusively in this admin portal.
-          </p>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-            {Object.values(THEMES).map((t) => (
-              <Button variant="ghost"
-                key={t.id}
-                type="button"
-                onClick={() => setDefaultTheme(t.id)}
-                className={`p-3 rounded-lg border text-left cursor-pointer transition-all flex items-center gap-2.5 ${
-                  defaultTheme === t.id
-                    ? 'border-ink bg-surface ring-2 ring-brand-blue/30 shadow-xs'
-                    : 'border-hairline bg-white hover:bg-surface'
-                }`}
-              >
-                <span
-                  className="w-3.5 h-3.5 rounded-full border border-black/10 shrink-0"
-                  style={{ backgroundColor: t.accent }}
-                />
-                <div className="min-w-0">
-                  <p className="text-xs font-medium text-ink truncate">{t.name}</p>
-                  <p className="text-[10px] text-steel truncate">{t.subtitle}</p>
-                </div>
-              </Button>
-            ))}
-          </div>
-        </div>
 
         {/* Default Bio */}
         <div className="bg-[#FFFFFF] p-6 rounded-xl border border-hairline shadow-2xs space-y-4">

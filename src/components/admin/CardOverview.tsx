@@ -47,10 +47,22 @@ export function CardOverview({
 
   const handleCopyLink = async () => {
     try {
-      await navigator.clipboard.writeText(url);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+      } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = url;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      }
       setMessage('Card link copied to clipboard.');
     } catch {
-      setMessage('Could not copy automatically. Select and copy the link above.');
+      window.prompt('Copy your card link:', url);
     }
   };
 

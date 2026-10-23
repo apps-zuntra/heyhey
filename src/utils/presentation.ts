@@ -26,11 +26,16 @@ export function downloadText(content: string, filename: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** Resolves public-facing company name, ignoring raw user workspace containers like "Praneeth's Workspace". */
+export function isWorkspaceContainerName(name?: string | null): boolean {
+  if (!name || !name.trim()) return false;
+  return /['’]s\s+(?:workspace|personal\s+space)$/i.test(name.trim()) || /(?:personal\s+space)$/i.test(name.trim());
+}
+
+/** Resolves public-facing company name, ignoring raw user workspace containers like "Praneeth's Workspace" or "SIVA's personal space". */
 export function resolveCardCompanyName(employee?: { company_name?: string } | null, company?: { company_name?: string } | null): string {
-  if (employee?.company_name?.trim()) return employee.company_name.trim();
+  if (employee?.company_name?.trim() && !isWorkspaceContainerName(employee.company_name)) return employee.company_name.trim();
   const cName = company?.company_name?.trim() || '';
-  if (/['’]s\s+workspace$/i.test(cName)) return '';
+  if (isWorkspaceContainerName(cName)) return '';
   return cName;
 }
 

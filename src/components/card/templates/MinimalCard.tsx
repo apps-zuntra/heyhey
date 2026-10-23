@@ -142,7 +142,7 @@ export const MinimalCard: React.FC<MinimalCardProps> = ({
     if (!company) return;
     downloadVCard(employee, company);
     if (!isPreview) dataStore.logEvent(employee.id, 'save_contact');
-    showToast('Contact file downloaded (.vcf)');
+    showToast('Contact downloaded — open file to add to Contacts');
   };
 
   return (
@@ -164,7 +164,7 @@ export const MinimalCard: React.FC<MinimalCardProps> = ({
             {/* Logo */}
             <div className="flex items-center gap-2">
               {company?.logo_url?.trim() ? (
-                <CardBrandLogo company={company} />
+                <CardBrandLogo company={company} label={resolveCardCompanyName(employee, company)} />
               ) : (
                 <div className="flex items-center gap-2">
                   <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-brand-blue via-[#D97706] to-[#3B82F6] p-[1.5px] shadow-xs">

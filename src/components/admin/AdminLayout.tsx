@@ -56,6 +56,7 @@ import Button from '../common/Button';
 import { errorMessage } from '../../lib/errors';
 import { useDialogFocus } from '../../hooks/useDialogFocus';
 import { ConfirmDialog } from '../common/ConfirmDialog';
+import { isWorkspaceContainerName } from '../../utils/presentation';
 
 export const AdminLayout: React.FC = () => {
   const { user: authUser, signOut: authSignOut, authError } = useAuth();
@@ -473,12 +474,16 @@ export const AdminLayout: React.FC = () => {
     }}><p className="eyebrow">A place for your next chapter</p><h1 className="text-3xl">Create your workspace</h1><p className="text-sm text-slate">Start with a personal card or organize professional identities for your company.</p><label className="block text-sm">Workspace name<input required value={renameValue} onChange={e => setRenameValue(e.target.value)} placeholder="Your name or company" className="w-full mt-2"/></label><label className="block text-sm">Workspace type<select value={setupMode} onChange={e => setSetupMode(e.target.value as 'individual' | 'company')} className="w-full mt-2"><option value="individual">Personal</option><option value="company">Company or event</option></select></label>{companyActionError && <p role="alert" className="text-sm text-red-700">{companyActionError}</p>}<Button type="submit" disabled={renameSubmitting}>{renameSubmitting ? 'Creating…' : 'Create workspace'}</Button><Button variant="ghost" type="button" onClick={handleSignOut}>Sign out</Button></form></main>;
   }
 
+  const workspaceDisplayName = currentOrg
+    ? (isWorkspaceContainerName(currentOrg.name) ? (isSoloMode ? 'Personal Workspace' : 'Workspace') : currentOrg.name)
+    : '';
+
   return (
     <div className="workspace min-h-screen bg-surface flex flex-col md:flex-row font-sans">
       <a href="#workspace-main" className="skip-link">Skip to content</a>
       <div className="md:hidden workspace-mobile-header">
         <a href="/" className="font-semibold text-lg">zuntra<span className="text-brand-blue">.</span></a>
-        <span className="truncate text-xs text-slate max-w-40">{currentOrg.name}</span>
+        <span className="truncate text-xs text-slate max-w-40">{workspaceDisplayName}</span>
         <Button variant="icon" aria-label={mobileMenuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={mobileMenuOpen} aria-controls="workspace-sidebar" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>{mobileMenuOpen ? <X size={20}/> : <Menu size={20}/>}</Button>
       </div>
       <WorkspaceSidebar
@@ -497,7 +502,7 @@ export const AdminLayout: React.FC = () => {
 
       {/* Main Admin Workspace Content */}
       <main id="workspace-main" className="workspace-content flex-1 min-w-0 p-4 sm:p-6 xl:p-10 max-w-7xl">
-        <div className="workspace-breadcrumb"><span>{currentOrg.name}</span><span aria-hidden="true">/</span><span>{destinations[activeTab]?.label ?? "Page not found"}</span></div>
+        <div className="workspace-breadcrumb"><span>{workspaceDisplayName}</span><span aria-hidden="true">/</span><span>{destinations[activeTab]?.label ?? "Page not found"}</span></div>
         {activeTab === "not-found" && <section className="card"><h1 className="text-2xl">Page not found</h1><p className="text-slate my-4">This workspace page is unavailable.</p><Button onClick={() => setActiveTab("overview")}>Return Home</Button></section>}
         {activeTab === "people" && <PeopleView employees={employees} departments={departments} onEdit={handleOpenEdit} onCreate={handleOpenAddBusinessCard}/> }
         {resourceError && <section role="alert" className="card mb-6"><h2 className="text-xl">Record unavailable</h2><p className="text-slate my-3">{resourceError}</p><Button onClick={() => setActiveTab(activeTab)}>Back to {destinations[activeTab]?.label}</Button></section>}

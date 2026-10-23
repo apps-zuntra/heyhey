@@ -16,20 +16,17 @@ CREATE TABLE IF NOT EXISTS user_accounts (
     last_login_at TIMESTAMPTZ
 );
 
--- 2. Ensure Row Level Security Allows Direct Application Access
+-- 2. Lock Down Row Level Security (Direct table access denied; access via SECURITY DEFINER RPCs only)
+-- NOTE: Obsoleted by 20260926_full_setup_custom_auth.sql (zuntra_user_accounts)
 ALTER TABLE user_accounts ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Public select user_accounts" ON user_accounts;
-CREATE POLICY "Public select user_accounts" ON user_accounts 
-    FOR SELECT TO anon, authenticated USING (true);
-
 DROP POLICY IF EXISTS "Public insert user_accounts" ON user_accounts;
-CREATE POLICY "Public insert user_accounts" ON user_accounts 
-    FOR INSERT TO anon, authenticated WITH CHECK (true);
-
 DROP POLICY IF EXISTS "Public update user_accounts" ON user_accounts;
-CREATE POLICY "Public update user_accounts" ON user_accounts 
-    FOR UPDATE TO anon, authenticated USING (true);
+DROP POLICY IF EXISTS "deny_all_user_accounts" ON user_accounts;
+
+CREATE POLICY "deny_all_user_accounts" ON user_accounts
+    FOR ALL TO anon, authenticated USING (false) WITH CHECK (false);
 
 -- 3. Reload PostgREST API schema
 NOTIFY pgrst, 'reload schema';
