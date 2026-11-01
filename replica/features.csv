@@ -14,3 +14,9 @@ Direct payment buttons (Stripe/PayPal/UPI/CashApp),widgets,should,no,yes,Allows 
 Privacy toggle with zero-AI scraping guarantee,settings,should,no,yes,Guarantees private contact notes without AI surveillance
 Paper business card OCR scanner,contacts,could,no,no,Planned client-side scanner for physical paper cards
 Direct Google Contacts one-click sync,contacts,could,no,no,Planned direct API export into Google Contacts
+Link preview image and title when card link is texted or posted,card-view,must,yes,no,og tags are client-only today; needs server-rendered meta for /card/:slug
+Named image slots (profile 1:1 / logo / cover 16:9) with ratio guidance,card-edit,should,yes,partial,Verify editor guidance
+Logo auto-detect from website,card-edit,could,yes,no,
+Logo background colour picker and crop,card-edit,should,yes,unknown,
+One theme colour drives icon and accent colours,card-edit,should,yes,unknown,
+Apple and Google Wallet pass,sharing,could,yes,no,Needs Apple and Google developer credentials

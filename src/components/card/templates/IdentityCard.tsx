@@ -1,6 +1,6 @@
 import { NEW_CARD_TEMPLATES } from '../../../utils/card-templates';
 import { CSSProperties } from 'react';
-import { ArrowUpRight, MapPin, QrCode, CalendarDays, ArrowDownToLine, Users, Mail, Phone, Globe, Link } from 'lucide-react';
+import { ArrowUpRight, MapPin, QrCode, CalendarDays, ArrowDownToLine, Users, Mail, Phone, Globe, Link, MessageCircle } from 'lucide-react';
 import { Employee, CompanySettings, CardEventType } from '../../../types';
 import { CardShell } from '../CardShell';
 import { dataStore } from '../../../lib/store';
@@ -16,6 +16,7 @@ export function IdentityCard({employee:e, company, theme, qrDataUrl, isPreview=f
   const creator = e.card_type === 'creator' || template === 'creator';
   const isNewTemplate = NEW_CARD_TEMPLATES.some(t => t.id === template);
   const variant = isNewTemplate ? template : event ? 'event' : showcase ? 'showcase' : creator ? 'creator' : template;
+  const heroed = ['noir','coastal','glass'].includes(variant) && Boolean(e.profile_photo_url);
   const vis = e.channel_visibility || {};
   const initials = (e.full_name ?? '').split(' ').filter(Boolean).slice(0,2).map(n=>n[0]).join('');
   const themeAccents: Record<string,string> = {emerald:'#285445',indigo:'#51477a',sunset:'#885443',frost:'#456879'};
@@ -32,9 +33,14 @@ export function IdentityCard({employee:e, company, theme, qrDataUrl, isPreview=f
     {label:'LinkedIn',value:'Connect professionally',href:vis.linkedin !== false ? safeWebUrl(e.linkedin_url):'',icon:Link,type:'linkedin_click'},
     {label:'Website',value:e.website_url ? e.website_url.replace(/^https?:\/\//,'') : '',href:vis.website !== false ? safeWebUrl(e.website_url):'',icon:Globe,type:'website_click'},
   ].filter(c=>c.href);
+  const quick = [
+    ...channels.map(c => ({label:c.label,href:c.href,icon:c.icon,type:c.type as CardEventType})),
+    ...(vis.whatsapp !== false && company?.card_settings?.showWhatsApp !== false && safeWhatsappUrl(e.whatsapp_number) ? [{label:'WhatsApp',href:safeWhatsappUrl(e.whatsapp_number),icon:MessageCircle,type:'phone_click' as CardEventType}] : []),
+    ...(vis.calendar !== false && safeWebUrl(e.calendar_url) ? [{label:'Book a time',href:safeWebUrl(e.calendar_url),icon:CalendarDays,type:'calendar_click' as CardEventType}] : []),
+  ];
   const webLink = (url: string | undefined, label: string, type: CardEventType='website_click') => safeWebUrl(url) ? <a className="identity-resource" href={safeWebUrl(url)} target="_blank" rel="noopener noreferrer" onClick={()=>log(type)}><span>{label}</span><ArrowUpRight size={18}/></a> : null;
   return <CardShell employee={e} company={company} themeName={theme} qrDataUrl={qrDataUrl} isPreview={isPreview} hideActionDock>
-    {({openExchangeModal, openQrModal, saveContact}) => <article className={`identity-card identity-${variant}`} style={{'--identity-accent':accent,'--identity-cover-ink':coverInk} as CSSProperties}>
+    {({openExchangeModal, openQrModal, saveContact}) => <article className={`identity-card identity-${variant}${heroed ? ' identity-heroed' : ''}`} style={{'--identity-accent':accent,'--identity-cover-ink':coverInk} as CSSProperties}>
       <header className="identity-cover">
         {e.cover_photo_url && (
           <img src={e.cover_photo_url} alt="" className="identity-cover-image" style={{ objectPosition: `${e.artwork_settings?.focal_x ?? 50}% center` }} />
@@ -56,6 +62,7 @@ export function IdentityCard({employee:e, company, theme, qrDataUrl, isPreview=f
           {e.location && <p className="identity-location"><MapPin size={13}/>{e.location}</p>}
         </div>
         <div className="identity-primary-actions"><button className="identity-save" onClick={showcase ? openExchangeModal : saveContact}>{showcase ? <ArrowUpRight size={18}/> : <ArrowDownToLine size={18}/>}<span>{showcase ? e.product_details?.cta_label || 'Make an enquiry' : 'Save contact'}</span></button><button className="identity-exchange" onClick={showcase ? saveContact : openExchangeModal}>{showcase ? <ArrowDownToLine size={18}/> : <Users size={18}/>}<span>{showcase ? 'Save contact' : 'Exchange details'}</span></button></div>
+        {!showcase && !event && quick.length>0 && <nav className="identity-quick" aria-label="Quick contact">{quick.map(q=><a key={q.label} href={q.href} aria-label={q.label} title={q.label} target={q.href.startsWith('http') ? '_blank':undefined} rel="noopener noreferrer" onClick={()=>log(q.type)}><q.icon size={19}/></a>)}</nav>}
         {e.bio && <section className="identity-section"><h2>{showcase ? 'About this collection' : 'A little about me'}</h2><p className="identity-bio">{e.bio}</p></section>}
         {event && <section className="identity-ticket"><div className="identity-eyebrow">YOUR EVENT CONNECTION</div><h2>{e.event_details?.event_name}</h2>{e.event_details?.event_dates && <p><CalendarDays size={16}/>{e.event_details.event_dates}</p>}{e.event_details?.venue && <p><MapPin size={16}/>{e.event_details.venue}</p>}{webLink(e.event_details?.schedule_url,'Explore the schedule')}<button className="identity-pass-qr" onClick={openQrModal}>{qrDataUrl && <img src={qrDataUrl} alt="QR code to this public profile"/>}<span>Scan to connect<small>Public profile · not an admission ticket</small></span></button></section>}
         {e.product_details && <section className="identity-section"><h2>At a glance</h2><div className="identity-highlights">{e.product_details.highlights?.map((item,i)=><span key={i}>{item}</span>)}</div>{webLink(e.product_details.brochure_url,'View the brochure','showcase_click')}</section>}

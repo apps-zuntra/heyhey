@@ -38,9 +38,9 @@ export const NEW_CARD_TEMPLATES: CardTemplateDefinition[] = [
  {id:'ledger',name:'Ledger',category:'professional',tagline:'A composed, paper-led layout for finance, law and advisory practices.',defaultTheme:'emerald',features:['Framed masthead','Refined typography','Ruled contact list'],icon:Landmark},
  {id:'blueprint',name:'Blueprint',category:'professional',tagline:'A technical grid and structured hierarchy for architects and engineers.',defaultTheme:'frost',features:['Drafting grid','Measured spacing','Technical palette'],icon:Ruler},
  {id:'terracotta',name:'Terracotta',category:'creative',tagline:'Sculptural curves and earthy color for makers, spaces and hospitality.',defaultTheme:'sunset',features:['Arched portrait','Clay palette','Organic silhouette'],icon:Leaf},
- {id:'coastal',name:'Coastal',category:'local',tagline:'An open, calm composition for independent services and destination brands.',defaultTheme:'emerald',features:['Airy spacing','Soft horizon','Rounded details'],icon:Waves},
- {id:'noir',name:'Noir',category:'professional',tagline:'A dark, discreet profile with warm metal accents and high-contrast type.',defaultTheme:'obsidian',features:['Dark paper','Warm accent','Quiet luxury'],icon:Moon},
- {id:'glass',name:'Glass',category:'sales',tagline:'A contemporary translucent treatment with a crisp architectural frame.',defaultTheme:'frost',features:['Layered surfaces','Cool neutral palette','Frameless portrait'],icon:PanelTop},
+ {id:'coastal',name:'Coastal',category:'local',tagline:'A full-bleed portrait with a rounded sheet rising over it for independent services.',defaultTheme:'emerald',features:['Full-bleed portrait','Rounded sheet','Quick contact row'],icon:Waves},
+ {id:'noir',name:'Noir',category:'professional',tagline:'A cinematic full-bleed portrait that fades into dark paper, with warm metal accents.',defaultTheme:'obsidian',features:['Full-bleed portrait','Name on photo','Warm accent'],icon:Moon},
+ {id:'glass',name:'Glass',category:'sales',tagline:'A full-bleed portrait with a frosted glass panel holding your name.',defaultTheme:'frost',features:['Full-bleed portrait','Frosted panel','Quick contact row'],icon:PanelTop},
 ];
 
 export const TEMPLATES_CATALOG: CardTemplateDefinition[] = [

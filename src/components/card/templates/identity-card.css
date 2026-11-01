@@ -14,7 +14,7 @@
 .identity-intro{padding:18px 0 23px}.identity-intro h1{font-size:34px;line-height:1.08;letter-spacing:-1.5px;font-weight:650;margin:0 0 10px}.identity-role{font-size:15px;line-height:1.6;margin:0;color:var(--identity-muted)}
 .identity-location{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--identity-muted);margin-top:10px}
 .identity-primary-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:27px}.identity-primary-actions button{min-height:52px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:12px;font-weight:600;border-radius:13px;padding:10px;cursor:pointer;transition:transform .2s}.identity-primary-actions button:hover{transform:translateY(-2px)}.identity-save{background:var(--identity-ink);color:var(--identity-paper);border:1px solid var(--identity-ink)}.identity-exchange{border:1px solid #83938950;background:transparent;color:var(--identity-ink)}
-.identity-section{margin:25px 0}.identity-section h2,.identity-ticket h2{font-size:12px;font-weight:650;margin:0 0 13px;letter-spacing:.2px}.identity-bio{font-size:14px;line-height:1.8;color:var(--identity-muted);white-space:pre-line;margin:0}
+.identity-section{margin:25px 0}.identity-section h2,.identity-ticket h2{font-size:12px;font-weight:650;margin:0 0 13px;letter-spacing:.2px;word-spacing:.18em}.identity-bio{font-size:14px;line-height:1.8;color:var(--identity-muted);white-space:pre-line;margin:0}
 .identity-channels{display:grid;gap:8px}.identity-channels>a{display:flex;align-items:center;gap:12px;padding:13px 12px;border:1px solid #83938930;border-radius:14px;text-decoration:none;color:inherit}.identity-channels>a:hover,.identity-resource:hover{background:#83938912}.identity-channel-icon{background:color-mix(in srgb,var(--identity-accent) 12%,transparent);color:var(--identity-accent);width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex-shrink:0}.identity-channels>a>span:nth-child(2){min-width:0;flex:1}.identity-channels strong{display:block;font-size:12px;font-weight:600}.identity-channels small{display:block;font-size:11px;color:var(--identity-muted);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.identity-channels>a>svg{flex-shrink:0;color:var(--identity-accent)}
 .identity-resource{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;color:inherit;text-decoration:none;border-bottom:1px solid #83938930;font-size:14px;font-weight:500}.identity-resource svg{flex-shrink:0}.identity-highlights{display:flex;flex-wrap:wrap;gap:7px}.identity-highlights span{padding:8px 11px;background:#83938916;border-radius:8px;font-size:12px}
 .identity-footer{margin-top:32px;padding-top:18px;border-top:1px solid #83938930;display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:10px;color:var(--identity-muted)}.identity-footer a{font-size:16px;font-weight:700;letter-spacing:-.8px;color:var(--identity-ink);margin-left:3px;text-decoration:none}.identity-footer button{display:flex;align-items:center;gap:4px;border:0;background:transparent;cursor:pointer;font-size:11px;color:inherit}.identity-eyebrow{display:block;font-size:10px;font-weight:600;letter-spacing:1.5px;margin-bottom:12px}
@@ -169,3 +169,30 @@
 .identity-glass .identity-primary-actions button{border-radius:10px}
 .identity-glass .identity-channels>a{background:#ffffff70;border-color:#56727a24;border-radius:12px}
 .identity-atelier .identity-cover,.identity-blueprint .identity-cover,.identity-terracotta .identity-cover,.identity-coastal .identity-cover,.identity-noir .identity-cover,.identity-glass .identity-cover{color:#fff}
+
+/* Quick contact row: the fastest way to reach someone, visible without scrolling */
+.identity-quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(46px,1fr));justify-items:center;gap:10px;margin:-6px 0 28px}
+.identity-quick a{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--identity-ink);border:1px solid color-mix(in srgb,var(--identity-ink) 16%,transparent);background:color-mix(in srgb,var(--identity-ink) 5%,transparent);transition:transform .2s,background .2s}
+.identity-quick a:hover{transform:translateY(-2px);background:color-mix(in srgb,var(--identity-ink) 10%,transparent)}
+.identity-quick a:focus-visible{outline:2px solid var(--identity-accent);outline-offset:2px}
+
+/* Full-bleed portrait layouts (Noir, Coastal, Glass): the photo is the card */
+.identity-heroed{isolation:isolate}
+.identity-heroed .identity-cover{height:430px;background:transparent;border-radius:0;z-index:2;pointer-events:none}
+.identity-heroed .identity-topline button{pointer-events:auto}
+.identity-heroed .identity-cover-pattern,.identity-heroed .identity-cover-image{display:none}
+.identity-heroed .identity-cover:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0000005c 0%,transparent 30%)}
+.identity-heroed .identity-body{display:flow-root}
+.identity-heroed .identity-avatar{position:absolute;left:0;right:0;top:-430px;width:auto;height:430px;margin:0;border:0;border-radius:0;z-index:1;background:#2b2e2c;box-shadow:none}
+.identity-heroed .identity-avatar img{object-position:50% 18%}
+.identity-heroed .identity-avatar:after{content:'';position:absolute;inset:0;pointer-events:none}
+.identity-heroed .identity-intro,.identity-heroed .identity-primary-actions,.identity-heroed .identity-quick{position:relative;z-index:3}
+/* Noir: the name sits on the photo, which fades into the dark paper */
+.identity-noir.identity-heroed .identity-avatar:after{background:linear-gradient(180deg,transparent 45%,var(--identity-paper) 98%)}
+.identity-noir.identity-heroed .identity-intro{margin-top:-130px;padding-top:0}
+/* Coastal: a rounded sheet rises over the photo */
+.identity-coastal.identity-heroed .identity-body{margin-top:-30px;border-radius:30px 30px 0 0;background:var(--identity-paper)}
+.identity-coastal.identity-heroed .identity-avatar{top:-400px;z-index:-1}
+/* Glass: a frosted panel holds the name over the photo */
+.identity-glass.identity-heroed .identity-avatar:after{background:linear-gradient(180deg,transparent 60%,var(--identity-paper) 100%)}
+.identity-glass.identity-heroed .identity-intro{margin:-120px 0 22px;padding:20px 22px;border-radius:22px;background:#ffffffa8;-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid #ffffffb8;box-shadow:0 10px 30px #18333a22}
