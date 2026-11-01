@@ -31,6 +31,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
   const [showPassword, setShowPassword] = useState(false);
   const [fullName, setFullName] = useState('');
   const [workspaceName, setWorkspaceName] = useState('');
+  const [accountMode, setAccountMode] = useState<'individual' | 'company'>('individual');
   const [workspacePurpose, setWorkspacePurpose] = useState<WorkspacePurpose>('business');
 
   // UI state
@@ -87,7 +88,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
           password,
           fullName.trim(),
           workspaceName.trim() || undefined,
-          workspacePurpose
+          workspacePurpose,
+          accountMode
         );
 
         if (result.requiresVerification) {
@@ -130,14 +132,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
           <span>Back to Home</span>
         </a>
 
-        <div className="flex items-center gap-2">
-          <div className="brand-mark w-7 h-7 flex items-center justify-center font-bold text-xs">
-            Z
-          </div>
-          <span className="text-sm font-bold tracking-tight text-ink">
-            Zuntra
-          </span>
-        </div>
+        <img src="/assets/0ae4f.svg" alt="HeyHeyy" className="h-8 w-auto" />
 
         <div className="text-[11px] font-mono text-slate uppercase tracking-wider hidden sm:flex items-center gap-1.5">
           <ShieldCheck size={13} className="text-[#1ba673]" />
@@ -151,7 +146,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
           {/* Headline */}
           <div className="text-center space-y-2">
             <span className="text-[10px] font-mono uppercase tracking-widest text-brand-blue font-bold">
-              Welcome to Zuntra
+              Welcome to HeyHeyy
             </span>
             <h1 className="text-3xl text-ink font-semibold tracking-tight">
               {mode === 'signin' ? 'Sign in to workspace' : 'Create your account'}
@@ -253,6 +248,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
                 <label className="text-xs font-semibold text-ink">
                   Password *
                 </label>
+                {mode === 'signin' && (
+                  <a href="/reset-password" className="text-[11px] text-brand-blue hover:underline">Forgot password?</a>
+                )}
               </div>
               <div className="relative">
                 <input
@@ -289,10 +287,32 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
                       type="text"
                       value={workspaceName}
                       onChange={(e) => setWorkspaceName(e.target.value)}
-                      placeholder="e.g. Zuntra Digital, Acme Corp"
+                      placeholder="e.g. Acme Studio, Acme Corp"
                       className="w-full h-10 pl-9 pr-3 text-xs bg-surface border border-hairline rounded-xl focus:outline-hidden focus:border-brand-blue text-ink"
                     />
                     <Building size={14} className="absolute left-3 top-3 text-steel" />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-charcoal mb-1">
+                    Who is this workspace for?
+                  </label>
+                  <div className="grid grid-cols-2 gap-1.5 text-[11px]">
+                    {([['individual', 'Just me'], ['company', 'My team or company']] as const).map(([value, label]) => (
+                      <Button
+                        key={value}
+                        type="button"
+                        variant="ghost"
+                        aria-pressed={accountMode === value}
+                        onClick={() => setAccountMode(value)}
+                        className={`p-2 rounded-lg border text-left cursor-pointer transition-colors ${
+                          accountMode === value ? 'border-brand-blue bg-surface font-semibold text-ink' : 'border-hairline text-slate'
+                        }`}
+                      >
+                        {label}
+                      </Button>
+                    ))}
                   </div>
                 </div>
 
@@ -375,8 +395,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
 
       {/* Footer */}
       <footer className="border-t border-hairline bg-white py-4 px-6 text-center text-xs text-steel flex flex-col sm:flex-row items-center justify-between max-w-7xl mx-auto w-full">
-        <span>Zuntra Digital Cards SaaS Platform • Multi-Tenant Architecture</span>
-        <span className="font-mono text-[10px] mt-1 sm:mt-0">Encrypted Server Sessions • RPC Security</span>
+        <span>Your professional identity, in one link</span>
+        <span className="font-mono text-[10px] mt-1 sm:mt-0">Secure sign-in</span>
       </footer>
     </div>
   );

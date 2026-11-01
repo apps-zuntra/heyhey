@@ -129,10 +129,10 @@ function VisualDigitalBusinessCards() {
               <div className="absolute inset-0 bg-[radial-gradient(#38BDF8_1px,transparent_1px)] [background-size:12px_12px] opacity-20 pointer-events-none" />
               <div className="relative z-10 flex items-center gap-1.5 bg-white/15 backdrop-blur-md px-3 py-1 rounded-full border border-white/20">
                 <Award size={12} className="text-[#D6F279]" />
-                <span className="text-[10px] font-bold tracking-widest uppercase">Zuntra Verified</span>
+                <span className="text-[10px] font-bold tracking-widest uppercase">HeyHeyy Verified</span>
               </div>
               <div className="relative z-10 text-[10px] font-mono text-slate-300 bg-black/40 px-2.5 py-1 rounded-md">
-                zuntra.cards/elena
+                heyheyy.com/elena
               </div>
             </div>
 
@@ -252,7 +252,7 @@ function VisualQrBusinessCards() {
         </div>
         <div className="pt-2 flex items-center gap-3">
           <span className="px-4 py-2 rounded-xl bg-[#F8FAFC] text-xs font-mono font-bold text-[#0F172A] border border-[#CBD5E1] shadow-2xs">
-            zuntra.cards/marcus
+            heyheyy.com/marcus
           </span>
           <span className="text-xs font-semibold text-[#059669] flex items-center gap-1.5 bg-[#ECFDF5] px-3 py-1.5 rounded-full">
             <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" /> Always Live
@@ -305,7 +305,7 @@ function VisualNfcBusinessCards() {
         <div className="absolute inset-0 bg-[radial-gradient(#94A3B8_1px,transparent_1px)] [background-size:16px_16px] opacity-10 pointer-events-none" />
         <div className="flex justify-between items-start relative z-10">
           <div className="w-12 h-12 rounded-2xl bg-[#D6F279] text-[#0F172A] flex items-center justify-center font-black text-2xl shadow-md">
-            Z
+            H
           </div>
           <Wifi size={36} className="text-[#D6F279] animate-pulse" />
         </div>
@@ -388,10 +388,10 @@ function VisualEmailSignatures() {
               <p className="text-lg font-black text-[#0F172A]">James Sullivan</p>
               <CheckCircle2 size={16} className="text-[#2563EB]" />
             </div>
-            <p className="text-xs font-bold text-[#2563EB]">Lead Integration Engineer · Zuntra</p>
-            <p className="text-xs text-[#64748B]">+1 (415) 890-2341 · james@zuntra.cards</p>
+            <p className="text-xs font-bold text-[#2563EB]">Lead Integration Engineer · HeyHeyy</p>
+            <p className="text-xs text-[#64748B]">+1 (415) 890-2341 · james@heyheyy.com</p>
             <div className="flex items-center gap-3 pt-1 text-xs font-bold">
-              <span className="text-[#2563EB] underline">zuntra.cards/james</span>
+              <span className="text-[#2563EB] underline">heyheyy.com/james</span>
               <span className="text-[#0F172A] bg-[#EFF6FF] px-2.5 py-1 rounded-md">Book 15-min Call</span>
             </div>
           </div>
@@ -446,7 +446,7 @@ function VisualVirtualBackgrounds() {
           </span>
           <p className="text-base font-bold text-white">Elena Brooks</p>
           <p className="text-xs text-slate-300">Managing Director · Meridian Group</p>
-          <p className="text-xs text-[#D6F279] font-mono">zuntra.cards/elena</p>
+          <p className="text-xs text-[#D6F279] font-mono">heyheyy.com/elena</p>
         </div>
       </div>
 
@@ -475,8 +475,8 @@ function VisualDigitalWallet() {
       <div className="bg-white text-[#0F172A] rounded-3xl p-6 shadow-2xl space-y-4 my-auto border border-slate-200">
         <div className="flex justify-between items-center border-b border-[#F1F5F9] pb-3">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-[#0F172A] text-white flex items-center justify-center text-sm font-black">Z</div>
-            <span className="text-sm font-bold tracking-tight">Zuntra Identity Pass</span>
+            <div className="w-8 h-8 rounded-xl bg-[#0F172A] text-white flex items-center justify-center text-sm font-black">H</div>
+            <span className="text-sm font-bold tracking-tight">HeyHeyy Identity Pass</span>
           </div>
           <span className="text-xs font-mono text-[#059669] bg-[#ECFDF5] px-2.5 py-1 rounded-full font-bold">Offline Ready</span>
         </div>
@@ -733,9 +733,9 @@ function VisualIndividuals() {
         <div className="h-24 bg-gradient-to-r from-[#EFF6FF] via-[#DBEAFE] to-[#EFF6FF] p-4 flex justify-between items-start relative border-b border-[#E2E8F0]">
           <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 backdrop-blur-md border border-blue-200 text-[10px] font-mono font-bold tracking-wider text-[#2563EB] shadow-2xs">
             <CheckCircle2 size={12} className="text-[#2563EB]" />
-            <span>ZUNTRA VERIFIED · SOLO PRO</span>
+            <span>HEYHEYY VERIFIED · SOLO PRO</span>
           </div>
-          <span className="text-[11px] font-mono text-[#64748B] font-bold">zuntra.cards/sophie</span>
+          <span className="text-[11px] font-mono text-[#64748B] font-bold">heyheyy.com/sophie</span>
         </div>
 
         {/* Profile & Avatar */}
@@ -847,7 +847,7 @@ function VisualFreelancers() {
             <span className="w-2.5 h-2.5 rounded-full bg-[#10B981] animate-ping" />
             <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#059669]">Available For Q4 Projects</span>
           </div>
-          <span className="text-xs font-mono text-[#64748B] font-bold">zuntra.cards/marcus</span>
+          <span className="text-xs font-mono text-[#64748B] font-bold">heyheyy.com/marcus</span>
         </div>
 
         {/* Identity */}

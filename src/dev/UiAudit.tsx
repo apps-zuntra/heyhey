@@ -43,7 +43,7 @@ export default function UiAudit(){
  return <div className="workspace min-h-screen md:flex">
  <aside className="workspace-sidebar w-full md:w-64 shrink-0 bg-white p-4 border-r border-hairline"><p className="text-sm font-bold mb-2">LOCAL UI REVIEW</p><p className="text-xs mb-3">Fictional data. No backend writes.</p><label className="flex gap-2 mb-4 text-xs"><input type="checkbox" checked={empty} onChange={e=>setEmpty(e.target.checked)}/>Empty states</label><nav className="workspace-nav flex flex-wrap md:flex-col gap-1">{pages.map(p=><button className="btn btn-ghost justify-between" aria-current={page===p?'page':undefined} key={p} onClick={()=>{setPage(p);setModal('');}}>{p}<span className="nav-count rounded-full px-2">{empty?0:1}</span></button>)}</nav></aside>
  <main className="workspace-content min-w-0 flex-1 p-4 sm:p-6 xl:p-8 max-w-7xl">
- {page==='home'&&<WorkspaceHome employees={employees} company={company} analytics={INITIAL_ANALYTICS} leads={empty?[]:[lead]} events={empty?[]:[event]} name="Alex Morgan" onNavigate={setPage} onCreate={actions.onOpenBusinessCard} onEdit={actions.onOpenBusinessCard} onChooseMode={save}/>}
+ {page==='home'&&<WorkspaceHome employees={employees} company={company} analytics={INITIAL_ANALYTICS} leads={empty?[]:[lead]} events={empty?[]:[event]} name="Alex Morgan" onNavigate={setPage} onCreate={actions.onOpenBusinessCard} onEdit={actions.onOpenBusinessCard}/>}
  {page==='people'&&<PeopleView employees={employees} departments={departments} onEdit={actions.onOpenBusinessCard} onCreate={actions.onOpenBusinessCard}/>}
  {page==='card-detail'&&<CardOverview card={employee} company={company} onBack={()=>setPage('employees')} onEdit={actions.onOpenBusinessCard} onShare={()=>{}} sharing/>}
  {page==='contact-detail'&&<ContactDetail contact={lead} onBack={()=>setPage('leads')}/>}
@@ -55,7 +55,7 @@ export default function UiAudit(){
  {page==='assets'&&<AssetsHubView employees={employees} company={company} onOpenWidgetStudio={actions.onOpenWidget} onOpenBannerStudio={actions.onOpenBanner} onOpenSignatureStudio={actions.onOpenSignatureBanner}/>}
  {page==='settings'&&<CardSettingsView policyStore={policyStore}/>}
  {page==='analytics'&&<AnalyticsView employees={employees} loadAnalytics={loadAnalytics}/>}
- {page==='enterprise'&&<EnterpriseGovernanceView company={company} departments={departments}/>}
+ {page==='enterprise'&&<EnterpriseGovernanceView company={company} departments={departments} members={[]} currentRole="owner" onInvite={async()=>{}} onChangeRole={async()=>{}} onRemove={noop}/>}
  {page==='billing'&&<BillingView currentOrg={org} employeeCount={employees.length} onRefresh={noop}/>}
  {page==='branding'&&<CompanySettingsView settings={company} onSave={save}/>}
  {page==='registration'&&<PublicEventRegistration events={[event]} eventSlug={event.slug} onRegister={async()=>{throw new Error('Local preview: registration is disabled.');}}/>}

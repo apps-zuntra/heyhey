@@ -199,7 +199,7 @@ export const EventPassCard: React.FC<EventPassCardProps> = ({
           {/* Bottom branding footer */}
           <div className="pt-2 pb-4 text-center">
             <span className="text-[10px] font-mono tracking-widest uppercase text-steel/70">
-              Powered by Zuntra Pass
+              Powered by HeyHeyy Pass
             </span>
           </div>
           </div>

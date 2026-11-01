@@ -1,10 +1,10 @@
 import { employeeFromRecord, employeeToRecord } from './card-record';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { AnalyticsSummary, CardEvent, CompanySettings, Department, Employee, EventItem, EventRegistration, LeadContact, Organization, UserProfile, WorkspaceMember, MemberRole } from '../types';
-import { assertResult } from './errors';
+import type { AnalyticsSummary, BillingSummary, CardEvent, CompanySettings, Department, Employee, EventItem, EventRegistration, LeadActivity, LeadContact, Organization, UserProfile, WorkspaceMember, MemberRole } from '../types';
+import { assertFunctionResult, assertResult } from './errors';
 
 export const INITIAL_COMPANY_SETTINGS: CompanySettings = { id: '', company_name: 'Your Company', logo_url: '', website: '', primary_color: '#ffd02f', secondary_color: '#4262ff', default_bio: '', default_theme: 'ivory' };
-export const INITIAL_ANALYTICS: AnalyticsSummary = { totalViews: 0, totalQrScans: 0, totalContactSaves: 0, totalShares: 0, totalLinkClicks: 0, eventsByDate: [], eventsByType: { view: 0, qr_scan: 0, save_contact: 0, exchange_contact: 0, share: 0, email_click: 0, phone_click: 0, linkedin_click: 0, website_click: 0, calendar_click: 0, showcase_click: 0 } };
+export const INITIAL_ANALYTICS: AnalyticsSummary = { totalViews: 0, uniqueVisitors: 0, totalQrScans: 0, totalContactSaves: 0, totalContactExchanges: 0, totalShares: 0, totalLinkClicks: 0, sourceBreakdown: {}, deviceBreakdown: {}, eventsByDate: [], eventsByType: { view: 0, qr_scan: 0, save_contact: 0, exchange_contact: 0, share: 0, email_click: 0, phone_click: 0, linkedin_click: 0, website_click: 0, calendar_click: 0, showcase_click: 0 } };
 export interface CardPolicy { indexable: boolean; allowPublicQrDownload: boolean; showDirectCall: boolean; showWhatsApp: boolean }
 export const DEFAULT_CARD_POLICY: CardPolicy = { indexable: true, allowPublicQrDownload: true, showDirectCall: true, showWhatsApp: true };
 export type PublicCardData = { employee: Employee; company: CompanySettings & { card_settings?: CardPolicy } };
@@ -14,15 +14,25 @@ export function summarizeEvents(events: CardEvent[], timeframe = '30d', employee
   const days = timeframe === 'all' ? Infinity : Number.parseInt(timeframe, 10);
   const cutoff = now - (Number.isFinite(days) ? days : 30) * 86400000;
   const byDate = new Map<string, { date: string; views: number; interactions: number }>();
+  const visitors = new Set<string>();
   for (const event of events) {
     const time = Date.parse(event.created_at);
     if ((employeeId && event.employee_id !== employeeId) || !Number.isFinite(time) || time > now || (timeframe !== 'all' && time < cutoff)) continue;
     const type = event.event_type;
     if (!(type in summary.eventsByType)) continue;
     summary.eventsByType[type]++;
-    if (type === 'view') summary.totalViews++;
+    if (type === 'view') {
+      summary.totalViews++;
+      const visitor = typeof event.metadata?.visitor_id === 'string' ? event.metadata.visitor_id : '';
+      if (visitor) visitors.add(visitor);
+      const source = typeof event.metadata?.source === 'string' ? event.metadata.source : 'direct';
+      const device = typeof event.metadata?.device === 'string' ? event.metadata.device : 'unknown';
+      summary.sourceBreakdown[source] = (summary.sourceBreakdown[source] || 0) + 1;
+      summary.deviceBreakdown[device] = (summary.deviceBreakdown[device] || 0) + 1;
+    }
     if (type === 'qr_scan') summary.totalQrScans++;
     if (type === 'save_contact') summary.totalContactSaves++;
+    if (type === 'exchange_contact') summary.totalContactExchanges++;
     if (type === 'share') summary.totalShares++;
     if (['email_click', 'phone_click', 'linkedin_click', 'website_click', 'calendar_click', 'showcase_click'].includes(type)) summary.totalLinkClicks++;
     const date = new Date(time).toISOString().slice(0, 10);
@@ -31,6 +41,7 @@ export function summarizeEvents(events: CardEvent[], timeframe = '30d', employee
     byDate.set(date, bucket);
   }
   summary.eventsByDate = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+  summary.uniqueVisitors = visitors.size;
   return summary;
 }
 
@@ -124,6 +135,19 @@ export function createDataStore(getClient: () => SupabaseClient, storage: Pick<S
     },
     async removeWorkspaceMember(workspaceId: string, memberId: string): Promise<void> {
       assertResult(await db().rpc('zuntra_remove_member', { p_token: getToken(), p_workspace_id: workspaceId, p_member_id: memberId }));
+    },
+    async getBillingSummary(workspaceId: string): Promise<BillingSummary> {
+      return assertResult(await db().rpc('zuntra_get_billing_summary', { p_token: getToken(), p_workspace_id: workspaceId })) as BillingSummary;
+    },
+    async createCheckout(workspaceId: string, plan: 'pro' | 'team', interval: 'month' | 'year'): Promise<string> {
+      const result = await assertFunctionResult<{ url?: string }>(await db().functions.invoke('create-checkout-session', { body: { workspaceId, plan, interval }, headers: { 'x-zuntra-session': getToken() } }));
+      if (!result.url) throw new Error('Checkout did not return a destination.');
+      return result.url;
+    },
+    async createBillingPortal(workspaceId: string): Promise<string> {
+      const result = await assertFunctionResult<{ url?: string }>(await db().functions.invoke('create-portal-session', { body: { workspaceId }, headers: { 'x-zuntra-session': getToken() } }));
+      if (!result.url) throw new Error('Billing portal did not return a destination.');
+      return result.url;
     },
     async createWorkspace(data: Partial<Organization>): Promise<void> {
       const token = getToken();
@@ -299,6 +323,18 @@ export function createDataStore(getClient: () => SupabaseClient, storage: Pick<S
       const rows = assertResult(await db().rpc('zuntra_list_leads', { p_token: getToken(), p_org_id: await orgId() }));
       return (rows || []).map((row: any) => ({ ...row, employee_id: row.employee_id ?? row.card_id, name: row.name ?? row.contact_name ?? '', email: row.email ?? row.contact_email ?? '', phone: row.phone ?? row.contact_phone ?? '', company: row.company ?? row.contact_company ?? '', note: row.note ?? row.contact_note ?? '' }));
     },
+    async updateLead(id: string, changes: Partial<Pick<LeadContact, 'status' | 'note' | 'tags' | 'assigned_user_id' | 'next_follow_up_at'>>): Promise<void> {
+      assertResult(await db().rpc('zuntra_update_lead', { p_token: getToken(), p_org_id: await orgId(), p_lead_id: id, p_changes: changes }));
+    },
+    async archiveLead(id: string): Promise<void> {
+      assertResult(await db().rpc('zuntra_archive_lead', { p_token: getToken(), p_org_id: await orgId(), p_lead_id: id }));
+    },
+    async restoreLead(id: string): Promise<void> {
+      assertResult(await db().rpc('zuntra_restore_lead', { p_token: getToken(), p_org_id: await orgId(), p_lead_id: id }));
+    },
+    async getLeadActivities(id: string): Promise<LeadActivity[]> {
+      return assertResult(await db().rpc('zuntra_list_lead_activities', { p_token: getToken(), p_org_id: await orgId(), p_lead_id: id })) as LeadActivity[];
+    },
 
     // ── Public Analytics ───────────────────────────────────────────────────────
     async logEvent(employeeId: string, type: string, metadata?: Record<string, unknown>): Promise<void> {
@@ -310,6 +346,15 @@ export function createDataStore(getClient: () => SupabaseClient, storage: Pick<S
         card_id: employeeId, contact_name: payload.name || payload.full_name,
         contact_email: payload.email, contact_phone: payload.phone || '',
         contact_company: payload.company || '', contact_note: payload.note || '',
+      }));
+    },
+    async submitContactRequest(payload: { name: string; email: string; company?: string; subject?: string; message: string }): Promise<void> {
+      assertResult(await db().rpc('zuntra_submit_contact_request', {
+        p_name: payload.name,
+        p_email: payload.email,
+        p_company: payload.company || '',
+        p_subject: payload.subject || '',
+        p_message: payload.message,
       }));
     },
 

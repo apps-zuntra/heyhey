@@ -481,7 +481,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
                   type="text"
                   value={companyName}
                   onChange={(e) => setCompanyName(e.target.value)}
-                  placeholder="e.g. Zuntra Digital"
+                  placeholder="e.g. Acme Studio"
                 />
               </div>
 
@@ -557,7 +557,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
 
               <ImageUpload
                 label="Cover photo / brand background"
-                description="Optional. Upload a wide image; Zuntra keeps your identity, actions, and QR live above it."
+                description="Optional. Upload a wide image; HeyHeyy keeps your identity, actions, and QR live above it."
                 value={coverPhotoUrl}
                 onChange={(url: string) => setCoverPhotoUrl(url)}
                 shape="wide"

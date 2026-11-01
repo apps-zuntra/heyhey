@@ -1,10 +1,6 @@
 -- ============================================================================
--- Migration: Add channel_visibility column to employees table
--- Run this in your Supabase SQL Editor: https://supabase.com/dashboard/project/_/sql
+-- SUPERSEDED: This historical migration is superseded by 20260926_full_setup_custom_auth.sql.
+-- Retained for audit history. Do not execute directly.
 -- ============================================================================
-
-ALTER TABLE employees 
-ADD COLUMN IF NOT EXISTS channel_visibility JSONB DEFAULT '{"email": true, "phone": true, "linkedin": true, "whatsapp": true, "calendar": true, "website": true}'::jsonb;
-
--- Instruct PostgREST to reload its schema cache immediately
-NOTIFY pgrst, 'reload schema';
+-- ALTER TABLE employees 
+-- ADD COLUMN IF NOT EXISTS channel_visibility JSONB DEFAULT '{"email": true, "phone": true, "linkedin": true, "whatsapp": true, "calendar": true, "website": true}'::jsonb;

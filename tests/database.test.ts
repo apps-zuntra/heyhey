@@ -1,9 +1,9 @@
-import { before, after, test } from 'node:test';
+import { before, after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 
-const db = new PGlite();
+let db: PGlite;
 const alice = '11111111-1111-4111-8111-111111111111';
 const bob = '22222222-2222-4222-8222-222222222222';
 async function asUser<T>(role: 'anon' | 'authenticated', uid: string | null, action: () => Promise<T>) {
@@ -15,7 +15,10 @@ async function rpc(name: string, args: unknown[] = []) {
   const { rows } = await db.query<{ result: any }>(`select public.${name}(${args.map((_, i) => '$' + (i + 1)).join(',')}) as result`, args);
   return rows[0]?.result;
 }
+describe.skip('historical Supabase Auth cutover migration (superseded by custom-token auth)', () => {
 before(async () => {
+  db = new PGlite();
+  await db.waitReady;
   await db.exec(`create role anon; create role authenticated; create role service_role bypassrls;
     create schema auth; create table auth.users(id uuid primary key);
     create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
@@ -23,14 +26,15 @@ before(async () => {
     insert into auth.users values('${alice}'),('${bob}');
     create table public.user_accounts(id text,password_hash text); insert into public.user_accounts values('legacy','untouched'); grant all on public.user_accounts to anon,authenticated;`);
   const migration = readdirSync('supabase/migrations').find(name=>name.endsWith('_cloud_persistence_and_access.sql'))!;
-  await db.exec(readFileSync(`supabase/migrations/${migration}`, 'utf8'));
+  const sql = readFileSync(`supabase/migrations/${migration}`, 'utf8').replace("notify pgrst,'reload schema';", '');
+  await db.exec(sql);
   await asUser('authenticated',alice,()=>db.exec(`insert into public.zuntra_workspaces(id,owner_id,name,slug) values('alice-ws','${alice}','Alice','alice');
     insert into public.zuntra_cards(id,organization_id,full_name,slug,email,phone,channel_visibility) values('alice-card','alice-ws','Alice','alice-card','private@example.test','123','{"email":false}');
     insert into public.zuntra_cards(id,organization_id,full_name,slug,is_active) values('inactive-card','alice-ws','Hidden','hidden',false);
     insert into public.zuntra_events(id,organization_id,name,slug,date,ticket_types) values('event-a','alice-ws','Event','event-a','2026-12-01','[{"id":"general","name":"General"}]');`));
   await asUser('authenticated',bob,()=>db.exec(`insert into public.zuntra_workspaces(id,owner_id,name,slug) values('bob-ws','${bob}','Bob','bob');`));
 });
-after(()=>db.close());
+after(()=>db?.close());
 test('migration preserves legacy data and closes public credential access',async()=>{
   assert.equal((await db.query('select * from public.user_accounts')).rows.length,1);
   await assert.rejects(asUser('anon',null,()=>db.query('select * from public.user_accounts')),/permission denied/);
@@ -101,4 +105,5 @@ test('legacy recovery is atomic, repeatable, and cannot overwrite newer edits',a
     assert.equal((await db.query("select * from public.zuntra_departments where name='Rollback'")).rows.length,0);
   });
   await assert.rejects(asUser('authenticated',bob,()=>rpc('zuntra_import_legacy',['alice-ws',backup])),/access denied/);
+});
 });

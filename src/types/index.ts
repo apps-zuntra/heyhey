@@ -19,6 +19,17 @@ export type PlanTier = 'starter' | 'pro' | 'enterprise';
 
 export type MemberRole = 'owner' | 'admin' | 'member';
 
+export interface BillingSummary {
+  workspace_id: string;
+  plan: 'starter' | 'pro' | 'team' | 'enterprise';
+  status: string;
+  billing_interval?: 'month' | 'year';
+  current_period_end?: string;
+  cancel_at_period_end?: boolean;
+  seat_limit: number;
+  configured: boolean;
+}
+
 export type WorkspacePurpose = 'business' | 'event' | 'product' | 'creator';
 
 export interface ChannelVisibility {
@@ -175,6 +186,21 @@ export interface LeadContact {
   phone: string;
   company?: string;
   note?: string;
+  status?: 'new' | 'contacted' | 'qualified' | 'won' | 'lost';
+  tags?: string[];
+  assigned_user_id?: string;
+  next_follow_up_at?: string;
+  deleted_at?: string;
+  updated_at?: string;
+  created_at: string;
+}
+
+export interface LeadActivity {
+  id: string;
+  lead_id: string;
+  actor_user_id?: string;
+  action: 'created' | 'status_changed' | 'note_updated' | 'assigned' | 'follow_up_set' | 'archived' | 'restored';
+  details?: Record<string, unknown>;
   created_at: string;
 }
 
@@ -210,10 +236,14 @@ export interface CompanySettings {
 
 export interface AnalyticsSummary {
   totalViews: number;
+  uniqueVisitors: number;
   totalQrScans: number;
   totalContactSaves: number;
+  totalContactExchanges: number;
   totalShares: number;
   totalLinkClicks: number;
+  sourceBreakdown: Record<string, number>;
+  deviceBreakdown: Record<string, number>;
   eventsByDate: { date: string; views: number; interactions: number }[];
   eventsByType: Record<CardEventType, number>;
 }

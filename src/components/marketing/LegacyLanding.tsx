@@ -156,7 +156,7 @@ const pricingTiers = [
     desc: 'For active consultants, founders, and professionals who network regularly.',
     features: [
       'Unlimited digital business cards',
-      'Custom vanity URL (zuntra.cards/you)',
+      'Custom vanity URL (heyheyy.com/you)',
       'NFC smart card tap writing scripts',
       'Branded email signature generator',
       'Zoom & Teams virtual backgrounds',
@@ -213,7 +213,7 @@ const solutions = [
 
 const faqs = [
   [
-    'Does the person I meet need Zuntra?',
+    'Does the person I meet need HeyHeyy?',
     'No. Your card opens in their browser. They can view it, save your contact, or share their details without downloading an app or creating an account.',
   ],
   [
@@ -221,8 +221,8 @@ const faqs = [
     'Yes. You choose which supported contact channels and details appear on your public card, and can review the preview before sharing.',
   ],
   [
-    'Can I use Zuntra with an NFC card?',
-    'Yes. Write your public Zuntra link to a standard NFC tag or card, or share the same link through your QR code, email signature, and website.',
+    'Can I use HeyHeyy with an NFC card?',
+    'Yes. Write your public HeyHeyy link to a standard NFC tag or card, or share the same link through your QR code, email signature, and website.',
   ],
   [
     'What can a company manage?',
@@ -247,7 +247,7 @@ export const LegacyLanding: React.FC = () => {
 
   useEffect(() => {
     updatePageSEO({
-      title: 'Zuntra — Digital Business Cards for Real-World Connections',
+      title: 'HeyHeyy — Digital Business Cards for Real-World Connections',
       description: 'A polished, living professional identity people can open, save, and act on instantly. No app for them. No stale details for you.',
       canonicalPath: '/',
     });
@@ -287,7 +287,7 @@ export const LegacyLanding: React.FC = () => {
             </p>
           </div>
 
-          <div className="z-handoff" aria-label="Illustration of a Zuntra card being saved to a phone">
+          <div className="z-handoff" aria-label="Illustration of a HeyHeyy card being saved to a phone">
             <div className="z-handoff-head">
               <span>THE HANDOFF</span>
               <span>SCAN → OPEN → SAVE</span>
@@ -470,18 +470,18 @@ export const LegacyLanding: React.FC = () => {
               Why modern teams<br />retire paper cards.
             </h2>
             <p>
-              Paper business cards get lost. Static link trees feel like social aggregators. Zuntra is built for real client meetings.
+              Paper business cards get lost. Static link trees feel like social aggregators. HeyHeyy is built for real client meetings.
             </p>
           </div>
 
           <div className="z-comparison-wrap">
-            <table className="z-comparison-table" aria-label="Comparison between paper cards, link in bio, and Zuntra">
+            <table className="z-comparison-table" aria-label="Comparison between paper cards, link in bio, and HeyHeyy">
               <thead>
                 <tr>
                   <th>Feature</th>
                   <th>Paper Business Card</th>
                   <th>Static Link-In-Bio</th>
-                  <th>Zuntra Living Card</th>
+                  <th>HeyHeyy Living Card</th>
                 </tr>
               </thead>
               <tbody>
@@ -524,7 +524,7 @@ export const LegacyLanding: React.FC = () => {
             </h2>
           </div>
           <div className="z-solution-layout">
-            <div className="z-solution-tabs" role="tablist" aria-label="Zuntra solutions">
+            <div className="z-solution-tabs" role="tablist" aria-label="HeyHeyy solutions">
               {solutions.map((item, index) => (
                 <button
                   key={item.name}
@@ -555,7 +555,7 @@ export const LegacyLanding: React.FC = () => {
           <div className="z-section-intro">
             <p className="z-index">05 / THE PLATFORM</p>
             <h2>More than a prettier QR code.</h2>
-            <p>Zuntra carries the relationship beyond the first scan.</p>
+            <p>HeyHeyy carries the relationship beyond the first scan.</p>
           </div>
           <div className="z-feature-grid">
             <article className="z-feature-lead">
@@ -600,7 +600,7 @@ export const LegacyLanding: React.FC = () => {
         <section className="z-editorial">
           <blockquote>“The best business card is the one that becomes a saved contact.”</blockquote>
           <div>
-            <p>ZUNTRA PRINCIPLE №1</p>
+            <p>HEYHEYY PRINCIPLE №1</p>
             <span>Design every step for the person receiving it. Zero apps. Zero friction.</span>
           </div>
         </section>

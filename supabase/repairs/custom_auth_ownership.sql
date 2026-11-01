@@ -1,3 +1,5 @@
+-- SUPERSEDED: This repair proposal is superseded by 20260926_full_setup_custom_auth.sql.
+-- Retained for reference and legacy test compatibility.
 -- REVIEWED LOCAL REPAIR PROPOSAL, NOT APPLIED TO A LIVE DATABASE.
 -- Applies ONLY to the custom-auth schema in 20260926_full_setup_custom_auth.sql.
 -- Inspect deployed definitions and take a backup before applying through an authorized connection.

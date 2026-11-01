@@ -39,7 +39,7 @@ const TEMPLATE_PALETTES: Partial<Record<CardTemplateId, { paper: string; ink: st
 export function TemplateMiniature({ template, employee, company }: { template: CardTemplateDefinition; employee: Employee; company: CompanySettings | null }) {
   const palette = TEMPLATE_PALETTES[template.id] || { paper: '#f5f5f2', ink: '#22342c', accent: '#557064', soft: '#dde5df' };
   const initials = (employee.full_name || 'ZM').split(' ').filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase();
-  const companyName = company?.company_name || employee.company_name || 'Zuntra studio';
+  const companyName = company?.company_name || employee.company_name || 'HeyHeyy studio';
   return (
     <div
       className={`template-miniature template-miniature--${template.id}`}
@@ -134,7 +134,7 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
           <div>
             <div className="flex items-center gap-2">
               <span className="text-[10px] font-mono tracking-widest uppercase text-brand-blue">
-                Zuntra Template Studio
+                HeyHeyy Template Studio
               </span>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
                 {availableTemplates.length} layouts

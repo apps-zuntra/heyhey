@@ -126,10 +126,10 @@ export const CreatorCard: React.FC<CreatorCardProps> = ({
               Selected Work & Experiments
             </span>
 
-            {projects.map((p) => (
+            {projects.filter((p) => !!safeWebUrl(p.url)).map((p) => (
               <a
                 key={p.id}
-                href={p.url}
+                href={safeWebUrl(p.url)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={`block rounded-2xl border overflow-hidden transition-all group ${

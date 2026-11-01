@@ -42,8 +42,8 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
     id="workspace-sidebar"
     className={`${open ? 'flex' : 'hidden'} md:flex workspace-sidebar product-sidebar`}
   >
-    <a href="/" className="text-2xl font-semibold tracking-tight px-3 py-2">
-      zuntra<span className="text-brand-blue">.</span>
+    <a href="/" aria-label="HeyHeyy home" className="px-3 py-2">
+      <img src="/assets/0ae4f.svg" alt="HeyHeyy" className="h-8 w-auto" />
     </a>
 
     <div className="workspace-picker">

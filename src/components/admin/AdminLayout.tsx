@@ -23,7 +23,9 @@ import {
   LeadContact,
   Organization,
   EventItem,
-  EventRegistration
+  EventRegistration,
+  WorkspaceMember,
+  MemberRole
 } from '../../types';
 import { CardEvent } from '../../types';
 import { dataStore, INITIAL_COMPANY_SETTINGS, INITIAL_ANALYTICS } from '../../lib/store';
@@ -88,7 +90,9 @@ export const AdminLayout: React.FC = () => {
 
   // Scoped Organization State
   const [currentOrg, setCurrentOrg] = useState<Organization | null>(null);
-  // workspaceMembers removed for single-tenant mode
+  const [workspaceMembers, setWorkspaceMembers] = useState<WorkspaceMember[]>([]);
+  const [membersBusy, setMembersBusy] = useState(false);
+  const [membersError, setMembersError] = useState('');
 
   // Core Scoped Workspace Data
   const [employees, setEmployees] = useState<Employee[]>([]);
@@ -194,6 +198,21 @@ export const AdminLayout: React.FC = () => {
       setEventItems(hubEvents || []);
       setEventRegistrations(regsList || []);
 
+      if (org.member_role === 'owner' || org.member_role === 'admin') {
+        setMembersBusy(true);
+        setMembersError('');
+        try {
+          setWorkspaceMembers(await dataStore.getWorkspaceMembers(org.id));
+        } catch (error) {
+          setWorkspaceMembers([]);
+          setMembersError(errorMessage(error));
+        } finally {
+          setMembersBusy(false);
+        }
+      } else {
+        setWorkspaceMembers([]);
+      }
+
       // Calculate view counts per employee
       const counts: Record<string, number> = {};
       (events || []).forEach((e: CardEvent) => {
@@ -220,7 +239,7 @@ export const AdminLayout: React.FC = () => {
 
   useEffect(() => {
     setMobileMenuOpen(false);
-    document.title = `${destinations[activeTab]?.label ?? 'Page not found'} · Zuntra`;
+    document.title = `${destinations[activeTab]?.label ?? 'Page not found'} · HeyHeyy`;
   }, [path]);
 
   const handleSignOut = async () => {
@@ -368,6 +387,78 @@ export const AdminLayout: React.FC = () => {
     }
   };
 
+  const refreshMembers = async () => {
+    if (!currentOrg || (currentOrg.member_role !== 'owner' && currentOrg.member_role !== 'admin')) return;
+    setMembersBusy(true);
+    setMembersError('');
+    try { setWorkspaceMembers(await dataStore.getWorkspaceMembers(currentOrg.id)); }
+    catch (error) { setMembersError(errorMessage(error)); }
+    finally { setMembersBusy(false); }
+  };
+
+  const handleInviteMember = async (email: string, role: Exclude<MemberRole, 'owner'>) => {
+    if (!currentOrg) return;
+    setMembersError('');
+    try {
+      await dataStore.inviteWorkspaceMember(currentOrg.id, email, role);
+      await refreshMembers();
+    } catch (error) {
+      setMembersError(errorMessage(error));
+      throw error;
+    }
+  };
+
+  const handleChangeMemberRole = async (member: WorkspaceMember, role: Exclude<MemberRole, 'owner'>) => {
+    if (!currentOrg) return;
+    setMembersError('');
+    try {
+      await dataStore.updateWorkspaceMember(currentOrg.id, member.id, role);
+      await refreshMembers();
+    } catch (error) { setMembersError(errorMessage(error)); }
+  };
+
+  const handleRemoveMember = (member: WorkspaceMember) => {
+    if (!currentOrg) return;
+    setConfirmDialog({
+      title: 'Remove workspace access?',
+      message: `${member.user_name || member.user_email} will no longer be able to open this workspace. Their card profile will not be deleted.`,
+      confirmLabel: 'Remove access',
+      onConfirm: async () => {
+        setConfirmDialog(null);
+        setMembersError('');
+        try {
+          await dataStore.removeWorkspaceMember(currentOrg.id, member.id);
+          await refreshMembers();
+        } catch (error) { setMembersError(errorMessage(error)); }
+      },
+    });
+  };
+
+  const handleUpdateContact = async (lead: LeadContact, changes: Partial<LeadContact>) => {
+    try {
+      await dataStore.updateLead(lead.id, changes);
+      await refreshData();
+    } catch (error) { setLoadError(errorMessage(error)); }
+  };
+
+  const handleArchiveContact = (lead: LeadContact) => {
+    setConfirmDialog({
+      title: 'Move contact to trash?',
+      message: `${lead.name || 'This contact'} can be restored for 30 days.`,
+      confirmLabel: 'Move to trash',
+      onConfirm: async () => {
+        setConfirmDialog(null);
+        try { await dataStore.archiveLead(lead.id); await refreshData(); }
+        catch (error) { setLoadError(errorMessage(error)); }
+      },
+    });
+  };
+
+  const handleRestoreContact = async (lead: LeadContact) => {
+    try { await dataStore.restoreLead(lead.id); await refreshData(); }
+    catch (error) { setLoadError(errorMessage(error)); }
+  };
+
   const handleCreateEvent = async (data: Omit<EventItem, 'id' | 'created_at'>) => {
     try {
       await dataStore.createEventItem({
@@ -442,7 +533,7 @@ export const AdminLayout: React.FC = () => {
       <div className="min-h-screen bg-surface flex items-center justify-center p-6 text-slate">
         <div className="flex flex-col items-center gap-3">
           <div className="w-8 h-8 rounded-full border-2 border-brand-blue border-t-transparent animate-spin" />
-          <span className="text-sm font-sans tracking-tight">Syncing SaaS workspace & account...</span>
+          <span className="text-sm font-sans tracking-tight">Opening your workspace…</span>
         </div>
       </div>
     );
@@ -482,7 +573,7 @@ export const AdminLayout: React.FC = () => {
     <div className="workspace min-h-screen bg-surface flex flex-col md:flex-row font-sans">
       <a href="#workspace-main" className="skip-link">Skip to content</a>
       <div className="md:hidden workspace-mobile-header">
-        <a href="/" className="font-semibold text-lg">zuntra<span className="text-brand-blue">.</span></a>
+        <a href="/" aria-label="HeyHeyy home"><img src="/assets/0ae4f.svg" alt="HeyHeyy" className="h-7 w-auto" /></a>
         <span className="truncate text-xs text-slate max-w-40">{workspaceDisplayName}</span>
         <Button variant="icon" aria-label={mobileMenuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={mobileMenuOpen} aria-controls="workspace-sidebar" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>{mobileMenuOpen ? <X size={20}/> : <Menu size={20}/>}</Button>
       </div>
@@ -510,7 +601,7 @@ export const AdminLayout: React.FC = () => {
         {activeTab === 'leads' && leads.find(lead => lead.id === route.resourceId) && <ContactDetail contact={leads.find(lead => lead.id === route.resourceId)!} onBack={() => setActiveTab('leads')}/>}
 
         {authError && <p role="alert" className="mb-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">{authError}</p>}
-        {activeTab === 'overview' && <WorkspaceHome employees={employees} company={company} analytics={analytics} leads={leads} events={eventItems} name={currentUser.full_name} onNavigate={setActiveTab} onCreate={handleOpenAddBusinessCard} onEdit={handleOpenEdit} onChooseMode={mode => handleSaveCompanySettings({ account_mode: mode })}/>}
+        {activeTab === 'overview' && <WorkspaceHome employees={employees} company={company} analytics={analytics} leads={leads} events={eventItems} name={currentUser.full_name} onNavigate={setActiveTab} onCreate={handleOpenAddBusinessCard} onEdit={handleOpenEdit}/>}
 
         {activeTab === 'employees' && (!route.resourceId || route.resourceId.startsWith('new') || route.action === 'edit') && (
           <EmployeesView
@@ -532,7 +623,7 @@ export const AdminLayout: React.FC = () => {
         )}
 
         {activeTab === 'leads' && !route.resourceId && (
-          <LeadsView leads={leads} employees={employees} onOpenContact={lead => navigate(workspacePath(currentOrg.id, 'leads', `/${encodeURIComponent(lead.id)}`))} />
+          <LeadsView leads={leads} employees={employees} onOpenContact={lead => navigate(workspacePath(currentOrg.id, 'leads', `/${encodeURIComponent(lead.id)}`))} onUpdateContact={handleUpdateContact} onArchiveContact={handleArchiveContact} onRestoreContact={handleRestoreContact} />
         )}
 
         {/* TeamMembersView removed in single-tenant mode */}
@@ -574,7 +665,13 @@ export const AdminLayout: React.FC = () => {
           <EnterpriseGovernanceView
             company={company}
             departments={departments}
-            onSaveCompany={handleSaveCompanySettings}
+            members={workspaceMembers}
+            currentRole={currentOrg.member_role || 'member'}
+            membersBusy={membersBusy}
+            membersError={membersError}
+            onInvite={handleInviteMember}
+            onChangeRole={handleChangeMemberRole}
+            onRemove={handleRemoveMember}
           />
         )}
 

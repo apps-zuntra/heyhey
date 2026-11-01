@@ -14,3 +14,16 @@ export function assertResult<T>(result: { data: T; error: { message: string; cod
   }
   return result.data;
 }
+
+/** Edge functions answer failures with `{ error }` JSON; surface that text instead of the SDK's generic non-2xx message. */
+export async function assertFunctionResult<T>(result: { data: T | null; error: (Error & { context?: unknown }) | null }): Promise<T> {
+  if (result.error) {
+    const response = result.error.context;
+    if (response instanceof Response) {
+      const body = await response.clone().json().catch(() => null) as { error?: string } | null;
+      if (body?.error) throw new Error(body.error);
+    }
+    throw new Error(result.error.message);
+  }
+  return result.data as T;
+}

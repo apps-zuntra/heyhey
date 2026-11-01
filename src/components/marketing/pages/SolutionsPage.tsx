@@ -82,8 +82,8 @@ export const SolutionsPage: React.FC = () => {
 
   useEffect(() => {
     updatePageSEO({
-      title: 'Solutions by Role & Team — Zuntra Digital Cards',
-      description: 'Zuntra solutions tailored for individuals, freelancers, growing teams, enterprise rosters, and event networking.',
+      title: 'Solutions by Role & Team — HeyHeyy',
+      description: 'HeyHeyy solutions tailored for individuals, freelancers, growing teams, enterprise rosters, and event networking.',
       canonicalPath: '/solutions',
     });
   }, []);
@@ -105,7 +105,7 @@ export const SolutionsPage: React.FC = () => {
               Built for how<br />your team works.
             </h1>
             <p className="text-base sm:text-lg text-slate max-w-2xl mx-auto leading-relaxed">
-              Whether you network solo or equip five hundred field reps, Zuntra delivers the exact balance of personal identity and administrative governance.
+              Whether you network solo or equip five hundred field reps, HeyHeyy delivers the exact balance of personal identity and administrative governance.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
               <a

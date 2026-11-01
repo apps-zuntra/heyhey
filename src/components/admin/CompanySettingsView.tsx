@@ -166,7 +166,7 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
                 required
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
-                placeholder="Zuntra Digital"
+                placeholder="Acme Studio"
                 className="w-full h-10 px-3.5 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
               />
               <p className="text-[10px] text-slate mt-1 font-sans">
@@ -182,7 +182,7 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
                 type="url"
                 value={website}
                 onChange={(e) => setWebsite(e.target.value)}
-                placeholder="https://zuntradigital.com"
+                placeholder="https://heyheyy.com"
                 className="w-full h-10 px-3.5 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
               />
             </div>

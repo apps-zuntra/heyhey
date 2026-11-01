@@ -7,9 +7,9 @@ import { updatePageSEO } from '../../../utils/seo';
 import { MarketingHeroVisual } from '../MarketingHeroVisual';
 
 const contactReasons = [
-  { icon: Building2, title: 'Enterprise & Sales', description: 'Custom pricing, SSO, and dedicated onboarding for 50+ seats.', cta: 'Book a demo', href: 'mailto:sales@zuntra.com' },
+  { icon: Building2, title: 'Enterprise & Sales', description: 'Custom pricing, SSO, and dedicated onboarding for 50+ seats.', cta: 'Book a demo', href: 'mailto:sales@heyheyy.com' },
   { icon: MessageSquare, title: 'Support', description: 'Technical questions, account issues, or billing help.', cta: 'Get help', href: '/help' },
-  { icon: Mail, title: 'Partnerships', description: 'Integration partners, affiliates, and co-marketing opportunities.', cta: 'Email us', href: 'mailto:partners@zuntra.com' },
+  { icon: Mail, title: 'Partnerships', description: 'Integration partners, affiliates, and co-marketing opportunities.', cta: 'Email us', href: 'mailto:partners@heyheyy.com' },
 ];
 
 export const ContactPage: React.FC = () => {
@@ -19,8 +19,8 @@ export const ContactPage: React.FC = () => {
 
   useEffect(() => {
     updatePageSEO({
-      title: 'Contact Us — Zuntra Digital Cards',
-      description: 'Get in touch with the Zuntra team for enterprise inquiries, sales demos, account support, or partnership opportunities.',
+      title: 'Contact Us — HeyHeyy',
+      description: 'Get in touch with the HeyHeyy team for enterprise inquiries, sales demos, account support, or partnership opportunities.',
       canonicalPath: '/contact-us',
     });
   }, []);
@@ -49,7 +49,7 @@ export const ContactPage: React.FC = () => {
               Let's talk.
             </h1>
             <p className="text-base sm:text-lg text-slate max-w-2xl mx-auto leading-relaxed">
-              Whether you're exploring Zuntra for your team or need help with your account, we're here.
+              Whether you're exploring HeyHeyy for your team or need help with your account, we're here.
             </p>
           </div>
           <MarketingHeroVisual kind="contact" />
@@ -196,7 +196,7 @@ export const ContactPage: React.FC = () => {
                     Where we are
                   </h3>
                   <p className="text-xs text-slate leading-relaxed">
-                    Zuntra is a remote-first company. Our team works across time zones to ship a product that works everywhere.
+                    HeyHeyy is a remote-first company. Our team works across time zones to ship a product that works everywhere.
                   </p>
                 </div>
                 <div className="space-y-3">
@@ -205,7 +205,7 @@ export const ContactPage: React.FC = () => {
                     Direct email
                   </h3>
                   <p className="text-xs text-slate leading-relaxed">
-                    Prefer email? Reach us at <a href="mailto:hello@zuntra.com" className="text-brand-blue font-medium hover:underline">hello@zuntra.com</a>
+                    Prefer email? Reach us at <a href="mailto:hello@heyheyy.com" className="text-brand-blue font-medium hover:underline">hello@heyheyy.com</a>
                   </p>
                 </div>
 
@@ -213,10 +213,10 @@ export const ContactPage: React.FC = () => {
                   <p className="text-[10px] font-mono uppercase tracking-widest text-brand-blue font-bold">Enterprise?</p>
                   <p className="text-sm font-semibold">Book a personalized demo</p>
                   <p className="text-xs text-slate leading-relaxed">
-                    See how Zuntra works for teams of 50+, with SSO, admin controls, and volume pricing.
+                    See how HeyHeyy works for teams of 50+, with SSO, admin controls, and volume pricing.
                   </p>
                   <a
-                    href="mailto:sales@zuntra.com"
+                    href="mailto:sales@heyheyy.com"
                     className="text-xs font-semibold text-brand-blue hover:underline inline-flex items-center gap-1"
                   >
                     Schedule a call <ArrowRight size={12} />

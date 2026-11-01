@@ -4,7 +4,7 @@ import { ArrowUpRight, MapPin, QrCode, CalendarDays, ArrowDownToLine, Users, Mai
 import { Employee, CompanySettings, CardEventType } from '../../../types';
 import { CardShell } from '../CardShell';
 import { dataStore } from '../../../lib/store';
-import { safeWebUrl, resolveCardCompanyName } from '../../../utils/presentation';
+import { safeWebUrl, safeMailtoUrl, safeTelUrl, safeWhatsappUrl, resolveCardCompanyName } from '../../../utils/presentation';
 import { CardBrandLogo } from './CardBrandLogo';
 import './identity-card.css';
 
@@ -27,8 +27,8 @@ export function IdentityCard({employee:e, company, theme, qrDataUrl, isPreview=f
   const brandTitle = event ? e.event_details?.event_name || cardCompany : cardCompany;
   const log = (type: CardEventType) => {if(!isPreview) void dataStore.logEvent(e.id,type);};
   const channels = [
-    {label:'Email',value:e.email,href:vis.email !== false && e.email ? `mailto:${e.email}`:'',icon:Mail,type:'email_click'},
-    {label:'Call',value:e.phone,href:vis.phone !== false && company?.card_settings?.showDirectCall !== false && e.phone ? `tel:${e.phone}`:'',icon:Phone,type:'phone_click'},
+    {label:'Email',value:e.email,href:vis.email !== false ? safeMailtoUrl(e.email):'',icon:Mail,type:'email_click'},
+    {label:'Call',value:e.phone,href:vis.phone !== false && company?.card_settings?.showDirectCall !== false ? safeTelUrl(e.phone):'',icon:Phone,type:'phone_click'},
     {label:'LinkedIn',value:'Connect professionally',href:vis.linkedin !== false ? safeWebUrl(e.linkedin_url):'',icon:Link,type:'linkedin_click'},
     {label:'Website',value:e.website_url ? e.website_url.replace(/^https?:\/\//,'') : '',href:vis.website !== false ? safeWebUrl(e.website_url):'',icon:Globe,type:'website_click'},
   ].filter(c=>c.href);
@@ -62,8 +62,8 @@ export function IdentityCard({employee:e, company, theme, qrDataUrl, isPreview=f
         {e.creator_details && <section className="identity-section"><h2>Selected work</h2>{e.creator_details.featured_project_title && (safeWebUrl(e.creator_details.featured_project_url) ? webLink(e.creator_details.featured_project_url,e.creator_details.featured_project_title,'showcase_click') : <p>{e.creator_details.featured_project_title}</p>)}{webLink(e.creator_details.portfolio_url,'Explore my portfolio','showcase_click')}{webLink(e.creator_details.github_url,'Projects on GitHub')}{webLink(e.creator_details.youtube_url,'Watch on YouTube')}</section>}
         {channels.length>0 && <section className="identity-section"><h2>{showcase ? `Connect with ${e.full_name}` : 'Let’s connect'}</h2><div className="identity-channels">{channels.map(c=><a key={c.label} href={c.href} target={c.href.startsWith('http') ? '_blank':undefined} rel="noopener noreferrer" onClick={()=>log(c.type as CardEventType)}><span className="identity-channel-icon"><c.icon size={18}/></span><span><strong>{c.label}</strong><small>{c.value}</small></span><ArrowUpRight size={16}/></a>)}</div></section>}
         {vis.calendar !== false && webLink(e.calendar_url,'Find a time to meet','calendar_click')}
-        {vis.whatsapp !== false && company?.card_settings?.showWhatsApp !== false && e.whatsapp_number && webLink(`https://wa.me/${e.whatsapp_number.replace(/\D/g,'')}`,'Message on WhatsApp','phone_click')}
-        <footer className="identity-footer"><span>Made with <a href="/">zuntra<span aria-hidden="true">↗</span></a></span><button onClick={openQrModal}>Share profile <ArrowUpRight size={13}/></button></footer>
+        {vis.whatsapp !== false && company?.card_settings?.showWhatsApp !== false && safeWhatsappUrl(e.whatsapp_number) && webLink(safeWhatsappUrl(e.whatsapp_number),'Message on WhatsApp','phone_click')}
+        <footer className="identity-footer"><span>Made with <a href="/">heyheyy<span aria-hidden="true">↗</span></a></span><button onClick={openQrModal}>Share profile <ArrowUpRight size={13}/></button></footer>
       </div>
     </article>}
   </CardShell>;

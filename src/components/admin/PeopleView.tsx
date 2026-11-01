@@ -43,7 +43,7 @@ export function PeopleView({
       </header>
 
       <p className="rounded-xl border border-hairline bg-white p-4 text-sm text-slate">
-        Card profiles do not grant workspace access. Member invitations and delegated roles are not available yet.
+        Card profiles do not grant workspace access. Owners and admins can invite collaborators and assign roles from Access &amp; governance.
       </p>
 
       <div className="flex flex-col sm:flex-row gap-3">

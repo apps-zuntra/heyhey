@@ -11,6 +11,8 @@ import {
   Copy,
   Check,
   CreditCard,
+  ArchiveRestore,
+  Trash2,
 } from 'lucide-react';
 import { LeadContact, Employee } from '../../types';
 import Button from '../common/Button';
@@ -20,13 +22,20 @@ interface LeadsViewProps {
   leads: LeadContact[];
   employees: Employee[];
   onOpenContact?: (lead: LeadContact) => void;
+  onUpdateContact?: (lead: LeadContact, changes: Partial<LeadContact>) => Promise<void>;
+  onArchiveContact?: (lead: LeadContact) => void;
+  onRestoreContact?: (lead: LeadContact) => Promise<void>;
 }
 
-export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenContact }) => {
+const leadStatuses = ['new', 'contacted', 'qualified', 'won', 'lost'] as const;
+
+export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenContact, onUpdateContact, onArchiveContact, onRestoreContact }) => {
   const [search, setSearch] = useState('');
   const [selectedEmp, setSelectedEmp] = useState('all');
   const [dateFilter, setDateFilter] = useState<'all' | '7d' | '30d' | '90d'>('all');
   const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'name' | 'company'>('newest');
+  const [statusFilter, setStatusFilter] = useState<'all' | NonNullable<LeadContact['status']>>('all');
+  const [showTrash, setShowTrash] = useState(false);
   const [copyError, setCopyError] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copiedField, setCopiedField] = useState<string | null>(null);
@@ -34,6 +43,8 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenCo
   const now = Date.now();
   const filteredLeads = leads
     .filter((lead) => {
+      const matchesTrash = showTrash ? Boolean(lead.deleted_at) : !lead.deleted_at;
+      const matchesStatus = statusFilter === 'all' || (lead.status || 'new') === statusFilter;
       const matchesEmp = selectedEmp === 'all' || lead.employee_id === selectedEmp;
       const matchesSearch =
         (lead.name ?? '').toLowerCase().includes(search.toLowerCase()) ||
@@ -48,7 +59,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenCo
         matchesDate = Number.isFinite(leadTime) && now - leadTime <= days * 24 * 60 * 60 * 1000;
       }
 
-      return matchesEmp && matchesSearch && matchesDate;
+      return matchesTrash && matchesStatus && matchesEmp && matchesSearch && matchesDate;
     })
     .sort((a, b) => {
       if (sortBy === 'newest') return (b.created_at ?? '').localeCompare(a.created_at ?? '');
@@ -58,7 +69,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenCo
       return 0;
     });
 
-  const hasActiveFilters = search.trim() !== '' || selectedEmp !== 'all' || dateFilter !== 'all';
+  const hasActiveFilters = search.trim() !== '' || selectedEmp !== 'all' || dateFilter !== 'all' || statusFilter !== 'all' || showTrash;
 
   const handleCopy = async (lead: LeadContact) => {
     const text = `${lead.name} (${lead.company || 'N/A'})\nEmail: ${lead.email}\nPhone: ${lead.phone || 'N/A'}\nNote: ${lead.note || 'N/A'}`;
@@ -84,14 +95,17 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenCo
   };
 
   const handleExportCsv = () => {
-    const headers = ['Date', 'Lead Name', 'Email', 'Phone', 'Company', 'Received By', 'Note'];
+    const headers = ['Date', 'Status', 'Lead Name', 'Email', 'Phone', 'Company', 'Received By', 'Follow up', 'Tags', 'Note'];
     const rows = filteredLeads.map((l) => [
       new Date(l.created_at).toLocaleDateString(),
+      l.status || 'new',
       l.name,
       l.email,
       l.phone,
       l.company,
       l.employee_name,
+      l.next_follow_up_at || '',
+      (l.tags || []).join(', '),
       l.note,
     ]);
     downloadText(
@@ -111,7 +125,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenCo
             Your network
           </span>
           <h1 className="font-sans text-2xl sm:text-3xl text-ink font-normal tracking-tight mt-0.5">
-            Contacts
+            {showTrash ? 'Contact trash' : 'Contacts'}
           </h1>
           <p className="text-xs sm:text-sm text-slate mt-1">
             Details shared through your cards. Every introduction, in one place.
@@ -185,6 +199,15 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenCo
             <option value="company">Company (A–Z)</option>
           </Input>
 
+          <Input as="select" aria-label="Filter by pipeline status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as 'all' | NonNullable<LeadContact['status']>)} className="py-2 px-3 text-xs bg-surface border border-hairline rounded-lg text-ink">
+            <option value="all">All stages</option>
+            {leadStatuses.map(status => <option key={status} value={status}>{status.charAt(0).toUpperCase() + status.slice(1)}</option>)}
+          </Input>
+
+          <Button variant="ghost" onClick={() => setShowTrash(value => !value)} className="text-xs">
+            <ArchiveRestore size={14}/>{showTrash ? 'Back to contacts' : `Trash (${leads.filter(lead => lead.deleted_at).length})`}
+          </Button>
+
           {hasActiveFilters && (
             <Button
               variant="ghost"
@@ -192,6 +215,8 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenCo
                 setSearch('');
                 setSelectedEmp('all');
                 setDateFilter('all');
+                setStatusFilter('all');
+                setShowTrash(false);
               }}
               className="text-xs text-brand-blue hover:underline py-2 px-2"
             >
@@ -221,6 +246,8 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenCo
                   setSearch('');
                   setSelectedEmp('all');
                   setDateFilter('all');
+                  setStatusFilter('all');
+                  setShowTrash(false);
                 }}
                 className="mt-3 text-xs"
               >
@@ -251,6 +278,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenCo
                         <span>{lead.company}</span>
                       </span>
                     )}
+                    <span className="rounded-full border border-hairline bg-surface px-2 py-0.5 text-[11px] capitalize text-slate">{lead.status || 'new'}</span>
                   </div>
 
                   {/* Contact details with one-click copy */}
@@ -281,6 +309,8 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenCo
 
                 {/* Right Metadata & Action */}
                 <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-2 shrink-0">
+                  {!showTrash && onUpdateContact && <select aria-label={`Pipeline status for ${lead.name}`} value={lead.status || 'new'} onChange={event => void onUpdateContact(lead, { status: event.target.value as LeadContact['status'] })} className="rounded-lg border border-hairline bg-white px-2 py-1.5 text-xs capitalize">{leadStatuses.map(status => <option key={status} value={status}>{status}</option>)}</select>}
+                  {showTrash && onRestoreContact ? <Button variant="secondary" onClick={() => void onRestoreContact(lead)} className="text-xs"><ArchiveRestore size={14}/>Restore</Button> : onArchiveContact && <Button variant="ghost" onClick={() => onArchiveContact(lead)} aria-label={`Move ${lead.name} to trash`} className="text-xs text-red-700"><Trash2 size={14}/>Trash</Button>}
                   <div className="text-[11px] font-mono text-steel">
                     Received by <span className="font-medium text-ink">{lead.employee_name}</span>
                   </div>

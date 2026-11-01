@@ -3,7 +3,7 @@ import { Calendar, Share2, Mail, Phone, ExternalLink } from 'lucide-react';
 import { Employee, CompanySettings } from '../../../types';
 import { CardShell } from '../CardShell';
 import { dataStore } from '../../../lib/store';
-import { resolveCardCompanyName } from '../../../utils/presentation';
+import { resolveCardCompanyName, safeWebUrl, safeMailtoUrl, safeTelUrl } from '../../../utils/presentation';
 import Button from '../../common/Button';
 import { CardBrandLogo } from './CardBrandLogo';
 
@@ -118,9 +118,9 @@ export const ExecutiveCard: React.FC<ExecutiveCardProps> = ({
           )}
 
           {/* Appointment Call-To-Action */}
-          {employee.calendar_url && (
+          {safeWebUrl(employee.calendar_url) && (
             <a
-              href={employee.calendar_url}
+              href={safeWebUrl(employee.calendar_url)}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center justify-between p-3.5 rounded-lg border border-white/10 hover:border-white/30 transition-all text-xs text-surface"
@@ -135,20 +135,20 @@ export const ExecutiveCard: React.FC<ExecutiveCardProps> = ({
 
           {/* Understated Contact Channels */}
           <div className="pt-2 flex items-center gap-4 text-xs font-mono text-steel">
-            {employee.email && (
-              <a href={`mailto:${employee.email}`} className="hover:text-white transition-colors flex items-center gap-1.5">
+            {safeMailtoUrl(employee.email) && (
+              <a href={safeMailtoUrl(employee.email)} className="hover:text-white transition-colors flex items-center gap-1.5">
                 <Mail size={13} />
                 <span>Email</span>
               </a>
             )}
-            {employee.phone && (
-              <a href={`tel:${employee.phone}`} className="hover:text-white transition-colors flex items-center gap-1.5">
+            {safeTelUrl(employee.phone) && (
+              <a href={safeTelUrl(employee.phone)} className="hover:text-white transition-colors flex items-center gap-1.5">
                 <Phone size={13} />
                 <span>Direct Line</span>
               </a>
             )}
-            {employee.linkedin_url && (
-              <a href={employee.linkedin_url} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors flex items-center gap-1.5">
+            {safeWebUrl(employee.linkedin_url) && (
+              <a href={safeWebUrl(employee.linkedin_url)} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors flex items-center gap-1.5">
                 <span>LinkedIn</span>
                 <ExternalLink size={10} />
               </a>

@@ -8,7 +8,8 @@ import { BannerEditorModal } from '../admin/creation/BannerEditorModal';
 import { SignatureBannerEditorModal } from '../admin/creation/SignatureBannerEditorModal';
 import { MarketingNav } from '../marketing/MarketingNav';
 import { MarketingFooter } from '../marketing/MarketingFooter';
-import { Sparkles, Palette, Check } from 'lucide-react';
+import { Palette, Check } from 'lucide-react';
+import { StackedBadge } from '../../design-system';
 
 const company: CompanySettings = {
   id: 'sample',
@@ -77,10 +78,9 @@ export function DesignStudio() {
           {/* Left Column: Template Catalog & Customization */}
           <section className="lg:col-span-7 space-y-8">
             <div className="space-y-4">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-hairline text-xs font-semibold text-slate shadow-2xs">
-                <Sparkles size={14} className="text-brand-blue" />
-                <span>Card Template Studio · 20+ Visual Layouts</span>
-              </div>
+              <StackedBadge color="#395afa" layerColor="#bedffe" className="mb-4">
+                HeyHeyy Studio
+              </StackedBadge>
               <h1 className="text-4xl sm:text-5xl font-black tracking-tight text-ink leading-tight">
                 Craft an identity<br />that commands attention.
               </h1>

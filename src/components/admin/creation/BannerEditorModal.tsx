@@ -109,7 +109,7 @@ export const BannerEditorModal: React.FC<BannerEditorModalProps> = ({
   const [exportError, setExportError] = useState('');
   useEffect(() => { let active = true; setQr(''); generateQrDataUrl(cardUrl, {width: 460, margin: 4, color: {dark: '#14251c', light: '#ffffff'}}).then(value => {if(active) setQr(value);}).catch(() => {if(active) setExportError('QR generation failed. Please reopen the studio.');}); return () => {active = false;}; }, [cardUrl]);
   const [width, height] = format === 'linkedin_banner' ? [1584,396] : format === 'twitter_header' ? [1500,500] : [1920,1080];
-  const svg = bannerSvg({width,height,name:selectedEmp?.full_name || 'Your name',role:selectedEmp?.job_title || 'Your role',brand:resolveCardCompanyName(selectedEmp, company) || selectedEmp?.full_name || 'Zuntra',url:cardUrl,preset,qr,showRole,showLogo,showUrl,showQrCode});
+  const svg = bannerSvg({width,height,name:selectedEmp?.full_name || 'Your name',role:selectedEmp?.job_title || 'Your role',brand:resolveCardCompanyName(selectedEmp, company) || selectedEmp?.full_name || 'HeyHeyy',url:cardUrl,preset,qr,showRole,showLogo,showUrl,showQrCode});
   const previewUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   const handleDownloadBanner = async () => {
     setDownloading(true); setExportError('');

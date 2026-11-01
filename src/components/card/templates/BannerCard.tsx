@@ -183,7 +183,7 @@ export const BannerCard: React.FC<BannerCardProps> = ({
             {/* Footer Attribution */}
             <div className="pt-2 text-center">
               <span className="text-[10px] font-mono tracking-widest uppercase text-steel/70">
-                Powered by Zuntra
+                Powered by HeyHeyy
               </span>
             </div>
           </div>

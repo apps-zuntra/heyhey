@@ -243,7 +243,7 @@ export const PublicEventRegistration: React.FC<PublicEventRegistrationProps> = (
 
       <div className="pt-4 text-center">
         <span className="text-[10px] font-mono tracking-widest uppercase text-steel">
-          Powered by Zuntra Event Platform
+          Powered by HeyHeyy Event Platform
         </span>
       </div>
     </div>

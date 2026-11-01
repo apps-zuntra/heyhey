@@ -52,13 +52,13 @@ export function generateVCardString(employee: Employee, company?: CompanySetting
   }
 
   if (employee.website_url && vis.website !== false) {
-    const web = safeWebUrl(employee.website_url) || employee.website_url;
-    lines.push(`URL;type=WORK:${escapeVCard(web)}`);
+    const web = safeWebUrl(employee.website_url);
+    if (web) lines.push(`URL;type=WORK:${escapeVCard(web)}`);
   }
 
   if (employee.linkedin_url && vis.linkedin !== false) {
-    const li = safeWebUrl(employee.linkedin_url) || employee.linkedin_url;
-    lines.push(`X-SOCIALPROFILE;type=linkedin:${escapeVCard(li)}`);
+    const li = safeWebUrl(employee.linkedin_url);
+    if (li) lines.push(`X-SOCIALPROFILE;type=linkedin:${escapeVCard(li)}`);
   }
 
   if (employee.location) {

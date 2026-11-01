@@ -174,7 +174,7 @@ export const MinimalCard: React.FC<MinimalCardProps> = ({
                   </div>
                   <div className="flex flex-col">
                     <span className="font-sans font-extrabold text-xs tracking-wider text-ink dark:text-surface leading-none">
-                      ZUNTRA
+                      HEYHEYY
                     </span>
                     <span className="font-sans text-[8px] tracking-widest text-steel uppercase leading-tight">
                       DIGITAL
@@ -329,7 +329,7 @@ export const MinimalCard: React.FC<MinimalCardProps> = ({
                 S C A N &nbsp; T O &nbsp; C O N N E C T
               </span>
               <span className="text-[9px] font-mono tracking-widest uppercase text-steel/70 block">
-                ZUNTRA DIGITAL CARDS
+                HEYHEYY DIGITAL CARDS
               </span>
             </div>
           </div>

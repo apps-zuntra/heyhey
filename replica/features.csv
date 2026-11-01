@@ -5,9 +5,9 @@ Contact capture form,lead-capture,must,yes,yes,Exchange contact details
 Custom links and social icons,card-edit,must,yes,yes,Over 20+ link types
 NFC card integration,card-hardware,should,yes,partial,URL-based NFC tag writing
 Frictionless 1-tap vCard save without app prompt,card-view,must,no,yes,Fixes Blinq recipient app install trap
-Soft-delete contact trash recovery with 30-day restore,contacts,should,no,no,Fixes accidental swipe-to-delete lead loss
+Soft-delete contact trash recovery with 30-day restore,contacts,should,no,yes,Server-backed archive and restore with cross-workspace checks
 Unlimited digital cards per account,dashboard,must,no,yes,Fixes Blinq 2-card free and 5-card paywall
-Transparent self-serve 1-click cancellation,settings,must,no,yes,Fixes dark pattern renewal and cancellation traps
+Transparent self-serve 1-click cancellation,settings,must,no,partial,Stripe Customer Portal is implemented; provider deployment and test configuration remain
 Native product showcase widget,widgets,should,no,yes,Enables products and services on card (Zuntra ProductShowcase)
 Creator portfolio and gallery widget,widgets,should,no,yes,Enables visual media showcase (Zuntra CreatorPortfolio)
 Direct payment buttons (Stripe/PayPal/UPI/CashApp),widgets,should,no,yes,Allows direct payment acceptance on card

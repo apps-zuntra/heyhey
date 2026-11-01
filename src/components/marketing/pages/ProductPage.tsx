@@ -56,8 +56,8 @@ export const ProductPage: React.FC = () => {
 
   useEffect(() => {
     updatePageSEO({
-      title: 'Products & Features — Zuntra Digital Cards',
-      description: 'Explore Zuntra’s full suite: native responsive card layouts, dynamic QR codes, NFC tap cards, 2-way lead capture, email signatures, and analytics.',
+      title: 'Products & Features — HeyHeyy',
+      description: 'Explore HeyHeyy’s full suite: native responsive card layouts, dynamic QR codes, NFC tap cards, 2-way lead capture, email signatures, and analytics.',
       canonicalPath: '/product',
     });
   }, []);

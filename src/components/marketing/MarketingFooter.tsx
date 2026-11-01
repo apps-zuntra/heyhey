@@ -43,7 +43,7 @@ export const MarketingFooter: React.FC = () => {
           <ul className="space-y-2.5 text-xs text-muted">
             <li><a href="/how-it-works" className="hover:text-white transition-colors">How It Works</a></li>
             <li><a href="/pricing" className="hover:text-white transition-colors">Pricing Plans</a></li>
-            <li><a href="/design-studio" className="hover:text-white transition-colors">Card Template Studio</a></li>
+            <li><a href="/design-studio" className="hover:text-white transition-colors">HeyHeyy Studio</a></li>
             <li><a href="/admin" className="hover:text-white transition-colors">Workspace Admin</a></li>
             <li><a href="/login" className="hover:text-white transition-colors">Sign In to Dashboard</a></li>
             <li><a href="/signup" className="hover:text-white transition-colors">Create Free Account</a></li>
@@ -68,7 +68,7 @@ export const MarketingFooter: React.FC = () => {
           <h4 className="font-semibold text-white mb-4 text-xs tracking-wider uppercase font-mono">Company</h4>
           <ul className="space-y-2.5 text-xs text-muted">
             <li><a href="/company" className="hover:text-white transition-colors">Company Overview</a></li>
-            <li><a href="/about" className="hover:text-white transition-colors">About Zuntra</a></li>
+            <li><a href="/about" className="hover:text-white transition-colors">About HeyHeyy</a></li>
             <li><a href="/contact-us" className="hover:text-white transition-colors">Book a Demo</a></li>
             <li><a href="/careers" className="hover:text-white transition-colors">Careers</a></li>
             <li><a href="/privacy" className="hover:text-white transition-colors">Privacy Policy</a></li>
@@ -81,8 +81,8 @@ export const MarketingFooter: React.FC = () => {
       {/* Infrastructure & Legal Bar */}
       <div className="marketing-footer-bottom max-w-7xl mx-auto pt-8 border-t border-charcoal flex flex-col md:flex-row items-center justify-between gap-6 text-xs text-steel">
         <div className="flex items-center gap-3">
-          <BrandWordmark className="zuntra-wordmark-light" />
-          <p>© {new Date().getFullYear()} Zuntra Cards. All rights reserved.</p>
+          <BrandWordmark className="zuntra-wordmark-light rounded-lg bg-white px-3 py-1.5 !h-9" />
+          <p>© {new Date().getFullYear()} HeyHeyy. All rights reserved.</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-6">

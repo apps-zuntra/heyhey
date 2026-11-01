@@ -677,7 +677,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                     type="text"
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
-                    placeholder="e.g. Zuntra Digital"
+                    placeholder="e.g. Acme Studio"
                     className="w-full h-10 px-3.5 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
                   />
                 </div>

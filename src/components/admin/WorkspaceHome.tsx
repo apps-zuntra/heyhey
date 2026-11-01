@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
   ArrowUpRight,
   CreditCard,
@@ -27,7 +26,6 @@ interface Props {
   leads: LeadContact[];
   events: EventItem[];
   name: string;
-  onChooseMode?: (mode: 'individual' | 'company') => Promise<void>;
   onNavigate: (tab: string) => void;
   onCreate: () => void;
   onEdit: (card: Employee) => void;
@@ -43,10 +41,7 @@ export function WorkspaceHome({
   onNavigate,
   onCreate,
   onEdit,
-  onChooseMode,
 }: Props) {
-  const [setupError, setSetupError] = useState('');
-  const [choosing, setChoosing] = useState(false);
   const solo = company.account_mode === 'individual';
   const published = employees.filter((card) => card.is_active);
   const primary = published[0] ?? employees[0];
@@ -97,52 +92,6 @@ export function WorkspaceHome({
           <Plus size={16} /> Create a card
         </Button>
       </header>
-
-      {/* Onboarding Mode Selection for New Workspaces */}
-      {employees.length === 0 && onChooseMode && (
-        <section className="card">
-          <h2 className="text-xl">How will you use your workspace?</h2>
-          <p className="text-sm text-slate mt-2">
-            Choose a starting point. Your card details come next.
-          </p>
-          <div className="flex flex-wrap gap-3 mt-5">
-            {[
-              { label: 'Just me', mode: 'individual' as const, tab: 'employees' },
-              { label: 'My team', mode: 'company' as const, tab: 'people' },
-              { label: 'An event', mode: 'company' as const, tab: 'events' },
-            ].map((option) => (
-              <Button
-                key={option.label}
-                variant="secondary"
-                disabled={choosing}
-                onClick={async () => {
-                  setChoosing(true);
-                  setSetupError('');
-                  try {
-                    await onChooseMode(option.mode);
-                    if (option.mode === 'individual') {
-                      onCreate();
-                    } else {
-                      onNavigate(option.tab);
-                    }
-                  } catch {
-                    setSetupError('Could not save your workspace preference. Please try again.');
-                  } finally {
-                    setChoosing(false);
-                  }
-                }}
-              >
-                {option.label} <ArrowUpRight size={15} />
-              </Button>
-            ))}
-          </div>
-          {setupError && (
-            <p role="alert" className="mt-3 text-sm text-red-700">
-              {setupError}
-            </p>
-          )}
-        </section>
-      )}
 
       {/* Hero Feature & Task Queue */}
       <div className="grid lg:grid-cols-[1.3fr_1fr] gap-5">

@@ -73,7 +73,7 @@ export function updatePageSEO({
   setMeta('description', description);
   setMeta('og:title', title, true);
   setMeta('og:description', description, true);
-  setMeta('og:url', `https://zuntra.cards${canonicalPath}`, true);
+  setMeta('og:url', `https://heyheyy.com${canonicalPath}`, true);
   setMeta('og:type', ogType, true);
   setMeta('twitter:card', 'summary_large_image');
   setMeta('twitter:title', title);
@@ -85,5 +85,5 @@ export function updatePageSEO({
     canonical.rel = 'canonical';
     document.head.appendChild(canonical);
   }
-  canonical.href = `https://zuntra.cards${canonicalPath}`;
+  canonical.href = `https://heyheyy.com${canonicalPath}`;
 }

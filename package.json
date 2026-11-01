@@ -6,6 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "cms:dev": "vite --config cms/vite.config.ts",
+    "cms:build": "tsc -p cms/tsconfig.json && vite build --config cms/vite.config.ts",
+    "cms:preview": "vite preview --config cms/vite.config.ts",
     "preview": "vite preview",
     "test": "node --import tsx --test tests/*.test.ts",
     "capture:marketing-visuals": "node scripts/capture-marketing-visuals.mjs"
@@ -23,8 +26,11 @@
     "vite": "^8.3.0"
   },
   "dependencies": {
+    "@radix-ui/react-icons": "^1.3.2",
+    "@radix-ui/react-navigation-menu": "^1.4.1",
     "@supabase/supabase-js": "^2.117.0",
     "@types/qrcode": "^1.5.6",
+    "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "gsap": "^3.15.0",
     "lucide-react": "^1.47.0",
@@ -32,5 +38,8 @@
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "tailwind-merge": "^3.7.0"
+  },
+  "engines": {
+    "node": ">=20.19.0"
   }
 }

@@ -236,7 +236,7 @@ export const CardDistributionModal: React.FC<CardDistributionModalProps> = ({
                 <div className="flex items-center justify-between pb-4 border-b border-white/10">
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-xs tracking-widest uppercase text-brand-blue font-semibold">
-                      ZUNTRA DIGITAL PASS
+                      HEYHEYY DIGITAL PASS
                     </span>
                   </div>
                   <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-white/10 text-white/80">

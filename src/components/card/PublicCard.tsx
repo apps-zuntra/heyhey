@@ -42,6 +42,7 @@ export const PublicCard: React.FC<PublicCardProps> = ({
   const [loading, setLoading] = useState(!previewEmployee);
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [theme, setTheme] = useState<string>(previewEmployee?.theme_preference || 'ivory');
+  const [servingCached, setServingCached] = useState(false);
 
   /* ─── Sync preview props ─────────────────────────────────────── */
   useEffect(() => {
@@ -70,19 +71,36 @@ export const PublicCard: React.FC<PublicCardProps> = ({
         if (mounted) {
           setEmployee(emp);
           setCompany(comp);
+          setServingCached(false);
+          if (emp && comp) {
+            try { localStorage.setItem(`zuntra_public_card:${slug}`, JSON.stringify({ employee: emp, company: comp, cachedAt: Date.now() })); } catch { /* offline cache is optional */ }
+          }
           if (emp?.theme_preference) setTheme(emp.theme_preference);
           else if (comp?.default_theme) setTheme(comp.default_theme);
 
           if (emp?.is_active && comp) {
             updateCardSEO(emp, comp);
+            let visitorId = '';
+            try { visitorId = sessionStorage.getItem('zuntra_public_session') || crypto.randomUUID(); sessionStorage.setItem('zuntra_public_session', visitorId); } catch { visitorId = 'anonymous-session'; }
+            const query = new URLSearchParams(window.location.search);
+            let source = query.get('utm_source') || 'direct';
+            if (source === 'direct' && document.referrer) { try { source = new URL(document.referrer).hostname || 'referral'; } catch { source = 'referral'; } }
             dataStore.logEvent(emp.id, 'view', {
-              referrer: document.referrer || 'direct',
-              userAgent: navigator.userAgent,
+              visitor_id: visitorId,
+              source: source.slice(0, 120),
+              device: window.matchMedia('(max-width: 640px)').matches ? 'mobile' : window.matchMedia('(max-width: 1024px)').matches ? 'tablet' : 'desktop',
             });
           }
         }
       } catch (err) {
-        if (mounted) setLoadError(err instanceof Error ? err.message : 'This card could not be loaded. Please try again.');
+        if (mounted) {
+          try {
+            const cached = JSON.parse(localStorage.getItem(`zuntra_public_card:${slug}`) || 'null');
+            if (cached?.employee && cached?.company && Date.now() - Number(cached.cachedAt) < 7 * 86400000) {
+              setEmployee(cached.employee); setCompany(cached.company); setTheme(cached.employee.theme_preference || cached.company.default_theme || 'ivory'); setServingCached(true);
+            } else setLoadError(err instanceof Error ? err.message : 'This card could not be loaded. Please try again.');
+          } catch { setLoadError(err instanceof Error ? err.message : 'This card could not be loaded. Please try again.'); }
+        }
       } finally {
         if (mounted) setLoading(false);
       }
@@ -210,29 +228,31 @@ export const PublicCard: React.FC<PublicCardProps> = ({
     isPreview,
   };
 
+  const offlineNotice = servingCached ? <p role="status" className="fixed inset-x-3 top-3 z-[200] mx-auto max-w-md rounded-xl bg-ink px-4 py-2 text-center text-xs text-white shadow-lg">Offline copy · reconnect to check for updates</p> : null;
+
   if (cardType === 'event_pass' || template === 'event_pass') {
-    return <EventPassCard {...sharedProps} />;
+    return <>{offlineNotice}<EventPassCard {...sharedProps} /></>;
   }
 
   if (cardType === 'product_showcase' || template === 'showcase') {
-    return <ShowcaseCard {...sharedProps} />;
+    return <>{offlineNotice}<ShowcaseCard {...sharedProps} /></>;
   }
 
   if (cardType === 'creator' || template === 'creator') {
-    return <CreatorCard {...sharedProps} />;
+    return <>{offlineNotice}<CreatorCard {...sharedProps} /></>;
   }
 
   switch (template) {
     case 'banner':
-      return <BannerCard {...sharedProps} />;
+      return <>{offlineNotice}<BannerCard {...sharedProps} /></>;
     case 'executive':
-      return <ExecutiveCard {...sharedProps} />;
+      return <>{offlineNotice}<ExecutiveCard {...sharedProps} /></>;
     case 'consultant':
-      return <ConsultantCard {...sharedProps} />;
+      return <>{offlineNotice}<ConsultantCard {...sharedProps} /></>;
     case 'local_business':
-      return <LocalBusinessCard {...sharedProps} />;
+      return <>{offlineNotice}<LocalBusinessCard {...sharedProps} /></>;
     case 'agency':
-      return <AgencyCard {...sharedProps} />;
+      return <>{offlineNotice}<AgencyCard {...sharedProps} /></>;
     case 'portrait':
     case 'linen':
     case 'folio':
@@ -247,9 +267,9 @@ export const PublicCard: React.FC<PublicCardProps> = ({
     case 'coastal':
     case 'noir':
     case 'glass':
-      return <IdentityCard {...sharedProps} />;
+      return <>{offlineNotice}<IdentityCard {...sharedProps} /></>;
     case 'minimal':
     default:
-      return <MinimalCard {...sharedProps} />;
+      return <>{offlineNotice}<MinimalCard {...sharedProps} /></>;
   }
 };

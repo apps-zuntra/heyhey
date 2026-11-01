@@ -4,7 +4,7 @@ import { ArrowUpRight, Check, ContactRound, MousePointer2, QrCode, Sparkles } fr
 export function ConnectionBoard() {
   return (
     <div className="connection-board" aria-label="Illustration of a digital card connecting your team, events, and contacts">
-      <div className="board-toolbar"><span className="brand-mark w-7 h-7">Z</span><span>Your next connection starts here</span><span className="board-preview">Illustration</span></div>
+      <div className="board-toolbar"><span className="brand-mark w-7 h-7">H</span><span>Your next connection starts here</span><span className="board-preview">Illustration</span></div>
       <div className="board-content">
         <div className="board-note board-note-yellow"><Sparkles size={22} /><p>Big ideas.<br />Real connections.</p><span>Made to be shared ↗</span></div>
         <div className="board-profile">

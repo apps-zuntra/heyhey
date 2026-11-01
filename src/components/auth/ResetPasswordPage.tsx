@@ -10,7 +10,7 @@ import Input from '../common/Input';
  * Automatically revokes all other sessions after a successful change.
  */
 export function ResetPasswordPage() {
-  const { user, changePassword, recoverAccount, authError } = useAuth();
+  const { user, changePassword, recoverAccount, deleteAccount, authError } = useAuth();
   const [email, setEmail] = useState('');
   const [recoveryCode, setRecoveryCode] = useState('');
   const [oldPassword, setOldPassword] = useState('');
@@ -20,6 +20,9 @@ export function ResetPasswordPage() {
   const [success, setSuccess] = useState(false);
   const [busy, setBusy] = useState(false);
   const [replacementCode, setReplacementCode] = useState('');
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deletePhrase, setDeletePhrase] = useState('');
+  const [deletePassword, setDeletePassword] = useState('');
 
   return (
     <main className="min-h-screen bg-surface-yellow flex items-center justify-center p-6">
@@ -66,6 +69,7 @@ export function ResetPasswordPage() {
           </form>
         )}
         {(error || authError) && <p role="alert" className="text-red-700">{error || authError}</p>}
+        {user && <section className="mt-8 border-t border-hairline pt-6 space-y-3"><h2 className="text-lg text-red-800">Delete account</h2><p className="text-sm text-slate">Permanently removes your account and workspaces you own. Active paid subscriptions must be cancelled first.</p>{!deleteOpen ? <Button type="button" variant="ghost" className="text-red-700" onClick={()=>setDeleteOpen(true)}>Start account deletion</Button> : <form className="space-y-3" onSubmit={async event=>{event.preventDefault();if(deletePhrase!=='DELETE'){setError('Type DELETE exactly to continue.');return;}setBusy(true);setError('');try{await deleteAccount(deletePassword);window.location.assign('/');}catch(reason){setError(errorMessage(reason));setBusy(false);}}}><Input label="Type DELETE to confirm" value={deletePhrase} onChange={event=>setDeletePhrase(event.target.value)}/><Input label="Current password" type="password" autoComplete="current-password" value={deletePassword} onChange={event=>setDeletePassword(event.target.value)}/><div className="flex gap-2"><Button type="submit" disabled={busy||deletePhrase!=='DELETE'||!deletePassword} className="bg-red-700 text-white">{busy?'Deleting…':'Delete permanently'}</Button><Button type="button" variant="ghost" onClick={()=>{setDeleteOpen(false);setDeletePhrase('');setDeletePassword('');}}>Cancel</Button></div></form>}</section>}
       </section>
     </main>
   );

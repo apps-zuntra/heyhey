@@ -103,7 +103,7 @@ export const PricingPage: React.FC = () => {
 
   useEffect(() => {
     updatePageSEO({
-      title: 'Pricing Plans — Zuntra Digital Cards',
+      title: 'Pricing Plans — HeyHeyy',
       description: 'Simple, honest pricing. Start free forever with 2 active cards. Upgrade to Pro or Teams for unlimited cards, NFC writing, and team management.',
       canonicalPath: '/pricing',
     });
