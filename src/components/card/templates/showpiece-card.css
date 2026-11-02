@@ -34,6 +34,7 @@
 .sc-poster .sc-footer{margin-top:8px}
 
 /* ── Bento: everything is a tile ─────────────────────────── */
+.sc-bento{background:var(--sc-tint)}
 .sc-bento-wrap{width:100%;background:var(--sc-tint)}
 .sc-bento-grid{background:var(--sc-tint);padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sc-tile{border-radius:26px;position:relative;overflow:hidden;border:0;text-align:left;color:inherit}
