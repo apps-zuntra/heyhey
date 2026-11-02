@@ -183,3 +183,8 @@
 .connection-scan-footer { background: color-mix(in srgb, var(--connection-surface) 94%, transparent); backdrop-filter: blur(10px); border-top: 1px solid var(--connection-border); }
 .connection-scan-footer button { border-radius: 16px; min-height: 52px; box-shadow: 0 14px 26px -14px var(--connection-accent); }
 .connection-connect .connection-actions, .connection-photo .connection-actions, .connection-company_card .connection-actions { margin: 6px 0 24px; }
+
+/* No coloured glow: flat, crisp surfaces */
+.connection-avatar, .connection-logo, .connection-tinted .connection-logo, .connection-profile .connection-logo,
+.connection-save, .connection-channels > a, .connection-channels > a:hover, .connection-scan-footer button { box-shadow: none; }
+.connection-channels > a:hover { transform: none; }

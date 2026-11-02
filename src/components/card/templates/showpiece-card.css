@@ -147,3 +147,7 @@
 .sc-poster .sc-exchange{border-color:var(--sc-accent);color:var(--sc-ink);background:var(--sc-card,#fff)}
 .sc-poster .sc-bio{padding:18px 20px;border-radius:20px;background:var(--sc-tint)}
 .sc-poster .sc-sheet{background:var(--sc-paper)}
+
+/* No coloured glow: flat, crisp surfaces */
+.sc-poster .sc-link-pill, .sc-poster .sc-save, .sc-poster .sc-bio, .sc-poster-photo { box-shadow: none; }
+.sc-sheet { box-shadow: none; }
