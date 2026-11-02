@@ -125,8 +125,9 @@ export function DesignStudio() {
             <div className="p-5 rounded-3xl bg-white border border-hairline shadow-2xs">
               <AccentPicker
                 value={person.accent_color || ''}
+                palette={person.card_palette}
                 photoUrl={person.cover_photo_url || person.profile_photo_url}
-                onChange={(value) => setPerson((current) => ({ ...current, accent_color: value || undefined }))}
+                onChange={(next) => setPerson((current) => ({ ...current, accent_color: next.accent || undefined, card_palette: next.palette || undefined }))}
               />
             </div>
 

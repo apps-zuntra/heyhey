@@ -2,7 +2,7 @@ import type { Employee } from '../types';
 
 type RecordData = Record<string, any>;
 const contacts = { email: 'email', phone: 'phone', linkedin: 'linkedin_url', website: 'website_url', whatsapp: 'whatsapp_number', calendar: 'calendar_url' } as const;
-const detailKeys = ['employee_id', 'company_name', 'card_type', 'department_id', 'location', 'artwork_settings', 'accent_color', 'custom_links', 'event_details', 'product_details', 'creator_details'] as const;
+const detailKeys = ['employee_id', 'company_name', 'card_type', 'department_id', 'location', 'artwork_settings', 'accent_color', 'card_palette', 'custom_links', 'event_details', 'product_details', 'creator_details'] as const;
 
 /** Supports both the original Employee rows and the custom-RPC card schema. */
 export function employeeFromRecord(row: RecordData): Employee {

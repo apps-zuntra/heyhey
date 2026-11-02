@@ -25,6 +25,7 @@ import {
 import { PublicCard } from '../../card/PublicCard';
 import { ImageUpload } from '../../common/ImageUpload';
 import { AccentPicker } from '../../common/AccentPicker';
+import { cleanPalette, type CardPalette } from '../../../utils/palettes';
 import { cleanCustomLinks, MAX_CUSTOM_LINKS, type CustomLink } from '../../../utils/custom-links';
 import { normalizeAccent } from '../../../utils/accent';
 import { THEMES, CardThemeId, resolveTheme } from '../../../utils/themes';
@@ -89,6 +90,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
   // Styling & Themes
   const [themePreference, setThemePreference] = useState<CardThemeId>('ivory');
   const [accentColor, setAccentColor] = useState('');
+  const [cardPalette, setCardPalette] = useState<CardPalette | null>(null);
   const [customLinks, setCustomLinks] = useState<CustomLink[]>([]);
   const [cardTemplate, setCardTemplate] = useState<CardTemplateId>('connect');
 
@@ -114,6 +116,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
     themePreference?: string;
     cardTemplate?: string;
     accentColor?: string;
+    cardPalette?: unknown;
     customLinks?: CustomLink[];
   }) => JSON.stringify({
     fullName: (data.fullName ?? '').trim(),
@@ -132,6 +135,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
     themePreference: data.themePreference || 'ivory',
     cardTemplate: data.cardTemplate || 'minimal',
     accentColor: normalizeAccent(data.accentColor),
+    cardPalette: cleanPalette(data.cardPalette),
     customLinks: cleanCustomLinks(data.customLinks),
   });
 
@@ -154,6 +158,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
       themePreference,
       cardTemplate,
       accentColor,
+      cardPalette,
       customLinks,
     });
     return current !== initialSnapshotRef.current;
@@ -182,6 +187,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
       setProfilePhotoUrl(employee.profile_photo_url || '');
       setCoverPhotoUrl(employee.cover_photo_url || '');
       setCustomLinks(employee.custom_links || []);
+      setCardPalette(cleanPalette(employee.card_palette));
       setArtworkSettings(employee.artwork_settings || { focal_x: 50, overlay_strength: 18 });
       setAccentColor(normalizeAccent(employee.accent_color));
       setJobTitle(employee.job_title || '');
@@ -227,6 +233,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
         themePreference: (employee.theme_preference as CardThemeId) || 'ivory',
         accentColor: employee.accent_color,
         customLinks: employee.custom_links,
+        cardPalette: employee.card_palette,
         cardTemplate: (employee.card_template as CardTemplateId) || 'minimal',
       });
     } else {
@@ -237,6 +244,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
       setProfilePhotoUrl('');
       setCoverPhotoUrl('');
       setCustomLinks([]);
+      setCardPalette(null);
       setArtworkSettings({ focal_x: 50, overlay_strength: 18 });
       setAccentColor('');
       setJobTitle('');
@@ -344,6 +352,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
         cover_photo_url: coverPhotoUrl.trim(),
         artwork_settings: artworkSettings,
         accent_color: normalizeAccent(accentColor),
+        card_palette: cleanPalette(cardPalette) || undefined,
         custom_links: cleanCustomLinks(customLinks),
         job_title: jobTitle.trim(),
         department_id: departmentId,
@@ -398,6 +407,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
     cover_photo_url: coverPhotoUrl || '',
     artwork_settings: artworkSettings,
     accent_color: normalizeAccent(accentColor) || undefined,
+    card_palette: cleanPalette(cardPalette) || undefined,
     custom_links: cleanCustomLinks(customLinks),
     job_title: jobTitle || 'Head of Product',
     department_id: departmentId,
@@ -840,7 +850,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
                 </div>
               </div>
 
-              <AccentPicker value={accentColor} brandColor={company.primary_color} onChange={setAccentColor} photoUrl={coverPhotoUrl || profilePhotoUrl} />
+              <AccentPicker value={accentColor} palette={cardPalette} brandColor={company.primary_color} onChange={(next) => { setAccentColor(next.accent); setCardPalette(next.palette); }} photoUrl={coverPhotoUrl || profilePhotoUrl} />
             </div>
 
             <section className="rounded-xl border border-hairline p-4 bg-surface">

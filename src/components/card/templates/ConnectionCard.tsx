@@ -7,6 +7,7 @@ import { dataStore } from '../../../lib/store';
 import { safeWebUrl, safeMailtoUrl, safeTelUrl, safeWhatsappUrl, resolveCardCompanyName } from '../../../utils/presentation';
 import { CardBrandLogo } from './CardBrandLogo';
 import { cleanCustomLinks } from '../../../utils/custom-links';
+import { cleanPalette, connectionPaletteVars } from '../../../utils/palettes';
 import './connection-card.css';
 
 interface Props {
@@ -59,7 +60,8 @@ export function ConnectionCardDesign({ employee: e, company, theme, qrDataUrl, i
     return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
   });
   const luminance = linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
-  const style = { '--connection-accent': accent, '--connection-on-accent': luminance > 0.179 ? '#000000' : '#ffffff', '--connection-qr-reveal': qrReveal } as CSSProperties;
+  const palette = cleanPalette(e.card_palette);
+  const style = { '--connection-accent': accent, '--connection-on-accent': luminance > 0.179 ? '#000000' : '#ffffff', '--connection-qr-reveal': qrReveal, ...(palette ? connectionPaletteVars(palette) : {}) } as CSSProperties;
   const vis = e.channel_visibility || {};
   const customChannels = cleanCustomLinks(e.custom_links).map(link => ({ label: link.label, sub: 'Link', value: link.label, href: link.url, icon: Link, type: 'website_click' }));
   const channels = [
@@ -81,7 +83,7 @@ export function ConnectionCardDesign({ employee: e, company, theme, qrDataUrl, i
     return href ? <a className="connection-resource" href={href} target="_blank" rel="noopener noreferrer" onClick={() => log(type)}><span>{label}</span><ArrowUpRight size={17} aria-hidden="true" /></a> : null;
   };
 
-  return <article className={`connection-card connection-${variant}${isProfile ? ' connection-scan_share' : ''}${portraitOnly ? ' connection-photo-header' : ''}${isPreview ? ' connection-preview' : ''}${['obsidian', 'dark'].includes(theme) ? ' connection-dark' : ''}${customAccent ? ' connection-custom-accent' : ''}${' connection-tinted'}`} style={style}>
+  return <article className={`connection-card connection-${variant}${isProfile ? ' connection-scan_share' : ''}${portraitOnly ? ' connection-photo-header' : ''}${isPreview ? ' connection-preview' : ''}${['obsidian', 'dark'].includes(theme) ? ' connection-dark' : ''}${customAccent || palette ? ' connection-custom-accent' : ''}${palette ? ' connection-has-palette' : ''}${' connection-tinted'}`} style={style}>
     {isScanShare && <button className="connection-reveal-qr" type="button" onClick={() => scrollRef.current?.scrollTo({ top: 0, behavior: 'auto' })}>Show QR code</button>}
     <div ref={isScanShare ? scrollRef : undefined} className={isScanShare ? 'connection-scroll-card' : undefined} onScroll={isScanShare ? syncQrReveal : undefined} tabIndex={isScanShare ? 0 : undefined} role={isScanShare ? 'region' : undefined} aria-label={isScanShare ? 'Business card. Pull down to reveal QR code.' : undefined}>
     {isScanShare && <div ref={qrRef} className="connection-scan-qr">
