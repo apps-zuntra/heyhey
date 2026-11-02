@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BUSINESS_CARD_TEMPLATE_IDS, RETIRED_CARD_TEMPLATE_IDS, NEW_CARD_TEMPLATES, CONNECTION_CARD_TEMPLATES, TEMPLATES_CATALOG } from '../src/utils/card-templates';
+import { SHOWPIECE_CARD_TEMPLATES, BUSINESS_CARD_TEMPLATE_IDS, RETIRED_CARD_TEMPLATE_IDS, NEW_CARD_TEMPLATES, CONNECTION_CARD_TEMPLATES, TEMPLATES_CATALOG } from '../src/utils/card-templates';
 
 test('native business-card catalog is curated and has no duplicate layouts', () => {
   assert.equal(NEW_CARD_TEMPLATES.length, 14);
-  assert.equal(BUSINESS_CARD_TEMPLATE_IDS.length, 20);
+  assert.equal(BUSINESS_CARD_TEMPLATE_IDS.length, 16);
   assert.equal(new Set(BUSINESS_CARD_TEMPLATE_IDS).size, BUSINESS_CARD_TEMPLATE_IDS.length);
 });
 
@@ -74,5 +74,18 @@ test('new connection layouts preserve every original business template ID and re
     assert.ok(!originalIds.includes(template.id));
     assert.ok(BUSINESS_CARD_TEMPLATE_IDS.includes(template.id));
     assert.equal(TEMPLATES_CATALOG.filter(item => item.id === template.id).length, 1);
+  }
+});
+
+test('showpiece layouts each have their own markup branch and styles', () => {
+  const component = readFileSync(new URL('../src/components/card/templates/ShowpieceCard.tsx', import.meta.url), 'utf8');
+  const stylesheet = readFileSync(new URL('../src/components/card/templates/showpiece-card.css', import.meta.url), 'utf8');
+  const router = readFileSync(new URL('../src/components/card/PublicCard.tsx', import.meta.url), 'utf8');
+  assert.equal(SHOWPIECE_CARD_TEMPLATES.length, 5);
+  for (const { id } of SHOWPIECE_CARD_TEMPLATES) {
+    assert.match(stylesheet, new RegExp(`\\.sc-${id}[\\s.{:]`), `${id} has styles`);
+    assert.match(router, new RegExp(`case '${id}'`), `${id} is routed`);
+    assert.ok(BUSINESS_CARD_TEMPLATE_IDS.includes(id));
+    if (id !== 'vivid') assert.match(component, new RegExp(`variant === '${id}'`), `${id} has its own markup`);
   }
 });

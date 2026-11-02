@@ -143,7 +143,12 @@ export type CardTemplateId =
   | 'connect'
   | 'photo'
   | 'company_card'
-  | 'scan_share';
+  | 'scan_share'
+  | 'poster'
+  | 'bento'
+  | 'aura'
+  | 'credit'
+  | 'vivid';
 
 export interface Employee {
   id: string;

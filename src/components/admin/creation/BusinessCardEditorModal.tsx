@@ -1,4 +1,4 @@
-import { BUSINESS_CARD_TEMPLATE_IDS, NEW_CARD_TEMPLATES, CONNECTION_CARD_TEMPLATES, RETIRED_CARD_TEMPLATE_IDS } from '../../../utils/card-templates';
+import { BUSINESS_CARD_TEMPLATE_IDS, NEW_CARD_TEMPLATES, SHOWPIECE_CARD_TEMPLATES, CONNECTION_CARD_TEMPLATES, RETIRED_CARD_TEMPLATE_IDS } from '../../../utils/card-templates';
 import { useDialogFocus } from '../../../hooks/useDialogFocus';
 import React, { useState, useEffect } from 'react';
 import {
@@ -415,10 +415,11 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
   };
 
   const businessTemplates: { id: CardTemplateId; name: string; desc: string }[] = [
+    ...SHOWPIECE_CARD_TEMPLATES.map(t => ({id:t.id,name:t.name,desc:t.tagline})),
     ...CONNECTION_CARD_TEMPLATES.map(t => ({id:t.id,name:t.name,desc:t.tagline})),
-    ...NEW_CARD_TEMPLATES.map(t => ({id:t.id,name:t.name,desc:t.tagline})),
+    ...NEW_CARD_TEMPLATES.filter(t => !RETIRED_CARD_TEMPLATE_IDS.includes(t.id) || t.id === cardTemplate).map(t => ({id:t.id,name:t.id === cardTemplate && RETIRED_CARD_TEMPLATE_IDS.includes(t.id) ? `${t.name} (retired)` : t.name,desc:t.tagline})),
     { id: 'minimal', name: 'Essential', desc: 'Clean identity, clear actions and thoughtful spacing' },
-    { id: 'banner', name: 'Cover Story', desc: 'A wide brand image with an overlapping portrait and live actions' },
+    ...(cardTemplate === 'banner' ? [{ id: 'banner' as CardTemplateId, name: 'Cover Story (retired)', desc: 'No longer offered. Choose a current layout to change it.' }] : []),
     ...[
       { id: 'executive' as CardTemplateId, name: 'Editorial (retired)', desc: 'No longer offered. Choose a current layout to change it.' },
       { id: 'consultant' as CardTemplateId, name: 'Consultant (retired)', desc: 'No longer offered. Choose a current layout to change it.' },

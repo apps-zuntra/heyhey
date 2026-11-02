@@ -2,6 +2,10 @@ import { CardTemplateId, CardTheme } from '../types';
 import {
   BookOpen,
   Building2,
+  CreditCard,
+  Droplet,
+  LayoutGrid,
+  Type,
   CircleDot,
   Contrast,
   FileText,
@@ -51,7 +55,17 @@ export const CONNECTION_CARD_TEMPLATES: CardTemplateDefinition[] = [
   { id: 'company_card', name: 'Company', category: 'professional', tagline: 'Put your company first with a branded cover and a prominent logo.', defaultTheme: 'ivory', features: ['Prominent company logo', 'Clean white canvas'], icon: Building2 },
 ];
 
+/** Five structurally different layouts: each has its own markup, not just its own palette. */
+export const SHOWPIECE_CARD_TEMPLATES: CardTemplateDefinition[] = [
+  { id: 'poster', name: 'Poster', category: 'creative', tagline: 'Your name in giant type on a block of your colour, with a tilted portrait sticker.', defaultTheme: 'indigo', features: ['Giant name', 'Portrait sticker', 'Pill links'], icon: Type },
+  { id: 'bento', name: 'Bento', category: 'creative', tagline: 'A tile grid: big portrait, one-tap save, and each contact as its own tile.', defaultTheme: 'frost', features: ['Tile grid', 'Portrait hero tile', 'Scan tile'], icon: LayoutGrid },
+  { id: 'aura', name: 'Aura', category: 'professional', tagline: 'A dark canvas that glows in your colour, with frosted glass buttons.', defaultTheme: 'obsidian', features: ['Glow in your colour', 'Glass buttons', 'Round portrait'], icon: Sparkles },
+  { id: 'credit', name: 'Business Card', category: 'professional', tagline: 'A real business card with your QR on it, then your details underneath.', defaultTheme: 'ivory', features: ['Card on a table', 'QR on the card', 'Tinted detail rows'], icon: CreditCard },
+  { id: 'vivid', name: 'Vivid', category: 'sales', tagline: 'The whole page is your colour, with big white buttons for every way to reach you.', defaultTheme: 'sunset', features: ['Full-colour page', 'Big pill buttons', 'Round portrait'], icon: Droplet },
+];
+
 export const TEMPLATES_CATALOG: CardTemplateDefinition[] = [
+  ...SHOWPIECE_CARD_TEMPLATES,
   ...CONNECTION_CARD_TEMPLATES,
   ...NEW_CARD_TEMPLATES,
   {
@@ -137,12 +151,16 @@ export const TEMPLATES_CATALOG: CardTemplateDefinition[] = [
   },
 ];
 
-export const BUSINESS_CARD_TEMPLATE_IDS: CardTemplateId[] = [
-  ...CONNECTION_CARD_TEMPLATES.map(template => template.id),
-  ...NEW_CARD_TEMPLATES.map((template) => template.id),
-  'minimal',
-  'banner',
+/** Layouts no longer offered for new cards. Existing cards that use them keep rendering unchanged. */
+export const RETIRED_CARD_TEMPLATE_IDS: CardTemplateId[] = [
+  'executive', 'consultant', 'agency', 'local_business',
+  // Recolours of the same banner-avatar-buttons skeleton, replaced by structurally different layouts.
+  'linen', 'ledger', 'blueprint', 'terracotta', 'monochrome', 'signal', 'botanical', 'compact', 'banner',
 ];
 
-/** Layouts no longer offered for new cards. Existing cards that use them keep rendering unchanged. */
-export const RETIRED_CARD_TEMPLATE_IDS: CardTemplateId[] = ['executive', 'consultant', 'agency', 'local_business'];
+export const BUSINESS_CARD_TEMPLATE_IDS: CardTemplateId[] = [
+  ...SHOWPIECE_CARD_TEMPLATES.map(template => template.id),
+  ...CONNECTION_CARD_TEMPLATES.map(template => template.id),
+  ...NEW_CARD_TEMPLATES.map((template) => template.id).filter(id => !RETIRED_CARD_TEMPLATE_IDS.includes(id)),
+  'minimal',
+];

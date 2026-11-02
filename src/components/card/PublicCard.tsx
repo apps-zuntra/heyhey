@@ -22,6 +22,7 @@ import { LocalBusinessCard } from './templates/LocalBusinessCard';
 import { AgencyCard } from './templates/AgencyCard';
 import { ConnectionCard } from './templates/ConnectionCard';
 import { IdentityCard } from './templates/IdentityCard';
+import { ShowpieceCard } from './templates/ShowpieceCard';
 
 interface PublicCardProps {
   slug: string;
@@ -242,6 +243,12 @@ export const PublicCard: React.FC<PublicCardProps> = ({
     case 'photo':
     case 'company_card':
       return <>{offlineNotice}<ConnectionCard {...sharedProps} /></>;
+    case 'poster':
+    case 'bento':
+    case 'aura':
+    case 'credit':
+    case 'vivid':
+      return <>{offlineNotice}<ShowpieceCard {...sharedProps} /></>;
     case 'portrait':
     case 'linen':
     case 'folio':

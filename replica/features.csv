@@ -20,3 +20,4 @@ Logo auto-detect from website,card-edit,could,yes,no,
 Logo background colour picker and crop,card-edit,should,yes,partial,Crop exists for photos; no logo background colour picker
 One theme colour drives icon and accent colours,card-edit,should,yes,yes,Single accent verified on all 24 layouts
 Apple and Google Wallet pass,sharing,could,yes,partial,Google built and tested offline; not deployed or verified with Google; Apple not built
+Structurally distinct card layouts (poster, bento, aura, business-card, vivid),card-edit,should,yes,yes,5 layouts with their own markup; 9 look-alike recolours retired
