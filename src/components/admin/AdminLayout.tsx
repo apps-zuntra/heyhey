@@ -568,7 +568,7 @@ export const AdminLayout: React.FC = () => {
   }
 
   const workspaceDisplayName = currentOrg
-    ? (isWorkspaceContainerName(currentOrg.name) ? (isSoloMode ? 'Personal Workspace' : 'Workspace') : currentOrg.name)
+    ? (isWorkspaceContainerName(currentOrg.name) ? (isSoloMode ? 'Personal account' : 'Work account') : currentOrg.name)
     : '';
 
   return (

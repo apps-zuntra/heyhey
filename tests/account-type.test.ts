@@ -4,7 +4,7 @@ import { ACCOUNT_TYPES, accountModeFromHint } from '../src/utils/account';
 
 test('marketing links preselect the right account type', () => {
   for (const hint of ['work', 'company', 'institution', 'team', 'business', 'WORK']) assert.equal(accountModeFromHint(hint), 'company', hint);
-  for (const hint of ['individual', 'personal', '', undefined, null, 'anything-else']) assert.equal(accountModeFromHint(hint as string | undefined), 'individual', String(hint));
+  for (const hint of ['personal', 'individual', '', undefined, null, 'anything-else']) assert.equal(accountModeFromHint(hint as string | undefined), 'individual', String(hint));
 });
 
 test('both account types have a name, summary and examples', () => {

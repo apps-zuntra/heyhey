@@ -74,7 +74,7 @@ function getTopicActions(data: TopicPageConfig) {
   if (data.category === "Solutions") {
     const workSolutions = ["teams", "enterprise", "small-business", "sales-teams"];
     return {
-      primaryHref: getAppUrl(`/signup?type=${workSolutions.includes(data.slug) ? "work" : "individual"}`),
+      primaryHref: getAppUrl(`/signup?type=${workSolutions.includes(data.slug) ? "work" : "personal"}`),
       primaryLabel: `Equip ${data.title.replace(/^For /, "")}`,
       secondaryHref: "/solutions",
       secondaryLabel: "All Solutions",
