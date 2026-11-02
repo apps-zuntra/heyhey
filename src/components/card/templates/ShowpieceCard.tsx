@@ -1,4 +1,4 @@
-import { CSSProperties } from 'react';
+import { CSSProperties, ReactNode, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ArrowDownToLine, CalendarDays, Globe, Link, Mail, MessageCircle, Phone, QrCode, Users, type LucideIcon } from 'lucide-react';
 import { Employee, CompanySettings, CardEventType } from '../../../types';
 import { CardShell } from '../CardShell';
@@ -20,6 +20,49 @@ function inkOn(hex: string) {
     return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.3 ? '#101614' : '#ffffff';
+}
+
+
+/** Hides the QR code above the card: pull the card down (scroll up) to reveal it, like a card held in a wallet.
+ *  The card owns a fixed-height scroller, so nothing here depends on how tall its parent grows. */
+function ShowpieceFrame({ className, style, qrDataUrl, name, onOpenQr, children }: { className: string; style: CSSProperties; qrDataUrl: string; name: string; onOpenQr: () => void; children: ReactNode }) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const flowRef = useRef<HTMLDivElement>(null);
+  const qrRef = useRef<HTMLDivElement>(null);
+  const started = useRef(false);
+  const [reveal, setReveal] = useState(0);
+  useLayoutEffect(() => {
+    const scroller = scrollRef.current;
+    const flow = flowRef.current;
+    const qr = qrRef.current;
+    if (!scroller || !flow || !qr) return;
+    // The scroller's own height is fixed by the frame (flex: 1, min-height: 0), so this cannot feed back on itself.
+    const fit = () => {
+      flow.style.minHeight = `${scroller.clientHeight + qr.offsetHeight}px`;
+      if (!started.current && scroller.clientHeight > 0) { scroller.scrollTop = qr.offsetHeight; started.current = true; }
+    };
+    const onScroll = () => setReveal(Math.max(0, Math.min(1, 1 - scroller.scrollTop / Math.max(1, qr.offsetHeight))));
+    fit(); onScroll();
+    const observer = new ResizeObserver(fit);
+    observer.observe(scroller);
+    scroller.addEventListener('scroll', onScroll, { passive: true });
+    return () => { observer.disconnect(); scroller.removeEventListener('scroll', onScroll); };
+  }, []);
+  const showQr = () => scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  return <article className={className} style={style}>
+    <div ref={scrollRef} className="sc-scroll" role="region" aria-label="Business card. Scroll up to reveal the QR code.">
+      <div className={`sc-float-qr-wrap${reveal > 0.55 ? ' is-hidden' : ''}`}><button className="sc-float-qr" aria-label="Show my QR code" onClick={showQr}><QrCode size={21} /></button></div>
+      <div ref={flowRef} className="sc-flow">
+        <div ref={qrRef} className="sc-qr-reveal">
+          <button type="button" onClick={onOpenQr} aria-label={`Enlarge QR code for ${name}`}>
+            {qrDataUrl ? <img src={qrDataUrl} alt={`QR code for ${name}`} width={164} height={164} /> : <span role="status">Preparing QR code…</span>}
+          </button>
+          <p>Scan to connect</p>
+        </div>
+        <div className="sc-sheet">{children}</div>
+      </div>
+    </div>
+  </article>;
 }
 
 export function ShowpieceCard({ employee: e, company, theme, qrDataUrl, isPreview = false }: Props) {
@@ -64,7 +107,6 @@ export function ShowpieceCard({ employee: e, company, theme, qrDataUrl, isPrevie
       );
       // One solid QR button that stays pinned while the card scrolls, instead of a faint one inside each header.
       const qrButton = null;
-      const floatQr = <div className="sc-float-qr-wrap"><button className="sc-float-qr" aria-label="Show my QR code" onClick={openQrModal}><QrCode size={21} /></button></div>;
       const footer = <footer className="sc-footer"><span>Made with <a href="/">heyheyy<span aria-hidden="true">↗</span></a></span><button onClick={openQrModal}>Share profile <ArrowUpRight size={13} /></button></footer>;
       const bio = e.bio ? <section className="sc-bio"><h2>About</h2><p>{e.bio}</p></section> : null;
       const brandMark = (brand || company?.logo_url) ? <CardBrandLogo company={company} label={brand} /> : <span />;
@@ -158,7 +200,7 @@ export function ShowpieceCard({ employee: e, company, theme, qrDataUrl, isPrevie
           </div>
         </>;
       }
-      return <article className={`showpiece sc-${variant}`} style={{ '--sc-accent': accent, '--sc-on-accent': onAccent } as CSSProperties}>{floatQr}{body}</article>;
+      return <ShowpieceFrame className={`showpiece sc-${variant}${isPreview ? ' sc-preview' : ''}`} style={{ '--sc-accent': accent, '--sc-on-accent': onAccent } as CSSProperties} qrDataUrl={qrDataUrl} name={e.full_name || 'this card'} onOpenQr={openQrModal}>{body}</ShowpieceFrame>;
     }}
   </CardShell>;
 }
