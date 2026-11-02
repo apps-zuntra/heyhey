@@ -144,6 +144,7 @@ export type CardTemplateId =
   | 'photo'
   | 'company_card'
   | 'scan_share'
+  | 'profile'
   | 'centered'
   | 'colorblock'
   | 'poster'

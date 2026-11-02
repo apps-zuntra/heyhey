@@ -34,7 +34,8 @@ function CardImage({ src, alt, className, fallback, focalX = 50 }: { src?: strin
 /** The same card artwork is used in the gallery and on the recipient page. */
 export function ConnectionCardDesign({ employee: e, company, theme, qrDataUrl, isPreview = false, saveContact, openExchangeModal, openQrModal }: DesignProps) {
   const variant = e.card_template || 'connect';
-  const isScanShare = variant === 'scan_share';
+  const isProfile = variant === 'profile';
+  const isScanShare = variant === 'scan_share' || isProfile;
   const scrollRef = useRef<HTMLDivElement>(null);
   const qrRef = useRef<HTMLDivElement>(null);
   const [qrReveal, setQrReveal] = useState(0);
@@ -60,12 +61,12 @@ export function ConnectionCardDesign({ employee: e, company, theme, qrDataUrl, i
   const style = { '--connection-accent': accent, '--connection-on-accent': luminance > 0.179 ? '#000000' : '#ffffff', '--connection-qr-reveal': qrReveal } as CSSProperties;
   const vis = e.channel_visibility || {};
   const channels = [
-    { label: 'Email', value: e.email, href: vis.email !== false ? safeMailtoUrl(e.email) : '', icon: Mail, type: 'email_click' },
-    { label: 'Phone', value: e.phone, href: vis.phone !== false && company?.card_settings?.showDirectCall !== false ? safeTelUrl(e.phone) : '', icon: Phone, type: 'phone_click' },
-    { label: 'LinkedIn', value: 'Connect on LinkedIn', href: vis.linkedin !== false ? safeWebUrl(e.linkedin_url) : '', icon: Link, type: 'linkedin_click' },
-    { label: 'Website', value: e.website_url?.replace(/^https?:\/\//, '').replace(/\/$/, ''), href: vis.website !== false ? safeWebUrl(e.website_url) : '', icon: Globe, type: 'website_click' },
-    { label: 'WhatsApp', value: 'Message on WhatsApp', href: vis.whatsapp !== false && company?.card_settings?.showWhatsApp !== false ? safeWhatsappUrl(e.whatsapp_number) : '', icon: MessageCircle, type: 'phone_click' },
-    { label: 'Calendar', value: 'Book a meeting', href: vis.calendar !== false ? safeWebUrl(e.calendar_url) : '', icon: CalendarDays, type: 'calendar_click' },
+    { label: 'Email', sub: 'Email', value: e.email, href: vis.email !== false ? safeMailtoUrl(e.email) : '', icon: Mail, type: 'email_click' },
+    { label: 'Phone', sub: 'Phone', value: e.phone, href: vis.phone !== false && company?.card_settings?.showDirectCall !== false ? safeTelUrl(e.phone) : '', icon: Phone, type: 'phone_click' },
+    { label: 'LinkedIn', sub: 'LinkedIn', value: 'Connect on LinkedIn', href: vis.linkedin !== false ? safeWebUrl(e.linkedin_url) : '', icon: Link, type: 'linkedin_click' },
+    { label: 'Website', sub: 'Website', value: e.website_url?.replace(/^https?:\/\//, '').replace(/\/$/, ''), href: vis.website !== false ? safeWebUrl(e.website_url) : '', icon: Globe, type: 'website_click' },
+    { label: 'WhatsApp', sub: 'WhatsApp', value: 'Message on WhatsApp', href: vis.whatsapp !== false && company?.card_settings?.showWhatsApp !== false ? safeWhatsappUrl(e.whatsapp_number) : '', icon: MessageCircle, type: 'phone_click' },
+    { label: 'Calendar', sub: 'Calendar', value: 'Book a meeting', href: vis.calendar !== false ? safeWebUrl(e.calendar_url) : '', icon: CalendarDays, type: 'calendar_click' },
   ].filter(channel => channel.href);
   const log = (type: CardEventType) => { if (!isPreview) void dataStore.logEvent(e.id, type); };
   const portraitOnly = variant === 'photo' || (variant === 'connect' && !e.cover_photo_url && !company?.logo_url && Boolean(e.profile_photo_url));
@@ -77,7 +78,7 @@ export function ConnectionCardDesign({ employee: e, company, theme, qrDataUrl, i
     return href ? <a className="connection-resource" href={href} target="_blank" rel="noopener noreferrer" onClick={() => log(type)}><span>{label}</span><ArrowUpRight size={17} aria-hidden="true" /></a> : null;
   };
 
-  return <article className={`connection-card connection-${variant}${portraitOnly ? ' connection-photo-header' : ''}${isPreview ? ' connection-preview' : ''}${['obsidian', 'dark'].includes(theme) ? ' connection-dark' : ''}${customAccent ? ' connection-custom-accent' : ''}${customAccent || variant === 'colorblock' ? ' connection-tinted' : ''}`} style={style}>
+  return <article className={`connection-card connection-${variant}${isProfile ? ' connection-scan_share' : ''}${portraitOnly ? ' connection-photo-header' : ''}${isPreview ? ' connection-preview' : ''}${['obsidian', 'dark'].includes(theme) ? ' connection-dark' : ''}${customAccent ? ' connection-custom-accent' : ''}${customAccent || variant === 'colorblock' || isProfile ? ' connection-tinted' : ''}`} style={style}>
     {isScanShare && <button className="connection-reveal-qr" type="button" onClick={() => scrollRef.current?.scrollTo({ top: 0, behavior: 'auto' })}>Show QR code</button>}
     <div ref={isScanShare ? scrollRef : undefined} className={isScanShare ? 'connection-scroll-card' : undefined} onScroll={isScanShare ? syncQrReveal : undefined} tabIndex={isScanShare ? 0 : undefined} role={isScanShare ? 'region' : undefined} aria-label={isScanShare ? 'Business card. Pull down to reveal QR code.' : undefined}>
     {isScanShare && <div ref={qrRef} className="connection-scan-qr">
@@ -108,7 +109,7 @@ export function ConnectionCardDesign({ employee: e, company, theme, qrDataUrl, i
       {channels.length > 0 && <nav className="connection-channels" aria-label="Contact details">
         {channels.map(channel => <a key={channel.label} href={channel.href} aria-label={`${channel.label}: ${channel.value}`} target={channel.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" onClick={() => log(channel.type as CardEventType)}>
           <span className="connection-channel-icon"><channel.icon size={19} strokeWidth={1.8} aria-hidden="true" /></span>
-          <span>{channel.value}</span>
+          <span>{channel.value}{isProfile && <small className="connection-channel-sub">{channel.sub}</small>}</span>
         </a>)}
       </nav>}
       {isScanShare && (e.bio || e.location) && <div className="connection-scan-about">

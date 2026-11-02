@@ -242,6 +242,7 @@ export const PublicCard: React.FC<PublicCardProps> = ({
     case 'scan_share':
     case 'photo':
     case 'company_card':
+    case 'profile':
     case 'centered':
     case 'colorblock':
       return <>{offlineNotice}<ConnectionCard {...sharedProps} /></>;

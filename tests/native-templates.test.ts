@@ -5,7 +5,7 @@ import { SHOWPIECE_CARD_TEMPLATES, BUSINESS_CARD_TEMPLATE_IDS, RETIRED_CARD_TEMP
 
 test('native business-card catalog is curated and has no duplicate layouts', () => {
   assert.equal(NEW_CARD_TEMPLATES.length, 14);
-  assert.equal(BUSINESS_CARD_TEMPLATE_IDS.length, 18);
+  assert.equal(BUSINESS_CARD_TEMPLATE_IDS.length, 19);
   assert.equal(new Set(BUSINESS_CARD_TEMPLATE_IDS).size, BUSINESS_CARD_TEMPLATE_IDS.length);
 });
 
@@ -68,7 +68,7 @@ test('new connection layouts preserve every original business template ID and re
     assert.ok(TEMPLATES_CATALOG.some(template => template.id === id), `Original ${id} stays defined`);
   }
   for (const id of RETIRED_CARD_TEMPLATE_IDS) assert.ok(!BUSINESS_CARD_TEMPLATE_IDS.includes(id), `${id} is not offered for new cards`);
-  assert.equal(CONNECTION_CARD_TEMPLATES.length, 6);
+  assert.equal(CONNECTION_CARD_TEMPLATES.length, 7);
   assert.ok(CONNECTION_CARD_TEMPLATES.some(template => template.id === 'scan_share'));
   for (const template of CONNECTION_CARD_TEMPLATES) {
     assert.ok(!originalIds.includes(template.id));
