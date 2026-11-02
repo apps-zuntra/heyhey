@@ -60,6 +60,7 @@ export const CONNECTION_CARD_TEMPLATES: CardTemplateDefinition[] = [
 
 /** Five structurally different layouts: each has its own markup, not just its own palette. */
 export const SHOWPIECE_CARD_TEMPLATES: CardTemplateDefinition[] = [
+  { id: 'classic', name: 'Classic', category: 'professional', tagline: 'A colour banner, round headshot and logo, a Save Contact button and a clean stack of link cards. Light or dark.', defaultTheme: 'ivory', features: ['Colour banner', 'Headshot + logo', 'Link cards', 'Light / dark'], icon: RectangleHorizontal },
   { id: 'poster', name: 'Poster', category: 'creative', tagline: 'Your name in giant type on a block of your colour, with a tilted portrait sticker.', defaultTheme: 'indigo', features: ['Giant name', 'Portrait sticker', 'Pill links'], icon: Type },
   { id: 'bento', name: 'Bento', category: 'creative', tagline: 'A tile grid: big portrait, one-tap save, and each contact as its own tile.', defaultTheme: 'frost', features: ['Tile grid', 'Portrait hero tile', 'Scan tile'], icon: LayoutGrid },
   { id: 'aura', name: 'Aura', category: 'professional', tagline: 'A dark canvas that glows in your colour, with frosted glass buttons.', defaultTheme: 'obsidian', features: ['Glow in your colour', 'Glass buttons', 'Round portrait'], icon: Sparkles },
@@ -155,7 +156,7 @@ export const TEMPLATES_CATALOG: CardTemplateDefinition[] = [
 ];
 
 /** The only layouts offered for new business cards. */
-export const OFFERED_CARD_TEMPLATE_IDS: CardTemplateId[] = ['connect', 'scan_share', 'poster'];
+export const OFFERED_CARD_TEMPLATE_IDS: CardTemplateId[] = ['connect', 'scan_share', 'poster', 'classic'];
 
 /** Layouts no longer offered for new cards. Existing cards that use them keep rendering unchanged. */
 export const RETIRED_CARD_TEMPLATE_IDS: CardTemplateId[] = [

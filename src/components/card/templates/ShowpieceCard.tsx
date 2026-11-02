@@ -85,6 +85,7 @@ export function ShowpieceCard({ employee: e, company, theme, qrDataUrl, isPrevie
     { label: 'Call', value: e.phone, href: vis.phone !== false && company?.card_settings?.showDirectCall !== false ? safeTelUrl(e.phone) : '', icon: Phone, type: 'phone_click' as CardEventType },
     { label: 'LinkedIn', value: 'Connect professionally', href: vis.linkedin !== false ? safeWebUrl(e.linkedin_url) : '', icon: Link, type: 'linkedin_click' as CardEventType },
     { label: 'Website', value: (e.website_url || '').replace(/^https?:\/\//, ''), href: vis.website !== false ? safeWebUrl(e.website_url) : '', icon: Globe, type: 'website_click' as CardEventType },
+    { label: 'Instagram', value: 'Follow on Instagram', href: safeWebUrl(e.instagram_url), icon: Link, type: 'website_click' as CardEventType },
     ...(vis.whatsapp !== false && company?.card_settings?.showWhatsApp !== false && safeWhatsappUrl(e.whatsapp_number)
       ? [{ label: 'WhatsApp', value: 'Message me', href: safeWhatsappUrl(e.whatsapp_number), icon: MessageCircle, type: 'phone_click' as CardEventType }] : []),
     ...(vis.calendar !== false && safeWebUrl(e.calendar_url)

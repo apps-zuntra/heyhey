@@ -147,6 +147,7 @@ export type CardTemplateId =
   | 'profile'
   | 'centered'
   | 'colorblock'
+  | 'classic'
   | 'poster'
   | 'bento'
   | 'aura'
@@ -167,6 +168,7 @@ export interface Employee {
   /** Optional per-card accent colour (#rrggbb). Falls back to the workspace brand colour. */
   accent_color?: string;
   /** Up to five extra links with the owner's own wording, e.g. "Book an appointment". */
+  instagram_url?: string;
   custom_links?: { label: string; url: string }[];
   job_title: string;
   department_id: string;

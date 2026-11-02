@@ -23,6 +23,7 @@ import { AgencyCard } from './templates/AgencyCard';
 import { ConnectionCard } from './templates/ConnectionCard';
 import { IdentityCard } from './templates/IdentityCard';
 import { ShowpieceCard } from './templates/ShowpieceCard';
+import { ClassicCard } from './templates/ClassicCard';
 
 interface PublicCardProps {
   slug: string;
@@ -246,6 +247,8 @@ export const PublicCard: React.FC<PublicCardProps> = ({
     case 'centered':
     case 'colorblock':
       return <>{offlineNotice}<ConnectionCard {...sharedProps} /></>;
+    case 'classic':
+      return <>{offlineNotice}<ClassicCard {...sharedProps} /></>;
     case 'poster':
     case 'bento':
     case 'aura':

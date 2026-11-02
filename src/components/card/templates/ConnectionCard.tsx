@@ -68,6 +68,7 @@ export function ConnectionCardDesign({ employee: e, company, theme, qrDataUrl, i
     { label: 'Phone', sub: 'Phone', value: e.phone, href: vis.phone !== false && company?.card_settings?.showDirectCall !== false ? safeTelUrl(e.phone) : '', icon: Phone, type: 'phone_click' },
     { label: 'LinkedIn', sub: 'LinkedIn', value: 'Connect on LinkedIn', href: vis.linkedin !== false ? safeWebUrl(e.linkedin_url) : '', icon: Link, type: 'linkedin_click' },
     { label: 'Website', sub: 'Website', value: e.website_url?.replace(/^https?:\/\//, '').replace(/\/$/, ''), href: vis.website !== false ? safeWebUrl(e.website_url) : '', icon: Globe, type: 'website_click' },
+    { label: 'Instagram', sub: 'Instagram', value: 'Follow on Instagram', href: safeWebUrl(e.instagram_url), icon: Link, type: 'website_click' },
     { label: 'WhatsApp', sub: 'WhatsApp', value: 'Message on WhatsApp', href: vis.whatsapp !== false && company?.card_settings?.showWhatsApp !== false ? safeWhatsappUrl(e.whatsapp_number) : '', icon: MessageCircle, type: 'phone_click' },
     { label: 'Calendar', sub: 'Calendar', value: 'Book a meeting', href: vis.calendar !== false ? safeWebUrl(e.calendar_url) : '', icon: CalendarDays, type: 'calendar_click' },
   ].filter(channel => channel.href);

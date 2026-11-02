@@ -5,7 +5,7 @@ import { SHOWPIECE_CARD_TEMPLATES, BUSINESS_CARD_TEMPLATE_IDS, RETIRED_CARD_TEMP
 
 test('native business-card catalog is curated and has no duplicate layouts', () => {
   assert.equal(NEW_CARD_TEMPLATES.length, 14);
-  assert.equal(BUSINESS_CARD_TEMPLATE_IDS.length, 3);
+  assert.equal(BUSINESS_CARD_TEMPLATE_IDS.length, 4);
   assert.equal(new Set(BUSINESS_CARD_TEMPLATE_IDS).size, BUSINESS_CARD_TEMPLATE_IDS.length);
 });
 
@@ -80,15 +80,26 @@ test('showpiece layouts each have their own markup branch and styles', () => {
   const component = readFileSync(new URL('../src/components/card/templates/ShowpieceCard.tsx', import.meta.url), 'utf8');
   const stylesheet = readFileSync(new URL('../src/components/card/templates/showpiece-card.css', import.meta.url), 'utf8');
   const router = readFileSync(new URL('../src/components/card/PublicCard.tsx', import.meta.url), 'utf8');
-  assert.equal(SHOWPIECE_CARD_TEMPLATES.length, 5);
-  for (const { id } of SHOWPIECE_CARD_TEMPLATES) {
+  assert.equal(SHOWPIECE_CARD_TEMPLATES.length, 6);
+  for (const { id } of SHOWPIECE_CARD_TEMPLATES.filter(t => t.id !== 'classic')) {
     assert.match(stylesheet, new RegExp(`\\.sc-${id}[\\s.{:]`), `${id} has styles`);
     assert.match(router, new RegExp(`case '${id}'`), `${id} is routed`);
     if (id !== 'vivid') assert.match(component, new RegExp(`variant === '${id}'`), `${id} has its own markup`);
   }
 });
 
-test('only Connect, Scan & Share and Poster are offered; every other layout is retired but still defined', () => {
-  assert.deepEqual([...BUSINESS_CARD_TEMPLATE_IDS].sort(), ['connect', 'poster', 'scan_share']);
+test('only Connect, Scan & Share, Poster and Classic are offered; every other layout is retired but still defined', () => {
+  assert.deepEqual([...BUSINESS_CARD_TEMPLATE_IDS].sort(), ['classic', 'connect', 'poster', 'scan_share']);
   for (const id of RETIRED_CARD_TEMPLATE_IDS) assert.ok(TEMPLATES_CATALOG.some(t => t.id === id) || ['minimal','banner','executive','consultant','agency','local_business'].includes(id), `${id} still renders`);
+});
+
+test('Classic has its own component, styles and route, with light and dark themes', () => {
+  const component = readFileSync(new URL('../src/components/card/templates/ClassicCard.tsx', import.meta.url), 'utf8');
+  const stylesheet = readFileSync(new URL('../src/components/card/templates/classic-card.css', import.meta.url), 'utf8');
+  const router = readFileSync(new URL('../src/components/card/PublicCard.tsx', import.meta.url), 'utf8');
+  assert.match(router, /case 'classic'/);
+  assert.match(component, /Save Contact/);
+  assert.match(stylesheet, /\.classic-dark/);
+  assert.match(stylesheet, /max-width:420px/);
+  assert.match(stylesheet, /border-radius:24px/);
 });

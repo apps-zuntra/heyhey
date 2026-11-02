@@ -74,6 +74,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [linkedinUrl, setLinkedinUrl] = useState('');
+  const [instagramUrl, setInstagramUrl] = useState('');
   const [websiteUrl, setWebsiteUrl] = useState('');
   const [whatsappNumber, setWhatsappNumber] = useState('');
   const [calendarUrl, setCalendarUrl] = useState('');
@@ -108,6 +109,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
     email?: string;
     phone?: string;
     linkedinUrl?: string;
+    instagramUrl?: string;
     websiteUrl?: string;
     whatsappNumber?: string;
     calendarUrl?: string;
@@ -126,6 +128,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
     email: (data.email ?? '').trim(),
     phone: (data.phone ?? '').trim(),
     linkedinUrl: (data.linkedinUrl ?? '').trim(),
+    instagramUrl: (data.instagramUrl ?? '').trim(),
     websiteUrl: (data.websiteUrl ?? '').trim(),
     whatsappNumber: (data.whatsappNumber ?? '').trim(),
     calendarUrl: (data.calendarUrl ?? '').trim(),
@@ -148,6 +151,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
       email,
       phone,
       linkedinUrl,
+      instagramUrl,
       websiteUrl,
       whatsappNumber,
       calendarUrl,
@@ -193,6 +197,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
       setEmail(employee.email || '');
       setPhone(employee.phone || '');
       setLinkedinUrl(employee.linkedin_url || '');
+      setInstagramUrl(employee.instagram_url || '');
       setWebsiteUrl(employee.website_url || '');
       setWhatsappNumber(employee.whatsapp_number || '');
       setCalendarUrl(employee.calendar_url || '');
@@ -221,6 +226,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
         email: employee.email || '',
         phone: employee.phone || '',
         linkedinUrl: employee.linkedin_url || '',
+        instagramUrl: employee.instagram_url || '',
         websiteUrl: employee.website_url || '',
         whatsappNumber: employee.whatsapp_number || '',
         calendarUrl: employee.calendar_url || '',
@@ -248,6 +254,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
       setEmail('');
       setPhone('');
       setLinkedinUrl('');
+      setInstagramUrl('');
       setWebsiteUrl(company.website || '');
       setWhatsappNumber('');
       setCalendarUrl('');
@@ -275,6 +282,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
         email: '',
         phone: '',
         linkedinUrl: '',
+        instagramUrl: '',
         websiteUrl: company.website || '',
         whatsappNumber: '',
         calendarUrl: '',
@@ -352,6 +360,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
         email: email.trim(),
         phone: phone.trim(),
         linkedin_url: linkedinUrl.trim(),
+        instagram_url: instagramUrl.trim() || undefined,
         website_url: websiteUrl.trim(),
         whatsapp_number: whatsappNumber.trim(),
         calendar_url: calendarUrl.trim(),
@@ -406,6 +415,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
     email,
     phone,
     linkedin_url: linkedinUrl,
+    instagram_url: instagramUrl || undefined,
     website_url: websiteUrl,
     whatsapp_number: whatsappNumber,
     calendar_url: calendarUrl,
@@ -669,6 +679,22 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
                   >
                     {sharePhone ? <Eye size={16} /> : <EyeOff size={16} />}
                   </Button>
+                </div>
+
+                {/* Instagram */}
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-surface border border-hairline flex items-center justify-center shrink-0">
+                    <Share2 size={15} className="text-slate" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <input
+                      type="url"
+                      aria-label="Instagram URL" value={instagramUrl}
+                      onChange={(e) => setInstagramUrl(e.target.value)}
+                      placeholder="https://instagram.com/alexmorgan"
+                      className="input"
+                    />
+                  </div>
                 </div>
 
                 {/* LinkedIn */}
