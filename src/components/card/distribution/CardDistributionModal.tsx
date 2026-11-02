@@ -16,6 +16,7 @@ import { Employee, CompanySettings } from '../../../types';
 import { downloadQrCode } from '../../../utils/qr';
 import { resolveCardCompanyName, publicCardUrl, escapeHtml } from '../../../utils/presentation';
 import Button from '../../common/Button';
+import { googleWalletSaveUrl } from '../../../lib/wallet';
 
 interface CardDistributionModalProps {
   isOpen: boolean;
@@ -39,6 +40,8 @@ export const CardDistributionModal: React.FC<CardDistributionModalProps> = ({
   const [nfcWriting, setNfcWriting] = useState(false);
   const [nfcSuccess, setNfcSuccess] = useState(false);
   const [nfcError, setNfcError] = useState<string | null>(null);
+  const [walletBusy, setWalletBusy] = useState(false);
+  const [walletError, setWalletError] = useState('');
 
   if (!isOpen || !employee) return null;
 
@@ -57,6 +60,20 @@ export const CardDistributionModal: React.FC<CardDistributionModalProps> = ({
   const handleDownloadQrPng = async () => {
     try { await downloadQrCode(cardUrl, `${employee.slug}-qr.png`); }
     catch { setShareError('Could not generate the QR image. Please try again.'); }
+  };
+
+  const handleGoogleWallet = async () => {
+    if (!employee) return;
+    setWalletBusy(true);
+    setWalletError('');
+    try {
+      const url = await googleWalletSaveUrl(employee.slug);
+      window.open(url, '_blank', 'noopener,noreferrer');
+    } catch (err) {
+      setWalletError(err instanceof Error ? err.message : 'Google Wallet is unavailable right now.');
+    } finally {
+      setWalletBusy(false);
+    }
   };
 
   const handleWriteNfc = async () => {
@@ -130,7 +147,7 @@ export const CardDistributionModal: React.FC<CardDistributionModalProps> = ({
         <div className="flex items-center gap-2 p-3 px-6 border-b border-hairline dark:border-[#2E2B26] overflow-x-auto bg-surface/50 dark:bg-ink/50">
           {[
             { id: 'qr', label: 'QR Code & Link', icon: QrCode },
-            { id: 'wallet', label: 'Apple & Google Wallet', icon: Wallet },
+            { id: 'wallet', label: 'Wallet', icon: Wallet },
             { id: 'nfc', label: 'NFC Card Pairing', icon: Radio },
             { id: 'widget', label: 'Website Widget Embed', icon: Code2 },
           ].map((tab) => {
@@ -266,8 +283,8 @@ export const CardDistributionModal: React.FC<CardDistributionModalProps> = ({
                 </div>
 
                 <div className="pt-3 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-white/60">
-                  <span>WALLET DESIGN PREVIEW</span>
-                  <span className="text-brand-blue">PREVIEW ONLY</span>
+                  <span>GOOGLE WALLET PASS</span>
+                  <span className="text-brand-blue">PREVIEW</span>
                 </div>
               </div>
 
@@ -275,22 +292,27 @@ export const CardDistributionModal: React.FC<CardDistributionModalProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-md mx-auto pt-2">
                 <Button variant="ghost"
                   type="button"
-                  disabled title="Wallet integration is not configured"
-                  className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs font-semibold bg-black text-white hover:bg-neutral-800 shadow-md transition-all cursor-pointer"
+                  disabled title="Apple Wallet is coming soon"
+                  className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs font-semibold bg-black text-white opacity-50 cursor-not-allowed"
                 >
                   <Wallet size={15} />
-                  <span>Apple Wallet unavailable</span>
+                  <span>Apple Wallet · soon</span>
                 </Button>
 
                 <Button variant="ghost"
                   type="button"
-                  disabled title="Wallet integration is not configured"
-                  className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs font-semibold bg-white text-black border border-neutral-300 hover:bg-neutral-50 shadow-md transition-all cursor-pointer"
+                  onClick={handleGoogleWallet}
+                  disabled={walletBusy}
+                  className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs font-semibold bg-white text-black border border-neutral-300 hover:bg-neutral-50 shadow-md transition-all cursor-pointer disabled:opacity-60"
                 >
                   <Smartphone size={15} />
-                  <span>Google Wallet unavailable</span>
+                  <span>{walletBusy ? 'Preparing pass…' : 'Add to Google Wallet'}</span>
                 </Button>
               </div>
+              {walletError && <p role="alert" className="max-w-md mx-auto text-xs text-red-600 text-center">{walletError}</p>}
+              <p className="max-w-md mx-auto text-[11px] text-steel text-center">
+                The pass is a snapshot of this card. If you edit your details later, add the pass again to refresh it.
+              </p>
             </div>
           )}
 
