@@ -4,7 +4,7 @@ import { Employee, CompanySettings, CardEventType } from '../../../types';
 import { CardShell } from '../CardShell';
 import { dataStore } from '../../../lib/store';
 import { safeWebUrl, safeMailtoUrl, safeTelUrl, safeWhatsappUrl, resolveCardCompanyName } from '../../../utils/presentation';
-import { normalizeAccent } from '../../../utils/accent';
+import { accentInk, normalizeAccent } from '../../../utils/accent';
 import { cleanCustomLinks } from '../../../utils/custom-links';
 import { CardBrandLogo } from './CardBrandLogo';
 import './showpiece-card.css';
@@ -13,16 +13,6 @@ interface Props { employee: Employee; company: CompanySettings | null; theme: st
 type Channel = { label: string; value: string; href: string; icon: LucideIcon; type: CardEventType };
 
 const themeAccents: Record<string, string> = { ivory: '#315dba', emerald: '#1f6b52', indigo: '#5148a8', sunset: '#b4542f', frost: '#2f6f93', obsidian: '#3a4a63', dark: '#3a4a63' };
-
-/** Relative luminance, so text on the accent colour is always readable. */
-function inkOn(hex: string) {
-  const [r, g, b] = hex.slice(1).match(/.{2}/g)!.map(v => {
-    const c = parseInt(v, 16) / 255;
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.3 ? '#101614' : '#ffffff';
-}
-
 
 /** Hides the QR code above the card: pull the card down (scroll up) to reveal it, like a card held in a wallet.
  *  The card owns a fixed-height scroller, so nothing here depends on how tall its parent grows. */
@@ -77,7 +67,7 @@ export function ShowpieceCard({ employee: e, company, theme, qrDataUrl, isPrevie
   const customAccent = normalizeAccent(e.accent_color);
   const brandColor = /^#[0-9a-f]{6}$/i.test(company?.primary_color || '') ? company!.primary_color : '';
   const accent = customAccent || brandColor || themeAccents[theme] || themeAccents.ivory;
-  const onAccent = inkOn(accent);
+  const onAccent = accentInk(accent);
   const brand = resolveCardCompanyName(e, company);
   const initials = (e.full_name ?? '').split(' ').filter(Boolean).slice(0, 2).map(n => n[0]).join('').toUpperCase();
   const words = (e.full_name || '').trim().split(/\s+/).filter(Boolean);

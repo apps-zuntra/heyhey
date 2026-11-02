@@ -23,7 +23,8 @@ test('a card accent colour survives saving and loading without a schema change',
 
 test('text on an accent colour stays readable', async () => {
   const { accentInk } = await import('../src/utils/accent');
-  assert.equal(accentInk('#a3c928'), '#14221b'); // light lime -> dark ink
+  assert.equal(accentInk('#abd64d'), '#14221b'); // light lime -> dark ink
+  assert.equal(accentInk('#d97706'), '#14221b'); // amber: white is only 3.2:1, dark ink is 5.2:1
   assert.equal(accentInk('#1f2937'), '#ffffff'); // dark ink -> white text
   assert.equal(accentInk('not-a-colour'), '#ffffff');
 });
@@ -63,4 +64,33 @@ test('custom links survive the card record round trip', () => {
   const record = employeeToRecord({ full_name: 'Ada', slug: 'ada', custom_links: links } as never);
   assert.deepEqual((record.meta as Record<string, unknown>).custom_links, links);
   assert.deepEqual(employeeFromRecord({ ...record, id: '1', full_name: 'Ada', slug: 'ada' }).custom_links, links);
+});
+
+import { accentFromPixels as pixelsToAccent, contrastRatio, hexToOklch, toAccentBand } from '../src/utils/accent';
+
+test('every accent swatch gives readable button text, is visible on white, and the set is one family', async () => {
+  const { accentInk: ink } = await import('../src/utils/accent');
+  const hues: number[] = [];
+  for (const { name, value } of ACCENT_SWATCHES) {
+    assert.ok(contrastRatio(ink(value), value) >= 4.5, `${name}: button text ${contrastRatio(ink(value), value).toFixed(1)}:1`);
+    assert.ok(contrastRatio('#ffffff', value) >= 1.6 || contrastRatio(value, '#ffffff') >= 1.6, `${name} visible on white`);
+    const [L, C, H] = hexToOklch(value);
+    if (name !== 'Ink' && name !== 'Lime') {
+      assert.ok(contrastRatio('#ffffff', value) >= 4.5, `${name}: deep swatches take white text`);
+      assert.ok(Math.abs(L - 0.53) < 0.03, `${name}: lightness ${L.toFixed(2)} stays in the band`);
+      assert.ok(C > 0.08, `${name} is not washed out (chroma ${C.toFixed(2)})`);
+      hues.push(H);
+    }
+  }
+  const sorted = [...hues].sort((a, b) => a - b);
+  for (let i = 1; i < sorted.length; i++) assert.ok(sorted[i] - sorted[i - 1] >= 18, `hues are spread out: ${sorted.map(Math.round)}`);
+  assert.equal(new Set(ACCENT_SWATCHES.map(s => s.value)).size, ACCENT_SWATCHES.length);
+});
+
+test('a colour taken from a photo lands in the same lightness band with readable text', () => {
+  for (const photo of ['#d97706', '#facc15', '#4ade80', '#1e3a8a', '#fb7185', '#a3a3a3']) {
+    const tuned = toAccentBand(photo);
+    assert.ok(contrastRatio('#ffffff', tuned) >= 4.5, `${photo} -> ${tuned}`);
+  }
+  assert.match(pixelsToAccent(new Uint8ClampedArray([40, 120, 60, 255, 40, 120, 60, 255])), /^#[0-9a-f]{6}$/);
 });

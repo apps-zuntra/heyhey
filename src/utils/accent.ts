@@ -1,14 +1,19 @@
-/** One accent colour per card. Swatches are curated so text on top of them stays readable. */
+/** One accent colour per card.
+ *  Curated in OKLCH: eleven deep colours share one lightness (L 0.53) so white button text always clears 4.5:1 and they
+ *  read as one family; hues are spread around the wheel; Lime is the one light accent and takes dark text. */
 export const ACCENT_SWATCHES = [
   { name: 'Ink', value: '#1f2937' },
-  { name: 'Royal blue', value: '#2563eb' },
-  { name: 'Teal', value: '#0f766e' },
-  { name: 'Forest', value: '#285445' },
-  { name: 'Lime', value: '#a3c928' },
-  { name: 'Amber', value: '#d97706' },
-  { name: 'Coral', value: '#e2553f' },
-  { name: 'Rose', value: '#be185d' },
-  { name: 'Violet', value: '#6d4fd6' },
+  { name: 'Ruby', value: '#b83255' },
+  { name: 'Rust', value: '#b93917' },
+  { name: 'Bronze', value: '#9e5701' },
+  { name: 'Olive', value: '#886602' },
+  { name: 'Emerald', value: '#078053' },
+  { name: 'Teal', value: '#077d73' },
+  { name: 'Sky', value: '#0275a3' },
+  { name: 'Blue', value: '#2966cc' },
+  { name: 'Violet', value: '#6556c8' },
+  { name: 'Orchid', value: '#a43c92' },
+  { name: 'Lime', value: '#abd64d' },
 ] as const;
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -19,12 +24,25 @@ export function normalizeAccent(value?: string | null): string {
   return HEX.test(v) ? v.toLowerCase() : '';
 }
 
-/** Readable text colour (white or dark) for content placed on an accent background. */
+function relativeLuminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map(i => {
+    const c = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** Contrast ratio between two hex colours (WCAG 2). */
+export function contrastRatio(a: string, b: string): number {
+  const [hi, lo] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** White or dark text for content on an accent colour: whichever contrasts more (the crossover is luminance 0.179). */
 export function accentInk(hex: string): string {
   const v = normalizeAccent(hex);
   if (!v) return '#ffffff';
-  const [r, g, b] = [1, 3, 5].map(i => Number.parseInt(v.slice(i, i + 2), 16));
-  return (r * 299 + g * 587 + b * 114) / 1000 > 155 ? '#14221b' : '#ffffff';
+  return contrastRatio('#ffffff', v) >= contrastRatio('#14221b', v) ? '#ffffff' : '#14221b';
 }
 
 export function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
@@ -56,7 +74,7 @@ export function accentFromPixels(data: Uint8ClampedArray): string {
   let best: { weight: number; h: number; s: number } | undefined;
   for (const entry of buckets.values()) if (!best || entry.weight > best.weight) best = entry;
   if (!best || best.weight === 0) return '';
-  return hslToHex(best.h / best.weight, Math.min(0.75, Math.max(0.35, best.s / best.weight)), 0.38);
+  return toAccentBand(hslToHex(best.h / best.weight, Math.min(0.75, Math.max(0.35, best.s / best.weight)), 0.5));
 }
 
 /** Reads a colour from an image URL in the browser. Resolves '' when the image blocks pixel access (cross-origin). */
@@ -78,4 +96,38 @@ export function accentFromImage(src: string): Promise<string> {
     image.onerror = () => resolve('');
     image.src = src;
   });
+}
+
+// ── OKLCH: keeps photo-derived accents in the same lightness band as the swatches ──
+const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const toSrgb = (c: number) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
+
+export function hexToOklch(hex: string): [number, number, number] {
+  const [r, g, b] = [1, 3, 5].map(i => toLinear(Number.parseInt(hex.slice(i, i + 2), 16) / 255));
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const bb = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  return [L, Math.hypot(a, bb), ((Math.atan2(bb, a) * 180) / Math.PI + 360) % 360];
+}
+
+/** Strongest colour at this lightness and hue that still fits the screen's colour range (chroma is reduced until it fits). */
+export function oklchToHex(L: number, C: number, H: number): string {
+  for (let c = C; c >= 0; c -= 0.002) {
+    const a = c * Math.cos((H * Math.PI) / 180), b = c * Math.sin((H * Math.PI) / 180);
+    const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+    const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+    const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+    const rgb = [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
+    if (rgb.every(v => v >= -1e-4 && v <= 1 + 1e-4)) return `#${rgb.map(v => Math.round(Math.max(0, Math.min(1, toSrgb(v))) * 255).toString(16).padStart(2, '0')).join('')}`;
+  }
+  return '#1f2937';
+}
+
+/** The photo's dominant hue, set to the swatches' lightness so button text is always readable. */
+export function toAccentBand(hex: string): string {
+  const [, C, H] = hexToOklch(hex);
+  return oklchToHex(0.53, Math.min(0.16, Math.max(0.08, C)), H);
 }
