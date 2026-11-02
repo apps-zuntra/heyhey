@@ -1,17 +1,12 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Check, Copy, Download, Globe2, Image as ImageIcon, LayoutTemplate, Link2, Mail, MapPin, MessageCircle, Palette, PanelTop, Phone, Settings2, UserRound, X } from 'lucide-react';
 import { useDialogFocus } from '../../../hooks/useDialogFocus';
-import React, { useState, useEffect } from 'react';
-import { signatureHtml, SignatureStyle } from '../../../utils/signature';
-import { publicCardUrl, downloadText, resolveCardCompanyName } from '../../../utils/presentation';
-import {
-  X,
-  Mail,
-  Copy,
-  Check,
-  Settings,
-} from 'lucide-react';
-import { Employee, CompanySettings } from '../../../types';
+import { SignatureField, SignatureFont, SignatureSize, SignatureStyle, signatureHtml } from '../../../utils/signature';
+import { downloadText, publicCardUrl, resolveCardCompanyName } from '../../../utils/presentation';
+import { CompanySettings, Employee } from '../../../types';
 import Button from '../../common/Button';
 import Input from '../../common/Input';
+import './signature-studio.css';
 
 interface SignatureBannerEditorModalProps {
   isOpen: boolean;
@@ -20,337 +15,252 @@ interface SignatureBannerEditorModalProps {
   company: CompanySettings;
 }
 
+type StudioSection = 'details' | 'email' | 'links' | 'design' | 'banner' | 'settings';
+const NAV_ITEMS = [
+  { id: 'details', label: 'Details', icon: UserRound },
+  { id: 'email', label: 'Email', icon: Mail },
+  { id: 'links', label: 'Links', icon: Link2 },
+  { id: 'design', label: 'Design', icon: Palette },
+  { id: 'banner', label: 'Banners', icon: PanelTop },
+  { id: 'settings', label: 'Settings', icon: Settings2 },
+] as const;
+const THEMES = ['#df6f56', '#ff6254', '#c989b9', '#d0c487', '#ffe1a4', '#efaddc', '#7d271c', '#3386a9'];
+const FIELD_OPTIONS: { id: SignatureField; label: string; icon: React.ComponentType<{ size?: number }> }[] = [
+  { id: 'phone', label: 'Phone', icon: Phone },
+  { id: 'email', label: 'Email', icon: Mail },
+  { id: 'website', label: 'Website', icon: Globe2 },
+  { id: 'location', label: 'Location', icon: MapPin },
+  { id: 'linkedin', label: 'LinkedIn', icon: Link2 },
+  { id: 'whatsapp', label: 'WhatsApp', icon: MessageCircle },
+];
+const LAYOUTS: { id: SignatureStyle; label: string; hint: string }[] = [
+  { id: 'executive_banner', label: 'Portrait', hint: 'Photo and details' },
+  { id: 'modern_compact', label: 'Compact', hint: 'Text first' },
+  { id: 'promo_strip', label: 'Campaign', hint: 'With a banner' },
+];
+const initialFields: Record<SignatureField, boolean> = {
+  phone: true, email: true, website: true, location: true, linkedin: true, whatsapp: true,
+};
 
-
-export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProps> = ({
-  isOpen,
-  onClose,
-  employees,
-  company,
-}) => {
-  const [editorView, setEditorView] = useState<'edit' | 'preview'>('edit');
+export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProps> = ({ isOpen, onClose, employees, company }) => {
   const dialogRef = useDialogFocus(isOpen, onClose);
-  useEffect(() => { dialogRef.current?.querySelector('.studio-body')?.scrollTo({top:0}); }, [editorView]);
-  const [selectedEmpId, setSelectedEmpId] = useState<string>(employees[0]?.id || '');
+  const [editorView, setEditorView] = useState<'edit' | 'preview'>('edit');
+  const [activeSection, setActiveSection] = useState<StudioSection>('design');
+  const [selectedEmpId, setSelectedEmpId] = useState(employees[0]?.id || '');
   const [sigStyle, setSigStyle] = useState<SignatureStyle>('executive_banner');
-
-  // Custom Promotional Banner Strip
+  const [signatureSize, setSignatureSize] = useState<SignatureSize>('medium');
+  const [font, setFont] = useState<SignatureFont>('Arial');
+  const [accent, setAccent] = useState(/^#[0-9a-f]{6}$/i.test(company.primary_color || '') ? company.primary_color : THEMES[0]);
+  const [visibleFields, setVisibleFields] = useState(initialFields);
+  const [saveLabel, setSaveLabel] = useState('Save contact');
   const [includePromoBanner, setIncludePromoBanner] = useState(false);
-  const [promoText, setPromoText] = useState('Let’s make something great together');
+  const [promoText, setPromoText] = useState('See what we are building');
   const [promoUrl, setPromoUrl] = useState('');
-  const [promoBgColor, setPromoBgColor] = useState('#1C1C1E');
-
+  const [promoBgColor, setPromoBgColor] = useState('#211915');
   const [activeGuideTab, setActiveGuideTab] = useState<'gmail' | 'outlook' | 'apple'>('gmail');
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState('');
 
+  useEffect(() => {
+    if (!employees.some((employee) => employee.id === selectedEmpId)) setSelectedEmpId(employees[0]?.id || '');
+  }, [employees, selectedEmpId]);
+  useEffect(() => {
+    dialogRef.current?.querySelector('.signature-studio__body')?.scrollTo({ top: 0 });
+  }, [editorView, activeSection, dialogRef]);
+
+  const selectedEmp = employees.find((employee) => employee.id === selectedEmpId) || employees[0];
+  const cardUrl = selectedEmp ? publicCardUrl(selectedEmp.slug) : window.location.origin;
+  const effectivePromo = includePromoBanner || sigStyle === 'promo_strip'
+    ? { text: promoText, url: promoUrl || cardUrl, color: promoBgColor }
+    : undefined;
+  const generatedHtml = useMemo(() => selectedEmp ? signatureHtml(selectedEmp, company, {
+    style: sigStyle, cardUrl, promo: effectivePromo, accent, font, size: signatureSize, visibleFields, saveLabel,
+  }) : '', [selectedEmp, company, sigStyle, cardUrl, effectivePromo, accent, font, signatureSize, visibleFields, saveLabel]);
+
   if (!isOpen) return null;
 
-  const selectedEmp = employees.find((e) => e.id === selectedEmpId) || employees[0];
-  const cardUrl = selectedEmp ? publicCardUrl(selectedEmp.slug) : window.location.origin;
-  const effectivePromoUrl = promoUrl || cardUrl;
-
-  const generateSignatureHtml = () => selectedEmp ? signatureHtml(selectedEmp, company, {
-    style: sigStyle, cardUrl, promo: includePromoBanner ? {text: promoText, url: effectivePromoUrl, color: promoBgColor} : undefined,
-  }) : '';
+  const fieldAvailable = (field: SignatureField) => {
+    if (!selectedEmp) return false;
+    const privacy = selectedEmp.channel_visibility || {};
+    if (privacy[field as keyof typeof privacy] === false) return false;
+    if (field === 'phone') return Boolean(selectedEmp.phone) && company.card_settings?.showDirectCall !== false;
+    if (field === 'email') return Boolean(selectedEmp.email);
+    if (field === 'website') return Boolean(selectedEmp.website_url);
+    if (field === 'location') return Boolean(selectedEmp.location);
+    if (field === 'linkedin') return Boolean(selectedEmp.linkedin_url);
+    return Boolean(selectedEmp.whatsapp_number) && company.card_settings?.showWhatsApp !== false;
+  };
 
   const handleCopySignature = async () => {
     if (!selectedEmp) return;
     setCopyError('');
-    const html = generateSignatureHtml();
-    const compBrand = resolveCardCompanyName(selectedEmp, company);
-    const plainText = `${selectedEmp.full_name}\n${selectedEmp.job_title}${compBrand ? ` | ${compBrand}` : ''}\nDigital Card: ${cardUrl}\n${includePromoBanner ? promoText : ''}`;
-
+    const companyName = resolveCardCompanyName(selectedEmp, company);
+    const plainText = [
+      selectedEmp.full_name,
+      [selectedEmp.job_title, companyName].filter(Boolean).join(' · '),
+      selectedEmp.email,
+      selectedEmp.phone,
+      'Digital card: ' + cardUrl,
+    ].filter(Boolean).join('\n');
     try {
-      const blob = new Blob([html], { type: 'text/html' });
-      const textBlob = new Blob([plainText], { type: 'text/plain' });
-      await navigator.clipboard.write([
-        new ClipboardItem({
-          'text/html': blob,
-          'text/plain': textBlob,
-        }),
-      ]);
+      await navigator.clipboard.write([new ClipboardItem({
+        'text/html': new Blob([generatedHtml], { type: 'text/html' }),
+        'text/plain': new Blob([plainText], { type: 'text/plain' }),
+      })]);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
+      window.setTimeout(() => setCopied(false), 2200);
     } catch {
-      setCopyError('Formatted copy is unavailable in this browser. Download the HTML, open it, then copy the rendered signature.');
+      setCopyError('Formatted copy is unavailable here. Download the HTML and copy the rendered signature.');
     }
   };
 
-  return (
-    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Email signature studio" tabIndex={-1} data-view={editorView} className="creation-studio fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-      <div className="studio-panel bg-white border border-hairline rounded-2xl w-full max-w-6xl max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden animate-scale-up">
-        {/* Modal Header */}
-        <div className="studio-header flex items-center justify-between gap-4 px-6 py-4 border-b border-hairline bg-white">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center">
-              <Mail size={18} />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="font-sans text-xl text-ink font-normal">
-                  Email signature studio
-                </h2>
-                <span className="text-[10px] font-mono uppercase bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded font-semibold">
-                  SIGNATURE BANNER
-                </span>
-              </div>
-              <p className="text-xs text-slate mt-0.5">
-                A considered sign-off. Your identity, your brand, and a clear next step.
-              </p>
-            </div>
-          </div>
-          <Button
-            variant="ghost"
-            onClick={onClose}
-            aria-label="Close editor"
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-slate hover:text-ink hover:bg-black/5 transition-colors cursor-pointer"
-          >
-            <X size={18} />
-          </Button>
+  const toggleField = (field: SignatureField) => {
+    if (fieldAvailable(field)) setVisibleFields((current) => ({ ...current, [field]: !current[field] }));
+  };
+
+  const fieldButtons = (options = FIELD_OPTIONS) => (
+    <div className="signature-field-grid">
+      {options.map(({ id, label, icon: Icon }) => {
+        const available = fieldAvailable(id);
+        return (
+          <button key={id} type="button" disabled={!available} aria-pressed={available && visibleFields[id]} onClick={() => toggleField(id)} title={available ? 'Toggle ' + label : label + ' is unavailable on this card'}>
+            <Icon size={21} /><span>{label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  const renderSection = () => {
+    if (activeSection === 'details') return (
+      <>
+        <div className="signature-control-card">
+          <label className="signature-control-label" htmlFor="signature-cardholder">Cardholder</label>
+          {employees.length ? (
+            <Input id="signature-cardholder" as="select" value={selectedEmpId} onChange={(event) => setSelectedEmpId(event.target.value)}>
+              {employees.map((employee) => <option key={employee.id} value={employee.id}>{employee.full_name}</option>)}
+            </Input>
+          ) : <p className="signature-helper">No cardholders found.</p>}
         </div>
-
-        {/* Modal Body: Split Form + Live Signature Preview */}
-        <div className="studio-mobile-tabs" aria-label="Editor view"><button type="button" aria-pressed={editorView==='edit'} onClick={()=>setEditorView('edit')}>Edit</button><button type="button" aria-pressed={editorView==='preview'} onClick={()=>setEditorView('preview')}>Preview</button></div>
-        <div className="studio-body flex-1 min-h-0 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-hairline">
-          {/* Left Column: Customization Controls (6 cols) */}
-          <div className="studio-controls lg:col-span-6 p-6 sm:p-8 space-y-6">
-            {/* Step 1: Select Cardholder */}
-            <div>
-              <label className="form-label mb-1.5">1. Target Cardholder</label>
-              {employees.length > 0 ? (
-                <Input
-                  as="select"
-                  value={selectedEmpId}
-                  onChange={(e) => setSelectedEmpId(e.target.value)}
-                  aria-label="Select card" className="font-medium text-xs sm:text-sm"
-                >
-                  {employees.map((emp) => (
-                    <option key={emp.id} value={emp.id}>
-                      {emp.full_name} ({emp.job_title})
-                    </option>
-                  ))}
-                </Input>
-              ) : (
-                <div className="text-xs text-slate">No cardholders found.</div>
-              )}
-            </div>
-
-            {/* Step 2: Signature Style */}
-            <div className="space-y-2">
-              <label className="form-label">2. Signature Layout Style</label>
-              <div className="grid grid-cols-2 gap-2">
-                {[
-                  { id: 'executive_banner', name: 'Editorial', desc: 'Portrait, brand color and clear contact details' },
-                  { id: 'modern_compact', name: 'Essential', desc: 'A compact, text-first signature' },
-                  { id: 'promo_strip', name: 'Campaign Strip Banner', desc: 'Prominent marketing banner callout strip' },
-                ].map((s) => (
-                  <Button
-                    variant="ghost"
-                    key={s.id}
-                    type="button"
-                    onClick={() => setSigStyle(s.id as SignatureStyle)}
-                    className={`p-3 rounded-xl border text-left transition-all ${
-                      sigStyle === s.id
-                        ? 'bg-ink text-white border-ink shadow-sm'
-                        : 'bg-surface text-ink border-hairline hover:border-slate'
-                    }`}
-                  >
-                    <div className="font-sans text-xs font-semibold">{s.name}</div>
-                    <div className={`text-[10px] mt-0.5 ${sigStyle === s.id ? 'text-white/70' : 'text-slate'}`}>
-                      {s.desc}
-                    </div>
-                  </Button>
-                ))}
-              </div>
-            </div>
-
-            {/* Step 3: Promotional Banner Strip Options */}
-            <div className="space-y-3 pt-2 border-t border-hairline">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-mono uppercase tracking-wider text-slate font-medium">
-                  3. Promotional Footer Banner Strip
-                </span>
-                <label className="flex items-center gap-2 text-xs cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={includePromoBanner}
-                    onChange={(e) => setIncludePromoBanner(e.target.checked)}
-                    className="rounded text-brand-blue"
-                  />
-                  <span className="font-medium">Enable Banner Strip</span>
-                </label>
-              </div>
-
-              {includePromoBanner && (
-                <div className="space-y-3 p-4 rounded-xl bg-surface border border-hairline animate-fade-in">
-                  <Input
-                    label="Banner Strip Callout Text"
-                    type="text"
-                    value={promoText}
-                    onChange={(e) => setPromoText(e.target.value)}
-                    placeholder="e.g. Join our live product demo • Book 15 mins"
-                  />
-
-                  <Input
-                    label="Destination Link (Leave empty to point to Digital Card)"
-                    type="url"
-                    value={promoUrl}
-                    onChange={(e) => setPromoUrl(e.target.value)}
-                    placeholder={cardUrl}
-                  />
-
-                  <div>
-                    <label className="form-label mb-1.5">Banner Strip Background Tone</label>
-                    <div className="flex gap-2">
-                      {[
-                        { label: 'Obsidian Black', color: '#1C1C1E' },
-                        { label: 'Royal Blue', color: '#2563EB' },
-                        { label: 'Emerald Pine', color: '#059669' },
-                        { label: 'Warm Bronze', color: '#B45309' },
-                      ].map((c) => (
-                        <Button
-                          variant="ghost"
-                          key={c.color}
-                          type="button"
-                          onClick={() => setPromoBgColor(c.color)}
-                          className={`flex-1 py-1.5 rounded-lg text-[10px] font-mono border transition-all text-white ${
-                            promoBgColor === c.color ? 'ring-2 ring-black/40 shadow-xs' : 'opacity-85 hover:opacity-100'
-                          }`}
-                          style={{ background: c.color }}
-                        >
-                          {c.label}
-                        </Button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Step 4: One-Click Copy */}
-            <div className="pt-2">
-              <Button
-                variant="primary"
-                type="button"
-                onClick={handleCopySignature}
-                disabled={!selectedEmp}
-                className="w-full flex items-center justify-center gap-2 py-3 shadow-md"
-              >
-                {copied ? <Check size={16} className="text-emerald-400" /> : <Copy size={16} />}
-                <span>{copied ? 'Formatted signature copied' : 'Copy Formatted HTML Signature'}</span>
-              </Button>
-              <Button variant="ghost" disabled={!selectedEmp} onClick={() => downloadText(generateSignatureHtml(), `${selectedEmp?.slug || 'signature'}-signature.html`, 'text/html')} className="w-full mt-2">Download HTML</Button>
-              {copyError && <p role="alert" className="text-sm mt-3 text-amber-800">{copyError}</p>}
-            </div>
-          </div>
-
-          {/* Right Column: Live Email Client Compose Simulation (6 cols) */}
-          <div className="studio-preview lg:col-span-6 bg-surface p-6 sm:p-8 flex flex-col justify-between overflow-y-auto">
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-mono uppercase tracking-widest text-slate">
-                  Your signature, in context
-                </span>
-                <span className="text-[10px] font-mono text-slate bg-white px-2 py-0.5 rounded border border-hairline">
-                  Email preview
-                </span>
-              </div>
-
-              {/* Simulated Mail Client Window */}
-              <div className="w-full rounded-2xl border border-hairline bg-white shadow-lg overflow-hidden flex flex-col min-h-[380px]">
-                {/* Mail header bar */}
-                <div className="bg-surface border-b border-hairline px-4 py-2.5 space-y-1.5">
-                  <div className="flex items-center gap-2 text-xs text-slate">
-                    <span className="w-12 font-mono text-[10px] uppercase">To:</span>
-                    <span className="text-ink">partner@enterprise.com</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-xs text-slate border-t border-hairline/60 pt-1.5">
-                    <span className="w-12 font-mono text-[10px] uppercase">Subject:</span>
-                    <span className="text-ink font-medium">Lovely to connect</span>
-                  </div>
-                </div>
-
-                {/* Email Body & Signature */}
-                <div className="p-6 flex-1 space-y-4">
-                  <p className="text-xs text-slate leading-relaxed">
-                    Hi Michael,<br /><br />
-                    Great connecting earlier today. I&apos;d love to continue our conversation. You can find my contact details below.
-                  </p>
-
-                  <div className="pt-4 border-t border-dashed border-hairline">
-                    {/* Rendered HTML signature container */}
-                    <div
-                      className="p-3 rounded-xl bg-surface/50 border border-hairline/60 select-all"
-                      dangerouslySetInnerHTML={{ __html: generateSignatureHtml() }}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Setup Instruction Tabs */}
-              <div className="p-4 rounded-xl bg-white border border-hairline space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-ink">Setup Instructions</span>
-                  <div className="flex gap-1">
-                    {(['gmail', 'outlook', 'apple'] as const).map((tab) => (
-                      <Button
-                        variant="ghost"
-                        key={tab}
-                        type="button"
-                        onClick={() => setActiveGuideTab(tab)}
-                        className={`px-2 py-0.5 rounded text-[10px] font-mono uppercase ${
-                          activeGuideTab === tab ? 'bg-ink text-white' : 'text-slate hover:bg-surface'
-                        }`}
-                      >
-                        {tab}
-                      </Button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="text-xs text-slate leading-relaxed">
-                  {activeGuideTab === 'gmail' && (
-                    <p className="flex items-center gap-1.5 flex-wrap">
-                      <span>Click &ldquo;Copy Formatted HTML Signature&rdquo; above. In Gmail, navigate to</span>
-                      <span className="inline-flex items-center gap-1 font-medium text-ink bg-surface-soft px-1.5 py-0.5 rounded border border-hairline text-[11px]">
-                        <Settings size={12} className="text-slate" /> Settings
-                      </span>
-                      <span>→ See all settings → General → Signature → create new, paste into the box, and save.</span>
-                    </p>
-                  )}
-                  {activeGuideTab === 'outlook' && (
-                    <p className="flex items-center gap-1.5 flex-wrap">
-                      <span>In Outlook Web, click</span>
-                      <span className="inline-flex items-center gap-1 font-medium text-ink bg-surface-soft px-1.5 py-0.5 rounded border border-hairline text-[11px]">
-                        <Settings size={12} className="text-slate" /> Settings
-                      </span>
-                      <span>→ Mail → Compose and reply → Email signature → paste into the editor and check &ldquo;Automatically include my signature&rdquo;.</span>
-                    </p>
-                  )}
-                  {activeGuideTab === 'apple' && (
-                    <p>In Apple Mail, open Settings/Preferences → Signatures → click (+), uncheck &ldquo;Always match my default message font&rdquo;, and paste.</p>
-                  )}
-                </div>
-              </div>
-            </div>
+        <div className="signature-control-card">
+          <div className="signature-panel-heading">
+            <div><span className="signature-control-label">Profile image</span><p className="signature-helper">Uses the portrait from the digital card.</p></div>
+            <div className="signature-photo-chip">{selectedEmp?.profile_photo_url ? <img src={selectedEmp.profile_photo_url} alt="" /> : <ImageIcon size={20} />}</div>
           </div>
         </div>
+        <div className="signature-control-card"><span className="signature-control-label">Details shown</span>{fieldButtons(FIELD_OPTIONS.slice(0, 4))}</div>
+      </>
+    );
 
-        {/* Fixed Modal Footer */}
-        <footer className="shrink-0 px-6 py-3.5 border-t border-hairline bg-surface flex items-center justify-between gap-3">
-          <p className="text-xs text-slate hidden sm:block">
-            Signatures include clean inline styles verified across Gmail, Outlook, and Apple Mail.
+    if (activeSection === 'email') return (
+      <>
+        <div className="signature-control-card">
+          <label className="signature-control-label" htmlFor="signature-save-label">Card button label</label>
+          <Input id="signature-save-label" value={saveLabel} maxLength={28} onChange={(event) => setSaveLabel(event.target.value)} placeholder="Save contact" />
+          <p className="signature-helper">This button opens the cardholder’s live digital card.</p>
+        </div>
+        <div className="signature-control-card signature-info-card"><Mail size={20} /><div><strong>Ready for inboxes</strong><p>Contact links use email-safe HTML that works in Gmail, Outlook, and Apple Mail.</p></div></div>
+      </>
+    );
+
+    if (activeSection === 'links') return (
+      <div className="signature-control-card">
+        <span className="signature-control-label">Contact and social links</span>
+        <p className="signature-helper">Choose which available links appear in the signature.</p>
+        {fieldButtons()}
+      </div>
+    );
+
+    if (activeSection === 'banner') return (
+      <>
+        <div className="signature-control-card">
+          <div className="signature-panel-heading">
+            <div><span className="signature-control-label">Promotional banner</span><p className="signature-helper">Add one focused call to action.</p></div>
+            <button type="button" className="signature-switch" aria-pressed={includePromoBanner} onClick={() => setIncludePromoBanner((value) => !value)}><span /></button>
+          </div>
+        </div>
+        {(includePromoBanner || sigStyle === 'promo_strip') && (
+          <div className="signature-control-card signature-control-stack">
+            <Input label="Banner text" value={promoText} onChange={(event) => setPromoText(event.target.value)} />
+            <Input label="Destination" value={promoUrl} onChange={(event) => setPromoUrl(event.target.value)} placeholder={cardUrl} />
+            <div><span className="signature-control-label">Banner color</span><div className="signature-color-row">
+              {['#211915', '#2563eb', '#06705c', '#a84b24'].map((color) => <button key={color} type="button" aria-label={'Use ' + color + ' for banner'} aria-pressed={promoBgColor === color} onClick={() => setPromoBgColor(color)} style={{ backgroundColor: color }} />)}
+            </div></div>
+          </div>
+        )}
+      </>
+    );
+
+    if (activeSection === 'settings') return (
+      <>
+        <div className="signature-control-card">
+          <span className="signature-control-label">Install your signature</span>
+          <div className="signature-guide-tabs">
+            {(['gmail', 'outlook', 'apple'] as const).map((tab) => <button key={tab} type="button" aria-pressed={activeGuideTab === tab} onClick={() => setActiveGuideTab(tab)}>{tab === 'apple' ? 'Apple Mail' : tab}</button>)}
+          </div>
+          <p className="signature-guide-copy">
+            {activeGuideTab === 'gmail' && 'Copy the signature, then open Gmail → Settings → See all settings → General → Signature and paste it.'}
+            {activeGuideTab === 'outlook' && 'Copy the signature, then open Outlook → Settings → Mail → Compose and reply and paste it.'}
+            {activeGuideTab === 'apple' && 'Copy the signature, then open Mail → Settings → Signatures, add a signature, and paste it.'}
           </p>
-          <div className="flex items-center gap-3 ml-auto">
-            <Button variant="ghost" type="button" onClick={onClose}>
-              Close
-            </Button>
-            <Button variant="primary" disabled={!selectedEmp} onClick={handleCopySignature}>
-              {copied ? <Check size={16} /> : <Copy size={16} />}
-              {copied ? 'Signature Copied' : 'Copy Formatted Signature'}
-            </Button>
+        </div>
+        <button type="button" className="signature-download-button" disabled={!selectedEmp} onClick={() => downloadText(generatedHtml, (selectedEmp?.slug || 'card') + '-signature.html', 'text/html')}><Download size={18} /> Download HTML</button>
+      </>
+    );
+
+    return (
+      <>
+        <div className="signature-control-card">
+          <span className="signature-control-label">Pick a layout</span>
+          <div className="signature-layout-grid">
+            {LAYOUTS.map((layout) => <button key={layout.id} type="button" aria-pressed={sigStyle === layout.id} onClick={() => setSigStyle(layout.id)}><LayoutTemplate size={20} /><strong>{layout.label}</strong><small>{layout.hint}</small></button>)}
           </div>
+        </div>
+        <div className="signature-control-card">
+          <label className="signature-control-label" htmlFor="signature-font">Font</label>
+          <select id="signature-font" value={font} onChange={(event) => setFont(event.target.value as SignatureFont)}><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Trebuchet MS">Trebuchet</option></select>
+        </div>
+        <div className="signature-control-card">
+          <span className="signature-control-label">Choose theme</span>
+          <div className="signature-color-row">{THEMES.map((color) => <button key={color} type="button" aria-label={'Use theme ' + color} aria-pressed={accent.toLowerCase() === color.toLowerCase()} onClick={() => setAccent(color)} style={{ backgroundColor: color }} />)}</div>
+        </div>
+        <div className="signature-control-card">
+          <span className="signature-control-label">Size</span>
+          <div className="signature-size-picker">{(['small', 'medium', 'large'] as const).map((value) => <button key={value} type="button" aria-pressed={signatureSize === value} onClick={() => setSignatureSize(value)}>{value}</button>)}</div>
+        </div>
+      </>
+    );
+  };
+
+  return (
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Email signature studio" tabIndex={-1} className="signature-studio" data-view={editorView}>
+      <div className="signature-studio__window">
+        <header className="signature-studio__header">
+          <div><span className="signature-studio__eyebrow">Digital card tools</span><h2>Email signature studio</h2></div>
+          <button type="button" onClick={onClose} aria-label="Close signature studio"><X size={20} /></button>
+        </header>
+        <div className="signature-studio__mobile-tabs" aria-label="Editor view">
+          <button type="button" aria-pressed={editorView === 'edit'} onClick={() => setEditorView('edit')}>Customize</button>
+          <button type="button" aria-pressed={editorView === 'preview'} onClick={() => setEditorView('preview')}>Preview</button>
+        </div>
+        <div className="signature-studio__body">
+          <nav className="signature-studio__nav" aria-label="Signature sections">
+            {NAV_ITEMS.map(({ id, label, icon: Icon }) => <button key={id} type="button" aria-current={activeSection === id ? 'page' : undefined} onClick={() => { setActiveSection(id); setEditorView('edit'); }}><Icon size={22} /><span>{label}</span></button>)}
+          </nav>
+          <section className="signature-studio__controls" aria-label={activeSection + ' settings'}>
+            <div className="signature-studio__section-title"><span>{NAV_ITEMS.find((item) => item.id === activeSection)?.label}</span><p>Make it yours, then copy it straight into your email.</p></div>
+            {renderSection()}
+          </section>
+          <section className="signature-studio__preview" aria-label="Live signature preview">
+            <div className="signature-preview__topline"><div><span>Live preview</span><small>{selectedEmp?.full_name || 'Select a cardholder'}</small></div><span className="signature-preview__badge">Email safe</span></div>
+            <div className="signature-preview__canvas"><div className="signature-preview__paper">{selectedEmp ? <div dangerouslySetInnerHTML={{ __html: generatedHtml }} /> : <p>Add a cardholder to preview a signature.</p>}</div></div>
+            <div className="signature-preview__caption"><Check size={16} /><span>Links open the cardholder’s current contact details.</span></div>
+          </section>
+        </div>
+        <footer className="signature-studio__footer">
+          <div><strong>Ready to use</strong><span>Copy once, then paste into your email settings.</span></div>
+          {copyError && <p role="alert">{copyError}</p>}
+          <Button variant="primary" type="button" disabled={!selectedEmp} onClick={handleCopySignature}>{copied ? <Check size={17} /> : <Copy size={17} />}{copied ? 'Signature copied' : 'Copy formatted signature'}</Button>
         </footer>
       </div>
     </div>

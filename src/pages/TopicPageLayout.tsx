@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from "react";
-import NavigationMenu4 from "@/components/ui/navigation-menu4";
+import React, { useEffect } from "react";
 import { MarketingBreadcrumb } from "@/components/marketing/MarketingBreadcrumb";
 import {
   Accordion,
@@ -16,6 +15,8 @@ import { TopicProductVisual, TopicVisualSpec } from "../components/marketing/Top
 import { getAppUrl } from "@/utils/app-url";
 import { updatePageSEO } from "@/utils/seo";
 import { Check, X, ArrowRight, Layers } from "lucide-react";
+import { SiteFooter } from "@/components/marketing/SiteFooter";
+import { SiteHeader } from "@/components/marketing/SiteHeader";
 
 const A = "/assets";
 
@@ -156,7 +157,7 @@ const footerNav = [
       { label: "Resources Hub", href: "/faq" },
       { label: "Blog & Stories", href: "/blog" },
       { label: "Guides & Tutorials", href: "/how-it-works" },
-      { label: "Help Center", href: "/faq" },
+      { label: "Help Center", href: "/help" },
       { label: "Frequently Asked Questions", href: "/faq" },
       { label: "Contact Support", href: "/contact" },
     ],
@@ -176,7 +177,6 @@ const footerNav = [
 ];
 
 export const TopicPageLayout: React.FC<TopicPageConfig> = (props) => {
-  const [open, setOpen] = useState(false);
   const actions = getTopicActions(props);
   const tone = getCategoryTone(props.category);
 
@@ -227,28 +227,7 @@ export const TopicPageLayout: React.FC<TopicPageConfig> = (props) => {
 
   return (
     <div className="site">
-      {/* Header */}
-      <header>
-        <a href="/" className="brand" aria-label="HeyHeyy home">
-          <img src={`${A}/0ae4f.svg`} alt="HeyHeyy" />
-        </a>
-        <nav className={open ? "open" : ""}>
-          <NavigationMenu4 onNavigate={() => setOpen(false)} />
-        </nav>
-        <div className="header-actions">
-          <a href={getAppUrl("/login")}>Log In</a>
-          <PillButton href={getAppUrl("/signup")}>Create Your Card</PillButton>
-        </div>
-        <button
-          className="menu"
-          onClick={() => setOpen(!open)}
-          aria-label="Toggle navigation"
-          aria-expanded={open}
-        >
-          <span />
-          <span />
-        </button>
-      </header>
+      <SiteHeader />
 
       <MarketingBreadcrumb current={props.title} parent={{ label: props.category }} accent={tone.color} />
 
@@ -577,42 +556,7 @@ export const TopicPageLayout: React.FC<TopicPageConfig> = (props) => {
         </section>
       </main>
 
-      {/* Connected 5-Column Footer */}
-      <footer className="footer">
-        <div className="footer-grid">
-          {footerNav.map((column) => (
-            <div key={column.title}>
-              <h3>{column.title}</h3>
-              {column.links.map((link) => (
-                <a
-                  key={link.label}
-                  className={link.highlight ? "footer-link-medium" : undefined}
-                  href={link.href}
-                >
-                  {link.label}
-                </a>
-              ))}
-            </div>
-          ))}
-        </div>
-        <div className="footer-bottom">
-          <img src={`${A}/1c1bb.svg`} alt="HeyHeyy" />
-          <div>
-            © 2026 HeyHeyy. All rights reserved. <span>•</span>{" "}
-            <a href="/privacy" className="hover:text-white transition-colors">
-              Privacy
-            </a>{" "}
-            <span>•</span>{" "}
-            <a href="/terms" className="hover:text-white transition-colors">
-              Terms
-            </a>{" "}
-            <span>•</span>{" "}
-            <a href="/security" className="hover:text-white transition-colors">
-              Security
-            </a>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 };

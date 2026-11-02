@@ -1,4 +1,4 @@
-import { BUSINESS_CARD_TEMPLATE_IDS, NEW_CARD_TEMPLATES } from '../../../utils/card-templates';
+import { BUSINESS_CARD_TEMPLATE_IDS, NEW_CARD_TEMPLATES, CONNECTION_CARD_TEMPLATES } from '../../../utils/card-templates';
 import { useDialogFocus } from '../../../hooks/useDialogFocus';
 import React, { useState, useEffect } from 'react';
 import {
@@ -84,7 +84,9 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
 
   // Styling & Themes
   const [themePreference, setThemePreference] = useState<CardThemeId>('ivory');
+  // The newer native layouts take their accent from the workspace brand colour, so a palette picker would do nothing there.
   const [cardTemplate, setCardTemplate] = useState<CardTemplateId>('minimal');
+  const usesBrandColour = NEW_CARD_TEMPLATES.some(template => template.id === cardTemplate);
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -404,6 +406,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
   };
 
   const businessTemplates: { id: CardTemplateId; name: string; desc: string }[] = [
+    ...CONNECTION_CARD_TEMPLATES.map(t => ({id:t.id,name:t.name,desc:t.tagline})),
     ...NEW_CARD_TEMPLATES.map(t => ({id:t.id,name:t.name,desc:t.tagline})),
     { id: 'minimal', name: 'Essential', desc: 'Clean identity, clear actions and thoughtful spacing' },
     { id: 'banner', name: 'Cover Story', desc: 'A wide brand image with an overlapping portrait and live actions' },
@@ -788,10 +791,16 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
               </div>
 
               {/* Color Theme Selector */}
+              {usesBrandColour ? (
+                <div className="rounded-xl border border-hairline bg-surface p-3">
+                  <p className="text-sm font-semibold text-ink">Card colours</p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-slate">This layout uses your brand colour for its accents. Change it under Settings → Brand &amp; workspace and every card updates.</p>
+                </div>
+              ) : (
               <div>
-                <label className="form-label mb-0.5">Color Palette (Theme)</label>
-                <p className="text-[11px] text-slate mb-2">Sets card surface wash, button fills, and accent tones.</p>
-                <div className="grid grid-cols-3 gap-2">
+                <label className="form-label mb-0.5">Card colours</label>
+                <p className="text-[11px] text-slate mb-2">Choose the background and accent for this layout.</p>
+                <div className="grid grid-cols-2 gap-2">
                   {(Object.keys(THEMES) as CardThemeId[]).map((themeKey) => {
                     const t = THEMES[themeKey];
                     const isSelected = themePreference === themeKey;
@@ -817,6 +826,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
                   })}
                 </div>
               </div>
+              )}
             </div>
 
             <section className="rounded-xl border border-hairline p-4 bg-surface">

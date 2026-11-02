@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { BUSINESS_CARD_TEMPLATE_IDS, TEMPLATES_CATALOG } from '../../utils/card-templates';
 import { Employee, CompanySettings, CardTemplateId } from '../../types';
 import { PublicCard } from '../card/PublicCard';
@@ -6,10 +6,13 @@ import { TemplateMiniature } from '../card/gallery/TemplateGalleryModal';
 import { BusinessCardEditorModal } from '../admin/creation/BusinessCardEditorModal';
 import { BannerEditorModal } from '../admin/creation/BannerEditorModal';
 import { SignatureBannerEditorModal } from '../admin/creation/SignatureBannerEditorModal';
-import { MarketingNav } from '../marketing/MarketingNav';
-import { MarketingFooter } from '../marketing/MarketingFooter';
+import { SiteHeader } from '../marketing/SiteHeader';
+import { SiteFooter } from '../marketing/SiteFooter';
 import { Palette, Check } from 'lucide-react';
 import { StackedBadge } from '../../design-system';
+import IPhoneMockup from '../ui/iphone-mockup';
+import { resolveTheme } from '../../utils/themes';
+import './design-studio.css';
 
 const company: CompanySettings = {
   id: 'sample',
@@ -24,18 +27,19 @@ const company: CompanySettings = {
 const sample: Employee = {
   id: 'sample',
   employee_id: 'sample',
-  full_name: 'Alex Morgan',
-  slug: 'sample-alex-morgan',
-  job_title: 'Design Director & Creative Partner',
+  full_name: 'Arjun Mehta',
+  slug: 'sample-arjun-mehta',
+  job_title: 'Product Designer',
   department_id: '',
-  bio: 'I help ambitious teams turn complex ideas into thoughtful brands and digital experiences. Always curious about what we could make together.',
-  email: 'alex@example.com',
-  phone: '+1 (415) 890-2341',
-  linkedin_url: 'https://linkedin.com/in/alexmorgan',
-  website_url: 'https://alexmorgan.design',
+  bio: 'I design thoughtful digital products that make complex ideas feel simple, useful, and human.',
+  email: 'arjun@heyheyy.co',
+  phone: '+91 98765 43210',
+  linkedin_url: 'https://linkedin.com/in/arjunmehta',
+  website_url: 'https://arjunmehta.design',
   whatsapp_number: '',
-  profile_photo_url: '/marketing/assets/marcus.jpg',
-  location: 'London & San Francisco',
+  profile_photo_url: '/marketing/assets/arjun-mehta.jpg',
+  cover_photo_url: '/marketing/assets/loft-bg.jpg',
+  location: 'Bengaluru, India',
   is_active: true,
   created_at: '',
   updated_at: '',
@@ -47,16 +51,79 @@ const templates = TEMPLATES_CATALOG.filter((template) =>
   BUSINESS_CARD_TEMPLATE_IDS.includes(template.id)
 );
 
+function FitDevicePreview({ children, watchKey }: { children: ReactNode; watchKey: string }) {
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+
+  useLayoutEffect(() => {
+    const viewport = viewportRef.current;
+    const content = contentRef.current;
+    if (!viewport || !content) return;
+    let frame = 0;
+
+    const measure = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const scrollPane = content.querySelector<HTMLElement>('.public-card-shell > div > div');
+        if (!scrollPane || viewport.clientHeight === 0) return;
+        scrollPane.scrollTop = 0;
+        const cardShell = scrollPane.parentElement;
+        const fixedChromeHeight = cardShell
+          ? Math.max(0, cardShell.clientHeight - scrollPane.clientHeight)
+          : 0;
+        const requiredHeight = Math.max(scrollPane.scrollHeight, scrollPane.clientHeight) + fixedChromeHeight;
+        const requiredWidth = Math.max(scrollPane.scrollWidth, scrollPane.clientWidth);
+        const ideal = Math.min(
+          1,
+          viewport.clientHeight / requiredHeight,
+          viewport.clientWidth / requiredWidth,
+        );
+        const next = Math.max(0.34, ideal < 0.999 ? ideal * 0.995 : 1);
+        setScale(previous => Math.abs(previous - next) > 0.004 ? next : previous);
+      });
+    };
+
+    setScale(1);
+    frame = requestAnimationFrame(() => requestAnimationFrame(measure));
+    const observer = new ResizeObserver(measure);
+    observer.observe(viewport);
+    observer.observe(content);
+    const images = Array.from(content.querySelectorAll('img'));
+    images.forEach(image => image.addEventListener('load', measure));
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      images.forEach(image => image.removeEventListener('load', measure));
+    };
+  }, [watchKey]);
+
+  return <div ref={viewportRef} className="studio-fit-preview">
+    <div
+      ref={contentRef}
+      className="studio-fit-preview__content"
+      style={{
+        width: `${100 / scale}%`,
+        height: `${100 / scale}%`,
+        transform: `scale(${scale})`,
+      }}
+    >
+      {children}
+    </div>
+  </div>;
+}
+
 export function DesignStudio() {
   const initial = new URLSearchParams(window.location.search).get('template');
   const [template, setTemplate] = useState<CardTemplateId>(
-    templates.find((item) => item.id === initial)?.id || 'minimal'
+    templates.find((item) => item.id === initial)?.id || 'connect'
   );
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [person, setPerson] = useState(sample);
   const [modal, setModal] = useState('');
-  const employee: Employee = { ...person, card_template: template, card_type: 'business' };
   const selectedTemplate = templates.find((item) => item.id === template);
+  const employee: Employee = { ...person, card_template: template, card_type: 'business', theme_preference: person.theme_preference || selectedTemplate?.defaultTheme };
+  const isDarkPreview = resolveTheme(employee.theme_preference || 'ivory').isDark;
 
   const filteredTemplates = templates.filter((t) => {
     if (selectedCategory === 'all') return true;
@@ -70,8 +137,8 @@ export function DesignStudio() {
   };
 
   return (
-    <div className="marketing min-h-screen bg-white text-ink flex flex-col font-sans">
-      <MarketingNav />
+    <div className="marketing site min-h-screen bg-white text-ink flex flex-col font-sans">
+      <SiteHeader />
 
       <main className="flex-1 bg-surface-soft border-b border-hairline py-12 lg:py-16">
         <div className="max-w-7xl mx-auto px-6 sm:px-12 grid lg:grid-cols-12 gap-12 items-start">
@@ -85,7 +152,7 @@ export function DesignStudio() {
                 Craft an identity<br />that commands attention.
               </h1>
               <p className="text-base text-slate max-w-xl leading-relaxed">
-                Choose a high-craft native layout. Customise typography, brand accents, portrait framing, and direct action channels in real-time.
+                Find a card that feels like you. Explore the collection, add your details, and see your design take shape.
               </p>
             </div>
 
@@ -93,10 +160,10 @@ export function DesignStudio() {
             <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
               {[
                 { id: 'all', label: 'All Templates' },
-                { id: 'professional', label: 'Executive' },
+                { id: 'professional', label: 'Professional' },
                 { id: 'creative', label: 'Creative' },
-                { id: 'technical', label: 'Tech & Engineering' },
-                { id: 'minimal', label: 'Minimalist' },
+                { id: 'sales', label: 'Sales' },
+                { id: 'local', label: 'Local business' },
               ].map((cat) => (
                 <button
                   key={cat.id}
@@ -117,9 +184,15 @@ export function DesignStudio() {
               {filteredTemplates.map((item) => {
                 const isSelected = template === item.id;
                 return (
-                  <button
+                  <div
                     key={item.id}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Choose ${item.name}`}
                     aria-pressed={isSelected}
+                    onKeyDown={event => {
+                      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setTemplate(item.id); }
+                    }}
                     onClick={() => setTemplate(item.id)}
                     className={`rounded-3xl text-left p-3 border-2 transition-all cursor-pointer relative ${
                       isSelected
@@ -141,7 +214,7 @@ export function DesignStudio() {
                         </span>
                       )}
                     </div>
-                  </button>
+                  </div>
                 );
               })}
             </div>
@@ -191,35 +264,32 @@ export function DesignStudio() {
               <span>Live Preview · {selectedTemplate?.name}</span>
             </div>
 
-            {/* Luxury Smartphone Chassis */}
-            <div className="w-full max-w-[390px] rounded-[46px] border-[7px] border-[#0F172A] bg-[#0F172A] shadow-2xl overflow-hidden relative">
-              {/* Dynamic Island */}
-              <div className="pt-2 px-6 flex justify-between items-center text-xs text-white z-20 bg-white">
-                <span className="font-bold text-[10px] text-slate-800">9:41</span>
-                <div className="w-20 h-4 bg-[#0F172A] rounded-full mx-auto" />
-                <span className="font-mono text-[9px] text-slate-800">5G 100%</span>
+            <IPhoneMockup
+              model="15-pro"
+              color="space-black"
+              scale={0.9}
+              screenBg={isDarkPreview ? '#20252d' : '#ffffff'}
+              homeIndicatorColor={isDarkPreview ? '#e2e8f0' : '#1c1e22'}
+              innerShadow={false}
+              className="studio-device"
+            >
+              <div className="studio-device-card">
+                <FitDevicePreview watchKey={`${template}:${person.id}:${person.updated_at || ''}`}>
+                  <PublicCard
+                    key={template}
+                    slug={employee.slug}
+                    isPreview
+                    previewEmployee={employee}
+                    previewCompany={company}
+                  />
+                </FitDevicePreview>
               </div>
-
-              {/* PublicCard Preview */}
-              <div className="overflow-hidden bg-white max-h-[700px] overflow-y-auto custom-scrollbar">
-                <PublicCard
-                  slug={employee.slug}
-                  isPreview
-                  previewEmployee={employee}
-                  previewCompany={company}
-                />
-              </div>
-
-              {/* Home indicator */}
-              <div className="py-2 bg-white flex justify-center">
-                <div className="w-28 h-1 bg-slate-300 rounded-full" />
-              </div>
-            </div>
+            </IPhoneMockup>
           </section>
         </div>
       </main>
 
-      <MarketingFooter />
+      <SiteFooter />
 
       {modal === 'card' && (
         <BusinessCardEditorModal

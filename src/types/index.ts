@@ -139,7 +139,11 @@ export type CardTemplateId =
   | 'terracotta'
   | 'coastal'
   | 'noir'
-  | 'glass';
+  | 'glass'
+  | 'connect'
+  | 'photo'
+  | 'company_card'
+  | 'scan_share';
 
 export interface Employee {
   id: string;

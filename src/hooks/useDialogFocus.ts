@@ -7,7 +7,7 @@ export function useDialogFocus(isOpen: boolean, onClose: () => void) {
     if (!isOpen || !ref.current) return;
     const previous = document.activeElement as HTMLElement | null;
     const root = ref.current;
-    const controls = () => Array.from(root.querySelectorAll<HTMLElement>('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]')).filter(el => el.getClientRects().length);
+    const controls = () => Array.from(root.querySelectorAll<HTMLElement>('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]')).filter(el => el.getClientRects().length && !el.closest('[inert]'));
     (controls()[0] || root).focus();
     const key = (event: KeyboardEvent) => {
       if(event.key === 'Escape') {event.preventDefault(); close.current();}

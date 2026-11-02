@@ -13,6 +13,7 @@ import {
   Moon,
   Palette,
   PanelTop,
+  QrCode,
   PenTool,
   RectangleHorizontal,
   Rows3,
@@ -43,7 +44,15 @@ export const NEW_CARD_TEMPLATES: CardTemplateDefinition[] = [
  {id:'glass',name:'Glass',category:'sales',tagline:'A full-bleed portrait with a frosted glass panel holding your name.',defaultTheme:'frost',features:['Full-bleed portrait','Frosted panel','Quick contact row'],icon:PanelTop},
 ];
 
+export const CONNECTION_CARD_TEMPLATES: CardTemplateDefinition[] = [
+  { id: 'scan_share', name: 'Scan & Share', category: 'professional', tagline: 'A full-cover introduction with an overlapping portrait. Pull the card down to reveal your QR code.', defaultTheme: 'ivory', features: ['Pull down for QR', 'Rounded share button'], icon: QrCode },
+  { id: 'connect', name: 'Connect', category: 'professional', tagline: 'A wide cover, overlapping portrait and company logo. Your details, clearly presented.', defaultTheme: 'ivory', features: ['Cover + portrait + logo', 'Simple contact rows'], icon: UserRound },
+  { id: 'photo', name: 'Photo', category: 'creative', tagline: 'A full-width photograph, a clear introduction and easy ways to get in touch.', defaultTheme: 'ivory', features: ['Full-width photograph', 'Brand-colored icons'], icon: BookOpen },
+  { id: 'company_card', name: 'Company', category: 'professional', tagline: 'Put your company first with a branded cover and a prominent logo.', defaultTheme: 'ivory', features: ['Prominent company logo', 'Clean white canvas'], icon: Building2 },
+];
+
 export const TEMPLATES_CATALOG: CardTemplateDefinition[] = [
+  ...CONNECTION_CARD_TEMPLATES,
   ...NEW_CARD_TEMPLATES,
   {
     id: 'minimal',
@@ -129,6 +138,7 @@ export const TEMPLATES_CATALOG: CardTemplateDefinition[] = [
 ];
 
 export const BUSINESS_CARD_TEMPLATE_IDS: CardTemplateId[] = [
+  ...CONNECTION_CARD_TEMPLATES.map(template => template.id),
   ...NEW_CARD_TEMPLATES.map((template) => template.id),
   'minimal',
   'banner',

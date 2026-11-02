@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BUSINESS_CARD_TEMPLATE_IDS, NEW_CARD_TEMPLATES } from '../src/utils/card-templates';
+import { BUSINESS_CARD_TEMPLATE_IDS, NEW_CARD_TEMPLATES, CONNECTION_CARD_TEMPLATES, TEMPLATES_CATALOG } from '../src/utils/card-templates';
 
 test('native business-card catalog is curated and has no duplicate layouts', () => {
   assert.equal(NEW_CARD_TEMPLATES.length, 14);
-  assert.equal(BUSINESS_CARD_TEMPLATE_IDS.length, 20);
+  assert.equal(BUSINESS_CARD_TEMPLATE_IDS.length, 24);
   assert.equal(new Set(BUSINESS_CARD_TEMPLATE_IDS).size, BUSINESS_CARD_TEMPLATE_IDS.length);
 });
 
@@ -57,3 +57,18 @@ test('native template initials handler handles empty, single, and extra-long nam
   assert.equal(getInitials('Dr. Alexander Christopher Montgomery-Smith III'), 'DA');
 });
 
+
+
+test('new connection layouts preserve every original business template ID and remain independently selectable', () => {
+  const originalIds = ['portrait', 'linen', 'folio', 'signal', 'botanical', 'compact', 'monochrome', 'atelier', 'ledger', 'blueprint', 'terracotta', 'coastal', 'noir', 'glass', 'minimal', 'banner', 'executive', 'consultant', 'agency', 'local_business'];
+  for (const id of originalIds) {
+    assert.ok(BUSINESS_CARD_TEMPLATE_IDS.some(template => template === id), `Original ${id} remains available`);
+  }
+  assert.equal(CONNECTION_CARD_TEMPLATES.length, 4);
+  assert.ok(CONNECTION_CARD_TEMPLATES.some(template => template.id === 'scan_share'));
+  for (const template of CONNECTION_CARD_TEMPLATES) {
+    assert.ok(!originalIds.includes(template.id));
+    assert.ok(BUSINESS_CARD_TEMPLATE_IDS.includes(template.id));
+    assert.equal(TEMPLATES_CATALOG.filter(item => item.id === template.id).length, 1);
+  }
+});

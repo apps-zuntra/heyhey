@@ -73,7 +73,7 @@ export const CardShell: React.FC<CardShellProps> = ({
     : `min-h-[100dvh] w-full ${theme.bgBase} ${theme.isDark ? 'dark' : ''} flex items-center justify-center p-0 sm:py-8 sm:px-4 transition-colors duration-500 relative`;
 
   const cardInnerClass = isPreview
-    ? `w-full max-w-[390px] h-full mx-auto ${theme.cardBg} border rounded-2xl flex flex-col overflow-hidden relative shadow-sm ${theme.isDark ? 'dark text-surface' : 'text-ink'}`
+    ? `w-full h-full mx-auto ${theme.cardBg} border rounded-2xl flex flex-col overflow-hidden relative shadow-sm ${theme.isDark ? 'dark text-surface' : 'text-ink'}`
     : `w-full sm:max-w-[440px] min-h-[100dvh] sm:min-h-0 sm:h-auto mx-auto ${theme.cardBg} border sm:rounded-[28px] sm:shadow-2xl flex flex-col overflow-hidden relative transition-all ${theme.isDark ? 'dark text-surface' : 'text-ink'}`;
 
   return (

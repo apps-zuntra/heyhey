@@ -1,4 +1,15 @@
 import React, { useEffect, useRef, useState } from "react";
+import {
+  Briefcase,
+  Camera,
+  Check,
+  Link2,
+  Mail,
+  Phone,
+  QrCode,
+  Radio,
+  Share2,
+} from "lucide-react";
 import NavigationMenu4 from "@/components/ui/navigation-menu4";
 import {
   Accordion,
@@ -175,7 +186,7 @@ const footerNav = [
       { label: "Resources Hub", href: "/faq" },
       { label: "Blog & Stories", href: "/blog" },
       { label: "Guides & Tutorials", href: "/how-it-works" },
-      { label: "Help Center", href: "/faq" },
+      { label: "Help Center", href: "/help" },
       { label: "Frequently Asked Questions", href: "/faq" },
       { label: "Contact Support", href: "/contact" },
     ],
@@ -193,6 +204,141 @@ const footerNav = [
     ],
   },
 ];
+
+const galleryChannels = [
+  { label: "Website", icon: Link2, enabled: true },
+  { label: "Email", icon: Mail, enabled: true },
+  { label: "LinkedIn", icon: Briefcase, enabled: true },
+  { label: "X (Twitter)", icon: Share2, enabled: false },
+  { label: "Instagram", icon: Camera, enabled: true },
+  { label: "Phone", icon: Phone, enabled: false },
+];
+
+function DotField() {
+  return <span className="gallery-dot-field" aria-hidden="true" />;
+}
+
+function VisibilityPanel({ compact = false }: { compact?: boolean }) {
+  return (
+    <div className={`gallery-controls${compact ? " is-compact" : ""}`} aria-label="Contact visibility preview">
+      {galleryChannels.map(({ label, icon: Icon, enabled }) => (
+        <div className="gallery-control-row" key={label}>
+          <span className="gallery-control-icon"><Icon size={14} strokeWidth={2} /></span>
+          <span>{label}</span>
+          <i className={enabled ? "is-on" : ""} aria-label={enabled ? "Visible" : "Hidden"}>
+            <b />
+          </i>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ProfilePreview() {
+  return (
+    <div className="gallery-profile-card">
+      <img src="/marketing/assets/arjun-mehta.jpg" alt="Arjun Mehta" />
+      <strong>Arjun Mehta</strong>
+      <small>Product Designer</small>
+      <p>Designing products that people actually love to use.</p>
+      <div className="gallery-socials" aria-label="Profile links">
+        <Briefcase size={13} />
+        <Camera size={13} />
+        <Share2 size={13} />
+        <Link2 size={13} />
+      </div>
+      <button type="button"><DownloadMark /> Save Contact</button>
+      <button type="button" className="is-secondary"><Share2 size={12} /> Share Card</button>
+    </div>
+  );
+}
+
+function DownloadMark() {
+  return <span aria-hidden="true">↓</span>;
+}
+
+function ShareEverywhereTile() {
+  return (
+    <article className="gallery-tile gallery-share" aria-label="Sharing link interface">
+      <DotField />
+      <div className="gallery-window">
+        <div className="gallery-window-bar"><span /><span /><span /></div>
+        <div className="gallery-share-body">
+          <div className="gallery-share-rail"><Link2 /><QrCode /><Mail /><Radio /></div>
+          <div className="gallery-share-content">
+            <div className="gallery-copy-row"><Link2 size={15} /><span>heyheyy.to/arjun</span><button type="button">Copy</button></div>
+            <div><QrCode size={16} /><span>Download QR Code</span><b>›</b></div>
+            <div><Mail size={16} /><span>Email Signature</span><b>›</b></div>
+            <div><Radio size={16} /><span>NFC Tag</span><b>›</b></div>
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function SavedContactTile() {
+  return (
+    <article className="gallery-tile gallery-saved" aria-label="Saved contact interface">
+      <DotField />
+      <div className="gallery-contact-card">
+        <div className="gallery-contact-head">
+          <span>AM</span><div><strong>Arjun Mehta</strong><small>Product Designer</small></div><em><Check size={11} /> Contact saved</em>
+        </div>
+        <div><Mail size={14} /><span>arjun@heyheyy.co</span></div>
+        <div><Link2 size={14} /><span>https://heyheyy.co</span></div>
+        <div><Briefcase size={14} /><span>linkedin.com/in/arjun</span></div>
+        <div><Phone size={14} /><span>+91 98765 43210</span></div>
+      </div>
+    </article>
+  );
+}
+
+function PublicControlsTile() {
+  return (
+    <article className="gallery-tile gallery-public" aria-label="Public contact settings">
+      <DotField />
+      <div className="gallery-tile-copy">
+        <h3>Choose what is public</h3>
+        <p>Control supported contact channels before your card goes live.</p>
+      </div>
+      <VisibilityPanel />
+    </article>
+  );
+}
+
+function LivingIdentityTile() {
+  return (
+    <article className="gallery-tile gallery-living" aria-label="Living professional identity">
+      <DotField />
+      <div className="gallery-tile-copy">
+        <h3>A living<br />professional identity</h3>
+        <p>Change your title, links, or story once. Every place you have shared your card points to the latest version.</p>
+      </div>
+      <div className="gallery-living-ui"><ProfilePreview /><VisibilityPanel compact /></div>
+    </article>
+  );
+}
+
+function LayoutsTile() {
+  return (
+    <article className="gallery-tile gallery-layouts" aria-label="Business card layouts">
+      <DotField />
+      <div className="gallery-tile-copy">
+        <h3>Fit the moment</h3>
+        <p>Use layouts made for executives, consultants, creatives, and events.</p>
+      </div>
+      <div className="gallery-card-stack" aria-hidden="true">
+        <span className="stack-card stack-card-purple"><QrCode /></span>
+        <span className="stack-card stack-card-orange"><span>✦</span></span>
+        <div className="stack-card stack-card-front">
+          <strong>Arjun Mehta</strong><small>Product Designer</small><i /><i /><i />
+          <div><Link2 /><Mail /><Briefcase /><Phone /></div>
+        </div>
+      </div>
+    </article>
+  );
+}
 
 function Header() {
   const [open, setOpen] = useState(false);
@@ -370,14 +516,14 @@ export function HomePage() {
           <div className="gallery-grid">
             <div className="gallery-left">
               <div className="gallery-pair">
-                <img src={`${A}/d79d5.png`} alt="Sharing link interface" />
-                <img src={`${A}/19347.png`} alt="Saved contact interface" />
+                <ShareEverywhereTile />
+                <SavedContactTile />
               </div>
-              <img src={`${A}/ad498.png`} alt="Public contact settings" />
+              <PublicControlsTile />
             </div>
             <div className="gallery-right">
-              <img src={`${A}/3a7d9.png`} alt="Living professional identity" />
-              <img src={`${A}/b6772.png`} alt="Business card layouts" />
+              <LivingIdentityTile />
+              <LayoutsTile />
             </div>
           </div>
         </section>

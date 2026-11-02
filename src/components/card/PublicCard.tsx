@@ -20,6 +20,7 @@ import { ConsultantCard } from './templates/ConsultantCard';
 import { EventPassCard } from './templates/EventPassCard';
 import { LocalBusinessCard } from './templates/LocalBusinessCard';
 import { AgencyCard } from './templates/AgencyCard';
+import { ConnectionCard } from './templates/ConnectionCard';
 import { IdentityCard } from './templates/IdentityCard';
 
 interface PublicCardProps {
@@ -253,6 +254,11 @@ export const PublicCard: React.FC<PublicCardProps> = ({
       return <>{offlineNotice}<LocalBusinessCard {...sharedProps} /></>;
     case 'agency':
       return <>{offlineNotice}<AgencyCard {...sharedProps} /></>;
+    case 'connect':
+    case 'scan_share':
+    case 'photo':
+    case 'company_card':
+      return <>{offlineNotice}<ConnectionCard {...sharedProps} /></>;
     case 'portrait':
     case 'linen':
     case 'folio':

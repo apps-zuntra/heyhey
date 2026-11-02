@@ -42,6 +42,7 @@ const RecruitersPage = lazy(() => import('./pages/solutions/RecruitersPage'));
 // Company & Resource Pages
 const HowItWorksPage = lazy(() => import('./pages/company/HowItWorksPage'));
 const FaqPage = lazy(() => import('./pages/company/FaqPage'));
+const HelpCenterPage = lazy(() => import('./pages/company/HelpCenterPage'));
 const CareersPage = lazy(() => import('./pages/company/CareersPage'));
 const PrivacyPolicyPage = lazy(() => import('./pages/company/PrivacyPolicyPage'));
 const TermsOfServicePage = lazy(() => import('./pages/company/TermsOfServicePage'));
@@ -251,7 +252,8 @@ const MainRouter: React.FC = () => {
 
   // Company & Resources Pages
   if (slug === 'how-it-works') return <HowItWorksPage />;
-  if (slug === 'faq' || slug === 'faqs' || slug === 'help' || slug === 'help-center' || slug === 'guides' || slug === 'resources') return <FaqPage />;
+  if (slug === 'faq' || slug === 'faqs') return <FaqPage />;
+  if (slug === 'help' || slug === 'help-center' || slug === 'guides' || slug === 'resources') return <HelpCenterPage />;
   if (slug === 'careers') return <CareersPage />;
   if (slug === 'privacy') return <PrivacyPolicyPage />;
   if (slug === 'terms') return <TermsOfServicePage />;
