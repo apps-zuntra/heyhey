@@ -55,7 +55,7 @@ export const ConsultantCard: React.FC<ConsultantCardProps> = ({
                   className="w-full h-full rounded-full object-cover"
                 />
               ) : (
-                <div className="w-full h-full rounded-full bg-[#EFECE6] dark:bg-charcoal flex items-center justify-center font-sans text-xl text-steel">
+                <div className="w-full h-full rounded-full bg-[#EFECE6] dark:bg-charcoal flex items-center justify-center font-sans text-xl text-slate dark:text-[#b4b0a5]">
                   {initials}
                 </div>
               )}
@@ -64,7 +64,7 @@ export const ConsultantCard: React.FC<ConsultantCardProps> = ({
               <h2 className="font-sans text-xl font-normal text-ink dark:text-surface leading-tight">
                 {employee.full_name}
               </h2>
-              <p className="text-xs font-mono uppercase tracking-wider text-steel mt-0.5">
+              <p className="text-xs font-mono uppercase tracking-wider text-slate dark:text-[#b4b0a5] mt-0.5">
                 {employee.job_title}
               </p>
               <CardBrandLogo company={company} label={resolveCardCompanyName(employee, company)} compact />
@@ -73,7 +73,7 @@ export const ConsultantCard: React.FC<ConsultantCardProps> = ({
 
           {/* Value Proposition Heading (Spec §9: 28px heading) */}
           <div className="space-y-1.5 pt-1">
-            <span className="text-[10px] font-mono tracking-widest uppercase text-steel block">
+            <span className="text-[10px] font-mono tracking-widest uppercase text-slate dark:text-[#b4b0a5] block">
               Core Conviction
             </span>
             <h1 className="font-sans text-2xl sm:text-[28px] font-medium leading-tight text-ink dark:text-surface">

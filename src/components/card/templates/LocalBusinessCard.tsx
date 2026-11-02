@@ -49,13 +49,13 @@ export const LocalBusinessCard: React.FC<LocalBusinessCardProps> = ({
             {/* Identity & Category */}
             <div>
               {company?.logo_url?.trim() && <CardBrandLogo company={company} label={resolveCardCompanyName(employee, company)} className="mb-3" />}
-              <span className="text-[10px] font-mono tracking-widest uppercase text-steel block mb-1">
+              <span className="text-[10px] font-mono tracking-widest uppercase text-slate dark:text-[#b4b0a5] block mb-1">
                 {employee.job_title}
               </span>
               <h1 className="font-sans text-3xl font-medium text-ink dark:text-surface leading-tight">
                 {resolveCardCompanyName(employee, company) || employee.full_name}
               </h1>
-              <p className="text-xs text-steel mt-1">
+              <p className="text-xs text-slate dark:text-[#b4b0a5] mt-1">
                 Hosted by {employee.full_name} ({employee.job_title})
               </p>
             </div>
@@ -66,7 +66,7 @@ export const LocalBusinessCard: React.FC<LocalBusinessCardProps> = ({
                 href={mapUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-start gap-2.5 text-xs text-steel hover:text-black dark:hover:text-white transition-colors"
+                className="flex items-start gap-2.5 text-xs text-slate dark:text-[#b4b0a5] hover:text-black dark:hover:text-white transition-colors"
               >
                 <MapPin size={15} className="text-brand-blue flex-shrink-0 mt-0.5" />
                 <span className="leading-snug">{address}</span>
@@ -95,7 +95,7 @@ export const LocalBusinessCard: React.FC<LocalBusinessCardProps> = ({
             {/* Bio & Philosophy */}
             {employee.bio && (
               <div className="space-y-1.5">
-                <span className="text-[10px] font-mono uppercase tracking-widest text-steel block">
+                <span className="text-[10px] font-mono uppercase tracking-widest text-slate dark:text-[#b4b0a5] block">
                   About Our Space
                 </span>
                 <p className="text-xs text-slate dark:text-[#A8A49C] leading-relaxed">

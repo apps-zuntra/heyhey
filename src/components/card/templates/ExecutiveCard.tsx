@@ -70,7 +70,7 @@ export const ExecutiveCard: React.FC<ExecutiveCardProps> = ({
             <Button variant="ghost"
               type="button"
               onClick={() => handleShare(showToast)}
-              className="w-8 h-8 rounded-lg border border-white/10 flex items-center justify-center text-steel hover:text-white transition-colors"
+              className="w-8 h-8 rounded-lg border border-white/10 flex items-center justify-center text-[#b4b0a5] hover:text-white transition-colors"
             >
               <Share2 size={13} />
             </Button>
@@ -81,7 +81,7 @@ export const ExecutiveCard: React.FC<ExecutiveCardProps> = ({
             <h1 className="font-sans text-3xl sm:text-4xl font-normal text-surface tracking-tight leading-none">
               {employee.full_name}
             </h1>
-            <p className="text-sm font-sans text-steel font-light">
+            <p className="text-sm font-sans text-[#b4b0a5] font-light">
               {employee.job_title}
               {employee.location ? ` · ${employee.location}` : ''}
             </p>
@@ -99,7 +99,7 @@ export const ExecutiveCard: React.FC<ExecutiveCardProps> = ({
                 className="w-full h-full object-cover object-top"
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center font-sans text-4xl font-light text-steel">
+              <div className="w-full h-full flex items-center justify-center font-sans text-4xl font-light text-[#b4b0a5]">
                 {initials}
               </div>
             )}
@@ -108,7 +108,7 @@ export const ExecutiveCard: React.FC<ExecutiveCardProps> = ({
           {/* Concise Biography */}
           {employee.bio && (
             <div className="space-y-2">
-              <span className="text-[10px] font-mono tracking-widest uppercase text-steel block">
+              <span className="text-[10px] font-mono tracking-widest uppercase text-[#b4b0a5] block">
                 Executive Profile
               </span>
               <p className="font-sans text-sm text-[#CCC8C0] leading-relaxed">
@@ -129,12 +129,12 @@ export const ExecutiveCard: React.FC<ExecutiveCardProps> = ({
                 <Calendar size={14} className="text-brand-blue" />
                 <span className="font-sans">Book a Conversation</span>
               </div>
-              <ExternalLink size={12} className="text-steel" />
+              <ExternalLink size={12} className="text-[#b4b0a5]" />
             </a>
           )}
 
           {/* Understated Contact Channels */}
-          <div className="pt-2 flex items-center gap-4 text-xs font-mono text-steel">
+          <div className="pt-2 flex items-center gap-4 text-xs font-mono text-[#b4b0a5]">
             {safeMailtoUrl(employee.email) && (
               <a href={safeMailtoUrl(employee.email)} className="hover:text-white transition-colors flex items-center gap-1.5">
                 <Mail size={13} />

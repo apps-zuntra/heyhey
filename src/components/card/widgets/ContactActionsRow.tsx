@@ -149,9 +149,9 @@ export const ContactActionsRow: React.FC<ContactActionsRowProps> = ({
           }`}
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="text-steel flex-shrink-0">{c.icon}</span>
+            <span className={`${isDark ? 'text-[#b4b0a5]' : 'text-slate'} flex-shrink-0`}>{c.icon}</span>
             <div className="truncate">
-              <span className="text-[10px] uppercase font-mono tracking-wider text-steel block leading-none mb-0.5">
+              <span className={`text-[10px] uppercase font-mono tracking-wider ${isDark ? 'text-[#b4b0a5]' : 'text-slate'} block leading-none mb-0.5`}>
                 {c.label}
               </span>
               <span className="font-normal truncate block text-xs">
@@ -159,7 +159,7 @@ export const ContactActionsRow: React.FC<ContactActionsRowProps> = ({
               </span>
             </div>
           </div>
-          <ExternalLink size={12} className="text-steel flex-shrink-0 ml-2" />
+          <ExternalLink size={12} className={`${isDark ? 'text-[#b4b0a5]' : 'text-slate'} flex-shrink-0 ml-2`} />
         </a>
       ))}
     </div>
