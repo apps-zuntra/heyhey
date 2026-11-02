@@ -12,7 +12,8 @@ import {
   Calendar,
   MessageSquare,
   Eye,
-  EyeOff
+  EyeOff,
+  Plus
 } from 'lucide-react';
 import {
   Employee,
@@ -24,6 +25,7 @@ import {
 import { PublicCard } from '../../card/PublicCard';
 import { ImageUpload } from '../../common/ImageUpload';
 import { AccentPicker } from '../../common/AccentPicker';
+import { cleanCustomLinks, MAX_CUSTOM_LINKS, type CustomLink } from '../../../utils/custom-links';
 import { normalizeAccent } from '../../../utils/accent';
 import { THEMES, CardThemeId, resolveTheme } from '../../../utils/themes';
 import { dataStore } from '../../../lib/store';
@@ -87,6 +89,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
   // Styling & Themes
   const [themePreference, setThemePreference] = useState<CardThemeId>('ivory');
   const [accentColor, setAccentColor] = useState('');
+  const [customLinks, setCustomLinks] = useState<CustomLink[]>([]);
   const [cardTemplate, setCardTemplate] = useState<CardTemplateId>('connect');
 
   const [saving, setSaving] = useState(false);
@@ -111,6 +114,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
     themePreference?: string;
     cardTemplate?: string;
     accentColor?: string;
+    customLinks?: CustomLink[];
   }) => JSON.stringify({
     fullName: (data.fullName ?? '').trim(),
     companyName: (data.companyName ?? '').trim(),
@@ -128,6 +132,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
     themePreference: data.themePreference || 'ivory',
     cardTemplate: data.cardTemplate || 'minimal',
     accentColor: normalizeAccent(data.accentColor),
+    customLinks: cleanCustomLinks(data.customLinks),
   });
 
   const isDirty = () => {
@@ -149,6 +154,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
       themePreference,
       cardTemplate,
       accentColor,
+      customLinks,
     });
     return current !== initialSnapshotRef.current;
   };
@@ -175,6 +181,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
       setSlug(employee.slug || '');
       setProfilePhotoUrl(employee.profile_photo_url || '');
       setCoverPhotoUrl(employee.cover_photo_url || '');
+      setCustomLinks(employee.custom_links || []);
       setArtworkSettings(employee.artwork_settings || { focal_x: 50, overlay_strength: 18 });
       setAccentColor(normalizeAccent(employee.accent_color));
       setJobTitle(employee.job_title || '');
@@ -219,6 +226,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
         calendarUrl: employee.calendar_url || '',
         themePreference: (employee.theme_preference as CardThemeId) || 'ivory',
         accentColor: employee.accent_color,
+        customLinks: employee.custom_links,
         cardTemplate: (employee.card_template as CardTemplateId) || 'minimal',
       });
     } else {
@@ -228,6 +236,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
       setSlug('');
       setProfilePhotoUrl('');
       setCoverPhotoUrl('');
+      setCustomLinks([]);
       setArtworkSettings({ focal_x: 50, overlay_strength: 18 });
       setAccentColor('');
       setJobTitle('');
@@ -335,6 +344,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
         cover_photo_url: coverPhotoUrl.trim(),
         artwork_settings: artworkSettings,
         accent_color: normalizeAccent(accentColor),
+        custom_links: cleanCustomLinks(customLinks),
         job_title: jobTitle.trim(),
         department_id: departmentId,
         bio: bio.trim(),
@@ -388,6 +398,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
     cover_photo_url: coverPhotoUrl || '',
     artwork_settings: artworkSettings,
     accent_color: normalizeAccent(accentColor) || undefined,
+    custom_links: cleanCustomLinks(customLinks),
     job_title: jobTitle || 'Head of Product',
     department_id: departmentId,
     department_name: departments.find((d) => d.id === departmentId)?.name || 'General',
@@ -771,6 +782,29 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
                     {shareWebsite ? <Eye size={16} /> : <EyeOff size={16} />}
                   </Button>
                 </div>
+                {/* Custom links, in your own words */}
+                <div className="space-y-2 pt-1">
+                  <div>
+                    <label className="form-label mb-0.5">Your own links</label>
+                    <p className="text-[11px] text-slate">Up to {MAX_CUSTOM_LINKS}. Use your own wording, like “Book an appointment” or “Order a sample”.</p>
+                  </div>
+                  {customLinks.map((link, index) => (
+                    <div key={index} className="flex items-center gap-2">
+                      <input aria-label={`Link ${index + 1} label`} value={link.label} maxLength={60} placeholder="Book an appointment" className="input flex-1 min-w-0"
+                        onChange={(e) => setCustomLinks(customLinks.map((item, i) => i === index ? { ...item, label: e.target.value } : item))} />
+                      <input aria-label={`Link ${index + 1} URL`} type="url" value={link.url} placeholder="https://…" className="input flex-1 min-w-0"
+                        onChange={(e) => setCustomLinks(customLinks.map((item, i) => i === index ? { ...item, url: e.target.value } : item))} />
+                      <Button variant="ghost" type="button" aria-label={`Remove link ${index + 1}`} onClick={() => setCustomLinks(customLinks.filter((_, i) => i !== index))}
+                        className="p-2 rounded-lg border border-hairline text-slate hover:text-red-600"><X size={15} /></Button>
+                    </div>
+                  ))}
+                  {customLinks.length < MAX_CUSTOM_LINKS && (
+                    <Button variant="ghost" type="button" onClick={() => setCustomLinks([...customLinks, { label: '', url: '' }])}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-hairline px-3 py-2 text-xs font-semibold text-brand-blue">
+                      <Plus size={14} aria-hidden="true" />Add a link
+                    </Button>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -806,7 +840,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
                 </div>
               </div>
 
-              <AccentPicker value={accentColor} brandColor={company.primary_color} onChange={setAccentColor} />
+              <AccentPicker value={accentColor} brandColor={company.primary_color} onChange={setAccentColor} photoUrl={coverPhotoUrl || profilePhotoUrl} />
             </div>
 
             <section className="rounded-xl border border-hairline p-4 bg-surface">

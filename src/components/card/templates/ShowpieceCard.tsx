@@ -5,6 +5,7 @@ import { CardShell } from '../CardShell';
 import { dataStore } from '../../../lib/store';
 import { safeWebUrl, safeMailtoUrl, safeTelUrl, safeWhatsappUrl, resolveCardCompanyName } from '../../../utils/presentation';
 import { normalizeAccent } from '../../../utils/accent';
+import { cleanCustomLinks } from '../../../utils/custom-links';
 import { CardBrandLogo } from './CardBrandLogo';
 import './showpiece-card.css';
 
@@ -77,7 +78,9 @@ export function ShowpieceCard({ employee: e, company, theme, qrDataUrl, isPrevie
   const words = (e.full_name || '').trim().split(/\s+/).filter(Boolean);
   const log = (type: CardEventType) => { if (!isPreview) void dataStore.logEvent(e.id, type); };
 
+  const customChannels: Channel[] = cleanCustomLinks(e.custom_links).map(l => ({ label: l.label, value: l.url.replace(/^https?:\/\//, '').replace(/\/$/, ''), href: l.url, icon: Link, type: 'website_click' as CardEventType }));
   const channels: Channel[] = [
+    ...customChannels,
     { label: 'Email', value: e.email, href: vis.email !== false ? safeMailtoUrl(e.email) : '', icon: Mail, type: 'email_click' as CardEventType },
     { label: 'Call', value: e.phone, href: vis.phone !== false && company?.card_settings?.showDirectCall !== false ? safeTelUrl(e.phone) : '', icon: Phone, type: 'phone_click' as CardEventType },
     { label: 'LinkedIn', value: 'Connect professionally', href: vis.linkedin !== false ? safeWebUrl(e.linkedin_url) : '', icon: Link, type: 'linkedin_click' as CardEventType },

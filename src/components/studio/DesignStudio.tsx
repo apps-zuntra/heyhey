@@ -46,6 +46,7 @@ const sample: Employee = {
   updated_at: '',
   card_template: 'minimal',
   card_type: 'business',
+  custom_links: [{ label: 'Book a design review', url: 'https://heyheyy.com' }],
 };
 
 const templates = BUSINESS_CARD_TEMPLATE_IDS

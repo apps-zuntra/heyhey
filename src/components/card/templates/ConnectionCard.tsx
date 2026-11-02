@@ -6,6 +6,7 @@ import { CardShell } from '../CardShell';
 import { dataStore } from '../../../lib/store';
 import { safeWebUrl, safeMailtoUrl, safeTelUrl, safeWhatsappUrl, resolveCardCompanyName } from '../../../utils/presentation';
 import { CardBrandLogo } from './CardBrandLogo';
+import { cleanCustomLinks } from '../../../utils/custom-links';
 import './connection-card.css';
 
 interface Props {
@@ -60,7 +61,9 @@ export function ConnectionCardDesign({ employee: e, company, theme, qrDataUrl, i
   const luminance = linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
   const style = { '--connection-accent': accent, '--connection-on-accent': luminance > 0.179 ? '#000000' : '#ffffff', '--connection-qr-reveal': qrReveal } as CSSProperties;
   const vis = e.channel_visibility || {};
+  const customChannels = cleanCustomLinks(e.custom_links).map(link => ({ label: link.label, sub: 'Link', value: link.label, href: link.url, icon: Link, type: 'website_click' }));
   const channels = [
+    ...customChannels,
     { label: 'Email', sub: 'Email', value: e.email, href: vis.email !== false ? safeMailtoUrl(e.email) : '', icon: Mail, type: 'email_click' },
     { label: 'Phone', sub: 'Phone', value: e.phone, href: vis.phone !== false && company?.card_settings?.showDirectCall !== false ? safeTelUrl(e.phone) : '', icon: Phone, type: 'phone_click' },
     { label: 'LinkedIn', sub: 'LinkedIn', value: 'Connect on LinkedIn', href: vis.linkedin !== false ? safeWebUrl(e.linkedin_url) : '', icon: Link, type: 'linkedin_click' },

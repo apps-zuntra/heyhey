@@ -166,6 +166,8 @@ export interface Employee {
   artwork_settings?: CardArtworkSettings;
   /** Optional per-card accent colour (#rrggbb). Falls back to the workspace brand colour. */
   accent_color?: string;
+  /** Up to five extra links with the owner's own wording, e.g. "Book an appointment". */
+  custom_links?: { label: string; url: string }[];
   job_title: string;
   department_id: string;
   department_name?: string;

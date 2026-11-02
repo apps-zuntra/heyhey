@@ -1,15 +1,26 @@
-import React from 'react';
-import { ACCENT_SWATCHES, normalizeAccent } from '../../utils/accent';
+import React, { useState } from 'react';
+import { Pipette } from 'lucide-react';
+import { ACCENT_SWATCHES, accentFromImage, normalizeAccent } from '../../utils/accent';
 
 interface AccentPickerProps {
   value: string;
   /** Workspace brand colour shown when no per-card accent is chosen. */
   brandColor?: string;
   onChange: (value: string) => void;
+  /** Cover (or portrait) photo to take a colour from. */
+  photoUrl?: string;
 }
 
 /** One colour decision per card: pick a swatch, or any custom colour. */
-export const AccentPicker: React.FC<AccentPickerProps> = ({ value, brandColor, onChange }) => {
+export const AccentPicker: React.FC<AccentPickerProps> = ({ value, brandColor, onChange, photoUrl }) => {
+  const [matching, setMatching] = useState(false);
+  const [matchError, setMatchError] = useState('');
+  const matchPhoto = async () => {
+    setMatching(true); setMatchError('');
+    const colour = await accentFromImage(photoUrl || '');
+    setMatching(false);
+    if (colour) onChange(colour); else setMatchError('Could not read colours from this photo. Pick a swatch instead.');
+  };
   const current = normalizeAccent(value);
   const brand = normalizeAccent(brandColor);
   const isCustom = Boolean(current) && !ACCENT_SWATCHES.some(swatch => swatch.value === current);
@@ -25,6 +36,11 @@ export const AccentPicker: React.FC<AccentPickerProps> = ({ value, brandColor, o
             className={`h-9 rounded-full border px-3 text-[11px] font-semibold ${!current ? 'border-ink ring-2 ring-ink/20' : 'border-hairline text-slate'}`}
           >
             <span className="mr-1.5 inline-block h-3 w-3 rounded-full align-[-2px]" style={{ background: brand }} />Brand
+          </button>
+        )}
+        {photoUrl && (
+          <button type="button" onClick={matchPhoto} disabled={matching} title="Take the colour from your photo" className="inline-flex h-9 items-center gap-1.5 rounded-full border border-hairline bg-white px-3 text-[11px] font-semibold text-ink hover:border-ink disabled:opacity-60">
+            <Pipette size={13} aria-hidden="true" />{matching ? 'Reading…' : 'Match my photo'}
           </button>
         )}
         {ACCENT_SWATCHES.map(swatch => (
@@ -45,6 +61,7 @@ export const AccentPicker: React.FC<AccentPickerProps> = ({ value, brandColor, o
           <input type="color" value={current || brand || '#2563eb'} onChange={event => onChange(event.target.value)} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" aria-label="Custom colour" />
         </label>
       </div>
+      {matchError && <p role="alert" className="mt-2 text-[11px] text-red-600">{matchError}</p>}
     </div>
   );
 };
