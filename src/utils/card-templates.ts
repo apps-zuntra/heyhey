@@ -154,16 +154,16 @@ export const TEMPLATES_CATALOG: CardTemplateDefinition[] = [
   },
 ];
 
+/** The only layouts offered for new business cards. */
+export const OFFERED_CARD_TEMPLATE_IDS: CardTemplateId[] = ['connect', 'scan_share', 'poster'];
+
 /** Layouts no longer offered for new cards. Existing cards that use them keep rendering unchanged. */
 export const RETIRED_CARD_TEMPLATE_IDS: CardTemplateId[] = [
-  'executive', 'consultant', 'agency', 'local_business',
-  // Recolours of the same banner-avatar-buttons skeleton, replaced by structurally different layouts.
-  'linen', 'ledger', 'blueprint', 'terracotta', 'monochrome', 'signal', 'botanical', 'compact', 'banner',
+  'executive', 'consultant', 'agency', 'local_business', 'banner', 'minimal',
+  'linen', 'ledger', 'blueprint', 'terracotta', 'monochrome', 'signal', 'botanical', 'compact',
+  'portrait', 'folio', 'atelier', 'coastal', 'noir', 'glass',
+  'photo', 'company_card', 'profile', 'centered', 'colorblock',
+  'bento', 'aura', 'credit', 'vivid',
 ];
 
-export const BUSINESS_CARD_TEMPLATE_IDS: CardTemplateId[] = [
-  ...SHOWPIECE_CARD_TEMPLATES.map(template => template.id),
-  ...CONNECTION_CARD_TEMPLATES.map(template => template.id),
-  ...NEW_CARD_TEMPLATES.map((template) => template.id).filter(id => !RETIRED_CARD_TEMPLATE_IDS.includes(id)),
-  'minimal',
-];
+export const BUSINESS_CARD_TEMPLATE_IDS: CardTemplateId[] = [...OFFERED_CARD_TEMPLATE_IDS];

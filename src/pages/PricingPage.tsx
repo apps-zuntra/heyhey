@@ -71,7 +71,7 @@ const featureComparisonRows = [
   {
     feature: "Curated Layouts & Themes",
     starter: "Core Layouts",
-    pro: "All 20+ Layouts",
+    pro: "All Layouts",
     enterprise: "Custom Bespoke Layouts",
   },
   {

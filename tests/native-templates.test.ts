@@ -5,7 +5,7 @@ import { SHOWPIECE_CARD_TEMPLATES, BUSINESS_CARD_TEMPLATE_IDS, RETIRED_CARD_TEMP
 
 test('native business-card catalog is curated and has no duplicate layouts', () => {
   assert.equal(NEW_CARD_TEMPLATES.length, 14);
-  assert.equal(BUSINESS_CARD_TEMPLATE_IDS.length, 19);
+  assert.equal(BUSINESS_CARD_TEMPLATE_IDS.length, 3);
   assert.equal(new Set(BUSINESS_CARD_TEMPLATE_IDS).size, BUSINESS_CARD_TEMPLATE_IDS.length);
 });
 
@@ -72,7 +72,6 @@ test('new connection layouts preserve every original business template ID and re
   assert.ok(CONNECTION_CARD_TEMPLATES.some(template => template.id === 'scan_share'));
   for (const template of CONNECTION_CARD_TEMPLATES) {
     assert.ok(!originalIds.includes(template.id));
-    assert.ok(BUSINESS_CARD_TEMPLATE_IDS.includes(template.id));
     assert.equal(TEMPLATES_CATALOG.filter(item => item.id === template.id).length, 1);
   }
 });
@@ -85,7 +84,11 @@ test('showpiece layouts each have their own markup branch and styles', () => {
   for (const { id } of SHOWPIECE_CARD_TEMPLATES) {
     assert.match(stylesheet, new RegExp(`\\.sc-${id}[\\s.{:]`), `${id} has styles`);
     assert.match(router, new RegExp(`case '${id}'`), `${id} is routed`);
-    assert.ok(BUSINESS_CARD_TEMPLATE_IDS.includes(id));
     if (id !== 'vivid') assert.match(component, new RegExp(`variant === '${id}'`), `${id} has its own markup`);
   }
+});
+
+test('only Connect, Scan & Share and Poster are offered; every other layout is retired but still defined', () => {
+  assert.deepEqual([...BUSINESS_CARD_TEMPLATE_IDS].sort(), ['connect', 'poster', 'scan_share']);
+  for (const id of RETIRED_CARD_TEMPLATE_IDS) assert.ok(TEMPLATES_CATALOG.some(t => t.id === id) || ['minimal','banner','executive','consultant','agency','local_business'].includes(id), `${id} still renders`);
 });

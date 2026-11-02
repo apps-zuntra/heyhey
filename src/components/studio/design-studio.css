@@ -12,13 +12,8 @@
   overflow: hidden;
 }
 
-.studio-fit-preview__content {
-  transform-origin: top left;
-  will-change: transform;
-}
-
 /* The device supplies the frame; the card fills its safe screen area. */
-.studio-device-card .public-card-shell > div {
+.studio-device-card .public-card-frame {
   border: 0;
   border-radius: 0;
   box-shadow: none;

@@ -30,7 +30,7 @@ const features = [
       { icon: Wifi, title: 'NFC Smart Cards', description: 'Tap-to-share with NFC-enabled physical cards and tags.', href: '/nfc-business-cards' },
       { icon: Mail, title: 'Email Signatures', description: 'Branded email signatures with live links to your digital card.', href: '/email-signatures' },
       { icon: Video, title: 'Virtual Backgrounds', description: 'High-res Zoom, Teams, and Google Meet backgrounds with embedded QR code.', href: '/virtual-backgrounds' },
-      { icon: Palette, title: 'Design Studio & Templates', description: '20+ crafted visual layouts that adapt automatically to your brand colors and typography.', href: '/studio' },
+      { icon: Palette, title: 'Design Studio & Templates', description: 'Crafted visual layouts that adapt automatically to your brand colors and typography.', href: '/studio' },
     ],
   },
   {

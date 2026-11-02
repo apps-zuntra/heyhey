@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { normalizeAccent, accentInk } from '../../utils/accent';
 import './card-accent.css';
+import './card-layout.css';
 import { Check } from 'lucide-react';
 import { Employee, CompanySettings } from '../../types';
 import { ThemeConfig, resolveTheme } from '../../utils/themes';
@@ -94,14 +95,14 @@ export const CardShell: React.FC<CardShellProps> = ({
 
       {/* Card Card Box */}
       <div
-        className={cardInnerClass}
+        className={`public-card-frame min-h-0 min-w-0 ${cardInnerClass}`}
         style={{
           borderColor: theme.isDark ? 'rgba(255, 255, 255, 0.10)' : 'rgba(0, 0, 0, 0.08)',
         }}
       >
         {accentOverride && !hideActionDock && <div aria-hidden="true" className="card-accent-bar" />}
         {/* Scrollable content area */}
-        <div className="flex-1 overflow-y-auto overscroll-contain">
+        <div className="public-card-scroll min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain">
           {children({
             theme,
             saveContact: handleSaveContact,

@@ -1,0 +1,32 @@
+/* A card is a mobile surface, even inside a wide dashboard or the Studio. */
+.public-card-frame { container-type: inline-size; }
+.public-card-scroll { scrollbar-width: thin; }
+.public-card-scroll > article { width: 100%; min-width: 0; }
+.public-card-shell :where(button, a) { overflow-wrap: anywhere; }
+.public-card-shell :where(button) > svg { flex-shrink: 0; }
+.card-action-dock button { line-height: 1.25; }
+.card-action-dock button > span { min-width: 0; }
+
+/* Grid items otherwise size portrait images from their intrinsic aspect ratio. */
+.connection-avatar,
+.identity-avatar,
+.sc-poster-photo,
+.sc-aura-photo,
+.sc-vivid-photo,
+.sc-credit-photo { position: relative; flex-shrink: 0; }
+.connection-avatar > img,
+.identity-avatar > img,
+.sc-poster-photo > img,
+.sc-aura-photo > img,
+.sc-vivid-photo > img,
+.sc-credit-photo > img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: cover;
+  object-position: 50% 25%;
+}

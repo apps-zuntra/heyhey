@@ -58,7 +58,7 @@ export const BannerCard: React.FC<BannerCardProps> = ({
       secondaryActionLabel="Exchange Info"
     >
       {({ theme: t, openExchangeModal, openQrModal, showToast }) => (
-        <div className="product-card card-base">
+        <div className="banner-card card-base">
           <div>
           {/* Cover Banner with QR Button */}
           <div

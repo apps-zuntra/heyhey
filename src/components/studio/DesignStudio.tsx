@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { BUSINESS_CARD_TEMPLATE_IDS, TEMPLATES_CATALOG } from '../../utils/card-templates';
 import { Employee, CompanySettings, CardTemplateId } from '../../types';
 import { PublicCard } from '../card/PublicCard';
@@ -48,71 +48,9 @@ const sample: Employee = {
   card_type: 'business',
 };
 
-const templates = TEMPLATES_CATALOG.filter((template) =>
-  BUSINESS_CARD_TEMPLATE_IDS.includes(template.id)
-);
-
-function FitDevicePreview({ children, watchKey }: { children: ReactNode; watchKey: string }) {
-  const viewportRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(1);
-
-  useLayoutEffect(() => {
-    const viewport = viewportRef.current;
-    const content = contentRef.current;
-    if (!viewport || !content) return;
-    let frame = 0;
-
-    const measure = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const scrollPane = content.querySelector<HTMLElement>('.public-card-shell > div > div');
-        if (!scrollPane || viewport.clientHeight === 0) return;
-        scrollPane.scrollTop = 0;
-        const cardShell = scrollPane.parentElement;
-        const fixedChromeHeight = cardShell
-          ? Math.max(0, cardShell.clientHeight - scrollPane.clientHeight)
-          : 0;
-        const requiredHeight = Math.max(scrollPane.scrollHeight, scrollPane.clientHeight) + fixedChromeHeight;
-        const requiredWidth = Math.max(scrollPane.scrollWidth, scrollPane.clientWidth);
-        const ideal = Math.min(
-          1,
-          viewport.clientHeight / requiredHeight,
-          viewport.clientWidth / requiredWidth,
-        );
-        const next = Math.max(0.62, ideal < 0.999 ? ideal * 0.995 : 1);
-        setScale(previous => Math.abs(previous - next) > 0.004 ? next : previous);
-      });
-    };
-
-    setScale(1);
-    frame = requestAnimationFrame(() => requestAnimationFrame(measure));
-    const observer = new ResizeObserver(measure);
-    observer.observe(viewport);
-    observer.observe(content);
-    const images = Array.from(content.querySelectorAll('img'));
-    images.forEach(image => image.addEventListener('load', measure));
-    return () => {
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-      images.forEach(image => image.removeEventListener('load', measure));
-    };
-  }, [watchKey]);
-
-  return <div ref={viewportRef} className="studio-fit-preview">
-    <div
-      ref={contentRef}
-      className="studio-fit-preview__content"
-      style={{
-        width: `${100 / scale}%`,
-        height: `${100 / scale}%`,
-        transform: `scale(${scale})`,
-      }}
-    >
-      {children}
-    </div>
-  </div>;
-}
+const templates = BUSINESS_CARD_TEMPLATE_IDS
+  .map((id) => TEMPLATES_CATALOG.find((template) => template.id === id))
+  .filter((template): template is NonNullable<typeof template> => Boolean(template));
 
 export function DesignStudio() {
   usePageTitle('HeyHeyy Studio — Try card layouts');
@@ -158,8 +96,8 @@ export function DesignStudio() {
               </p>
             </div>
 
-            {/* Category Filter Pills */}
-            <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
+            {/* Category filters only earn their place once there are enough layouts to filter */}
+            {templates.length > 6 && <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
               {[
                 { id: 'all', label: 'All Templates' },
                 { id: 'professional', label: 'Professional' },
@@ -179,7 +117,7 @@ export function DesignStudio() {
                   {cat.label}
                 </button>
               ))}
-            </div>
+            </div>}
 
             {/* Template Cards Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[640px] overflow-y-auto pr-2 custom-scrollbar">
@@ -276,7 +214,7 @@ export function DesignStudio() {
               className="studio-device"
             >
               <div className="studio-device-card">
-                <FitDevicePreview watchKey={`${template}:${person.id}:${person.updated_at || ''}`}>
+                <div className="studio-fit-preview">
                   <PublicCard
                     key={template}
                     slug={employee.slug}
@@ -284,7 +222,7 @@ export function DesignStudio() {
                     previewEmployee={employee}
                     previewCompany={company}
                   />
-                </FitDevicePreview>
+                </div>
               </div>
             </IPhoneMockup>
           </section>

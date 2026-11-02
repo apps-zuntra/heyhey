@@ -19,7 +19,7 @@ import {
 import { PublicCard } from '../card/PublicCard';
 import { ImageUpload } from '../common/ImageUpload';
 import { THEMES } from '../../utils/themes';
-import { TEMPLATES_CATALOG } from '../../utils/card-templates';
+import { TEMPLATES_CATALOG, BUSINESS_CARD_TEMPLATE_IDS } from '../../utils/card-templates';
 import { TemplateGalleryModal } from '../card/gallery/TemplateGalleryModal';
 import { dataStore } from '../../lib/store';
 import Button from '../common/Button';
@@ -64,7 +64,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
   const [whatsappNumber, setWhatsappNumber] = useState('');
   const [calendarUrl, setCalendarUrl] = useState('');
   const [themePreference, setThemePreference] = useState<CardTheme>('ivory');
-  const [cardTemplate, setCardTemplate] = useState<CardTemplateId>('minimal');
+  const [cardTemplate, setCardTemplate] = useState<CardTemplateId>('connect');
   const [isGalleryOpen, setIsGalleryOpen] = useState(false);
   const [location, setLocation] = useState('');
   const [isActive, setIsActive] = useState(true);
@@ -183,7 +183,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
       setWhatsappNumber('');
       setCalendarUrl('');
       setThemePreference(company.default_theme || 'ivory');
-      setCardTemplate('minimal');
+      setCardTemplate('connect');
       setLocation('');
       setIsActive(true);
       setSlugManuallyEdited(false);
@@ -934,23 +934,29 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                     onClick={() => setIsGalleryOpen(true)}
                     className="inline-flex items-center gap-1 text-xs font-mono font-medium text-brand-blue hover:underline cursor-pointer"
                   >
-                    <span>Browse all {TEMPLATES_CATALOG.length} styles</span>
+                    <span>Browse all {BUSINESS_CARD_TEMPLATE_IDS.length} styles</span>
                     <Sparkles size={13} className="text-brand-blue" />
                   </Button>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {([
                     {
-                      id: 'minimal' as const,
-                      label: 'Aurora Classic',
-                      desc: 'Flagship · Glowing soft orbs',
+                      id: 'connect' as const,
+                      label: 'Connect',
+                      desc: 'Cover · Portrait · Logo',
                       icon: '◎',
                     },
                     {
-                      id: 'banner' as const,
-                      label: 'Signature Banner',
-                      desc: 'Cover banner · Overlapping avatar',
+                      id: 'scan_share' as const,
+                      label: 'Scan & Share',
+                      desc: 'Pull down for your QR',
+                      icon: '▣',
+                    },
+                    {
+                      id: 'poster' as const,
+                      label: 'Poster',
+                      desc: 'Giant name · Bold colour',
                       icon: '▬',
                     },
                     {
@@ -994,7 +1000,7 @@ export const EmployeeEditorModal: React.FC<EmployeeEditorModalProps> = ({
                     <Sparkles size={13} aria-hidden="true" />
                     <span>Active: <strong>{TEMPLATES_CATALOG.find(t => t.id === cardTemplate)?.name || cardTemplate}</strong></span>
                   </span>
-                  <span className="font-semibold underline">Explore all {TEMPLATES_CATALOG.length} styles →</span>
+                  <span className="font-semibold underline">Explore all {BUSINESS_CARD_TEMPLATE_IDS.length} styles →</span>
                 </Button>
               </div>
 

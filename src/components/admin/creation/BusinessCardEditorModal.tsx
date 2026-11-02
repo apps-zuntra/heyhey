@@ -1,4 +1,4 @@
-import { BUSINESS_CARD_TEMPLATE_IDS, NEW_CARD_TEMPLATES, SHOWPIECE_CARD_TEMPLATES, CONNECTION_CARD_TEMPLATES, RETIRED_CARD_TEMPLATE_IDS } from '../../../utils/card-templates';
+import { BUSINESS_CARD_TEMPLATE_IDS, OFFERED_CARD_TEMPLATE_IDS, NEW_CARD_TEMPLATES, SHOWPIECE_CARD_TEMPLATES, CONNECTION_CARD_TEMPLATES, RETIRED_CARD_TEMPLATE_IDS } from '../../../utils/card-templates';
 import { useDialogFocus } from '../../../hooks/useDialogFocus';
 import React, { useState, useEffect } from 'react';
 import {
@@ -87,7 +87,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
   // Styling & Themes
   const [themePreference, setThemePreference] = useState<CardThemeId>('ivory');
   const [accentColor, setAccentColor] = useState('');
-  const [cardTemplate, setCardTemplate] = useState<CardTemplateId>('minimal');
+  const [cardTemplate, setCardTemplate] = useState<CardTemplateId>('connect');
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -244,7 +244,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
       setCalendarUrl('');
 
       setThemePreference((company.default_theme as CardThemeId) || 'ivory');
-      setCardTemplate('minimal');
+      setCardTemplate('connect');
 
       setShareEmail(true);
       setSharePhone(true);
@@ -414,19 +414,23 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
     updated_at: new Date().toISOString(),
   };
 
-  const businessTemplates: { id: CardTemplateId; name: string; desc: string }[] = [
-    ...SHOWPIECE_CARD_TEMPLATES.map(t => ({id:t.id,name:t.name,desc:t.tagline})),
-    ...CONNECTION_CARD_TEMPLATES.map(t => ({id:t.id,name:t.name,desc:t.tagline})),
-    ...NEW_CARD_TEMPLATES.filter(t => !RETIRED_CARD_TEMPLATE_IDS.includes(t.id) || t.id === cardTemplate).map(t => ({id:t.id,name:t.id === cardTemplate && RETIRED_CARD_TEMPLATE_IDS.includes(t.id) ? `${t.name} (retired)` : t.name,desc:t.tagline})),
-    { id: 'minimal', name: 'Essential', desc: 'Clean identity, clear actions and thoughtful spacing' },
-    ...(cardTemplate === 'banner' ? [{ id: 'banner' as CardTemplateId, name: 'Cover Story (retired)', desc: 'No longer offered. Choose a current layout to change it.' }] : []),
-    ...[
-      { id: 'executive' as CardTemplateId, name: 'Editorial (retired)', desc: 'No longer offered. Choose a current layout to change it.' },
-      { id: 'consultant' as CardTemplateId, name: 'Consultant (retired)', desc: 'No longer offered. Choose a current layout to change it.' },
-      { id: 'agency' as CardTemplateId, name: 'Agency Bold (retired)', desc: 'No longer offered. Choose a current layout to change it.' },
-      { id: 'local_business' as CardTemplateId, name: 'Local Business (retired)', desc: 'No longer offered. Choose a current layout to change it.' },
-    ].filter(item => RETIRED_CARD_TEMPLATE_IDS.includes(item.id) && item.id === cardTemplate),
+  const everyTemplate = [
+    ...SHOWPIECE_CARD_TEMPLATES, ...CONNECTION_CARD_TEMPLATES, ...NEW_CARD_TEMPLATES,
+    { id: 'minimal' as CardTemplateId, name: 'Essential', tagline: 'Clean identity, clear actions and thoughtful spacing' },
+    { id: 'banner' as CardTemplateId, name: 'Cover Story', tagline: 'A wide brand image with an overlapping portrait' },
+    { id: 'executive' as CardTemplateId, name: 'Editorial', tagline: '' },
+    { id: 'consultant' as CardTemplateId, name: 'Consultant', tagline: '' },
+    { id: 'agency' as CardTemplateId, name: 'Agency Bold', tagline: '' },
+    { id: 'local_business' as CardTemplateId, name: 'Local Business', tagline: '' },
   ];
+  // Only the offered layouts are listed; an older layout appears (marked retired) only while a card is still using it.
+  const businessTemplates: { id: CardTemplateId; name: string; desc: string }[] = OFFERED_CARD_TEMPLATE_IDS
+    .concat(RETIRED_CARD_TEMPLATE_IDS.includes(cardTemplate) ? [cardTemplate] : [])
+    .map(id => everyTemplate.find(t => t.id === id))
+    .filter((t): t is NonNullable<typeof t> => Boolean(t))
+    .map(t => RETIRED_CARD_TEMPLATE_IDS.includes(t.id)
+      ? { id: t.id, name: `${t.name} (retired)`, desc: 'No longer offered. Choose a current layout to change it.' }
+      : { id: t.id, name: t.name, desc: t.tagline });
 
   return (
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Card editor" tabIndex={-1} data-view={editorView} className="creation-studio fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-hidden">

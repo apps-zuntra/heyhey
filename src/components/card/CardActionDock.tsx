@@ -26,7 +26,7 @@ export const CardActionDock: React.FC<CardActionDockProps> = ({
 }) => {
   return (
     <div
-      className="sticky bottom-0 left-0 right-0 z-40 px-4 py-3 pb-[calc(12px+env(safe-area-inset-bottom))] backdrop-blur-md border-t transition-all"
+      className="card-action-dock shrink-0 sticky bottom-0 left-0 right-0 z-40 px-4 py-3 pb-[calc(12px+env(safe-area-inset-bottom))] backdrop-blur-md border-t transition-all"
       style={{
         backgroundColor: theme.isDark ? 'rgba(24, 23, 21, 0.88)' : 'rgba(255, 255, 255, 0.90)',
         borderColor: theme.isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
@@ -37,7 +37,7 @@ export const CardActionDock: React.FC<CardActionDockProps> = ({
         <Button variant="ghost"
           type="button"
           onClick={onSaveContact}
-          className="flex-1 flex items-center justify-center gap-2 py-3 px-3 rounded-full text-xs font-medium  transition-all shadow-sm hover:opacity-95 active:scale-[0.98] min-h-[44px]"
+          className="min-w-0 flex-1 flex items-center justify-center gap-2 py-3 px-3 rounded-full text-xs font-medium  transition-all shadow-sm hover:opacity-95 active:scale-[0.98] min-h-[44px]"
           style={{
             backgroundColor: accent || (theme.isDark ? '#ffffff' : '#1c1c1e'),
             color: accent ? accentInk(accent) : theme.isDark ? '#1c1c1e' : '#ffffff',
@@ -51,7 +51,7 @@ export const CardActionDock: React.FC<CardActionDockProps> = ({
         <Button variant="ghost"
           type="button"
           onClick={onExchangeDetails}
-          className={`flex-1 flex items-center justify-center gap-1.5 py-3 px-3 rounded-full text-xs font-mono  border transition-all active:scale-[0.98] min-h-[44px] ${
+          className={`min-w-0 flex-1 flex items-center justify-center gap-1.5 py-3 px-3 rounded-full text-xs font-mono  border transition-all active:scale-[0.98] min-h-[44px] ${
             theme.isDark
               ? 'bg-[#22201D] border-[#33302A] text-white hover:border-steel'
               : 'bg-surface border-hairline text-ink hover:border-ink'

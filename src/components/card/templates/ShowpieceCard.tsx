@@ -144,7 +144,6 @@ export function ShowpieceCard({ employee: e, company, theme, qrDataUrl, isPrevie
               </a>
             ))}
             {e.bio && <div className="sc-tile sc-tile-wide"><h2>About</h2><p>{e.bio}</p></div>}
-            {qrDataUrl && <button className="sc-tile sc-tile-wide sc-tile-qr" onClick={openQrModal}><img src={qrDataUrl} alt="QR code to this card" /><span><strong>Scan to connect</strong><small>Point a camera at this code</small></span></button>}
           </div>
           {footer}
         </div>;

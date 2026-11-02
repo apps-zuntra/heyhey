@@ -85,7 +85,7 @@ const productGroups = [
       {
         icon: Palette,
         title: "Curated Layout Studio",
-        description: "20+ crafted visual layouts that adapt automatically to your brand colors and typography.",
+        description: "Crafted visual layouts that adapt automatically to your brand colors and typography.",
         href: getAppUrl("/studio"),
         surface: "#f0fdb3",
         accent: "#92b301",

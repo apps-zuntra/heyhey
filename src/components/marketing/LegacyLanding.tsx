@@ -457,7 +457,7 @@ export const LegacyLanding: React.FC = () => {
 
           <div className="mt-10 text-center">
             <a href="/studio" className="z-pill z-pill-dark inline-flex items-center gap-2">
-              <Palette size={16} /> Explore All 20+ Layouts in Studio <ArrowRight size={16} />
+              <Palette size={16} /> Explore the Layouts in Studio <ArrowRight size={16} />
             </a>
           </div>
         </section>
