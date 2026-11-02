@@ -109,3 +109,8 @@
 .connection-connect .connection-content,.connection-photo .connection-content,.connection-company_card .connection-content{display:flex;flex-direction:column}
 .connection-connect .connection-identity,.connection-photo .connection-identity,.connection-company_card .connection-identity{order:-3}
 .connection-connect .connection-actions,.connection-photo .connection-actions,.connection-company_card .connection-actions{order:-2;margin:4px 0 22px}
+
+/* Tinted paper: when a card has its own accent, the whole card takes a soft wash of it (the premium look). */
+.connection-tinted:not(.connection-dark) { --connection-surface: color-mix(in srgb, var(--connection-accent) 9%, #fff); --connection-soft: color-mix(in srgb, var(--connection-accent) 16%, #fff); --connection-border: color-mix(in srgb, var(--connection-accent) 26%, #fff); --connection-muted: color-mix(in srgb, var(--connection-accent) 28%, #4a4f55); }
+.connection-tinted.connection-scan_share:not(.connection-dark) { background: #fff; }
+.connection-tinted .connection-logo { box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--connection-accent) 60%, transparent); }
