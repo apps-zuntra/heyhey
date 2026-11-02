@@ -13,6 +13,7 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { useAuth } from '../../lib/auth';
+import { usePageTitle } from '../../hooks/usePageTitle';
 import { WorkspacePurpose } from '../../types';
 import Button from '../common/Button';
 
@@ -24,6 +25,7 @@ interface LoginPageProps {
 export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = 'signin' }) => {
   const { signIn, signUp, user, authError } = useAuth();
   const [mode, setMode] = useState<'signin' | 'signup'>(defaultMode === 'signup' ? 'signup' : 'signin');
+  usePageTitle(mode === 'signup' ? 'Create your account — HeyHeyy' : 'Sign in — HeyHeyy');
 
   // Form fields
   const [email, setEmail] = useState('');

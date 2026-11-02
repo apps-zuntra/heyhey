@@ -2337,7 +2337,7 @@
 }
 
 /* Quote */
-blockquote {
+.site blockquote {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2350,7 +2350,7 @@ blockquote {
   letter-spacing: -1.2px;
 }
 
-blockquote span {
+.site blockquote span {
   width: 1079px;
   max-width: 100%;
 }
@@ -2814,7 +2814,7 @@ blockquote span {
     line-height: 1;
   }
 
-  blockquote {
+  .site blockquote {
     font-size: 58px;
     line-height: 1.25;
   }
@@ -2858,8 +2858,13 @@ blockquote span {
     padding: 60px clamp(20px, 6vw, 28px) 340px;
   }
 
+  /* Keep the illustration below the copy so the headline and paragraph are never overlapped */
   .hero-art {
+    inset: auto 0 0 0;
+    height: 390px;
     object-position: 68% bottom;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
   }
 
   .hero-copy {
@@ -2926,7 +2931,7 @@ blockquote span {
   }
 
   .product-card {
-    min-height: 550px;
+    min-height: 0;
     padding: 28px;
     border-radius: 30px;
   }
@@ -2984,7 +2989,7 @@ blockquote span {
     letter-spacing: -2px;
   }
 
-  blockquote {
+  .site blockquote {
     padding: 78px 20px;
     font-size: 40px;
     line-height: 1.15;
@@ -3060,6 +3065,21 @@ blockquote span {
   .site .footer-grid {
     grid-template-columns: repeat(2, 1fr);
     row-gap: 38px;
+  }
+
+  /* Comfortable tap targets for the footer and breadcrumb links on phones */
+  .site .footer-grid a {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+  }
+
+  .site .footer-bottom a,
+  .marketing-breadcrumb a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding-inline: 4px;
   }
 
   .site .footer-bottom {

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { usePageTitle } from '../../hooks/usePageTitle';
 import { useAuth } from '../../lib/auth';
 import { errorMessage } from '../../lib/errors';
 import Button from '../common/Button';
@@ -11,6 +12,7 @@ import Input from '../common/Input';
  */
 export function ResetPasswordPage() {
   const { user, changePassword, recoverAccount, deleteAccount, authError } = useAuth();
+  usePageTitle(user ? 'Account security — HeyHeyy' : 'Reset your password — HeyHeyy');
   const [email, setEmail] = useState('');
   const [recoveryCode, setRecoveryCode] = useState('');
   const [oldPassword, setOldPassword] = useState('');

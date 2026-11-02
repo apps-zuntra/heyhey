@@ -10,6 +10,7 @@ import { SiteHeader } from '../marketing/SiteHeader';
 import { SiteFooter } from '../marketing/SiteFooter';
 import { Palette, Check } from 'lucide-react';
 import { StackedBadge } from '../../design-system';
+import { usePageTitle } from '../../hooks/usePageTitle';
 import IPhoneMockup from '../ui/iphone-mockup';
 import { resolveTheme } from '../../utils/themes';
 import './design-studio.css';
@@ -114,6 +115,7 @@ function FitDevicePreview({ children, watchKey }: { children: ReactNode; watchKe
 }
 
 export function DesignStudio() {
+  usePageTitle('HeyHeyy Studio — Try card layouts');
   const initial = new URLSearchParams(window.location.search).get('template');
   const [template, setTemplate] = useState<CardTemplateId>(
     templates.find((item) => item.id === initial)?.id || 'connect'
