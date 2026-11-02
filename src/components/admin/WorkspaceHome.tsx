@@ -50,7 +50,7 @@ export function WorkspaceHome({
     (card) => !(card.full_name ?? '').trim() || !(card.email ?? '').trim()
   );
 
-  const tasks = [
+  const individualTasks = [
     {
       title: 'Create your first card',
       description: 'Start with your name, role, and contact details.',
@@ -70,6 +70,35 @@ export function WorkspaceHome({
       action: () => (primary ? onEdit(primary) : onCreate()),
     },
   ];
+
+  const workTasks = [
+    {
+      title: 'Set up your brand',
+      description: 'Add your logo and colours so every card looks like it belongs to you.',
+      done: Boolean(company.logo_url),
+      action: () => onNavigate('company-settings'),
+    },
+    {
+      title: 'Create the first card',
+      description: 'Start with one card, then use it as the pattern for everyone else.',
+      done: employees.length > 0,
+      action: onCreate,
+    },
+    {
+      title: 'Add your people',
+      description: 'Invite colleagues or members and give each of them a card.',
+      done: employees.length > 1,
+      action: () => onNavigate('people'),
+    },
+    {
+      title: 'Publish and share',
+      description: 'Review the details, publish, and share the card link or QR code.',
+      done: isPrimaryPublished,
+      action: () => (primary ? onEdit(primary) : onCreate()),
+    },
+  ];
+
+  const tasks = solo ? individualTasks : workTasks;
 
   return (
     <div className="space-y-8">
@@ -159,7 +188,7 @@ export function WorkspaceHome({
         {/* Task Queue */}
         <section className="card rounded-3xl">
           <h2 className="text-lg">
-            {employees.length ? 'Profile checklist' : 'A good place to start'}
+            {solo ? (employees.length ? 'Profile checklist' : 'A good place to start') : 'Set up your organisation'}
           </h2>
           <div className="mt-4 divide-y divide-hairline">
             {tasks.map((task) => (

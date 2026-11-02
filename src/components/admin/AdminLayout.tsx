@@ -60,6 +60,7 @@ import { errorMessage } from '../../lib/errors';
 import { useDialogFocus } from '../../hooks/useDialogFocus';
 import { ConfirmDialog } from '../common/ConfirmDialog';
 import { isWorkspaceContainerName } from '../../utils/presentation';
+import { ACCOUNT_TYPES } from '../../utils/account';
 
 export const AdminLayout: React.FC = () => {
   const { user: authUser, signOut: authSignOut, authError } = useAuth();
@@ -563,7 +564,7 @@ export const AdminLayout: React.FC = () => {
         else throw new Error('Workspace setup did not finish. Please try again.');
       } catch (err) { setCompanyActionError(errorMessage(err)); }
       finally { setRenameSubmitting(false); }
-    }}><p className="eyebrow">A place for your next chapter</p><h1 className="text-3xl">Create your workspace</h1><p className="text-sm text-slate">Start with a personal card or organize professional identities for your company.</p><label className="block text-sm">Workspace name<input required value={renameValue} onChange={e => setRenameValue(e.target.value)} placeholder="Your name or company" className="w-full mt-2"/></label><label className="block text-sm">Workspace type<select value={setupMode} onChange={e => setSetupMode(e.target.value as 'individual' | 'company')} className="w-full mt-2"><option value="individual">Personal</option><option value="company">Company or event</option></select></label>{companyActionError && <p role="alert" className="text-sm text-red-700">{companyActionError}</p>}<Button type="submit" disabled={renameSubmitting}>{renameSubmitting ? 'Creating…' : 'Create workspace'}</Button><Button variant="ghost" type="button" onClick={handleSignOut}>Sign out</Button></form></main>;
+    }}><p className="eyebrow">Let&apos;s get you set up</p><h1 className="text-3xl">Create your account</h1><p className="text-sm text-slate">Choose how you will use HeyHeyy. You can change this later in settings.</p><fieldset className="grid gap-2">{(['individual', 'company'] as const).map(mode => <button key={mode} type="button" aria-pressed={setupMode === mode} onClick={() => setSetupMode(mode)} className={`rounded-xl border p-3 text-left ${setupMode === mode ? 'border-brand-blue bg-brand-blue/5 ring-1 ring-brand-blue' : 'border-hairline hover:bg-surface'}`}><span className="block text-sm font-semibold">{ACCOUNT_TYPES[mode].label}</span><span className="mt-1 block text-xs text-slate">{ACCOUNT_TYPES[mode].summary}</span><span className="mt-1 block text-[11px] text-steel">{ACCOUNT_TYPES[mode].examples}</span></button>)}</fieldset><label className="block text-sm">{setupMode === 'company' ? 'Organisation name' : 'Your name'}<input required value={renameValue} onChange={e => setRenameValue(e.target.value)} placeholder={setupMode === 'company' ? 'e.g. Acme Corp, Riverside University' : 'e.g. Alex Morgan'} className="w-full mt-2"/></label>{companyActionError && <p role="alert" className="text-sm text-red-700">{companyActionError}</p>}<Button type="submit" disabled={renameSubmitting}>{renameSubmitting ? 'Creating…' : 'Create workspace'}</Button><Button variant="ghost" type="button" onClick={handleSignOut}>Sign out</Button></form></main>;
   }
 
   const workspaceDisplayName = currentOrg

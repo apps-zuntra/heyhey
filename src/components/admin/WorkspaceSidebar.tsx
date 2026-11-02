@@ -3,6 +3,7 @@ import { LogOut } from 'lucide-react';
 import Button from '../common/Button';
 import { workspacePath } from '../../app/navigation';
 import type { Organization, UserProfile } from '../../types';
+import { ACCOUNT_TYPES } from '../../utils/account';
 
 export interface NavItem {
   id: string;
@@ -58,8 +59,8 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
         ))}
       </select>
       <p className="text-xs text-slate mt-2">
-        {isSoloMode ? 'Personal workspace' : 'Company workspace'} ·{' '}
-        {currentOrg.owner_id === currentUser.id ? 'Owner' : 'Workspace access'}
+        {isSoloMode ? ACCOUNT_TYPES.individual.badge : ACCOUNT_TYPES.company.badge} ·{' '}
+        {currentOrg.owner_id === currentUser.id ? 'Owner' : 'Member'}
       </p>
       <button className="text-xs text-brand-blue mt-3" onClick={onCreateWorkspace}>
         + Create workspace

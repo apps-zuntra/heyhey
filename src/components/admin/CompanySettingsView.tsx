@@ -93,8 +93,10 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
         <div className="bg-[#FFFFFF] p-6 rounded-xl border border-hairline shadow-2xs space-y-4">
           <div className="flex items-center gap-2 pb-3 border-b border-hairline text-xs font-mono uppercase tracking-wider text-steel">
             <UserCheck size={14} />
-            <span>Account Operating Mode</span>
+            <span>Account type</span>
           </div>
+
+          <p className="text-xs text-slate">Switching changes which tools you see. Your cards and contacts are never deleted.</p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button
@@ -109,7 +111,7 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
               <div className="flex items-center justify-between mb-1.5">
                 <span className="font-semibold text-xs text-ink flex items-center gap-1.5">
                   <Building2 size={14} className="text-brand-blue" />
-                  Company & Team Mode
+                  Work account
                 </span>
                 {accountMode === 'company' && (
                   <span className="text-[10px] font-mono bg-brand-blue text-white px-1.5 py-0.5 rounded font-medium">
@@ -118,7 +120,7 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
                 )}
               </div>
               <p className="text-[11px] text-slate leading-relaxed">
-                Full enterprise hierarchy: manage departments, issue employee cards, and review centralized leads.
+                For companies, schools, universities, hospitals and organisations: many people, shared branding, departments, roles and central contacts.
               </p>
             </button>
 
@@ -134,7 +136,7 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
               <div className="flex items-center justify-between mb-1.5">
                 <span className="font-semibold text-xs text-ink flex items-center gap-1.5">
                   <Users size={14} className="text-brand-blue" />
-                  Solo / Individual Mode
+                  Individual account
                 </span>
                 {accountMode === 'individual' && (
                   <span className="text-[10px] font-mono bg-brand-blue text-white px-1.5 py-0.5 rounded font-medium">
@@ -143,7 +145,7 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
                 )}
               </div>
               <p className="text-[11px] text-slate leading-relaxed">
-                Streamlined for solo professionals and freelancers: personal card, QR code, and direct contacts.
+                Your own digital card, contacts and QR sharing. Simple, with no team features.
               </p>
             </button>
           </div>

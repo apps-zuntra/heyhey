@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../lib/auth';
 import { usePageTitle } from '../../hooks/usePageTitle';
+import { ACCOUNT_TYPES, accountModeFromHint, type AccountMode } from '../../utils/account';
 import { WorkspacePurpose } from '../../types';
 import Button from '../common/Button';
 
@@ -33,7 +34,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
   const [showPassword, setShowPassword] = useState(false);
   const [fullName, setFullName] = useState('');
   const [workspaceName, setWorkspaceName] = useState('');
-  const [accountMode, setAccountMode] = useState<'individual' | 'company'>('individual');
+  const [accountMode, setAccountMode] = useState<AccountMode>(() => accountModeFromHint(new URLSearchParams(window.location.search).get('type')));
   const [workspacePurpose, setWorkspacePurpose] = useState<WorkspacePurpose>('business');
 
   // UI state
@@ -84,12 +85,17 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
           setSubmitting(false);
           return;
         }
+        if (accountMode === 'company' && !workspaceName.trim()) {
+          setError('Please enter your organisation name.');
+          setSubmitting(false);
+          return;
+        }
 
         const result = await signUp(
           cleanEmail,
           password,
           fullName.trim(),
-          workspaceName.trim() || undefined,
+          accountMode === 'company' ? workspaceName.trim() : undefined,
           workspacePurpose,
           accountMode
         );
@@ -156,7 +162,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
             <p className="text-xs text-slate max-w-xs mx-auto leading-relaxed">
               {mode === 'signin'
                 ? 'Access your digital smart cards, analytics, leads, and workspaces.'
-                : 'Create your workspace, then choose a personal, team, or event setup.'}
+                : 'Choose an individual or work account, then set up your first card.'}
             </p>
           </div>
 
@@ -280,43 +286,46 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
             {/* Workspace Setup (Sign Up only) */}
             {mode === 'signup' && (
               <>
-                <div className="pt-2 border-t border-hairline">
-                  <label className="block text-xs font-medium text-charcoal mb-1">
-                    Workspace name (optional)
-                  </label>
-                  <div className="relative">
-                    <input
-                      type="text"
-                      value={workspaceName}
-                      onChange={(e) => setWorkspaceName(e.target.value)}
-                      placeholder="e.g. Acme Studio, Acme Corp"
-                      className="w-full h-10 pl-9 pr-3 text-xs bg-surface border border-hairline rounded-xl focus:outline-hidden focus:border-brand-blue text-ink"
-                    />
-                    <Building size={14} className="absolute left-3 top-3 text-steel" />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-charcoal mb-1">
-                    Who is this workspace for?
-                  </label>
-                  <div className="grid grid-cols-2 gap-1.5 text-[11px]">
-                    {([['individual', 'Just me'], ['company', 'My team or company']] as const).map(([value, label]) => (
-                      <Button
-                        key={value}
+                <fieldset className="pt-2 border-t border-hairline">
+                  <legend className="block text-xs font-medium text-charcoal mb-2">Account type</legend>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {(['individual', 'company'] as const).map((mode) => (
+                      <button
+                        key={mode}
                         type="button"
-                        variant="ghost"
-                        aria-pressed={accountMode === value}
-                        onClick={() => setAccountMode(value)}
-                        className={`p-2 rounded-lg border text-left cursor-pointer transition-colors ${
-                          accountMode === value ? 'border-brand-blue bg-surface font-semibold text-ink' : 'border-hairline text-slate'
+                        aria-pressed={accountMode === mode}
+                        onClick={() => setAccountMode(mode)}
+                        className={`p-3 rounded-xl border text-left cursor-pointer transition-colors ${
+                          accountMode === mode ? 'border-brand-blue bg-brand-blue/5 ring-1 ring-brand-blue' : 'border-hairline hover:bg-surface'
                         }`}
                       >
-                        {label}
-                      </Button>
+                        <span className="block text-xs font-semibold text-ink">{ACCOUNT_TYPES[mode].label}</span>
+                        <span className="block text-[11px] text-slate mt-1 leading-snug">{ACCOUNT_TYPES[mode].summary}</span>
+                        <span className="block text-[10px] text-steel mt-1.5">{ACCOUNT_TYPES[mode].examples}</span>
+                      </button>
                     ))}
                   </div>
-                </div>
+                </fieldset>
+
+                {accountMode === 'company' && (
+                  <div>
+                    <label className="block text-xs font-medium text-charcoal mb-1" htmlFor="org-name">
+                      Organisation name *
+                    </label>
+                    <div className="relative">
+                      <input
+                        id="org-name"
+                        type="text"
+                        required
+                        value={workspaceName}
+                        onChange={(e) => setWorkspaceName(e.target.value)}
+                        placeholder="e.g. Acme Corp, Riverside University"
+                        className="w-full h-10 pl-9 pr-3 text-xs bg-white border border-hairline rounded-xl focus:outline-hidden focus:border-brand-blue text-ink"
+                      />
+                      <Building size={14} className="absolute left-3 top-3 text-steel" />
+                    </div>
+                  </div>
+                )}
 
                 <div>
                   <label className="block text-xs font-medium text-charcoal mb-1">
