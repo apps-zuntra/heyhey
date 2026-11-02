@@ -52,6 +52,8 @@ export const CONNECTION_CARD_TEMPLATES: CardTemplateDefinition[] = [
   { id: 'scan_share', name: 'Scan & Share', category: 'professional', tagline: 'A full-cover introduction with an overlapping portrait. Pull the card down to reveal your QR code.', defaultTheme: 'ivory', features: ['Pull down for QR', 'Rounded share button'], icon: QrCode },
   { id: 'connect', name: 'Connect', category: 'professional', tagline: 'A wide cover, overlapping portrait and company logo. Your details, clearly presented.', defaultTheme: 'ivory', features: ['Cover + portrait + logo', 'Simple contact rows'], icon: UserRound },
   { id: 'photo', name: 'Photo', category: 'creative', tagline: 'A full-width photograph, a clear introduction and easy ways to get in touch.', defaultTheme: 'ivory', features: ['Full-width photograph', 'Brand-colored icons'], icon: BookOpen },
+  { id: 'centered', name: 'Centered', category: 'professional', tagline: 'Cover photo, a centred portrait and your logo beside it, with everything on a tinted page.', defaultTheme: 'ivory', features: ['Centred portrait', 'Logo beside it', 'Tinted page'], icon: UserRound },
+  { id: 'colorblock', name: 'Colour Block', category: 'professional', tagline: 'No cover photo needed: a solid header in your colour with your portrait and logo.', defaultTheme: 'ivory', features: ['Solid colour header', 'Portrait + logo', 'Tinted page'], icon: RectangleHorizontal },
   { id: 'company_card', name: 'Company', category: 'professional', tagline: 'Put your company first with a branded cover and a prominent logo.', defaultTheme: 'ivory', features: ['Prominent company logo', 'Clean white canvas'], icon: Building2 },
 ];
 

@@ -114,3 +114,22 @@
 .connection-tinted:not(.connection-dark) { --connection-surface: color-mix(in srgb, var(--connection-accent) 9%, #fff); --connection-soft: color-mix(in srgb, var(--connection-accent) 16%, #fff); --connection-border: color-mix(in srgb, var(--connection-accent) 26%, #fff); --connection-muted: color-mix(in srgb, var(--connection-accent) 28%, #4a4f55); }
 .connection-tinted.connection-scan_share:not(.connection-dark) { background: #fff; }
 .connection-tinted .connection-logo { box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--connection-accent) 60%, transparent); }
+
+/* Centered: portrait in the middle, logo tile beside it */
+.connection-centered .connection-images--portrait { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; justify-content: stretch; margin-top: -52px; min-height: 104px; }
+.connection-centered .connection-avatar { grid-column: 2; order: 2; width: 104px; height: 104px; }
+.connection-centered .connection-logo { grid-column: 3; order: 3; justify-self: end; width: 84px; min-height: 48px; padding: 6px; }
+.connection-centered .connection-identity, .connection-centered .connection-bio, .connection-centered .connection-location { text-align: center; }
+.connection-centered .connection-location { justify-content: center; }
+.connection-centered .connection-content { display: flex; flex-direction: column; }
+.connection-centered .connection-identity { order: -3; }
+.connection-centered .connection-actions { order: -2; margin: 4px 0 22px; }
+/* Colour Block: a solid header instead of a photo */
+.connection-colorblock .connection-cover { aspect-ratio: auto; height: 132px; background: linear-gradient(135deg, var(--connection-accent), color-mix(in srgb, var(--connection-accent) 68%, #000)); }
+.connection-colorblock .connection-cover img { display: none; }
+.connection-colorblock .connection-cover-shade { display: none; }
+.connection-colorblock .connection-images--portrait { margin-top: -44px; min-height: 88px; }
+.connection-colorblock .connection-avatar { width: 88px; height: 88px; border-radius: 26px; }
+.connection-colorblock .connection-content { display: flex; flex-direction: column; }
+.connection-colorblock .connection-identity { order: -3; }
+.connection-colorblock .connection-actions { order: -2; margin: 4px 0 22px; }

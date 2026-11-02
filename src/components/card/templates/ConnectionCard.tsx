@@ -69,7 +69,7 @@ export function ConnectionCardDesign({ employee: e, company, theme, qrDataUrl, i
   ].filter(channel => channel.href);
   const log = (type: CardEventType) => { if (!isPreview) void dataStore.logEvent(e.id, type); };
   const portraitOnly = variant === 'photo' || (variant === 'connect' && !e.cover_photo_url && !company?.logo_url && Boolean(e.profile_photo_url));
-  const showAvatar = isScanShare || (variant === 'connect' && !portraitOnly);
+  const showAvatar = isScanShare || variant === 'centered' || variant === 'colorblock' || (variant === 'connect' && !portraitOnly);
   const showBrand = Boolean(brand || company?.logo_url);
   const headerImage = portraitOnly ? e.profile_photo_url || e.cover_photo_url : e.cover_photo_url;
   const resource = (url: string | undefined, label: string, type: CardEventType = 'website_click') => {
@@ -77,7 +77,7 @@ export function ConnectionCardDesign({ employee: e, company, theme, qrDataUrl, i
     return href ? <a className="connection-resource" href={href} target="_blank" rel="noopener noreferrer" onClick={() => log(type)}><span>{label}</span><ArrowUpRight size={17} aria-hidden="true" /></a> : null;
   };
 
-  return <article className={`connection-card connection-${variant}${portraitOnly ? ' connection-photo-header' : ''}${isPreview ? ' connection-preview' : ''}${['obsidian', 'dark'].includes(theme) ? ' connection-dark' : ''}${customAccent ? ' connection-custom-accent connection-tinted' : ''}`} style={style}>
+  return <article className={`connection-card connection-${variant}${portraitOnly ? ' connection-photo-header' : ''}${isPreview ? ' connection-preview' : ''}${['obsidian', 'dark'].includes(theme) ? ' connection-dark' : ''}${customAccent ? ' connection-custom-accent' : ''}${customAccent || variant === 'colorblock' ? ' connection-tinted' : ''}`} style={style}>
     {isScanShare && <button className="connection-reveal-qr" type="button" onClick={() => scrollRef.current?.scrollTo({ top: 0, behavior: 'auto' })}>Show QR code</button>}
     <div ref={isScanShare ? scrollRef : undefined} className={isScanShare ? 'connection-scroll-card' : undefined} onScroll={isScanShare ? syncQrReveal : undefined} tabIndex={isScanShare ? 0 : undefined} role={isScanShare ? 'region' : undefined} aria-label={isScanShare ? 'Business card. Pull down to reveal QR code.' : undefined}>
     {isScanShare && <div ref={qrRef} className="connection-scan-qr">
