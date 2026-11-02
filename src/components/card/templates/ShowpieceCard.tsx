@@ -6,7 +6,6 @@ import { dataStore } from '../../../lib/store';
 import { safeWebUrl, safeMailtoUrl, safeTelUrl, safeWhatsappUrl, resolveCardCompanyName } from '../../../utils/presentation';
 import { normalizeAccent } from '../../../utils/accent';
 import { cleanCustomLinks } from '../../../utils/custom-links';
-import { cleanPalette, showpiecePaletteVars } from '../../../utils/palettes';
 import { CardBrandLogo } from './CardBrandLogo';
 import './showpiece-card.css';
 
@@ -70,8 +69,7 @@ function ShowpieceFrame({ className, style, qrDataUrl, name, onOpenQr, children 
 export function ShowpieceCard({ employee: e, company, theme, qrDataUrl, isPreview = false }: Props) {
   const variant = e.card_template || 'poster';
   const vis = e.channel_visibility || {};
-  const palette = cleanPalette(e.card_palette);
-  const customAccent = palette?.accent || normalizeAccent(e.accent_color);
+  const customAccent = normalizeAccent(e.accent_color);
   const brandColor = /^#[0-9a-f]{6}$/i.test(company?.primary_color || '') ? company!.primary_color : '';
   const accent = customAccent || brandColor || themeAccents[theme] || themeAccents.ivory;
   const onAccent = inkOn(accent);
@@ -204,7 +202,7 @@ export function ShowpieceCard({ employee: e, company, theme, qrDataUrl, isPrevie
           </div>
         </>;
       }
-      return <ShowpieceFrame className={`showpiece sc-${variant}${isPreview ? ' sc-preview' : ''}`} style={{ '--sc-accent': accent, '--sc-on-accent': onAccent, ...(palette ? showpiecePaletteVars(palette) : {}) } as CSSProperties} qrDataUrl={qrDataUrl} name={e.full_name || 'this card'} onOpenQr={openQrModal}>{body}</ShowpieceFrame>;
+      return <ShowpieceFrame className={`showpiece sc-${variant}${isPreview ? ' sc-preview' : ''}`} style={{ '--sc-accent': accent, '--sc-on-accent': onAccent } as CSSProperties} qrDataUrl={qrDataUrl} name={e.full_name || 'this card'} onOpenQr={openQrModal}>{body}</ShowpieceFrame>;
     }}
   </CardShell>;
 }

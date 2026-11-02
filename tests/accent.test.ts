@@ -64,34 +64,3 @@ test('custom links survive the card record round trip', () => {
   assert.deepEqual((record.meta as Record<string, unknown>).custom_links, links);
   assert.deepEqual(employeeFromRecord({ ...record, id: '1', full_name: 'Ada', slug: 'ada' }).custom_links, links);
 });
-
-import { CARD_PALETTES, cleanPalette, contrastRatio, paletteFromAccent, isDarkColour } from '../src/utils/palettes';
-import { accentInk } from '../src/utils/accent';
-
-test('every preset palette is readable: text on background, and button text on the accent', () => {
-  assert.ok(CARD_PALETTES.length >= 10);
-  assert.equal(new Set(CARD_PALETTES.map(p => p.id)).size, CARD_PALETTES.length);
-  for (const p of CARD_PALETTES) {
-    assert.ok(contrastRatio(p.ink, p.background) >= 7, `${p.name}: body text contrast ${contrastRatio(p.ink, p.background).toFixed(1)}`);
-    assert.ok(contrastRatio(accentInk(p.accent), p.accent) >= 4.5, `${p.name}: button text contrast ${contrastRatio(accentInk(p.accent), p.accent).toFixed(1)}`);
-    assert.ok(contrastRatio(p.accent, p.background) >= 3, `${p.name}: icon/accent against background ${contrastRatio(p.accent, p.background).toFixed(1)}`);
-  }
-  assert.ok(CARD_PALETTES.some(p => isDarkColour(p.background)) && CARD_PALETTES.some(p => !isDarkColour(p.background)), 'has light and dark palettes');
-});
-
-test('palettes validate input and can be built from any colour', () => {
-  assert.equal(cleanPalette({ accent: '#fff', background: '#000000', ink: '#ffffff' }), null);
-  assert.equal(cleanPalette('x'), null);
-  assert.deepEqual(cleanPalette({ accent: '#2563EB', background: '#EEF5FB', ink: '#10243A' }), { accent: '#2563eb', background: '#eef5fb', ink: '#10243a' });
-  for (const colour of ['#2563eb', '#facc15', '#be185d', '#0f766e']) {
-    const p = paletteFromAccent(colour)!;
-    assert.ok(contrastRatio(p.ink, p.background) >= 7, `${colour}: generated text contrast`);
-  }
-  assert.equal(paletteFromAccent('nope'), null);
-});
-
-test('a palette survives the card record round trip', () => {
-  const palette = { accent: '#6d4fd6', background: '#f4f1fd', ink: '#231a45' };
-  const record = employeeToRecord({ full_name: 'Ada', slug: 'ada', card_palette: palette } as never);
-  assert.deepEqual(employeeFromRecord({ ...record, id: '1', full_name: 'Ada', slug: 'ada' }).card_palette, palette);
-});
