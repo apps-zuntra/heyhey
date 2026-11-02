@@ -162,7 +162,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
             <p className="text-xs text-slate max-w-xs mx-auto leading-relaxed">
               {mode === 'signin'
                 ? 'Access your digital smart cards, analytics, leads, and workspaces.'
-                : 'Choose a personal or work account, then set up your first card.'}
+                : 'Choose an individual or company account, then set up your first card.'}
             </p>
           </div>
 

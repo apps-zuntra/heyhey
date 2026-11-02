@@ -72,9 +72,9 @@ function getCategoryTone(category: string) {
 
 function getTopicActions(data: TopicPageConfig) {
   if (data.category === "Solutions") {
-    const workSolutions = ["teams", "enterprise", "small-business", "sales-teams"];
+    const companySolutions = ["teams", "enterprise", "small-business", "sales-teams"];
     return {
-      primaryHref: getAppUrl(`/signup?type=${workSolutions.includes(data.slug) ? "work" : "personal"}`),
+      primaryHref: getAppUrl(`/signup?type=${companySolutions.includes(data.slug) ? "company" : "individual"}`),
       primaryLabel: `Equip ${data.title.replace(/^For /, "")}`,
       secondaryHref: "/solutions",
       secondaryLabel: "All Solutions",
