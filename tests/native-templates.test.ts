@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BUSINESS_CARD_TEMPLATE_IDS, NEW_CARD_TEMPLATES, CONNECTION_CARD_TEMPLATES, TEMPLATES_CATALOG } from '../src/utils/card-templates';
+import { BUSINESS_CARD_TEMPLATE_IDS, RETIRED_CARD_TEMPLATE_IDS, NEW_CARD_TEMPLATES, CONNECTION_CARD_TEMPLATES, TEMPLATES_CATALOG } from '../src/utils/card-templates';
 
 test('native business-card catalog is curated and has no duplicate layouts', () => {
   assert.equal(NEW_CARD_TEMPLATES.length, 14);
-  assert.equal(BUSINESS_CARD_TEMPLATE_IDS.length, 24);
+  assert.equal(BUSINESS_CARD_TEMPLATE_IDS.length, 20);
   assert.equal(new Set(BUSINESS_CARD_TEMPLATE_IDS).size, BUSINESS_CARD_TEMPLATE_IDS.length);
 });
 
@@ -62,8 +62,12 @@ test('native template initials handler handles empty, single, and extra-long nam
 test('new connection layouts preserve every original business template ID and remain independently selectable', () => {
   const originalIds = ['portrait', 'linen', 'folio', 'signal', 'botanical', 'compact', 'monochrome', 'atelier', 'ledger', 'blueprint', 'terracotta', 'coastal', 'noir', 'glass', 'minimal', 'banner', 'executive', 'consultant', 'agency', 'local_business'];
   for (const id of originalIds) {
-    assert.ok(BUSINESS_CARD_TEMPLATE_IDS.some(template => template === id), `Original ${id} remains available`);
+    // Retired layouts are no longer offered for new cards but must stay defined so existing cards still render.
+    const retired = RETIRED_CARD_TEMPLATE_IDS.some(template => template === id);
+    assert.ok(retired || BUSINESS_CARD_TEMPLATE_IDS.some(template => template === id), `Original ${id} remains available or retired`);
+    assert.ok(TEMPLATES_CATALOG.some(template => template.id === id), `Original ${id} stays defined`);
   }
+  for (const id of RETIRED_CARD_TEMPLATE_IDS) assert.ok(!BUSINESS_CARD_TEMPLATE_IDS.includes(id), `${id} is not offered for new cards`);
   assert.equal(CONNECTION_CARD_TEMPLATES.length, 4);
   assert.ok(CONNECTION_CARD_TEMPLATES.some(template => template.id === 'scan_share'));
   for (const template of CONNECTION_CARD_TEMPLATES) {

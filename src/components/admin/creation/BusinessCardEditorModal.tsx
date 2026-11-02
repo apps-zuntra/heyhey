@@ -1,4 +1,4 @@
-import { BUSINESS_CARD_TEMPLATE_IDS, NEW_CARD_TEMPLATES, CONNECTION_CARD_TEMPLATES } from '../../../utils/card-templates';
+import { BUSINESS_CARD_TEMPLATE_IDS, NEW_CARD_TEMPLATES, CONNECTION_CARD_TEMPLATES, RETIRED_CARD_TEMPLATE_IDS } from '../../../utils/card-templates';
 import { useDialogFocus } from '../../../hooks/useDialogFocus';
 import React, { useState, useEffect } from 'react';
 import {
@@ -419,10 +419,12 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
     ...NEW_CARD_TEMPLATES.map(t => ({id:t.id,name:t.name,desc:t.tagline})),
     { id: 'minimal', name: 'Essential', desc: 'Clean identity, clear actions and thoughtful spacing' },
     { id: 'banner', name: 'Cover Story', desc: 'A wide brand image with an overlapping portrait and live actions' },
-    { id: 'executive', name: 'Editorial', desc: 'Warm paper, serif typography and a considered layout' },
-    { id: 'consultant', name: 'Consultant', desc: 'Trust-first design with bio & credentials' },
-    { id: 'agency', name: 'Agency Bold', desc: 'Contemporary grid for creative pros' },
-    { id: 'local_business', name: 'Local Business', desc: 'Location-first layout for shops, venues and independent services' },
+    ...[
+      { id: 'executive' as CardTemplateId, name: 'Editorial (retired)', desc: 'No longer offered. Choose a current layout to change it.' },
+      { id: 'consultant' as CardTemplateId, name: 'Consultant (retired)', desc: 'No longer offered. Choose a current layout to change it.' },
+      { id: 'agency' as CardTemplateId, name: 'Agency Bold (retired)', desc: 'No longer offered. Choose a current layout to change it.' },
+      { id: 'local_business' as CardTemplateId, name: 'Local Business (retired)', desc: 'No longer offered. Choose a current layout to change it.' },
+    ].filter(item => RETIRED_CARD_TEMPLATE_IDS.includes(item.id) && item.id === cardTemplate),
   ];
 
   return (

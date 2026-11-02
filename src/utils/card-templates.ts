@@ -35,11 +35,11 @@ export const NEW_CARD_TEMPLATES: CardTemplateDefinition[] = [
  {id:'botanical',name:'Botanical',category:'local',tagline:'Soft arches and an organic composition with your brand accent.',defaultTheme:'emerald',features:['Arched portrait','Organic cover','Rounded contact rows'],icon:Flower2},
  {id:'compact',name:'Compact',category:'professional',tagline:'A concise introduction with a small portrait and streamlined contact links.',defaultTheme:'ivory',features:['Short header','Compact identity','Space-efficient layout'],icon:Rows3},
  {id:'monochrome',name:'Monochrome',category:'professional',tagline:'A precise black-and-white identity with sharp geometry and quiet contrast.',defaultTheme:'frost',features:['Graphic contrast','Square portrait','Crisp contact rows'],icon:Contrast},
- {id:'atelier',name:'Atelier',category:'creative',tagline:'A warm studio profile with expressive type and a confident portrait.',defaultTheme:'sunset',features:['Studio identity','Editorial serif','Soft portrait frame'],icon:Palette},
- {id:'ledger',name:'Ledger',category:'professional',tagline:'A composed, paper-led layout for finance, law and advisory practices.',defaultTheme:'emerald',features:['Framed masthead','Refined typography','Ruled contact list'],icon:Landmark},
+ {id:'atelier',name:'Atelier',category:'creative',tagline:'A warm studio profile with expressive type and a confident portrait.',defaultTheme:'ivory',features:['Studio identity','Editorial serif','Soft portrait frame'],icon:Palette},
+ {id:'ledger',name:'Ledger',category:'professional',tagline:'A composed, paper-led layout for finance, law and advisory practices.',defaultTheme:'ivory',features:['Framed masthead','Refined typography','Ruled contact list'],icon:Landmark},
  {id:'blueprint',name:'Blueprint',category:'professional',tagline:'A technical grid and structured hierarchy for architects and engineers.',defaultTheme:'frost',features:['Drafting grid','Measured spacing','Technical palette'],icon:Ruler},
- {id:'terracotta',name:'Terracotta',category:'creative',tagline:'Sculptural curves and earthy color for makers, spaces and hospitality.',defaultTheme:'sunset',features:['Arched portrait','Clay palette','Organic silhouette'],icon:Leaf},
- {id:'coastal',name:'Coastal',category:'local',tagline:'A full-bleed portrait with a rounded sheet rising over it for independent services.',defaultTheme:'emerald',features:['Full-bleed portrait','Rounded sheet','Quick contact row'],icon:Waves},
+ {id:'terracotta',name:'Terracotta',category:'creative',tagline:'Sculptural curves and earthy color for makers, spaces and hospitality.',defaultTheme:'ivory',features:['Arched portrait','Clay palette','Organic silhouette'],icon:Leaf},
+ {id:'coastal',name:'Coastal',category:'local',tagline:'A full-bleed portrait with a rounded sheet rising over it for independent services.',defaultTheme:'frost',features:['Full-bleed portrait','Rounded sheet','Quick contact row'],icon:Waves},
  {id:'noir',name:'Noir',category:'professional',tagline:'A cinematic full-bleed portrait that fades into dark paper, with warm metal accents.',defaultTheme:'obsidian',features:['Full-bleed portrait','Name on photo','Warm accent'],icon:Moon},
  {id:'glass',name:'Glass',category:'sales',tagline:'A full-bleed portrait with a frosted glass panel holding your name.',defaultTheme:'frost',features:['Full-bleed portrait','Frosted panel','Quick contact row'],icon:PanelTop},
 ];
@@ -142,8 +142,7 @@ export const BUSINESS_CARD_TEMPLATE_IDS: CardTemplateId[] = [
   ...NEW_CARD_TEMPLATES.map((template) => template.id),
   'minimal',
   'banner',
-  'executive',
-  'consultant',
-  'agency',
-  'local_business',
 ];
+
+/** Layouts no longer offered for new cards. Existing cards that use them keep rendering unchanged. */
+export const RETIRED_CARD_TEMPLATE_IDS: CardTemplateId[] = ['executive', 'consultant', 'agency', 'local_business'];

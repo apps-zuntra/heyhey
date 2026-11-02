@@ -79,7 +79,7 @@ function FitDevicePreview({ children, watchKey }: { children: ReactNode; watchKe
           viewport.clientHeight / requiredHeight,
           viewport.clientWidth / requiredWidth,
         );
-        const next = Math.max(0.34, ideal < 0.999 ? ideal * 0.995 : 1);
+        const next = Math.max(0.62, ideal < 0.999 ? ideal * 0.995 : 1);
         setScale(previous => Math.abs(previous - next) > 0.004 ? next : previous);
       });
     };

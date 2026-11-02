@@ -104,3 +104,8 @@
 
 .connection-custom-accent .connection-save { background: var(--connection-accent); color: var(--connection-on-accent); border-color: var(--connection-accent); }
 .connection-custom-accent .connection-exchange { border-color: var(--connection-accent); }
+
+/* Save and Exchange sit directly under the name so they are visible without scrolling */
+.connection-connect .connection-content,.connection-photo .connection-content,.connection-company_card .connection-content{display:flex;flex-direction:column}
+.connection-connect .connection-identity,.connection-photo .connection-identity,.connection-company_card .connection-identity{order:-3}
+.connection-connect .connection-actions,.connection-photo .connection-actions,.connection-company_card .connection-actions{order:-2;margin:4px 0 22px}
