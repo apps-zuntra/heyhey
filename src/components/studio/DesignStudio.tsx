@@ -11,6 +11,7 @@ import { SiteFooter } from '../marketing/SiteFooter';
 import { Palette, Check } from 'lucide-react';
 import { StackedBadge } from '../../design-system';
 import { usePageTitle } from '../../hooks/usePageTitle';
+import { AccentPicker } from '../common/AccentPicker';
 import IPhoneMockup from '../ui/iphone-mockup';
 import { resolveTheme } from '../../utils/themes';
 import './design-studio.css';
@@ -119,6 +120,15 @@ export function DesignStudio() {
                 </button>
               ))}
             </div>}
+
+            {/* Colour: visible up front so people can try every layout in their own colour */}
+            <div className="p-5 rounded-3xl bg-white border border-hairline shadow-2xs">
+              <AccentPicker
+                value={person.accent_color || ''}
+                photoUrl={person.cover_photo_url || person.profile_photo_url}
+                onChange={(value) => setPerson((current) => ({ ...current, accent_color: value || undefined }))}
+              />
+            </div>
 
             {/* Template Cards Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[640px] overflow-y-auto pr-2 custom-scrollbar">
