@@ -1,0 +1,50 @@
+import React from 'react';
+import { ACCENT_SWATCHES, normalizeAccent } from '../../utils/accent';
+
+interface AccentPickerProps {
+  value: string;
+  /** Workspace brand colour shown when no per-card accent is chosen. */
+  brandColor?: string;
+  onChange: (value: string) => void;
+}
+
+/** One colour decision per card: pick a swatch, or any custom colour. */
+export const AccentPicker: React.FC<AccentPickerProps> = ({ value, brandColor, onChange }) => {
+  const current = normalizeAccent(value);
+  const brand = normalizeAccent(brandColor);
+  const isCustom = Boolean(current) && !ACCENT_SWATCHES.some(swatch => swatch.value === current);
+  return (
+    <div>
+      <label className="form-label mb-0.5">Accent colour</label>
+      <p className="mb-2 text-[11px] text-slate">One colour for buttons, icons and highlights on this card.</p>
+      <div role="radiogroup" aria-label="Accent colour" className="flex flex-wrap items-center gap-2">
+        {brand && (
+          <button
+            type="button" role="radio" aria-checked={!current} title="Use brand colour" aria-label="Use brand colour"
+            onClick={() => onChange('')}
+            className={`h-9 rounded-full border px-3 text-[11px] font-semibold ${!current ? 'border-ink ring-2 ring-ink/20' : 'border-hairline text-slate'}`}
+          >
+            <span className="mr-1.5 inline-block h-3 w-3 rounded-full align-[-2px]" style={{ background: brand }} />Brand
+          </button>
+        )}
+        {ACCENT_SWATCHES.map(swatch => (
+          <button
+            key={swatch.value} type="button" role="radio" aria-checked={current === swatch.value}
+            title={swatch.name} aria-label={swatch.name}
+            onClick={() => onChange(swatch.value)}
+            className={`h-9 w-9 rounded-full border-2 transition-transform hover:scale-105 ${current === swatch.value ? 'border-ink ring-2 ring-ink/20' : 'border-white shadow-sm ring-1 ring-black/10'}`}
+            style={{ background: swatch.value }}
+          />
+        ))}
+        <label
+          title="Custom colour"
+          className={`relative grid h-9 w-9 cursor-pointer place-items-center overflow-hidden rounded-full border-2 text-[10px] font-semibold ${isCustom ? 'border-ink ring-2 ring-ink/20' : 'border-white shadow-sm ring-1 ring-black/10'}`}
+          style={{ background: isCustom ? current : 'conic-gradient(#e2553f,#d97706,#a3c928,#0f766e,#2563eb,#6d4fd6,#be185d,#e2553f)' }}
+        >
+          <span className="sr-only">Custom colour</span>
+          <input type="color" value={current || brand || '#2563eb'} onChange={event => onChange(event.target.value)} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" aria-label="Custom colour" />
+        </label>
+      </div>
+    </div>
+  );
+};

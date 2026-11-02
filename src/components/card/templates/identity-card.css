@@ -196,3 +196,10 @@
 /* Glass: a frosted panel holds the name over the photo */
 .identity-glass.identity-heroed .identity-avatar:after{background:linear-gradient(180deg,transparent 60%,var(--identity-paper) 100%)}
 .identity-glass.identity-heroed .identity-intro{margin:-120px 0 22px;padding:20px 22px;border-radius:22px;background:#ffffffa8;-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid #ffffffb8;box-shadow:0 10px 30px #18333a22}
+
+/* A colour chosen for this card drives the actions and icons on every layout */
+.identity-custom-accent .identity-save{background:var(--identity-accent);border-color:var(--identity-accent);color:var(--identity-on-accent)}
+.identity-custom-accent .identity-quick a,.identity-custom-accent .identity-channel-icon{color:var(--identity-accent);border-color:color-mix(in srgb,var(--identity-accent) 40%,transparent);background:color-mix(in srgb,var(--identity-accent) 12%,transparent)}
+.identity-custom-accent .identity-quick a:hover{background:color-mix(in srgb,var(--identity-accent) 22%,transparent)}
+.identity-custom-accent .identity-exchange{border-color:color-mix(in srgb,var(--identity-accent) 55%,transparent)}
+.identity-custom-accent .identity-resource{color:var(--identity-accent)}

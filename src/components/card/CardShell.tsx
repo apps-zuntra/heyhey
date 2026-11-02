@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { normalizeAccent } from '../../utils/accent';
 import { Check } from 'lucide-react';
 import { Employee, CompanySettings } from '../../types';
 import { ThemeConfig, resolveTheme } from '../../utils/themes';
@@ -44,7 +45,9 @@ export const CardShell: React.FC<CardShellProps> = ({
   const [isExchangeModalOpen, setIsExchangeModalOpen] = useState(false);
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
 
-  const theme = resolveTheme(themeName);
+  const accentOverride = normalizeAccent(employee.accent_color);
+  const baseTheme = resolveTheme(themeName);
+  const theme = accentOverride ? { ...baseTheme, accent: accentOverride } : baseTheme;
 
   const showToast = (msg: string) => {
     setToastMessage(msg);

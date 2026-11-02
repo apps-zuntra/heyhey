@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { UploadCloud, X, RefreshCw, Link as LinkIcon, AlertCircle } from 'lucide-react';
 import { processArtworkFile, processImageFile, processLogoFile } from '../../utils/image';
 import Button from './Button';
+import { ImageCropper } from './ImageCropper';
 
 interface ImageUploadProps {
   value: string;
@@ -28,6 +29,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
   const [showUrlInput, setShowUrlInput] = useState(false);
   const [manualUrl, setManualUrl] = useState('');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [cropFile, setCropFile] = useState<File | null>(null);
 
   const handleFile = async (file: File) => {
     setError(null);
@@ -39,6 +41,9 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
       setError('Image file must be under 10MB.');
       return;
     }
+
+    // Photos open in the crop dialog so people choose the framing; logos keep their own processing.
+    if (!isLogo) { setCropFile(file); return; }
 
     setProcessing(true);
     try {
@@ -239,6 +244,16 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
 
       {description && !error && (
         <p className="text-[11px] text-steel">{description}</p>
+      )}
+      {cropFile && (
+        <ImageCropper
+          file={cropFile}
+          aspect={shape === 'wide' ? 16 / 9 : 1}
+          outputWidth={shape === 'wide' ? 1600 : 600}
+          title={shape === 'wide' ? 'Adjust cover photo' : 'Adjust profile photo'}
+          onCancel={() => { setCropFile(null); if (fileInputRef.current) fileInputRef.current.value = ''; }}
+          onApply={(dataUrl) => { onChange(dataUrl); setCropFile(null); if (fileInputRef.current) fileInputRef.current.value = ''; }}
+        />
       )}
     </div>
   );

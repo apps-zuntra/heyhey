@@ -23,6 +23,8 @@ import {
 } from '../../../types';
 import { PublicCard } from '../../card/PublicCard';
 import { ImageUpload } from '../../common/ImageUpload';
+import { AccentPicker } from '../../common/AccentPicker';
+import { normalizeAccent } from '../../../utils/accent';
 import { THEMES, CardThemeId, resolveTheme } from '../../../utils/themes';
 import { dataStore } from '../../../lib/store';
 import Button from '../../common/Button';
@@ -84,9 +86,8 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
 
   // Styling & Themes
   const [themePreference, setThemePreference] = useState<CardThemeId>('ivory');
-  // The newer native layouts take their accent from the workspace brand colour, so a palette picker would do nothing there.
+  const [accentColor, setAccentColor] = useState('');
   const [cardTemplate, setCardTemplate] = useState<CardTemplateId>('minimal');
-  const usesBrandColour = NEW_CARD_TEMPLATES.some(template => template.id === cardTemplate);
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -109,6 +110,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
     calendarUrl?: string;
     themePreference?: string;
     cardTemplate?: string;
+    accentColor?: string;
   }) => JSON.stringify({
     fullName: (data.fullName ?? '').trim(),
     companyName: (data.companyName ?? '').trim(),
@@ -125,6 +127,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
     calendarUrl: (data.calendarUrl ?? '').trim(),
     themePreference: data.themePreference || 'ivory',
     cardTemplate: data.cardTemplate || 'minimal',
+    accentColor: normalizeAccent(data.accentColor),
   });
 
   const isDirty = () => {
@@ -145,6 +148,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
       calendarUrl,
       themePreference,
       cardTemplate,
+      accentColor,
     });
     return current !== initialSnapshotRef.current;
   };
@@ -172,6 +176,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
       setProfilePhotoUrl(employee.profile_photo_url || '');
       setCoverPhotoUrl(employee.cover_photo_url || '');
       setArtworkSettings(employee.artwork_settings || { focal_x: 50, overlay_strength: 18 });
+      setAccentColor(normalizeAccent(employee.accent_color));
       setJobTitle(employee.job_title || '');
       setDepartmentId(employee.department_id || '');
       setBio(employee.bio || '');
@@ -213,6 +218,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
         whatsappNumber: employee.whatsapp_number || '',
         calendarUrl: employee.calendar_url || '',
         themePreference: (employee.theme_preference as CardThemeId) || 'ivory',
+        accentColor: employee.accent_color,
         cardTemplate: (employee.card_template as CardTemplateId) || 'minimal',
       });
     } else {
@@ -223,6 +229,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
       setProfilePhotoUrl('');
       setCoverPhotoUrl('');
       setArtworkSettings({ focal_x: 50, overlay_strength: 18 });
+      setAccentColor('');
       setJobTitle('');
       setDepartmentId('');
       setBio(company.default_bio || '');
@@ -327,6 +334,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
         profile_photo_url: profilePhotoUrl.trim(),
         cover_photo_url: coverPhotoUrl.trim(),
         artwork_settings: artworkSettings,
+        accent_color: normalizeAccent(accentColor),
         job_title: jobTitle.trim(),
         department_id: departmentId,
         bio: bio.trim(),
@@ -379,6 +387,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
     profile_photo_url: profilePhotoUrl || '',
     cover_photo_url: coverPhotoUrl || '',
     artwork_settings: artworkSettings,
+    accent_color: normalizeAccent(accentColor) || undefined,
     job_title: jobTitle || 'Head of Product',
     department_id: departmentId,
     department_name: departments.find((d) => d.id === departmentId)?.name || 'General',
@@ -552,7 +561,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
               {/* Photo Upload */}
               <ImageUpload
                 label="Profile Photo / Portrait"
-                description="Upload a crisp square photo (JPG, PNG, or WebP) for the digital card and QR."
+                description="Square (1:1). You can zoom and reposition after choosing a photo."
                 value={profilePhotoUrl}
                 onChange={(url: string) => setProfilePhotoUrl(url)}
                 shape="circle"
@@ -560,7 +569,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
 
               <ImageUpload
                 label="Cover photo / brand background"
-                description="Optional. Upload a wide image; HeyHeyy keeps your identity, actions, and QR live above it."
+                description="Optional. Wide (16:9). You can zoom and reposition after choosing an image."
                 value={coverPhotoUrl}
                 onChange={(url: string) => setCoverPhotoUrl(url)}
                 shape="wide"
@@ -790,43 +799,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
                 </div>
               </div>
 
-              {/* Color Theme Selector */}
-              {usesBrandColour ? (
-                <div className="rounded-xl border border-hairline bg-surface p-3">
-                  <p className="text-sm font-semibold text-ink">Card colours</p>
-                  <p className="mt-1 text-[11px] leading-relaxed text-slate">This layout uses your brand colour for its accents. Change it under Settings → Brand &amp; workspace and every card updates.</p>
-                </div>
-              ) : (
-              <div>
-                <label className="form-label mb-0.5">Card colours</label>
-                <p className="text-[11px] text-slate mb-2">Choose the background and accent for this layout.</p>
-                <div className="grid grid-cols-2 gap-2">
-                  {(Object.keys(THEMES) as CardThemeId[]).map((themeKey) => {
-                    const t = THEMES[themeKey];
-                    const isSelected = themePreference === themeKey;
-                    return (
-                      <Button
-                        variant="ghost"
-                        key={themeKey}
-                        type="button"
-                        onClick={() => setThemePreference(themeKey)}
-                        className={`p-2 rounded-xl border text-center transition-all ${
-                          isSelected ? 'border-ink ring-2 ring-ink/20 shadow-xs' : 'border-hairline hover:border-slate'
-                        }`}
-                      >
-                        <div
-                          className="w-full h-7 rounded-lg mb-1.5 border border-black/10 flex items-center justify-center"
-                          style={{ background: t.previewColor }}
-                        >
-                          <div className="w-2.5 h-2.5 rounded-full" style={{ background: t.accent }} />
-                        </div>
-                        <span className="text-[10px] font-mono capitalize text-ink block truncate">{t.name}</span>
-                      </Button>
-                    );
-                  })}
-                </div>
-              </div>
-              )}
+              <AccentPicker value={accentColor} brandColor={company.primary_color} onChange={setAccentColor} />
             </div>
 
             <section className="rounded-xl border border-hairline p-4 bg-surface">

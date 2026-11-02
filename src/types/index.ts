@@ -156,6 +156,8 @@ export interface Employee {
   profile_photo_url: string;
   cover_photo_url?: string;
   artwork_settings?: CardArtworkSettings;
+  /** Optional per-card accent colour (#rrggbb). Falls back to the workspace brand colour. */
+  accent_color?: string;
   job_title: string;
   department_id: string;
   department_name?: string;
