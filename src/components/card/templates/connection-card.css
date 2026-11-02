@@ -188,3 +188,9 @@
 .connection-avatar, .connection-logo, .connection-tinted .connection-logo, .connection-profile .connection-logo,
 .connection-save, .connection-channels > a, .connection-channels > a:hover, .connection-scan-footer button { box-shadow: none; }
 .connection-channels > a:hover { transform: none; }
+
+/* Blinq-style restraint: the cover photo stays clean; the palette lives in the logo tile and the icons */
+.connection-header:after { display: none; }
+.connection-logo, .connection-tinted .connection-logo { background: color-mix(in srgb, var(--connection-accent) 28%, var(--connection-surface)); border: 2px solid color-mix(in srgb, var(--connection-accent) 55%, var(--connection-surface)); border-radius: 5px; box-shadow: none; color: var(--connection-text); }
+.connection-card .connection-logo .card-brand-logo-name { color: var(--connection-text); }
+.connection-channel-icon, .connection-scan_share .connection-channel-icon, .connection-profile .connection-channel-icon { border-radius: 50%; }
