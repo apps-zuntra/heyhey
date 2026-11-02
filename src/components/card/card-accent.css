@@ -1,0 +1,7 @@
+/* Per-card accent colour for the layouts that use the shared action dock */
+.card-accent-bar{height:6px;flex:0 0 6px;background:var(--card-accent)}
+.has-custom-accent .text-brand-blue{color:var(--card-accent)!important}
+.has-custom-accent .bg-brand-blue{background-color:var(--card-accent)!important;color:var(--card-on-accent)}
+.has-custom-accent .border-brand-blue{border-color:var(--card-accent)!important}
+.has-custom-accent .from-brand-blue{--tw-gradient-from:var(--card-accent)!important}
+.has-custom-accent .to-brand-blue{--tw-gradient-to:var(--card-accent)!important}

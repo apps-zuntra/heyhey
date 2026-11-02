@@ -20,3 +20,10 @@ test('a card accent colour survives saving and loading without a schema change',
   assert.equal((record.meta as Record<string, unknown>).accent_color, '#be185d');
   assert.equal(employeeFromRecord({ ...record, id: 'c1' }).accent_color, '#be185d');
 });
+
+test('text on an accent colour stays readable', async () => {
+  const { accentInk } = await import('../src/utils/accent');
+  assert.equal(accentInk('#a3c928'), '#14221b'); // light lime -> dark ink
+  assert.equal(accentInk('#1f2937'), '#ffffff'); // dark ink -> white text
+  assert.equal(accentInk('not-a-colour'), '#ffffff');
+});

@@ -2,9 +2,12 @@ import React from 'react';
 import { Download, UserPlus, QrCode } from 'lucide-react';
 import { ThemeConfig } from '../../utils/themes';
 import Button from '../common/Button';
+import { accentInk } from '../../utils/accent';
 
 interface CardActionDockProps {
   theme: ThemeConfig;
+  /** Optional per-card accent colour (#rrggbb). */
+  accent?: string;
   onSaveContact: () => void;
   onExchangeDetails: () => void;
   onOpenQrModal: () => void;
@@ -14,6 +17,7 @@ interface CardActionDockProps {
 
 export const CardActionDock: React.FC<CardActionDockProps> = ({
   theme,
+  accent,
   onSaveContact,
   onExchangeDetails,
   onOpenQrModal,
@@ -35,8 +39,8 @@ export const CardActionDock: React.FC<CardActionDockProps> = ({
           onClick={onSaveContact}
           className="flex-1 flex items-center justify-center gap-2 py-3 px-3 rounded-full text-xs font-medium  transition-all shadow-sm hover:opacity-95 active:scale-[0.98] min-h-[44px]"
           style={{
-            backgroundColor: theme.isDark ? '#ffffff' : '#1c1c1e',
-            color: theme.isDark ? '#1c1c1e' : '#ffffff',
+            backgroundColor: accent || (theme.isDark ? '#ffffff' : '#1c1c1e'),
+            color: accent ? accentInk(accent) : theme.isDark ? '#1c1c1e' : '#ffffff',
           }}
         >
           <Download size={14} className="stroke-[2.5]" />
@@ -53,7 +57,7 @@ export const CardActionDock: React.FC<CardActionDockProps> = ({
               : 'bg-surface border-hairline text-ink hover:border-ink'
           }`}
         >
-          <UserPlus size={14} />
+          <UserPlus size={14} style={accent ? { color: accent } : undefined} />
           <span>{secondaryLabel}</span>
         </Button>
 
@@ -67,6 +71,7 @@ export const CardActionDock: React.FC<CardActionDockProps> = ({
               : 'bg-surface border-hairline text-ink hover:border-ink'
           }`}
           aria-label="View QR code and share options"
+          style={accent ? { borderColor: accent, color: accent } : undefined}
         >
           <QrCode size={17} />
         </Button>

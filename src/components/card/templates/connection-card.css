@@ -101,3 +101,6 @@
 @media (prefers-reduced-motion: reduce) {
   .connection-card button, .connection-card a { transition: none; }
 }
+
+.connection-custom-accent .connection-save { background: var(--connection-accent); color: var(--connection-on-accent); border-color: var(--connection-accent); }
+.connection-custom-accent .connection-exchange { border-color: var(--connection-accent); }

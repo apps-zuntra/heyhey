@@ -18,3 +18,11 @@ export function normalizeAccent(value?: string | null): string {
   const v = (value ?? '').trim();
   return HEX.test(v) ? v.toLowerCase() : '';
 }
+
+/** Readable text colour (white or dark) for content placed on an accent background. */
+export function accentInk(hex: string): string {
+  const v = normalizeAccent(hex);
+  if (!v) return '#ffffff';
+  const [r, g, b] = [1, 3, 5].map(i => Number.parseInt(v.slice(i, i + 2), 16));
+  return (r * 299 + g * 587 + b * 114) / 1000 > 155 ? '#14221b' : '#ffffff';
+}

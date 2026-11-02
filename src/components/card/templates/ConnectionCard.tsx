@@ -1,4 +1,5 @@
 import { CSSProperties, useLayoutEffect, useRef, useState } from 'react';
+import { normalizeAccent } from '../../../utils/accent';
 import { ArrowUpRight, QrCode, CalendarDays, ArrowDownToLine, Mail, Phone, Globe, Link, MessageCircle, MapPin, Send } from 'lucide-react';
 import { Employee, CompanySettings, CardEventType } from '../../../types';
 import { CardShell } from '../CardShell';
@@ -49,7 +50,8 @@ export function ConnectionCardDesign({ employee: e, company, theme, qrDataUrl, i
   const brand = resolveCardCompanyName(e, company);
   const initials = (e.full_name || '').split(' ').filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase();
   const accents: Record<string, string> = { ivory: '#315dba', frost: '#3b6487', emerald: '#286552', indigo: '#5851a1', sunset: '#9b4f38', obsidian: '#4d6078', dark: '#4d6078' };
-  const accent = /^#[0-9a-f]{6}$/i.test(company?.primary_color || '') ? company!.primary_color : accents[theme] || accents.ivory;
+  const customAccent = normalizeAccent(e.accent_color);
+  const accent = customAccent || (/^#[0-9a-f]{6}$/i.test(company?.primary_color || '') ? company!.primary_color : accents[theme] || accents.ivory);
   const linear = accent.slice(1).match(/.{2}/g)!.map(value => {
     const channel = parseInt(value, 16) / 255;
     return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
@@ -75,7 +77,7 @@ export function ConnectionCardDesign({ employee: e, company, theme, qrDataUrl, i
     return href ? <a className="connection-resource" href={href} target="_blank" rel="noopener noreferrer" onClick={() => log(type)}><span>{label}</span><ArrowUpRight size={17} aria-hidden="true" /></a> : null;
   };
 
-  return <article className={`connection-card connection-${variant}${portraitOnly ? ' connection-photo-header' : ''}${isPreview ? ' connection-preview' : ''}${['obsidian', 'dark'].includes(theme) ? ' connection-dark' : ''}`} style={style}>
+  return <article className={`connection-card connection-${variant}${portraitOnly ? ' connection-photo-header' : ''}${isPreview ? ' connection-preview' : ''}${['obsidian', 'dark'].includes(theme) ? ' connection-dark' : ''}${customAccent ? ' connection-custom-accent' : ''}`} style={style}>
     {isScanShare && <button className="connection-reveal-qr" type="button" onClick={() => scrollRef.current?.scrollTo({ top: 0, behavior: 'auto' })}>Show QR code</button>}
     <div ref={isScanShare ? scrollRef : undefined} className={isScanShare ? 'connection-scroll-card' : undefined} onScroll={isScanShare ? syncQrReveal : undefined} tabIndex={isScanShare ? 0 : undefined} role={isScanShare ? 'region' : undefined} aria-label={isScanShare ? 'Business card. Pull down to reveal QR code.' : undefined}>
     {isScanShare && <div ref={qrRef} className="connection-scan-qr">

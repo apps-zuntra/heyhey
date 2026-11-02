@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { normalizeAccent } from '../../utils/accent';
+import { normalizeAccent, accentInk } from '../../utils/accent';
+import './card-accent.css';
 import { Check } from 'lucide-react';
 import { Employee, CompanySettings } from '../../types';
 import { ThemeConfig, resolveTheme } from '../../utils/themes';
@@ -80,7 +81,7 @@ export const CardShell: React.FC<CardShellProps> = ({
     : `w-full sm:max-w-[440px] min-h-[100dvh] sm:min-h-0 sm:h-auto mx-auto ${theme.cardBg} border sm:rounded-[28px] sm:shadow-2xl flex flex-col overflow-hidden relative transition-all ${theme.isDark ? 'dark text-surface' : 'text-ink'}`;
 
   return (
-    <div className={`public-card-shell ${outerContainerClass}`}>
+    <div className={`public-card-shell ${outerContainerClass}${accentOverride ? ' has-custom-accent' : ''}`} style={accentOverride ? ({ '--card-accent': accentOverride, '--card-on-accent': accentInk(accentOverride) } as React.CSSProperties) : undefined}>
       {hasAuroraBackground && <AuroraBackground theme={themeName} inCard={isPreview} />}
 
       {/* Floating Toast Notification */}
@@ -98,6 +99,7 @@ export const CardShell: React.FC<CardShellProps> = ({
           borderColor: theme.isDark ? 'rgba(255, 255, 255, 0.10)' : 'rgba(0, 0, 0, 0.08)',
         }}
       >
+        {accentOverride && !hideActionDock && <div aria-hidden="true" className="card-accent-bar" />}
         {/* Scrollable content area */}
         <div className="flex-1 overflow-y-auto overscroll-contain">
           {children({
@@ -113,6 +115,7 @@ export const CardShell: React.FC<CardShellProps> = ({
         {!hideActionDock && (
           <CardActionDock
             theme={theme}
+            accent={accentOverride}
             onSaveContact={handleSaveContact}
             onExchangeDetails={handleOpenExchange}
             onOpenQrModal={handleOpenQr}
