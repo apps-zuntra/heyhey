@@ -62,7 +62,9 @@ export function ShowpieceCard({ employee: e, company, theme, qrDataUrl, isPrevie
           <button className="sc-exchange" onClick={openExchangeModal}><Users size={18} /><span>Exchange details</span></button>
         </div>
       );
-      const qrButton = <button className="sc-qr" aria-label="Share card and QR code" onClick={openQrModal}><QrCode size={19} /></button>;
+      // One solid QR button that stays pinned while the card scrolls, instead of a faint one inside each header.
+      const qrButton = null;
+      const floatQr = <div className="sc-float-qr-wrap"><button className="sc-float-qr" aria-label="Show my QR code" onClick={openQrModal}><QrCode size={21} /></button></div>;
       const footer = <footer className="sc-footer"><span>Made with <a href="/">heyheyy<span aria-hidden="true">↗</span></a></span><button onClick={openQrModal}>Share profile <ArrowUpRight size={13} /></button></footer>;
       const bio = e.bio ? <section className="sc-bio"><h2>About</h2><p>{e.bio}</p></section> : null;
       const brandMark = (brand || company?.logo_url) ? <CardBrandLogo company={company} label={brand} /> : <span />;
@@ -156,7 +158,7 @@ export function ShowpieceCard({ employee: e, company, theme, qrDataUrl, isPrevie
           </div>
         </>;
       }
-      return <article className={`showpiece sc-${variant}`} style={{ '--sc-accent': accent, '--sc-on-accent': onAccent } as CSSProperties}>{body}</article>;
+      return <article className={`showpiece sc-${variant}`} style={{ '--sc-accent': accent, '--sc-on-accent': onAccent } as CSSProperties}>{floatQr}{body}</article>;
     }}
   </CardShell>;
 }

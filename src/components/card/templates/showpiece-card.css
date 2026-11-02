@@ -109,3 +109,8 @@
 
 @media(max-width:360px){.sc-poster-name{font-size:44px}.sc-actions,.sc-vivid-actions{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.sc-actions button,.sc-vivid-btn,.sc-tile,.sc-vivid-actions button{transition:none}}
+
+/* A solid QR button that follows the reader down the card */
+.sc-float-qr-wrap{position:sticky;top:12px;height:0;z-index:30;display:flex;justify-content:flex-end;padding:0 16px;pointer-events:none}
+.sc-float-qr{pointer-events:auto;margin-top:12px;width:46px;height:46px;border-radius:50%;border:0;background:#fff;color:#101614;display:grid;place-items:center;box-shadow:0 4px 16px #0003,0 0 0 1px #0000001a;transition:transform .15s}
+.sc-float-qr:hover{transform:scale(1.06)}
