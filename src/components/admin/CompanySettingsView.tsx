@@ -111,7 +111,7 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
               <div className="flex items-center justify-between mb-1.5">
                 <span className="font-semibold text-xs text-ink flex items-center gap-1.5">
                   <Building2 size={14} className="text-brand-blue" />
-                  Company account
+                  Organisation account
                 </span>
                 {accountMode === 'company' && (
                   <span className="text-[10px] font-mono bg-brand-blue text-white px-1.5 py-0.5 rounded font-medium">

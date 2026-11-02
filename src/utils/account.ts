@@ -9,15 +9,15 @@ export const ACCOUNT_TYPES: Record<AccountMode, { label: string; badge: string; 
     examples: 'Freelancers, consultants, professionals',
   },
   company: {
-    label: 'Company',
-    badge: 'Company account',
+    label: 'Organisation',
+    badge: 'Organisation account',
     summary: 'Cards for a team or organisation, with shared branding, departments, roles and access control.',
     examples: 'Companies, schools, universities, hospitals, NGOs',
   },
 };
 
-/** Reads the `?type=` hint used by marketing links: company/work/institution or individual/personal. */
+/** Reads the `?type=` hint used by marketing links: organisation/company/work/institution or individual/personal. */
 export function accountModeFromHint(value?: string | null): AccountMode {
   const v = (value ?? '').toLowerCase();
-  return ['work', 'company', 'institution', 'team', 'business'].includes(v) ? 'company' : 'individual';
+  return ['organisation', 'organization', 'company', 'work', 'institution', 'team', 'business'].includes(v) ? 'company' : 'individual';
 }
