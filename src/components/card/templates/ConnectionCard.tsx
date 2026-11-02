@@ -6,6 +6,7 @@ import { CardShell } from '../CardShell';
 import { dataStore } from '../../../lib/store';
 import { safeWebUrl, safeMailtoUrl, safeTelUrl, safeWhatsappUrl, resolveCardCompanyName } from '../../../utils/presentation';
 import { CardBrandLogo } from './CardBrandLogo';
+import { PullDownQr } from '../PullDownQr';
 import { cleanCustomLinks } from '../../../utils/custom-links';
 import './connection-card.css';
 
@@ -82,7 +83,7 @@ export function ConnectionCardDesign({ employee: e, company, theme, qrDataUrl, i
     return href ? <a className="connection-resource" href={href} target="_blank" rel="noopener noreferrer" onClick={() => log(type)}><span>{label}</span><ArrowUpRight size={17} aria-hidden="true" /></a> : null;
   };
 
-  return <article className={`connection-card connection-${variant}${isProfile ? ' connection-scan_share' : ''}${portraitOnly ? ' connection-photo-header' : ''}${isPreview ? ' connection-preview' : ''}${['obsidian', 'dark'].includes(theme) ? ' connection-dark' : ''}${customAccent ? ' connection-custom-accent' : ''}${' connection-tinted'}`} style={style}>
+  const card = <article className={`connection-card connection-${variant}${isProfile ? ' connection-scan_share' : ''}${portraitOnly ? ' connection-photo-header' : ''}${isPreview ? ' connection-preview' : ''}${['obsidian', 'dark'].includes(theme) ? ' connection-dark' : ''}${customAccent ? ' connection-custom-accent' : ''}${' connection-tinted'}`} style={style}>
     {isScanShare && <button className="connection-reveal-qr" type="button" onClick={() => scrollRef.current?.scrollTo({ top: 0, behavior: 'auto' })}>Show QR code</button>}
     <div ref={isScanShare ? scrollRef : undefined} className={isScanShare ? 'connection-scroll-card' : undefined} onScroll={isScanShare ? syncQrReveal : undefined} tabIndex={isScanShare ? 0 : undefined} role={isScanShare ? 'region' : undefined} aria-label={isScanShare ? 'Business card. Pull down to reveal QR code.' : undefined}>
     {isScanShare && <div ref={qrRef} className="connection-scan-qr">
@@ -137,6 +138,8 @@ export function ConnectionCardDesign({ employee: e, company, theme, qrDataUrl, i
     </div>
     {isScanShare && <footer className="connection-scan-footer"><button type="button" onClick={openQrModal}><Send size={17} aria-hidden="true" />Share card</button></footer>}
   </article>;
+  // Scan & Share has its own pull-down QR; every other connection layout gets the shared one.
+  return isScanShare ? card : <PullDownQr qrDataUrl={qrDataUrl || ''} name={e.full_name || 'this card'} onOpenQr={openQrModal} isPreview={isPreview}>{card}</PullDownQr>;
 }
 
 export function ConnectionCard(props: Props) {

@@ -1,9 +1,9 @@
 /* Classic: banner, round headshot + logo, Save Contact, stack of link cards. Everything follows --cl-accent. */
-.classic{container-type:inline-size;--cl-accent:var(--cl-base);--cl-on-accent:var(--cl-on-base);--cl-bg:#fff;--cl-text:#111827;--cl-muted:#6b7280;--cl-link:#f3f4f6;--cl-link-hover:#e5e7eb;background:var(--cl-bg);color:var(--cl-text);font-family:Inter,Arial,sans-serif;min-height:100%;overflow-wrap:anywhere;transition:background .2s,color .2s}
+.classic{container-type:inline-size;min-height:100%;--cl-accent:var(--cl-base);--cl-on-accent:var(--cl-on-base);--cl-bg:#fff;--cl-text:#111827;--cl-muted:#6b7280;--cl-link:#f3f4f6;--cl-link-hover:#e5e7eb;background:var(--cl-bg);color:var(--cl-text);font-family:Inter,Arial,sans-serif;min-height:100%;overflow-wrap:anywhere;transition:background .2s,color .2s}
 .classic.classic-dark{--cl-accent:color-mix(in srgb,var(--cl-base) 55%,#fff);--cl-on-accent:#0b1220;--cl-bg:#111827;--cl-text:#f9fafb;--cl-muted:#9ca3af;--cl-link:#1f2937;--cl-link-hover:#273449}
 .classic-card{max-width:420px;margin:0 auto;background:var(--cl-bg);min-height:100%}
 @container (min-width:460px){.classic-card{margin-top:24px;margin-bottom:24px;border-radius:24px;overflow:hidden;box-shadow:0 12px 40px -12px #0003;min-height:0}}
-.classic-banner{height:120px;background:var(--cl-accent);display:flex;justify-content:flex-end;align-items:flex-start;gap:10px;padding:16px}
+.classic-banner{height:120px;background:var(--cl-accent);display:flex;justify-content:flex-start;align-items:flex-start;gap:10px;padding:16px}
 .classic-round{width:40px;height:40px;border-radius:50%;border:0;background:#fff;color:#111827;display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 4px #0002}
 .classic-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:0 24px;margin-top:-50px;position:relative}
 .classic-photo{width:100px;height:100px;border-radius:50%;border:4px solid #fff;background:#e5e7eb;overflow:hidden;display:grid;place-items:center;font-size:32px;font-weight:700;color:#374151;flex-shrink:0}

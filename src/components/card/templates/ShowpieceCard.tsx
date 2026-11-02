@@ -30,7 +30,6 @@ function ShowpieceFrame({ className, style, qrDataUrl, name, onOpenQr, children 
   const scrollRef = useRef<HTMLDivElement>(null);
   const flowRef = useRef<HTMLDivElement>(null);
   const qrRef = useRef<HTMLDivElement>(null);
-  const started = useRef(false);
   const [reveal, setReveal] = useState(0);
   useLayoutEffect(() => {
     const scroller = scrollRef.current;
@@ -38,16 +37,22 @@ function ShowpieceFrame({ className, style, qrDataUrl, name, onOpenQr, children 
     const qr = qrRef.current;
     if (!scroller || !flow || !qr) return;
     // The scroller's own height is fixed by the frame (flex: 1, min-height: 0), so this cannot feed back on itself.
+    // Until the reader first touches the card, always rest on it (the QR image loads late and changes the strip's height).
+    const touched = { value: false };
+    const markTouched = () => { touched.value = true; };
     const fit = () => {
-      flow.style.minHeight = `${scroller.clientHeight + qr.offsetHeight}px`;
-      if (!started.current && scroller.clientHeight > 0) { scroller.scrollTop = qr.offsetHeight; started.current = true; }
+      const height = qr.offsetHeight;
+      flow.style.minHeight = `${scroller.clientHeight + height}px`;
+      if (!touched.value && scroller.clientHeight > 0) scroller.scrollTop = height;
     };
     const onScroll = () => setReveal(Math.max(0, Math.min(1, 1 - scroller.scrollTop / Math.max(1, qr.offsetHeight))));
     fit(); onScroll();
     const observer = new ResizeObserver(fit);
-    observer.observe(scroller);
+    observer.observe(scroller); observer.observe(qr);
     scroller.addEventListener('scroll', onScroll, { passive: true });
-    return () => { observer.disconnect(); scroller.removeEventListener('scroll', onScroll); };
+    const events = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
+    events.forEach(name => scroller.addEventListener(name, markTouched, { passive: true, once: true }));
+    return () => { observer.disconnect(); scroller.removeEventListener('scroll', onScroll); events.forEach(name => scroller.removeEventListener(name, markTouched)); };
   }, []);
   const showQr = () => scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   return <article className={className} style={style}>

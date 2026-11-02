@@ -1,5 +1,5 @@
 import { CSSProperties, useState } from 'react';
-import { ArrowDownToLine, CalendarDays, Globe, Link as LinkIcon, Mail, MessageCircle, Moon, Phone, QrCode, Sun, Users, type LucideIcon } from 'lucide-react';
+import { ArrowDownToLine, CalendarDays, Globe, Link as LinkIcon, Mail, MessageCircle, Moon, Phone, Sun, Users, type LucideIcon } from 'lucide-react';
 import { Employee, CompanySettings, CardEventType } from '../../../types';
 import { CardShell } from '../CardShell';
 import { dataStore } from '../../../lib/store';
@@ -7,6 +7,7 @@ import { safeWebUrl, safeMailtoUrl, safeTelUrl, safeWhatsappUrl, resolveCardComp
 import { accentInk, normalizeAccent } from '../../../utils/accent';
 import { cleanCustomLinks } from '../../../utils/custom-links';
 import { CardBrandLogo } from './CardBrandLogo';
+import { PullDownQr } from '../PullDownQr';
 import './classic-card.css';
 
 interface Props { employee: Employee; company: CompanySettings | null; theme: string; qrDataUrl: string; isPreview?: boolean }
@@ -36,11 +37,11 @@ export function ClassicCard({ employee: e, company, theme, qrDataUrl, isPreview 
 
   return <CardShell employee={e} company={company} themeName={theme} qrDataUrl={qrDataUrl} isPreview={isPreview} hideActionDock>
     {({ openExchangeModal, openQrModal, saveContact }) => (
+      <PullDownQr qrDataUrl={qrDataUrl} name={e.full_name || 'this card'} onOpenQr={openQrModal} isPreview={isPreview} qrBackground={dark ? '#0b1220' : '#f3f4f6'} qrInk={dark ? '#f9fafb' : '#111827'}>
       <article className={`classic${dark ? ' classic-dark' : ''}`} style={{ '--cl-base': accent, '--cl-on-base': accentInk(accent) } as CSSProperties}>
         <div className="classic-card">
           <header className="classic-banner">
             <button type="button" className="classic-round" aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'} aria-pressed={dark} onClick={() => setDark(!dark)}>{dark ? <Sun size={17} /> : <Moon size={17} />}</button>
-            <button type="button" className="classic-round" aria-label="Share card and QR code" onClick={openQrModal}><QrCode size={18} /></button>
           </header>
           <div className="classic-head">
             <div className="classic-photo">{e.profile_photo_url ? <img src={e.profile_photo_url} alt={e.full_name} /> : <span>{initials}</span>}</div>
@@ -62,6 +63,7 @@ export function ClassicCard({ employee: e, company, theme, qrDataUrl, isPreview 
           </div>
         </div>
       </article>
+      </PullDownQr>
     )}
   </CardShell>;
 }
