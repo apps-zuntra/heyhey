@@ -1,19 +1,20 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  LayoutDashboard,
+  House,
   Building2,
   CreditCard,
-  BarChart3,
+  IdCard,
+  BookUser,
+  Users,
+  Palette,
+  LayoutTemplate,
+  ChartNoAxesColumn,
   Settings,
   Menu,
   X,
-  UserPlus,
-  Sparkles,
-
-  Receipt,
   Share2,
   ShieldCheck,
-  Calendar,
+  CalendarDays,
 } from 'lucide-react';
 import {
   Employee,
@@ -492,29 +493,29 @@ export const AdminLayout: React.FC = () => {
   const isSoloMode = company?.account_mode === 'individual';
 
   const personalNavItems = [
-    { id: 'overview', label: 'Home', icon: LayoutDashboard },
-    { id: 'employees', label: 'My cards', icon: CreditCard, badge: employees.length },
-    { id: 'leads', label: 'Contacts', icon: UserPlus, badge: leads.length },
+    { id: 'overview', label: 'Home', icon: House },
+    { id: 'employees', label: 'My cards', icon: IdCard, badge: employees.length },
+    { id: 'leads', label: 'Contacts', icon: BookUser, badge: leads.length },
     { id: 'assets', label: 'Sharing assets', icon: Share2 },
-    { id: 'card-settings', label: 'Design', icon: Sparkles },
-    { id: 'analytics', label: 'Insights', icon: BarChart3 },
+    { id: 'card-settings', label: 'Design', icon: Palette },
+    { id: 'analytics', label: 'Insights', icon: ChartNoAxesColumn },
   ];
 
   const companyNavItems = [
-    { id: 'overview', label: 'Home', icon: LayoutDashboard },
-    { id: 'employees', label: 'Cards', icon: CreditCard, badge: employees.length },
-    { id: 'leads', label: 'Contacts', icon: UserPlus, badge: leads.length },
-    { id: 'events', label: 'Events', icon: Calendar, badge: eventItems.length },
+    { id: 'overview', label: 'Home', icon: House },
+    { id: 'employees', label: 'Cards', icon: IdCard, badge: employees.length },
+    { id: 'leads', label: 'Contacts', icon: BookUser, badge: leads.length },
+    { id: 'events', label: 'Events', icon: CalendarDays, badge: eventItems.length },
     { id: 'assets', label: 'Sharing assets', icon: Share2 },
-    { id: 'analytics', label: 'Insights', icon: BarChart3 },
+    { id: 'analytics', label: 'Insights', icon: ChartNoAxesColumn },
   ];
 
   const manageNavItems = [
-    { id: 'people', label: 'People', icon: UserPlus },
+    { id: 'people', label: 'People', icon: Users },
     { id: 'departments', label: 'Departments', icon: Building2, badge: departments.length },
-    { id: 'card-settings', label: 'Card defaults', icon: Sparkles },
+    { id: 'card-settings', label: 'Card defaults', icon: LayoutTemplate },
     { id: 'enterprise', label: 'Access & Governance', icon: ShieldCheck },
-    { id: 'billing', label: 'Plan & usage', icon: Receipt },
+    { id: 'billing', label: 'Plan & usage', icon: CreditCard },
     { id: 'company-settings', label: 'Brand & workspace', icon: Settings },
   ];
 
