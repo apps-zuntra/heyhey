@@ -152,7 +152,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         {/* Recently Managed Cards (2 cols) */}
         <div className="xl:col-span-2 bg-[#FFFFFF] rounded-xl border border-hairline p-5 shadow-2xs">
           <div className="flex items-center justify-between pb-3 mb-3 border-b border-hairline">
-            <h2 className="font-sans text-lg text-ink">Recent Employee Cards</h2>
+            <h2 className="font-sans text-lg text-ink">Recent cards</h2>
             <Button variant="ghost"
               onClick={() => onNavigate('employees')}
               className="text-xs text-brand-blue hover:text-blue-pressed font-medium flex items-center gap-1 cursor-pointer"

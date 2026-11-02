@@ -10,7 +10,7 @@ import { Employee, CompanySettings } from '../../types';
 import { dataStore } from '../../lib/store';
 import { generateQrDataUrl } from '../../utils/qr';
 import { updateCardSEO } from '../../utils/seo';
-import { publicCardUrl, safeWebUrl } from '../../utils/presentation';
+import { publicCardUrl, safeWebUrl, isWorkspaceContainerName } from '../../utils/presentation';
 import { MinimalCard } from './templates/MinimalCard';
 import { BannerCard } from './templates/BannerCard';
 import { ShowcaseCard } from './templates/ShowcaseCard';
@@ -153,16 +153,18 @@ export const PublicCard: React.FC<PublicCardProps> = ({
     );
   }
 
-  /* ─── Deactivated Employee / Offboarding State (PRD §6.8 & UX Flow §14) ─── */
+  /* ─── Unpublished / deactivated card ─── */
   if (!employee.is_active && !isPreview) {
-    const companyName = company?.company_name || 'the organization';
-    const companySite = safeWebUrl(company?.website) || '/';
+    const rawCompany = company?.company_name || '';
+    const personal = company?.account_mode === 'individual' || isWorkspaceContainerName(rawCompany) || !rawCompany;
+    const companyName = rawCompany || 'the organisation';
+    const companySite = safeWebUrl(company?.website);
 
     return (
-      <div className="min-h-[100dvh] w-full bg-surface flex items-center justify-center p-6 font-sans">
+      <main className="min-h-[100dvh] w-full bg-surface flex items-center justify-center p-6 font-sans">
         <div className="max-w-md w-full bg-white border border-hairline rounded-3xl p-8 sm:p-10 text-center shadow-sm space-y-5">
           <div className="w-14 h-14 rounded-2xl bg-surface border border-hairline flex items-center justify-center mx-auto text-ink font-sans text-xl font-bold shadow-xs">
-            {company?.logo_url ? (
+            {!personal && company?.logo_url ? (
               <img
                 src={company.logo_url}
                 alt={companyName}
@@ -170,50 +172,31 @@ export const PublicCard: React.FC<PublicCardProps> = ({
                 onError={(e) => { e.currentTarget.style.display = 'none'; }}
               />
             ) : (
-              (companyName)?.[0] ?? '?'
+              ((personal ? employee.full_name : companyName)?.[0] ?? '?').toUpperCase()
             )}
           </div>
 
           <div>
-            <span className="text-[10px] font-mono uppercase tracking-widest text-steel bg-surface px-2.5 py-1 rounded-full border border-hairline">
-              Organizational Notice
-            </span>
-            <h2 className="font-sans text-2xl text-ink mt-3 font-normal tracking-tight">
-              Notice of Departure
-            </h2>
-            <p className="text-xs text-slate mt-2 leading-relaxed">
-              <strong className="text-ink">{employee.full_name}</strong> is no longer with <strong className="text-ink">{companyName}</strong>.
-              This digital card and profile have been deactivated pursuant to corporate governance policies.
+            <h1 className="font-sans text-2xl text-ink font-normal tracking-tight">
+              This card isn&apos;t available right now
+            </h1>
+            <p className="text-sm text-slate mt-2 leading-relaxed">
+              {personal
+                ? `${employee.full_name || 'The owner'} has paused this card. Please check back later, or reach out to them directly.`
+                : `${employee.full_name ? `${employee.full_name}'s` : 'This'} card is no longer active.${companySite ? ` For general enquiries, visit ${companyName}.` : ''}`}
             </p>
           </div>
 
-          <div className="p-4 bg-surface border border-hairline rounded-2xl text-left space-y-1.5 text-xs">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-steel font-semibold">
-              General Business Inquiries
-            </span>
-            <div className="text-ink font-medium">{companyName} Head Office</div>
-            {company?.website && safeWebUrl(company.website) && (
-              <a
-                href={safeWebUrl(company.website)!}
-                target="_blank"
-                rel="noreferrer"
-                className="text-brand-blue hover:underline block font-mono text-[11px]"
-              >
-                {company.website.replace(/^https?:\/\//, '')}
-              </a>
-            )}
-          </div>
-
-          <div className="pt-2">
+          {!personal && companySite && (
             <a
               href={companySite}
-              className="inline-flex items-center justify-center w-full px-5 py-3 rounded-xl bg-ink text-surface hover:bg-[#2A2926] text-xs font-semibold tracking-wide uppercase transition-colors shadow-sm"
+              className="inline-flex items-center justify-center w-full px-5 py-3 rounded-xl bg-ink text-surface hover:bg-[#2A2926] text-xs font-semibold tracking-wide transition-colors shadow-sm"
             >
-              Visit {companyName} Main Site
+              Visit {companyName}
             </a>
-          </div>
+          )}
         </div>
-      </div>
+      </main>
     );
   }
 

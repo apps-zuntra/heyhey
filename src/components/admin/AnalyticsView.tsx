@@ -62,23 +62,23 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ employees, loadAna
           </p>
         </div>
 
-        {/* Date Filters + Employee Picker */}
+        {/* Date filters + card picker */}
         <div className="flex flex-wrap items-center gap-2">
-          {/* Employee filter */}
-          <div className="relative">
+          {/* Card filter: pointless with a single card, so only offer it when there is a choice */}
+          {employees.length > 1 && <div className="relative">
             <Input as="select"
               value={selectedEmployeeId}
               onChange={(e) => setSelectedEmployeeId(e.target.value)}
               className="py-1.5 px-3 text-xs bg-[#FFFFFF] border border-hairline rounded-lg text-ink focus:outline-hidden focus:border-brand-blue"
             >
-              <option value="all">All Employees</option>
+              <option value="all">All cards</option>
               {employees.map((emp) => (
                 <option key={emp.id} value={emp.id}>
                   {emp.full_name}
                 </option>
               ))}
             </Input>
-          </div>
+          </div>}
 
           {/* Timeframe selector */}
           <div className="flex items-center bg-surface border border-hairline rounded-lg p-0.5">
