@@ -14,10 +14,22 @@ test('each signature style produces a different export', () => {
     const html = ['executive_banner', 'modern_compact', 'promo_strip'].map(style => signatureHtml(employee, company, { style: style as any, cardUrl: 'https://example.com', promo: { text: 'Meet us', url: 'https://example.com', color: '#355c48' } }));
     assert.equal(new Set(html).size, 3);
 });
-test('banner export contains its real QR image and honors toggles', () => {
-    const options = { width: 1584, height: 396, name: 'Alex & Co', role: 'Director', brand: 'Studio', url: 'https://example.com/card/alex', preset: 'slate', qr: 'data:image/png;base64,abc', showRole: true, showLogo: true, showUrl: true, showQrCode: true };
-    const svg = bannerSvg(options); assert.ok(svg.includes('width="1584"')); assert.ok(svg.includes(options.qr)); assert.ok(svg.includes('Alex &amp; Co'));
-    const hidden = bannerSvg({ ...options, showRole: false, showLogo: false, showUrl: false, showQrCode: false }); assert.ok(!hidden.includes(options.qr)); assert.ok(!hidden.includes('Director')); assert.ok(!hidden.includes('https://'));
+test('banner export contains its real QR image and honors the details panel', () => {
+    const options = { width: 1584, height: 396, preset: 'slate', heading: 'Alex & Co', lines: ['Director', 'Studio', 'example.com/card/alex', 'extra'], qr: 'data:image/png;base64,abc', showQrCode: true };
+    const svg = bannerSvg(options); assert.ok(svg.includes('width="1584"')); assert.ok(svg.includes(options.qr)); assert.ok(svg.includes('Alex &amp; Co')); assert.ok(svg.includes('Director'));
+    const hidden = bannerSvg({ ...options, lines: [], showQrCode: false }); assert.ok(!hidden.includes(options.qr)); assert.ok(!hidden.includes('Director'));
+});
+test('meeting background shows up to four lines, a caption, the chosen side and only safe images', () => {
+    const base = { width: 1920, height: 1080, preset: 'studio', heading: 'Alex', lines: ['One', 'Two', 'Three', 'Four', 'Five'], qr: 'data:image/png;base64,abc', showQrCode: true, scanLabel: 'Scan me' };
+    const right = bannerSvg({ ...base, side: 'right' }); const left = bannerSvg({ ...base, side: 'left' });
+    assert.ok(right.includes('Four') && !right.includes('Five')); assert.ok(right.includes('SCAN ME'));
+    const x = (svg: string) => Number(/<rect x="(\d+)" y="\d+" width="480"/.exec(svg)?.[1]);
+    assert.ok(x(left) < 960 && x(right) > 960);
+    const unsafe = bannerSvg({ ...base, photo: 'https://evil.example/x.png', logo: 'javascript:alert(1)' });
+    assert.ok(!unsafe.includes('evil.example') && !unsafe.includes('javascript:'));
+    const withPhoto = bannerSvg({ ...base, photo: 'data:image/jpeg;base64,AAAA', logo: 'data:image/png;base64,BBBB' });
+    assert.ok(withPhoto.includes('data:image/jpeg;base64,AAAA') && withPhoto.includes('data:image/png;base64,BBBB'));
+    const long = bannerSvg({ ...base, heading: 'A very long heading that will never fit inside the details panel at all' }); assert.ok(long.includes('…'));
 });
 import { generateVCardString } from '../src/utils/vcard';
 test('web destinations allow http and https only and normalize schemeless urls', () => {

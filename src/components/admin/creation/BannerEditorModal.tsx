@@ -1,12 +1,14 @@
 import { useDialogFocus } from '../../../hooks/useDialogFocus';
 import React, { useState, useEffect } from 'react';
-import { bannerSvg } from '../../../utils/banner';
+import { bannerSvg, BannerQrSize, BannerSide, MAX_BANNER_LINES } from '../../../utils/banner';
 import { publicCardUrl, resolveCardCompanyName } from '../../../utils/presentation';
 import { generateQrDataUrl } from '../../../utils/qr';
 import {
   X,
   Video,
-  Download
+  Download,
+  ImagePlus,
+  Trash2
 } from 'lucide-react';
 import { Employee, CompanySettings } from '../../../types';
 import Button from '../../common/Button';
@@ -38,8 +40,14 @@ export const BannerEditorModal: React.FC<BannerEditorModalProps> = ({
   // Custom Content
   const [showQrCode, setShowQrCode] = useState(true);
   const [showLogo, setShowLogo] = useState(true);
-  const [showRole, setShowRole] = useState(true);
-  const [showUrl, setShowUrl] = useState(true);
+  const [heading, setHeading] = useState('');
+  const [lines, setLines] = useState<string[]>(['', '', '', '']);
+  const [scanLabel, setScanLabel] = useState('Scan to save my card');
+  const [qrSize, setQrSize] = useState<BannerQrSize>('medium');
+  const [side, setSide] = useState<BannerSide>('right');
+  const [photo, setPhoto] = useState('');
+  const [photoName, setPhotoName] = useState('');
+  const [logoData, setLogoData] = useState('');
 
   const [downloading, setDownloading] = useState(false);
 
@@ -47,6 +55,41 @@ export const BannerEditorModal: React.FC<BannerEditorModalProps> = ({
 
   const selectedEmp = employees.find((e) => e.id === selectedEmpId) || employees[0];
   const cardUrl = selectedEmp ? publicCardUrl(selectedEmp.slug) : window.location.origin;
+
+  // Details are pre-filled from the card, so only what you want to change needs editing.
+  useEffect(() => {
+    if (!selectedEmp) return;
+    setHeading(selectedEmp.full_name || '');
+    setLines([selectedEmp.job_title || '', resolveCardCompanyName(selectedEmp, company) || '', cardUrl.replace(/^https?:\/\//, ''), '']);
+  }, [selectedEmp?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The logo has to be inlined so it survives rasterising the SVG; if the host blocks it, the QR simply has no logo.
+  useEffect(() => {
+    let active = true;
+    setLogoData('');
+    const url = company.logo_url;
+    if (!showLogo || !url) return;
+    fetch(url).then(r => r.blob()).then(blob => new Promise<string>((resolve, reject) => { const fr = new FileReader(); fr.onload = () => resolve(String(fr.result)); fr.onerror = reject; fr.readAsDataURL(blob); }))
+      .then(value => { if (active && /^data:image\/(png|jpe?g|webp);base64,/i.test(value)) setLogoData(value); })
+      .catch(() => { /* no logo in the QR */ });
+    return () => { active = false; };
+  }, [company.logo_url, showLogo]);
+  const handlePhoto = (file?: File) => {
+    if (!file) return;
+    if (!/^image\/(png|jpe?g|webp)$/i.test(file.type)) { setExportError('Use a PNG, JPG or WebP image.'); return; }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      // Scale down to HD and re-encode so the exported file and the preview stay light.
+      const scale = Math.min(1, 1920 / img.naturalWidth);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.naturalWidth * scale); canvas.height = Math.round(img.naturalHeight * scale);
+      canvas.getContext('2d')?.drawImage(img, 0, 0, canvas.width, canvas.height);
+      setPhoto(canvas.toDataURL('image/jpeg', .86)); setPhotoName(file.name); setExportError('');
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = () => { setExportError('That image could not be read.'); URL.revokeObjectURL(url); };
+    img.src = url;
+  };
 
   const formats: { id: BannerFormat; label: string; ratio: string; dims: string; desc: string }[] = [
     {
@@ -107,9 +150,9 @@ export const BannerEditorModal: React.FC<BannerEditorModalProps> = ({
 
   const [qr, setQr] = useState('');
   const [exportError, setExportError] = useState('');
-  useEffect(() => { let active = true; setQr(''); generateQrDataUrl(cardUrl, {width: 460, margin: 4, color: {dark: '#14251c', light: '#ffffff'}}).then(value => {if(active) setQr(value);}).catch(() => {if(active) setExportError('QR generation failed. Please reopen the studio.');}); return () => {active = false;}; }, [cardUrl]);
+  useEffect(() => { let active = true; setQr(''); generateQrDataUrl(cardUrl, {width: 640, margin: 4, color: {dark: '#14251c', light: '#ffffff'}}).then(value => {if(active) setQr(value);}).catch(() => {if(active) setExportError('QR generation failed. Please reopen the studio.');}); return () => {active = false;}; }, [cardUrl]);
   const [width, height] = format === 'linkedin_banner' ? [1584,396] : format === 'twitter_header' ? [1500,500] : [1920,1080];
-  const svg = bannerSvg({width,height,name:selectedEmp?.full_name || 'Your name',role:selectedEmp?.job_title || 'Your role',brand:resolveCardCompanyName(selectedEmp, company) || selectedEmp?.full_name || 'HeyHeyy',url:cardUrl,preset,qr,showRole,showLogo,showUrl,showQrCode});
+  const svg = bannerSvg({ width, height, preset, heading, lines, scanLabel, qr, showQrCode, qrSize, side, logo: showLogo ? logoData : '', photo });
   const previewUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   const handleDownloadBanner = async () => {
     setDownloading(true); setExportError('');
@@ -245,47 +288,64 @@ export const BannerEditorModal: React.FC<BannerEditorModalProps> = ({
               </div>
             </div>
 
-            {/* 4. Overlay Elements */}
+            {/* 4. Details */}
             <div className="space-y-2.5 pt-2 border-t border-hairline">
-              <label className="form-label">4. Display Elements</label>
-              <div className="grid grid-cols-2 gap-2">
-                <label className="flex items-center gap-2 p-2 rounded-lg border border-hairline text-xs cursor-pointer hover:bg-surface">
-                  <input
-                    type="checkbox"
-                    checked={showRole}
-                    onChange={(e) => setShowRole(e.target.checked)}
-                    className="rounded text-brand-blue"
-                  />
-                  <span>Job Role</span>
+              <label className="form-label">4. Details panel</label>
+              <Input aria-label="Heading" value={heading} maxLength={60} onChange={(ev) => setHeading(ev.target.value)} placeholder="Heading" className="text-sm font-medium" />
+              {Array.from({ length: MAX_BANNER_LINES }, (_, i) => (
+                <Input key={i} aria-label={`Line ${i + 1}`} value={lines[i] || ''} maxLength={60} onChange={(ev) => setLines(prev => prev.map((line, j) => (j === i ? ev.target.value : line)))} placeholder={['Job title', 'Company', 'Website or link', 'Anything else'][i]} className="text-sm" />
+              ))}
+              <p className="text-[11px] text-slate">Up to four lines under the heading. Wide banners show the first two.</p>
+            </div>
+
+            {/* 5. QR code */}
+            <div className="space-y-2.5 pt-2 border-t border-hairline">
+              <label className="form-label">5. QR code</label>
+              <label className="flex items-center gap-2 p-2 rounded-lg border border-hairline text-xs cursor-pointer hover:bg-surface">
+                <input type="checkbox" checked={showQrCode} onChange={(ev) => setShowQrCode(ev.target.checked)} className="rounded text-brand-blue" />
+                <span>Show scannable QR code</span>
+              </label>
+              {showQrCode && (
+                <>
+                  <Input aria-label="QR caption" value={scanLabel} maxLength={30} onChange={(ev) => setScanLabel(ev.target.value)} placeholder="Caption under the QR" className="text-sm" />
+                  <div className="grid grid-cols-3 gap-2" role="group" aria-label="QR size">
+                    {(['small', 'medium', 'large'] as BannerQrSize[]).map((size) => (
+                      <button key={size} type="button" aria-pressed={qrSize === size} onClick={() => setQrSize(size)} className={`py-2 rounded-lg border text-xs font-medium capitalize ${qrSize === size ? 'bg-ink text-white border-ink' : 'bg-surface border-hairline text-ink'}`}>{size}</button>
+                    ))}
+                  </div>
+                  {format === 'meeting_16_9' && (
+                    <div className="grid grid-cols-2 gap-2" role="group" aria-label="Panel side">
+                      {(['left', 'right'] as BannerSide[]).map((value) => (
+                        <button key={value} type="button" aria-pressed={side === value} onClick={() => setSide(value)} className={`py-2 rounded-lg border text-xs font-medium capitalize ${side === value ? 'bg-ink text-white border-ink' : 'bg-surface border-hairline text-ink'}`}>{value} side</button>
+                      ))}
+                    </div>
+                  )}
+                  {company.logo_url && (
+                    <label className="flex items-center gap-2 p-2 rounded-lg border border-hairline text-xs cursor-pointer hover:bg-surface">
+                      <input type="checkbox" checked={showLogo} onChange={(ev) => setShowLogo(ev.target.checked)} className="rounded text-brand-blue" />
+                      <span>Put my logo in the QR code</span>
+                    </label>
+                  )}
+                </>
+              )}
+            </div>
+
+            {/* 6. Your own photo */}
+            <div className="space-y-2.5 pt-2 border-t border-hairline">
+              <label className="form-label">6. Your own background photo</label>
+              {photo ? (
+                <div className="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-hairline text-xs">
+                  <span className="truncate">{photoName || 'Your photo'}</span>
+                  <button type="button" onClick={() => { setPhoto(''); setPhotoName(''); }} className="inline-flex items-center gap-1 text-slate hover:text-ink"><Trash2 size={13} /> Remove</button>
+                </div>
+              ) : (
+                <label className="flex items-center justify-center gap-2 p-3 rounded-lg border border-dashed border-hairline text-xs cursor-pointer hover:bg-surface">
+                  <ImagePlus size={15} />
+                  <span>Upload an office, brand or room photo</span>
+                  <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" aria-label="Upload background photo" onChange={(ev) => { handlePhoto(ev.target.files?.[0]); ev.target.value = ''; }} />
                 </label>
-                <label className="flex items-center gap-2 p-2 rounded-lg border border-hairline text-xs cursor-pointer hover:bg-surface">
-                  <input
-                    type="checkbox"
-                    checked={showLogo}
-                    onChange={(e) => setShowLogo(e.target.checked)}
-                    className="rounded text-brand-blue"
-                  />
-                  <span>Company Brand</span>
-                </label>
-                <label className="flex items-center gap-2 p-2 rounded-lg border border-hairline text-xs cursor-pointer hover:bg-surface">
-                  <input
-                    type="checkbox"
-                    checked={showUrl}
-                    onChange={(e) => setShowUrl(e.target.checked)}
-                    className="rounded text-brand-blue"
-                  />
-                  <span>Card Link</span>
-                </label>
-                <label className="flex items-center gap-2 p-2 rounded-lg border border-hairline text-xs cursor-pointer hover:bg-surface">
-                  <input
-                    type="checkbox"
-                    checked={showQrCode}
-                    onChange={(e) => setShowQrCode(e.target.checked)}
-                    className="rounded text-brand-blue"
-                  />
-                  <span>Scannable QR code</span>
-                </label>
-              </div>
+              )}
+              <p className="text-[11px] text-slate">Keep the middle of the picture calm. You will be sitting in front of it.</p>
             </div>
 
             {/* Export Button */}
