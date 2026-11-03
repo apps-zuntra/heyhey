@@ -1,6 +1,8 @@
 import { csvDocument } from '../../utils/csv';
 import { publicPageUrl, downloadText } from '../../utils/presentation';
 import React, { useState } from 'react';
+import { attendanceSummary, badgeSheetHtml } from '../../utils/event-door';
+import { generateQrDataUrl } from '../../utils/qr';
 import {
   X,
   Check,
@@ -43,6 +45,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
   const [walkinCompany, setWalkinCompany] = useState('');
   const [walkinType, setWalkinType] = useState('');
   const [showWalkinForm, setShowWalkinForm] = useState(false);
+  const [printing, setPrinting] = useState(false);
 
   if (!isOpen || !event) return null;
 
@@ -56,6 +59,16 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
   const checkedInCount = eventRegs.filter((r) => r.checked_in).length;
   const regUrl = publicPageUrl('event', event.slug);
   const checkinUrl = publicPageUrl('checkin', event.id);
+
+  const attendance = attendanceSummary(eventRegs);
+  const handlePrintBadges = async () => {
+    setPrinting(true);
+    try {
+      const qr: Record<string, string> = {};
+      for (const reg of filteredRegs) qr[reg.ticket_code] = await generateQrDataUrl(JSON.stringify({ passCode: reg.ticket_code, name: reg.name, eventId: event.id }), { width: 300 });
+      downloadText(badgeSheetHtml(event.name, filteredRegs, qr), `${event.slug}-badges.html`, 'text/html');
+    } finally { setPrinting(false); }
+  };
 
   const handleExportCsv = () => {
     const headers = ['Attendee Name', 'Email', 'Company', 'Ticket Type', 'Ticket Code', 'Checked In'];
@@ -167,8 +180,25 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
               <Download size={13} />
               <span>Export CSV</span>
             </Button>
+            <Button variant="ghost"
+              type="button"
+              onClick={handlePrintBadges}
+              disabled={filteredRegs.length === 0 || printing}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-hairline text-xs font-mono hover:border-black transition-colors cursor-pointer disabled:opacity-50"
+            >
+              <Download size={13} />
+              <span>{printing ? 'Preparing…' : 'Print badges'}</span>
+            </Button>
           </div>
         </div>
+
+        {attendance.total > 0 && (
+          <div className="px-6 py-3 border-b border-hairline bg-surface text-xs font-mono flex flex-wrap gap-x-6 gap-y-1" aria-label="Attendance summary">
+            <span><strong>{attendance.rate}%</strong> attended ({attendance.checkedIn}/{attendance.total})</span>
+            {attendance.byType.map(row => <span key={row.type} className="text-steel">{row.type}: {row.checkedIn}/{row.total}</span>)}
+            {attendance.timeline.length > 0 && <span className="text-steel">Busiest hour: {[...attendance.timeline].sort((a, b) => b.count - a.count)[0].hour.slice(11)} UTC ({[...attendance.timeline].sort((a, b) => b.count - a.count)[0].count})</span>}
+          </div>
+        )}
 
         {/* Walk-in Form Drawer */}
         {showWalkinForm && (

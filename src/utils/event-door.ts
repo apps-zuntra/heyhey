@@ -1,0 +1,68 @@
+import type { EventRegistration } from '../types';
+
+/** What a scanned QR (or typed text) means for one event. A pass QR is JSON; a typed value is a code or an email. */
+export function parseScan(raw: string, eventId: string): { ticket: string } | { error: string } {
+  const text = raw.trim();
+  if (!text) return { error: 'Enter a valid ticket code or email.' };
+  if (!text.startsWith('{')) return { ticket: text };
+  try {
+    const payload = JSON.parse(text);
+    if (payload?.eventId !== eventId) return { error: 'This QR code does not belong to the selected event.' };
+    const code = typeof payload.passCode === 'string' ? payload.passCode.trim() : '';
+    return code ? { ticket: code } : { error: 'This QR code has no pass code.' };
+  } catch {
+    return { error: 'This QR code is not an event pass.' };
+  }
+}
+
+export interface Attendance {
+  total: number;
+  checkedIn: number;
+  rate: number;
+  byType: { type: string; total: number; checkedIn: number }[];
+  /** Check-ins per hour (UTC), oldest first, for a small timeline. */
+  timeline: { hour: string; count: number }[];
+}
+
+export function attendanceSummary(registrations: EventRegistration[]): Attendance {
+  const types = new Map<string, { total: number; checkedIn: number }>();
+  const hours = new Map<string, number>();
+  let checkedIn = 0;
+  for (const reg of registrations) {
+    const type = reg.ticket_type || 'general';
+    const row = types.get(type) ?? { total: 0, checkedIn: 0 };
+    row.total++;
+    if (reg.checked_in) {
+      row.checkedIn++; checkedIn++;
+      const time = reg.checked_in_at ? Date.parse(reg.checked_in_at) : NaN;
+      if (Number.isFinite(time)) {
+        const hour = new Date(time).toISOString().slice(0, 13) + ':00';
+        hours.set(hour, (hours.get(hour) ?? 0) + 1);
+      }
+    }
+    types.set(type, row);
+  }
+  return {
+    total: registrations.length, checkedIn,
+    rate: registrations.length ? Math.round((checkedIn / registrations.length) * 100) : 0,
+    byType: [...types].map(([type, v]) => ({ type, ...v })).sort((a, b) => b.total - a.total),
+    timeline: [...hours].map(([hour, count]) => ({ hour, count })).sort((a, b) => a.hour.localeCompare(b.hour)),
+  };
+}
+
+const esc = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+
+/** A print-ready page of name badges, six to a sheet, each with the pass QR. `qr` maps a ticket code to a data: URL. */
+export function badgeSheetHtml(eventName: string, registrations: EventRegistration[], qr: Record<string, string>): string {
+  const badges = registrations.map(reg => {
+    const image = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(qr[reg.ticket_code] ?? '') ? qr[reg.ticket_code] : '';
+    return `<section class="badge"><p class="event">${esc(eventName)}</p><h1>${esc(reg.name)}</h1><p class="co">${esc(reg.company || '')}</p>` +
+      `<p class="type">${esc(reg.ticket_type)}</p>${image ? `<img alt="Admission QR code" src="${image}" width="150" height="150">` : ''}<p class="code">${esc(reg.ticket_code)}</p></section>`;
+  }).join('');
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(eventName)} badges</title>` +
+    `<style>@page{size:A4;margin:10mm}body{margin:0;font:14px Arial,sans-serif;color:#111}main{display:grid;grid-template-columns:1fr 1fr;gap:6mm}` +
+    `.badge{border:1px solid #bbb;border-radius:8px;padding:8mm;text-align:center;height:85mm;box-sizing:border-box;break-inside:avoid;display:flex;flex-direction:column;align-items:center;justify-content:space-between}` +
+    `.event{margin:0;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#555}h1{margin:0;font-size:26px;line-height:1.1;overflow-wrap:anywhere}.co{margin:0;color:#444}` +
+    `.type{margin:0;padding:2px 10px;border:1px solid #111;border-radius:99px;font-size:12px;text-transform:uppercase}.code{margin:0;font:12px monospace;color:#555}` +
+    `@media screen{body{padding:16px;background:#f3f3f3}.badge{background:#fff}}</style></head><body><main>${badges}</main></body></html>`;
+}

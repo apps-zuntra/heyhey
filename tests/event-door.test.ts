@@ -1,0 +1,88 @@
+import { after, before, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { PGlite } from '@electric-sql/pglite';
+import { attendanceSummary, badgeSheetHtml, parseScan } from '../src/utils/event-door';
+import type { EventRegistration } from '../src/types';
+
+const reg = (over: Partial<EventRegistration>): EventRegistration => ({ id: 'r', event_id: 'e1', name: 'Ada', email: 'a@x.test', ticket_type: 'general', ticket_code: 'AAAA1111', checked_in: false, created_at: '2026-01-01T00:00:00Z', ...over });
+
+test('a scanned pass QR must belong to the selected event', () => {
+  assert.deepEqual(parseScan(JSON.stringify({ eventId: 'e1', passCode: 'AB12CD34' }), 'e1'), { ticket: 'AB12CD34' });
+  assert.match((parseScan(JSON.stringify({ eventId: 'other', passCode: 'AB12CD34' }), 'e1') as { error: string }).error, /does not belong/);
+  assert.match((parseScan('{not json', 'e1') as { error: string }).error, /not an event pass/);
+  assert.match((parseScan(JSON.stringify({ eventId: 'e1' }), 'e1') as { error: string }).error, /no pass code/);
+  assert.deepEqual(parseScan('  ada@x.test ', 'e1'), { ticket: 'ada@x.test' });
+  assert.ok('error' in parseScan('   ', 'e1'));
+});
+
+test('attendance counts by ticket type and by hour', () => {
+  const summary = attendanceSummary([
+    reg({ id: '1', checked_in: true, checked_in_at: '2026-05-01T09:10:00Z' }),
+    reg({ id: '2', checked_in: true, checked_in_at: '2026-05-01T09:50:00Z', ticket_type: 'vip' }),
+    reg({ id: '3', checked_in: true, checked_in_at: '2026-05-01T10:05:00Z' }),
+    reg({ id: '4' }),
+  ]);
+  assert.equal(summary.total, 4); assert.equal(summary.checkedIn, 3); assert.equal(summary.rate, 75);
+  assert.deepEqual(summary.byType, [{ type: 'general', total: 3, checkedIn: 2 }, { type: 'vip', total: 1, checkedIn: 1 }]);
+  assert.deepEqual(summary.timeline, [{ hour: '2026-05-01T09:00', count: 2 }, { hour: '2026-05-01T10:00', count: 1 }]);
+  assert.equal(attendanceSummary([]).rate, 0);
+});
+
+test('badge sheet escapes attendee text and only embeds PNG data URLs', () => {
+  const html = badgeSheetHtml('Expo <2026>', [reg({ name: '<img src=x onerror=alert(1)>', company: 'A&B' })], { AAAA1111: 'javascript:alert(1)' });
+  assert.ok(!html.includes('<img src=x'));
+  assert.ok(html.includes('&lt;img src=x onerror=alert(1)&gt;') && html.includes('A&amp;B') && html.includes('Expo &lt;2026&gt;'));
+  assert.ok(!html.includes('javascript:'));
+  const ok = badgeSheetHtml('E', [reg({})], { AAAA1111: 'data:image/png;base64,AAAA' });
+  assert.ok(ok.includes('src="data:image/png;base64,AAAA"'));
+});
+
+// The check-in function on the real schema chain.
+const db = new PGlite();
+let owner = '', outsider = '', workspaceId = '', eventId = '';
+const rpc = async (name: string, args: unknown[]) => (await db.query<{ r: any }>(`select ${name}(${args.map((_, i) => `$${i + 1}`).join(',')}) as r`, args)).rows[0].r;
+
+before(async () => {
+  const schema = readFileSync('supabase/migrations/20260926_full_setup_custom_auth.sql', 'utf8').replace('CREATE EXTENSION IF NOT EXISTS pgcrypto SCHEMA extensions;', '');
+  await db.exec(`create role anon; create role authenticated; create role service_role bypassrls; create schema auth; create table auth.users(id uuid primary key); create schema extensions;
+    create function extensions.gen_random_bytes(n int) returns bytea language sql as $$select decode(substr(md5(random()::text)||md5(clock_timestamp()::text),1,n*2),'hex')$$;
+    create function extensions.gen_salt(t text,n int) returns text language sql as $$select md5(random()::text)$$;
+    create function extensions.crypt(v text,s text) returns text language sql as $$select md5(v)$$;
+    create function extensions.digest(v text,algorithm text) returns bytea language sql as $$select decode(md5(v),'hex')$$;`);
+  await db.exec(schema);
+  for (const file of ['20261030_harden_anonymous_rpcs', '20261107_event_checkin_feedback']) await db.exec(readFileSync(`supabase/migrations/${file}.sql`, 'utf8'));
+  owner = (await rpc('zuntra_register', ['o@example.test', 'very-secure-password', 'Owner', ''])).token;
+  outsider = (await rpc('zuntra_register', ['x@example.test', 'very-secure-password', 'Out', ''])).token;
+  workspaceId = (await rpc('zuntra_create_workspace', [owner, 'Expo Co', 'expo-co', 'business', '#111111', '#222222', 'ivory'])).id;
+  eventId = await rpc('zuntra_create_event', [owner, workspaceId, { title: 'Expo', slug: 'expo-door', is_public: true }]);
+  await db.query("select zuntra_register_event($1,'Ada Lovelace','ada@example.test','Analytical','general')", [eventId]);
+});
+after(() => db.close());
+
+test('check-in works once, then names the attendee and the time; wrong people are refused', async () => {
+  const code = (await db.query<{ ticket_code: string }>('select ticket_code from zuntra_registrations where event_id=$1', [eventId])).rows[0].ticket_code;
+  await assert.rejects(rpc('zuntra_check_in', [outsider, eventId, code]), /denied|permission/i);
+  await assert.rejects(rpc('zuntra_check_in', [owner, eventId, 'NOPE0000']), /Ticket not found/);
+  await assert.rejects(rpc('zuntra_check_in', [owner, eventId, '   ']), /Ticket not found/);
+  const first = await rpc('zuntra_check_in', [owner, eventId, code.toLowerCase()]);
+  assert.equal(first.checked_in, true);
+  await assert.rejects(rpc('zuntra_check_in', [owner, eventId, 'ada@example.test']), /Ada Lovelace was already checked in at \d{2} \w{3} \d{2}:\d{2} UTC/);
+});
+
+test('a generated pass QR decodes back to the same payload (camera fallback path)', async () => {
+  const { default: QRCode } = await import('qrcode');
+  const { default: jsQR } = await import('jsqr');
+  const payload = JSON.stringify({ passCode: 'AB12CD34', name: 'Ada Lovelace', eventId: 'evt-1' });
+  const qr = QRCode.create(payload, { errorCorrectionLevel: 'M' });
+  const n = qr.modules.size, scale = 6, quiet = 4, size = (n + quiet * 2) * scale;
+  const pixels = new Uint8ClampedArray(size * size * 4).fill(255);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (qr.modules.get(x, y)) {
+    for (let dy = 0; dy < scale; dy++) for (let dx = 0; dx < scale; dx++) {
+      const i = (((y + quiet) * scale + dy) * size + (x + quiet) * scale + dx) * 4; pixels[i] = pixels[i + 1] = pixels[i + 2] = 0;
+    }
+  }
+  const found = jsQR(pixels, size, size);
+  assert.equal(found?.data, payload);
+  assert.deepEqual(parseScan(found!.data, 'evt-1'), { ticket: 'AB12CD34' });
+});

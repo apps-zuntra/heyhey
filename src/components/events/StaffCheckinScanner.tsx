@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Camera,
   CheckCircle2,
   AlertCircle,
   Search,
@@ -9,7 +8,7 @@ import {
 } from 'lucide-react';
 import { EventItem, EventRegistration } from '../../types';
 import Button from '../common/Button';
-import Input from '../common/Input';
+import { QrCameraScanner } from './QrCameraScanner';
 
 interface StaffCheckinScannerProps {
   eventId: string;
@@ -33,7 +32,6 @@ export const StaffCheckinScanner: React.FC<StaffCheckinScannerProps> = ({
     message: string;
     reg?: EventRegistration;
   } | null>(null);
-  const [selectedGate, setSelectedGate] = useState('Main Entrance — Gate A');
 
   const event = events.find((e) => e.id === eventId) || events[0] || {
     id: eventId,
@@ -45,16 +43,14 @@ export const StaffCheckinScanner: React.FC<StaffCheckinScannerProps> = ({
   const eventRegs = registrations.filter((r) => r.event_id === event.id);
   const checkedInCount = eventRegs.filter((r) => r.checked_in).length;
 
-  const handleScanSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!scanInput.trim()) return;
-
-    if (busy) return;
+  const submit = async (value: string) => {
+    if (!value.trim() || busy) return;
     setBusy(true);
-    try { const res = await onCheckIn(scanInput.trim()); setStatusResult(res); if(res.success) setScanInput(''); }
-    catch (error) { setStatusResult({success:false,message:error instanceof Error?error.message:'Check-in could not be saved. Try again.'}); }
+    try { const res = await onCheckIn(value.trim()); setStatusResult(res); if (res.success) setScanInput(''); }
+    catch (error) { setStatusResult({ success: false, message: error instanceof Error ? error.message : 'Check-in could not be saved. Try again.' }); }
     finally { setBusy(false); }
   };
+  const handleScanSubmit = (e: React.FormEvent) => { e.preventDefault(); void submit(scanInput); };
 
   return (
     <div className="min-h-screen bg-ink text-surface flex flex-col font-sans">
@@ -79,16 +75,6 @@ export const StaffCheckinScanner: React.FC<StaffCheckinScannerProps> = ({
         </div>
 
         <div className="flex items-center gap-3 text-xs font-mono">
-          <Input as="select"
-            value={selectedGate}
-            onChange={(e) => setSelectedGate(e.target.value)}
-            className="bg-[#2A2621] border border-white/10 text-white rounded-lg px-2.5 py-1 text-xs"
-          >
-            <option>Main Entrance — Gate A</option>
-            <option>VIP & Speaker Desk — Gate B</option>
-            <option>Staff Checkpoint</option>
-          </Input>
-
           <span className="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 font-semibold border border-emerald-500/30">
             {checkedInCount} / {eventRegs.length} Checked In
           </span>
@@ -97,19 +83,10 @@ export const StaffCheckinScanner: React.FC<StaffCheckinScannerProps> = ({
 
       {/* Main Viewfinder Section */}
       <div className="flex-1 flex flex-col items-center justify-center p-6 text-center max-w-xl mx-auto w-full space-y-6">
-        {/* Animated Scanner Frame (UX Flow Section 9) */}
-        <div className="w-full max-w-sm aspect-square rounded-3xl border-2 border-dashed border-brand-blue p-4 relative flex flex-col items-center justify-center bg-black/40 shadow-2xl overflow-hidden">
-          {/* Laser scanning line animation */}
-          <div className="absolute left-0 right-0 h-1 bg-gradient-to-r from-transparent via-brand-blue to-transparent animate-pulse top-1/2 -translate-y-1/2 shadow-lg" />
-
-          <Camera size={48} className="text-steel mb-3 opacity-60" />
-          <span className="text-xs font-mono tracking-wider text-steel uppercase">
-            Scan or paste a ticket code
-          </span>
-          <span className="text-[10px] font-mono text-white/40 mt-1">
-            Use a barcode scanner or enter the attendee’s email below
-          </span>
+        <div className="w-full max-w-sm aspect-square">
+          <QrCameraScanner onCode={code => void submit(code)} paused={busy} />
         </div>
+        <p className="text-[11px] font-mono text-white/50">Point the camera at the attendee's pass QR. A hardware scanner or typing also works below.</p>
 
         {/* Scan Feedback Banner */}
         {statusResult && (
@@ -141,7 +118,7 @@ export const StaffCheckinScanner: React.FC<StaffCheckinScannerProps> = ({
             <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40" />
             <input
               type="text"
-              placeholder="Scan barcode or enter code (e.g. PASS-9042)..."
+              placeholder="Enter pass code or attendee email"
               value={scanInput}
               onChange={(e) => setScanInput(e.target.value)}
               className="w-full pl-9 pr-3 py-3 rounded-xl bg-[#22201D] border border-white/10 text-xs sm:text-sm text-white focus:outline-none focus:border-brand-blue"

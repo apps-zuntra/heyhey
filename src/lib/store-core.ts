@@ -1,5 +1,6 @@
 import { employeeFromRecord, employeeToRecord } from './card-record';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { parseScan } from '../utils/event-door';
 import type { AnalyticsSummary, Webhook, WebhookDelivery, Campaign, CampaignInsights, CardLeadForm, BillingSummary, CardEvent, CompanySettings, Department, Employee, EventItem, EventRegistration, LeadActivity, LeadContact, Organization, UserProfile, WorkspaceMember, MemberRole } from '../types';
 import { assertFunctionResult, assertResult } from './errors';
 
@@ -306,12 +307,9 @@ export function createDataStore(getClient: () => SupabaseClient, storage: Pick<S
       }));
     },
     async checkIn(eventId: string, code: string): Promise<{ success: boolean; message: string; reg?: EventRegistration }> {
-      let ticket = code.trim();
-      if (ticket.startsWith('{')) {
-        try { const payload = JSON.parse(ticket); if (payload.eventId !== eventId) throw new Error(); ticket = payload.passCode; }
-        catch { return { success: false, message: 'This QR code does not belong to the selected event.' }; }
-      }
-      if (!ticket) return { success: false, message: 'Enter a valid ticket code or email.' };
+      const parsed = parseScan(code, eventId);
+      if ('error' in parsed) return { success: false, message: parsed.error };
+      const ticket = parsed.ticket;
       return assertResult(await db().rpc('zuntra_check_in', { p_token: getToken(), event_id: eventId, ticket }));
     },
     async toggleEventCheckIn(registrationId: string): Promise<void> {
