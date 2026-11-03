@@ -67,6 +67,7 @@ const INSTALL_STEPS: Record<'gmail' | 'outlook' | 'apple', string[]> = {
     'Paste into the preview box, then close the window to save.',
   ],
 };
+const SAVED_KEY = 'heyheyy.signature.';
 const initialFields: Record<SignatureField, boolean> = {
   phone: true, email: true, website: true, location: true, linkedin: true, instagram: true, whatsapp: true, calendar: true,
 };
@@ -93,6 +94,33 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
   useEffect(() => {
     if (!employees.some((employee) => employee.id === selectedEmpId)) setSelectedEmpId(employees[0]?.id || '');
   }, [employees, selectedEmpId]);
+  // Each card remembers its own signature design in this browser.
+  const [restoredFor, setRestoredFor] = useState('');
+  useEffect(() => {
+    if (!selectedEmpId || restoredFor === selectedEmpId) return;
+    try {
+      const saved = JSON.parse(localStorage.getItem(SAVED_KEY + selectedEmpId) || 'null');
+      if (saved && typeof saved === 'object') {
+        if (['executive_banner', 'modern_compact', 'promo_strip'].includes(saved.sigStyle)) setSigStyle(saved.sigStyle);
+        if (['small', 'medium', 'large'].includes(saved.signatureSize)) setSignatureSize(saved.signatureSize);
+        if (['Arial', 'Georgia', 'Trebuchet MS'].includes(saved.font)) setFont(saved.font);
+        setPickedAccent(normalizeAccent(saved.pickedAccent) || '');
+        if (saved.visibleFields && typeof saved.visibleFields === 'object') setVisibleFields({ ...initialFields, ...saved.visibleFields });
+        if (typeof saved.saveLabel === 'string') setSaveLabel(saved.saveLabel.slice(0, 40));
+        setIncludePromoBanner(saved.includePromoBanner === true);
+        if (typeof saved.promoText === 'string') setPromoText(saved.promoText.slice(0, 120));
+        if (typeof saved.promoUrl === 'string') setPromoUrl(saved.promoUrl.slice(0, 500));
+        if (/^#[0-9a-f]{6}$/i.test(saved.promoBgColor || '')) setPromoBgColor(saved.promoBgColor);
+      }
+    } catch { /* storage unavailable or corrupt: keep defaults */ }
+    setRestoredFor(selectedEmpId);
+  }, [selectedEmpId, restoredFor]);
+  useEffect(() => {
+    if (!selectedEmpId || restoredFor !== selectedEmpId) return;
+    try {
+      localStorage.setItem(SAVED_KEY + selectedEmpId, JSON.stringify({ sigStyle, signatureSize, font, pickedAccent, visibleFields, saveLabel, includePromoBanner, promoText, promoUrl, promoBgColor }));
+    } catch { /* ignore */ }
+  }, [restoredFor, selectedEmpId, sigStyle, signatureSize, font, pickedAccent, visibleFields, saveLabel, includePromoBanner, promoText, promoUrl, promoBgColor]);
   useEffect(() => {
     dialogRef.current?.querySelector('.signature-studio__body')?.scrollTo({ top: 0 });
   }, [editorView, activeSection, dialogRef]);
