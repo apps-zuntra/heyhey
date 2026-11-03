@@ -321,6 +321,25 @@ export function createDataStore(getClient: () => SupabaseClient, storage: Pick<S
     async getEventBadges(eventId: string): Promise<{ registration_id: string; name: string; company: string; ticket_type: string; slug: string }[]> {
       return (assertResult(await db().rpc('zuntra_event_badges', { p_token: getToken(), p_event_id: eventId })) || []) as { registration_id: string; name: string; company: string; ticket_type: string; slug: string }[];
     },
+    // ── Card claims ─────────────────────────────────────────────────────────────
+    async sendEventCards(eventId: string): Promise<{ sent: number; failed: number; remaining: number }> {
+      return assertFunctionResult<{ sent: number; failed: number; remaining: number }>(await db().functions.invoke('card-claim', { body: { action: 'send_all', eventId }, headers: { 'x-zuntra-session': getToken() } }));
+    },
+    async getCardClaimStatus(eventId: string): Promise<{ with_card: number; unsent: number; sent: number; claimed: number }> {
+      return assertResult(await db().rpc('zuntra_card_claim_status', { p_token: getToken(), p_event_id: eventId })) as { with_card: number; unsent: number; sent: number; claimed: number };
+    },
+    async claimPreview(token: string): Promise<{ name: string; role: string; company: string; event: string; slug: string; email_hint: string }> {
+      return assertResult(await db().rpc('zuntra_claim_preview', { p_token: token })) as { name: string; role: string; company: string; event: string; slug: string; email_hint: string };
+    },
+    async requestClaimCode(token: string): Promise<void> {
+      await assertFunctionResult(await db().functions.invoke('card-claim', { body: { action: 'otp', token } }));
+    },
+    async verifyClaimCode(token: string, otp: string): Promise<{ ok: boolean; grant?: string; message?: string; attempts_left?: number }> {
+      return assertResult(await db().rpc('zuntra_claim_verify_otp', { p_token: token, p_otp: otp })) as { ok: boolean; grant?: string; message?: string; attempts_left?: number };
+    },
+    async completeClaim(token: string, grant: string): Promise<{ card_id: string; slug: string; workspace_id: string }> {
+      return assertResult(await db().rpc('zuntra_claim_complete', { p_token: token, p_grant: grant, p_session: getToken() })) as { card_id: string; slug: string; workspace_id: string };
+    },
     async toggleEventCheckIn(registrationId: string): Promise<void> {
       assertResult(await db().rpc('zuntra_toggle_check_in', { p_token: getToken(), registration_id: registrationId }));
     },

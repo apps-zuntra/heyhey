@@ -3158,7 +3158,7 @@ body,
 }
 
 /* Route chunks load silently; avoid showing the legacy "Opening HeyHeyy" screen. */
-#root > main.min-h-screen.flex.items-center.justify-center.bg-surface {
+#root > main.route-loading {
   display: none;
 }
 

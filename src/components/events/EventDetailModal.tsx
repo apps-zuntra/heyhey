@@ -20,6 +20,8 @@ import Button from '../common/Button';
 import Input from '../common/Input';
 import { useDialogFocus } from '../../hooks/useDialogFocus';
 
+type ClaimStatus = { with_card: number; unsent: number; sent: number; claimed: number };
+
 interface EventDetailModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -28,6 +30,8 @@ interface EventDetailModalProps {
   onToggleCheckIn: (regId: string) => void;
   onImportAttendees?: (eventId: string, rows: ImportRow[]) => Promise<{ added: number; skipped: number; invalid: { row: number; reason: string }[] }>;
   onCreateCards?: (eventId: string) => Promise<{ created: number; total: number }>;
+  onSendCards?: (eventId: string) => Promise<{ sent: number; failed: number; status: ClaimStatus }>;
+  onClaimStatus?: (eventId: string) => Promise<ClaimStatus>;
   onLoadBadges?: (eventId: string) => Promise<{ registration_id: string; name: string; company: string; ticket_type: string; slug: string }[]>;
   onAddRegistration: (reg: Omit<EventRegistration, 'id' | 'created_at' | 'checked_in'>) => Promise<void> | void;
 }
@@ -41,6 +45,8 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
   onAddRegistration,
   onImportAttendees,
   onCreateCards,
+  onSendCards,
+  onClaimStatus,
   onLoadBadges,
 }) => {
   const dialogRef = useDialogFocus(isOpen, onClose);
@@ -55,6 +61,9 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
   const [printing, setPrinting] = useState(false);
   const [importing, setImporting] = useState(false);
   const [importNote, setImportNote] = useState('');
+  const [claimStatus, setClaimStatus] = useState<ClaimStatus | null>(null);
+  const eventId = event?.id;
+  React.useEffect(() => { setClaimStatus(null); if (isOpen && eventId && onClaimStatus) onClaimStatus(eventId).then(setClaimStatus).catch(() => undefined); }, [isOpen, eventId, onClaimStatus]);
 
   if (!isOpen || !event) return null;
 
@@ -77,6 +86,18 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
       const result = await onCreateCards(event.id);
       setImportNote(result.created ? `Created ${result.created} attendee card${result.created === 1 ? '' : 's'}. Each shows only the name, role, company and event details publicly.` : 'Every attendee already has a card.');
     } catch (err) { setImportNote(err instanceof Error ? err.message : 'Cards could not be created.'); }
+    finally { setImporting(false); }
+  };
+
+  const handleSendCards = async () => {
+    if (!onSendCards) return;
+    if (!window.confirm('Email every attendee a private link to claim their card? Each will confirm their email with a code before it becomes theirs.')) return;
+    setImportNote(''); setImporting(true);
+    try {
+      const result = await onSendCards(event.id);
+      setClaimStatus(result.status);
+      setImportNote(`Sent ${result.sent} email${result.sent === 1 ? '' : 's'}${result.failed ? `, ${result.failed} could not be sent (press the button again to retry)` : ''}.`);
+    } catch (err) { setImportNote(err instanceof Error ? err.message : 'The emails could not be sent.'); }
     finally { setImporting(false); }
   };
 
@@ -239,6 +260,12 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                 <Plus size={13} /><span>Create attendee cards</span>
               </Button>
             )}
+            {onSendCards && (
+              <Button variant="ghost" type="button" onClick={handleSendCards} disabled={!claimStatus || claimStatus.with_card === 0 || importing}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-hairline text-xs font-mono hover:border-black transition-colors cursor-pointer disabled:opacity-50">
+                <span>Email cards to attendees</span>
+              </Button>
+            )}
             {onImportAttendees && (
               <label className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-hairline text-xs font-mono hover:border-black transition-colors cursor-pointer ${importing ? 'opacity-50 pointer-events-none' : ''}`}>
                 <Plus size={13} />
@@ -249,6 +276,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
           </div>
         </div>
 
+        {claimStatus && claimStatus.with_card > 0 && <p className="px-6 py-2 text-xs font-mono bg-surface border-b border-hairline" aria-label="Card claim status">Cards: {claimStatus.claimed} claimed · {claimStatus.sent} emailed, not claimed yet · {claimStatus.unsent} not emailed</p>}
         {importNote && <p role="status" className="px-6 py-2 text-xs font-mono bg-surface border-b border-hairline">{importNote}</p>}
         {attendance.total > 0 && (
           <div className="px-6 py-3 border-b border-hairline bg-surface text-xs font-mono flex flex-wrap gap-x-6 gap-y-1" aria-label="Attendance summary">

@@ -7,6 +7,7 @@ const LoginPage = lazy(() => import('./components/auth/LoginPage').then(m => ({ 
 const PublicEventPage = lazy(() => import('./components/events/RemoteEventPages').then(m => ({ default: m.PublicEventPage })));
 const StaffEventPage = lazy(() => import('./components/events/RemoteEventPages').then(m => ({ default: m.StaffEventPage })));
 const ResetPasswordPage = lazy(() => import('./components/auth/ResetPasswordPage').then(m => ({ default: m.ResetPasswordPage })));
+const ClaimPage = lazy(() => import('./components/claim/ClaimPage').then(m => ({ default: m.ClaimPage })));
 const RecoveryCodeGate = lazy(() => import('./components/auth/RecoveryCodeGate').then(m => ({ default: m.RecoveryCodeGate })));
 const LegacyRecovery = lazy(() => import('./components/admin/LegacyRecovery').then(m => ({ default: m.LegacyRecovery })));
 
@@ -136,6 +137,10 @@ const MainRouter: React.FC = () => {
   if (currentPath === '/design-studio' || currentPath === '/studio') return <DesignStudio />;
   if (currentPath === '/recover-data') return <main className="max-w-3xl mx-auto p-8 space-y-6"><h1 className="text-3xl">Recover your browser data</h1><LegacyRecovery /><a className="text-brand-blue" href="/login">Sign in to import into a cloud workspace</a></main>;
   if (user && pendingRecoveryCode) return <RecoveryCodeGate />;
+  if (currentPath.startsWith('/claim/')) {
+    if (loading) return <div className="min-h-screen bg-white flex items-center justify-center"><Loader2 size={18} className="animate-spin text-brand-blue" /></div>;
+    return <ClaimPage key={currentPath} token={decodeURIComponent(currentPath.split('/')[2] || '')} />;
+  }
   if (currentPath === '/reset-password' || currentPath === '/account/security') {
     if (loading) return <div className="min-h-screen bg-white flex items-center justify-center"><Loader2 size={18} className="animate-spin text-brand-blue" /></div>;
     return <ResetPasswordPage />;
@@ -262,4 +267,4 @@ const MainRouter: React.FC = () => {
 
   return <NotFound />;
 };
-export function App() { return <AuthProvider><Suspense fallback={<main className="min-h-screen flex items-center justify-center bg-surface"><p role="status">Opening HeyHeyy…</p></main>}><MainRouter /></Suspense></AuthProvider>; }
+export function App() { return <AuthProvider><Suspense fallback={<main className="route-loading min-h-screen flex items-center justify-center bg-surface"><p role="status">Opening HeyHeyy…</p></main>}><MainRouter /></Suspense></AuthProvider>; }

@@ -503,6 +503,16 @@ export const AdminLayout: React.FC = () => {
     return result;
   };
 
+  const handleSendEventCards = async (eventId: string) => {
+    let sent = 0, failed = 0;
+    for (let round = 0; round < 25; round++) {
+      const result = await dataStore.sendEventCards(eventId);
+      sent += result.sent; failed += result.failed;
+      if (result.remaining === 0 || result.sent === 0) break;
+    }
+    return { sent, failed, status: await dataStore.getCardClaimStatus(eventId) };
+  };
+
   const handleCreateEventCards = async (eventId: string) => {
     const result = await dataStore.createEventCards(eventId);
     await refreshData();
@@ -817,6 +827,8 @@ export const AdminLayout: React.FC = () => {
         onAddRegistration={handleAddRegistration}
         onImportAttendees={handleImportAttendees}
         onCreateCards={handleCreateEventCards}
+        onSendCards={handleSendEventCards}
+        onClaimStatus={eventId => dataStore.getCardClaimStatus(eventId)}
         onLoadBadges={eventId => dataStore.getEventBadges(eventId)}
       />
 
