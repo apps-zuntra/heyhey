@@ -51,6 +51,7 @@ import { BannerEditorModal } from './creation/BannerEditorModal';
 import { SignatureBannerEditorModal } from './creation/SignatureBannerEditorModal';
 import { LeadsView } from './LeadsView';
 import { CampaignsView } from './CampaignsView';
+import { sharedKey } from '../../utils/onboarding';
 import { BillingView } from './BillingView';
 import { EventsView } from '../events/EventsView';
 import { CreateEventModal } from '../events/CreateEventModal';
@@ -503,6 +504,12 @@ export const AdminLayout: React.FC = () => {
     }
   };
 
+  useEffect(() => {
+    if (currentOrg && route.tab === 'employees' && route.action === 'share') {
+      try { localStorage.setItem(sharedKey(currentOrg.id), '1'); } catch { /* ignore */ }
+    }
+  }, [currentOrg, route.tab, route.action]);
+
   const isSoloMode = company?.account_mode === 'individual';
 
   const personalNavItems = [
@@ -617,7 +624,7 @@ export const AdminLayout: React.FC = () => {
         {activeTab === 'leads' && leads.find(lead => lead.id === route.resourceId) && <ContactDetail contact={leads.find(lead => lead.id === route.resourceId)!} onBack={() => setActiveTab('leads')}/>}
 
         {authError && <p role="alert" className="mb-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">{authError}</p>}
-        {activeTab === 'overview' && <WorkspaceHome employees={employees} company={company} analytics={analytics} leads={leads} events={eventItems} name={currentUser.full_name} onNavigate={setActiveTab} onCreate={handleOpenAddBusinessCard} onEdit={handleOpenEdit}/>}
+        {activeTab === 'overview' && <WorkspaceHome employees={employees} company={company} analytics={analytics} leads={leads} events={eventItems} name={currentUser.full_name} onNavigate={setActiveTab} onCreate={handleOpenAddBusinessCard} onEdit={handleOpenEdit} onShare={card => navigate(workspacePath(currentOrg.id, 'employees', `/${encodeURIComponent(card.id)}/share`))} workspaceId={currentOrg.id} teamCount={workspaceMembers.filter(member => member.user_id !== currentUser.id).length} canInvite={currentOrg.member_role === 'owner' || currentOrg.member_role === 'admin'}/>}
 
         {activeTab === 'employees' && (!route.resourceId || route.resourceId.startsWith('new') || route.action === 'edit') && (
           <EmployeesView

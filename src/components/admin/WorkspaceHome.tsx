@@ -16,7 +16,10 @@ import type {
   LeadContact,
   EventItem,
 } from '../../types';
+import { useState } from 'react';
 import Button from '../common/Button';
+import { OnboardingChecklist } from './OnboardingChecklist';
+import { onboardingHiddenKey, onboardingSteps, sharedKey, type OnboardingStepId } from '../../utils/onboarding';
 import { publicCardUrl } from '../../utils/presentation';
 
 interface Props {
@@ -29,6 +32,12 @@ interface Props {
   onNavigate: (tab: string) => void;
   onCreate: () => void;
   onEdit: (card: Employee) => void;
+  /** Opens the share screen for a card. */
+  onShare?: (card: Employee) => void;
+  workspaceId?: string;
+  /** Other people invited to or in this workspace. */
+  teamCount?: number;
+  canInvite?: boolean;
 }
 
 export function WorkspaceHome({
@@ -41,6 +50,10 @@ export function WorkspaceHome({
   onNavigate,
   onCreate,
   onEdit,
+  onShare,
+  workspaceId = '',
+  teamCount = 0,
+  canInvite = false,
 }: Props) {
   const solo = company.account_mode === 'individual';
   const published = employees.filter((card) => card.is_active);
@@ -50,55 +63,32 @@ export function WorkspaceHome({
     (card) => !(card.full_name ?? '').trim() || !(card.email ?? '').trim()
   );
 
-  const individualTasks = [
-    {
-      title: 'Create your first card',
-      description: 'Start with your name, role, and contact details.',
-      done: employees.length > 0,
-      action: onCreate,
-    },
-    {
-      title: 'Make it recognizable',
-      description: 'Add a photo and introduce what you do.',
-      done: Boolean(primary?.profile_photo_url && primary?.bio),
-      action: () => (primary ? onEdit(primary) : onCreate()),
-    },
-    {
-      title: 'Review and publish',
-      description: 'Choose public contact channels and publish when ready.',
-      done: isPrimaryPublished,
-      action: () => (primary ? onEdit(primary) : onCreate()),
-    },
-  ];
-
-  const workTasks = [
-    {
-      title: 'Set up your brand',
-      description: 'Add your logo and colours so every card looks like it belongs to you.',
-      done: Boolean(company.logo_url),
-      action: () => onNavigate('company-settings'),
-    },
-    {
-      title: 'Create the first card',
-      description: 'Start with one card, then use it as the pattern for everyone else.',
-      done: employees.length > 0,
-      action: onCreate,
-    },
-    {
-      title: 'Add your people',
-      description: 'Invite colleagues or members and give each of them a card.',
-      done: employees.length > 1,
-      action: () => onNavigate('people'),
-    },
-    {
-      title: 'Publish and share',
-      description: 'Review the details, publish, and share the card link or QR code.',
-      done: isPrimaryPublished,
-      action: () => (primary ? onEdit(primary) : onCreate()),
-    },
-  ];
-
-  const tasks = solo ? individualTasks : workTasks;
+  const read = (key: string) => { try { return localStorage.getItem(key) === '1'; } catch { return false; } };
+  const [hidden, setHidden] = useState(() => Boolean(workspaceId) && read(onboardingHiddenKey(workspaceId)));
+  const sharedFlag = Boolean(workspaceId) && read(sharedKey(workspaceId));
+  const steps = onboardingSteps({
+    solo,
+    hasBrand: solo
+      ? Boolean(company.logo_url || primary?.profile_photo_url || primary?.accent_color)
+      : Boolean(company.logo_url),
+    cardCount: employees.length,
+    publishedCount: published.length,
+    shared: sharedFlag || (published.length > 0 && (analytics.totalViews > 0 || analytics.totalQrScans > 0 || analytics.totalContactSaves > 0)),
+    teamCount,
+    canInvite,
+    leadCount: leads.length,
+  });
+  const hideChecklist = () => {
+    setHidden(true);
+    if (workspaceId) { try { localStorage.setItem(onboardingHiddenKey(workspaceId), '1'); } catch { /* ignore */ } }
+  };
+  const runStep = (id: OnboardingStepId) => {
+    if (id === 'brand') return solo ? (primary ? onEdit(primary) : onCreate()) : onNavigate('company-settings');
+    if (id === 'card') return primary ? onEdit(primary) : onCreate();
+    if (id === 'share' || (id === 'contact' && leads.length === 0)) return primary ? (onShare ? onShare(primary) : onNavigate('assets')) : onCreate();
+    if (id === 'team') return onNavigate('enterprise');
+    return onNavigate('leads');
+  };
 
   return (
     <div className="space-y-8">
@@ -123,7 +113,7 @@ export function WorkspaceHome({
       </header>
 
       {/* Hero Feature & Task Queue */}
-      <div className="grid lg:grid-cols-[1.3fr_1fr] gap-5">
+      <div className={`grid gap-5 ${hidden ? '' : 'lg:grid-cols-[1.3fr_1fr]'}`}>
         <section className="home-feature rounded-3xl p-6 sm:p-8 flex flex-col justify-between gap-8">
           <div>
             <p className="eyebrow">
@@ -185,34 +175,7 @@ export function WorkspaceHome({
           </div>
         </section>
 
-        {/* Task Queue */}
-        <section className="card rounded-3xl">
-          <h2 className="text-lg">
-            {solo ? (employees.length ? 'Profile checklist' : 'A good place to start') : 'Set up your organisation'}
-          </h2>
-          <div className="mt-4 divide-y divide-hairline">
-            {tasks.map((task) => (
-              <button
-                key={task.title}
-                className="w-full flex items-start text-left gap-3 py-4 hover:bg-surface/50 rounded-lg px-2 transition-colors cursor-pointer"
-                onClick={task.action}
-              >
-                {task.done ? (
-                  <CheckCircle2 size={19} className="text-emerald-700 shrink-0 mt-0.5" />
-                ) : (
-                  <Circle size={19} className="text-steel shrink-0 mt-0.5" />
-                )}
-                <span className="flex-1 min-w-0">
-                  <strong className="block text-sm font-medium text-ink">{task.title}</strong>
-                  <span className="block text-xs text-slate mt-1 leading-relaxed">
-                    {task.description}
-                  </span>
-                </span>
-                <ArrowUpRight className="ml-auto shrink-0 text-steel" size={16} />
-              </button>
-            ))}
-          </div>
-        </section>
+        {!hidden && <OnboardingChecklist steps={steps} solo={solo} onStep={runStep} onHide={hideChecklist} />}
       </div>
 
       {/* Metrics Grid */}

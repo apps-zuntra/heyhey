@@ -14,8 +14,8 @@ Invoices and billing contact,billing,should,yes,partial,Via Stripe billing porta
 Free trial,billing,should,yes,no,No trial period configured
 Refund requests,billing,could,yes,skip,Handled by support policy not software
 Credits and refer and earn,billing,could,yes,no,Not built
-Guided onboarding for individuals,onboarding,should,yes,partial,Account setup chooses Individual or Organisation; no checklist or tour
-Guided onboarding for business admins,onboarding,should,yes,no,No setup checklist (brand; first card; invite team)
+Guided onboarding for individuals,onboarding,should,yes,yes,Home checklist: brand; card; share; first contact; with progress
+Guided onboarding for business admins,onboarding,should,yes,yes,Home checklist: brand; card; share; invite team; first contact; with progress
 Team invites and roles,admin,must,yes,yes,Owner; admin; member
 Departments and card policy,admin,should,yes,yes,Departments; card defaults
 Connect to a CRM,integrations,should,yes,no,No connection or webhook
