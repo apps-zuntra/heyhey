@@ -71,8 +71,8 @@ export function signatureHtml(employee: Employee, company: CompanySettings, opti
     ? options.size!
     : 'medium';
   const metrics = {
-    small: { photo: 72, name: 19, text: 11, gap: 16 },
-    medium: { photo: 92, name: 23, text: 12, gap: 20 },
+    small: { photo: 80, name: 19, text: 12, gap: 16 },
+    medium: { photo: 100, name: 22, text: 13, gap: 20 },
     large: { photo: 112, name: 27, text: 13, gap: 24 },
   }[size];
   const compact = options.style === 'modern_compact';
@@ -124,7 +124,7 @@ export function signatureHtml(employee: Employee, company: CompanySettings, opti
     ? `<img src="${e(photo)}" width="${metrics.photo}" height="${metrics.photo}" alt="${e(employee.full_name)}" style="display:block;width:${metrics.photo}px;height:${metrics.photo}px;border:0;border-radius:${compact ? 14 : 18}px;object-fit:cover" />`
     : `<div style="width:${metrics.photo}px;height:${metrics.photo}px;line-height:${metrics.photo}px;text-align:center;background:${accent};color:white;border-radius:${compact ? 14 : 18}px;font-size:${Math.round(metrics.photo * .3)}px;font-weight:700">${initials}</div>`;
   const brandMark = logo
-    ? `<img src="${e(logo)}" alt="${e(companyName || 'Company')}" style="display:block;max-width:${metrics.photo}px;max-height:28px;margin:10px auto 0;border:0;object-fit:contain" />`
+    ? `<img src="${e(logo)}" alt="${e(companyName || 'Company')}" style="display:block;max-width:${metrics.photo}px;max-height:40px;margin:10px auto 0;border:0;object-fit:contain" />`
     : '';
   const roleLine = [employee.job_title, companyName].filter(Boolean).map(e).join(' &nbsp;·&nbsp; ');
   const saveLabel = e(options.saveLabel?.trim() || 'Save contact');
