@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import { LeadContact, Employee, Campaign } from '../../types';
 import { leadsExportTable } from '../../utils/campaign';
+import { crmRows, leadsToVcf, type CrmFormat } from '../../utils/crm-export';
+import { ExportMenu } from './ExportMenu';
 import Button from '../common/Button';
 import Input from '../common/Input';
 
@@ -106,14 +108,17 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenCo
   const allShownSelected = filteredLeads.length > 0 && selectedLeads.length === filteredLeads.length;
   const toggleSelected = (id: string) => setSelectedIds((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
 
-  const exportLeads = (list: LeadContact[], label: string) => {
-    downloadText(
-      csvDocument(leadsExportTable(list, employees, campaigns)),
-      `zuntra-${label}-${new Date().toISOString().slice(0, 10)}.csv`,
-      'text/csv;charset=utf-8;'
-    );
+  const exportLeads = (list: LeadContact[], label: string, format: CrmFormat = 'generic') => {
+    const day = new Date().toISOString().slice(0, 10);
+    if (format === 'vcard') {
+      downloadText(leadsToVcf(list), `heyheyy-${label}-${day}.vcf`, 'text/vcard;charset=utf-8;');
+      return;
+    }
+    const rows = format === 'generic' ? leadsExportTable(list, employees, campaigns) : crmRows(format, list, campaigns);
+    const tag = format === 'generic' ? '' : `-${format}`;
+    downloadText(csvDocument(rows), `heyheyy-${label}${tag}-${day}.csv`, 'text/csv;charset=utf-8;');
   };
-  const handleExportCsv = () => exportLeads(filteredLeads, 'captured-leads');
+  const handleExportCsv = (format: CrmFormat) => exportLeads(filteredLeads, 'contacts', format);
   const assignSelected = async (value: string) => {
     if (!onAssignCampaign || !value) return;
     setBulkError('');
@@ -138,15 +143,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenCo
           </p>
         </div>
 
-        <Button
-          variant="ghost"
-          onClick={handleExportCsv}
-          disabled={filteredLeads.length === 0}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FFFFFF] border border-hairline hover:border-ink text-xs font-medium text-ink transition-colors cursor-pointer disabled:opacity-50 self-start sm:self-auto"
-        >
-          <Download size={14} />
-          <span>Export CSV ({filteredLeads.length})</span>
-        </Button>
+        <div className="self-start sm:self-auto"><ExportMenu label={`Export (${filteredLeads.length})`} disabled={filteredLeads.length === 0} onExport={handleExportCsv} /></div>
       </div>
 
       {/* Filter / Search Bar */}
@@ -249,7 +246,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenCo
           </label>
           {selectedLeads.length > 0 && (
             <>
-              <Button variant="secondary" onClick={() => exportLeads(selectedLeads, 'selected-contacts')} className="inline-flex items-center gap-1.5 text-xs"><Download size={13} /> Export selected</Button>
+              <ExportMenu label="Export selected" align="left" onExport={(format) => exportLeads(selectedLeads, 'selected-contacts', format)} />
               {onAssignCampaign && campaigns.length > 0 && (
                 <Input as="select" aria-label="Add selected to campaign" value="" onChange={(e) => void assignSelected(e.target.value)} className="py-1.5 px-2.5 text-xs bg-surface border-hairline rounded-lg">
                   <option value="">Add to campaign...</option>
