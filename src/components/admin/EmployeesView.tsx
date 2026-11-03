@@ -13,6 +13,7 @@ import {
   Mail,
   CreditCard,
   Share2,
+  Eye,
   Ticket
 } from 'lucide-react';
 import { Employee, Department, CompanySettings } from '../../types';
@@ -20,6 +21,7 @@ import { downloadQrCode, generateQrDataUrl } from '../../utils/qr';
 import { EmailSignatureModal } from './EmailSignatureModal';
 import { TemplateGalleryModal } from '../card/gallery/TemplateGalleryModal';
 import { CardDistributionModal } from '../card/distribution/CardDistributionModal';
+import { CardPreviewModal } from '../card/modals/CardPreviewModal';
 import { CreateMenuDropdown } from './creation/CreateMenuDropdown';
 import Button from '../common/Button';
 import Input from '../common/Input';
@@ -65,6 +67,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
   const [distributionEmployee, setDistributionEmployee] = useState<Employee | null>(null);
   const [distributionQrUrl, setDistributionQrUrl] = useState<string>('');
   const [galleryOpen, setGalleryOpen] = useState(false);
+  const [previewEmployee, setPreviewEmployee] = useState<Employee | null>(null);
 
   React.useEffect(() => {
     if (distributionEmployee) {
@@ -338,6 +341,15 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                     {/* Action Bar */}
                     <div className="flex flex-wrap items-center justify-between gap-1 pt-2 border-t border-hairline">
                       <div className="flex flex-wrap items-center gap-0.5">
+                        <Button
+                          variant="ghost"
+                          onClick={() => setPreviewEmployee(emp)}
+                          className="p-2 rounded-lg text-slate hover:text-ink hover:bg-surface transition-colors"
+                          title="Preview card"
+                          aria-label={`Preview ${emp.full_name}'s card`}
+                        >
+                          <Eye size={16} />
+                        </Button>
                         <a
                           href={`/card/${emp.slug}`}
                           target="_blank"
@@ -567,6 +579,15 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                         <td className="py-3 px-4 text-right">
                           <div className="flex items-center justify-end gap-1">
                             {/* View Card */}
+                            <Button
+                              variant="ghost"
+                              onClick={() => setPreviewEmployee(emp)}
+                              className="p-1.5 rounded-lg text-slate hover:text-ink hover:bg-surface transition-colors cursor-pointer"
+                              title="Preview card"
+                              aria-label={`Preview ${emp.full_name}'s card`}
+                            >
+                              <Eye size={15} />
+                            </Button>
                             <a
                               href={`/card/${emp.slug}`}
                               target="_blank"
@@ -678,6 +699,15 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
           }}
           currentEmployee={employees[0]}
           company={company}
+        />
+      )}
+
+      {previewEmployee && (
+        <CardPreviewModal
+          employee={previewEmployee}
+          company={company}
+          onClose={() => setPreviewEmployee(null)}
+          onEdit={(emp) => { setPreviewEmployee(null); onEditEmployee(emp); }}
         />
       )}
 
