@@ -1,5 +1,42 @@
 # HeyHeyy: handover for the next assistant
 
+# ASSIGNMENT FOR CHATGPT (do this first, nothing else)
+
+**Task: make email signatures production quality.** You own this area end to end. Another assistant (Claude) is working at the same time on virtual backgrounds, scenes, the uncommitted-file cleanup and CI, so **stay inside the files listed below**.
+
+## Files you may change
+`src/utils/signature.ts`, `src/components/admin/creation/SignatureBannerEditorModal.tsx`, `src/components/admin/creation/signature-studio.css`, new files under `src/components/signature/` and `src/utils/signature-*.ts`, new tests `tests/signature*.test.ts`, one new migration `supabase/migrations/20261111_signatures.sql`, store methods in `src/lib/store-core.ts` (add only, do not edit existing ones), and `docs/signatures.md`.
+**Do not touch:** card templates and their CSS, `banner.ts`, `BannerEditorModal.tsx`, `src/index.css`, billing, webhooks, events, claim code.
+
+## What to build (in this order)
+1. **Save signatures on the server.** Today settings live in `localStorage` per card (`heyheyy.signature.<cardId>`), so they vanish with the browser. Add table `zuntra_signatures` (one row per card: `card_id`, `org_id`, `settings JSONB`, `updated_at`), RLS on with no direct access, and RPCs `zuntra_get_signature(p_token, p_card_id)` and `zuntra_save_signature(p_token, p_card_id, p_settings)`. Any member can read; a member can save for cards in their workspace. Validate the settings JSON (size under 8 KB, known keys only, colours as hex, URLs https only). Keep localStorage as an offline fallback and migrate it on first load. Follow the existing RPC style (`zuntra_require_workspace`, `SECURITY DEFINER`, `SET search_path = public, extensions`, REVOKE from PUBLIC, GRANT to anon/authenticated).
+2. **Size and quality warnings** in the editor: total HTML over 100 KB, logo wider than 600 px, missing alt text, non-https images, no contact method, text below 11 px. Show them as a short checklist with a fix hint each.
+3. **Install guides**: Gmail, Outlook (new and classic), Apple Mail. Exact steps, a working copy button (rich HTML copy plus plain-text fallback), and a note about each client's known quirks (Outlook strips some CSS, Gmail clips long messages, dark-mode inversion).
+4. **Client test-render panel**: a static preview approximating Gmail, Outlook and dark mode, built by applying known client restrictions to the generated HTML (strip unsupported CSS, force dark inversion, narrow width). Label it clearly as an approximation.
+5. **Team signature template** (admin only): one set of layout and brand choices that applies to every card in the workspace, each person's name, title and contact filled in automatically. Add RPCs `zuntra_get_team_signature` and `zuntra_save_team_signature` (admin to save, any member to read). A card's own settings override the team template only where the admin allows it.
+6. **Campaign banner under the signature**: optional image, link and start/end dates; outside the dates it is omitted from the generated HTML. No click tracking in this pass.
+
+## Rules
+- Generated HTML must stay table-based with inline styles and PNG icons from `/email-icons`. Escape every user value. Only `https://` links and images. Tests must assert escaping.
+- Add real-schema PGlite tests for the migration (copy the setup from `tests/card-claims.test.ts`): permissions, validation limits, outsider denied, team template admin-only.
+- Do not change how existing signatures look unless a warning requires it. Existing saved settings must keep working.
+- Keep the migration idempotent, and **also append it to `supabase/manual-apply/5-campaigns-webhooks.sql`** (the owner applies SQL by pasting it).
+- Before each commit run `npx tsc --noEmit`, `npm test`, `npx vite build`. All must pass. Commit only your own files, one logical commit per numbered item, with clear messages.
+
+## Done when
+- [ ] Signature settings survive clearing the browser (verified by a test and a note on how you checked it).
+- [ ] The warning checklist and the three install guides are in the editor.
+- [ ] The test-render panel exists and is labelled as an approximation.
+- [ ] Team template and campaign banner work, with tests.
+- [ ] `docs/signatures.md` explains the model and the owner's steps (apply the migration).
+- [ ] tsc, tests and build are green.
+
+## Report back
+End with: what you built, what you verified and how, what you could not verify (for example anything that needs the live database or a real mail client), and the exact steps the owner must do.
+
+---
+
+
 You are continuing work on **HeyHeyy** (formerly "Zuntra"): digital business cards, a team admin, lead capture and event tools, positioned against **Blinq**. The owner wants it production-ready. Read this whole file first, then `docs/campaigns.md`, `docs/webhooks.md`, `docs/card-claims.md`.
 
 ## Scope for now (owner's instruction)
