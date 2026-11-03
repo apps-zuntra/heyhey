@@ -1,0 +1,20 @@
+feature,area,priority,original,clone,notes
+Lead form on the public card (name email phone company note),capture,must,yes,yes,ExchangeDetailsModal; validated and rate limited
+Leads list with search and filters,manage,must,yes,yes,LeadsView: search; status; person; date; trash
+Export leads to CSV,manage,must,yes,yes,Exports the filtered list
+Campaigns: one per event; leads in the window auto-tagged,campaigns,must,yes,no,No campaign entity; only free-text tags and received-by
+Custom lead form (admin adds up to 3 fields),forms,should,yes,no,Form is fixed to five fields
+Custom form per template or campaign with priority and fallback,forms,should,yes,no,Needs custom form first
+Lead capture mode: gate the card behind the form,forms,should,yes,no,Form is opt-in after viewing
+Hidden fields (source region topic) set by admin and re-syncable,forms,should,yes,no,Tags exist but cannot be preset per form or campaign
+Campaign insights (leads captured card views tags used sources),insights,should,yes,partial,AnalyticsView has views and traffic sources but nothing per campaign or lead source
+Bulk actions on contacts (select many; export selected),manage,should,yes,no,Per-row actions only
+Add a contact to a campaign after the fact,campaigns,could,yes,no,Needs campaigns
+CRM integration (HubSpot Salesforce Marketo),integrations,should,yes,no,CSV and vCard only; no CRM connection or webhook
+Work offline and sync when back online,mobile,should,yes,partial,Public cards are cached; submitting a lead offline is not queued
+Scan a business card or badge and enrich the lead,capture,should,yes,no,Not built
+Bulk enrichment of a CSV list,manage,could,yes,no,Not built
+Event badges with QR or NFC (packages and pricing),events,could,yes,no,Event Pass card exists but no printable badges
+Cvent badge scanning,integrations,could,yes,skip,Vendor specific; skip until asked for
+Lead pricing and plan gating,billing,could,yes,skip,Decide after features exist
+Pipeline stage assignment follow-up date and activity timeline,manage,could,no,yes,Ours only: status; assignee; follow-up; timeline; archive and restore
