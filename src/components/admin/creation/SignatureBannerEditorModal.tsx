@@ -40,7 +40,7 @@ const FIELD_OPTIONS: { id: SignatureField; label: string; icon: React.ComponentT
 ];
 const LAYOUTS: { id: SignatureStyle; label: string; hint: string }[] = [
   { id: 'executive_banner', label: 'Portrait', hint: 'Photo and details' },
-  { id: 'modern_compact', label: 'Compact', hint: 'Text first' },
+  { id: 'modern_compact', label: 'Minimal', hint: 'One contact line' },
   { id: 'promo_strip', label: 'Campaign', hint: 'With a banner' },
 ];
 const INSTALL_STEPS: Record<'gmail' | 'outlook' | 'apple', string[]> = {

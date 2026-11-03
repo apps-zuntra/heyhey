@@ -137,7 +137,7 @@ export function signatureHtml(employee: Employee, company: CompanySettings, opti
 
   const rule = `<div style="height:1px;line-height:1px;font-size:1px;background:#e4dfd9;margin:10px 0 6px">&nbsp;</div>`;
   const footer = social || saveButton
-    ? `<table ${TABLE} style="${TABLE_STYLE};width:100%;margin-top:6px"><tr><td style="vertical-align:middle;border:0;white-space:nowrap">${social}</td><td align="right" style="vertical-align:middle;border:0;text-align:right">${saveButton}</td></tr></table>`
+    ? `<table ${TABLE} style="${TABLE_STYLE};width:100%;margin-top:6px"><tr><td style="vertical-align:middle;border:0;padding:0;white-space:nowrap">${social}</td><td align="right" style="vertical-align:middle;border:0;padding:0;text-align:right">${saveButton}</td></tr></table>`
     : '';
   const identity = `<div style="font-family:${font},Arial,sans-serif;font-size:${metrics.name}px;line-height:1.15;font-weight:700;letter-spacing:-.45px;color:#211915">${e(employee.full_name)}</div><div style="margin-top:4px;color:#7a736d;font-size:${metrics.text}px;line-height:1.35">${roleLine}</div>${rowsHtml ? `${rule}<table ${TABLE} style="${TABLE_STYLE}">${rowsHtml}</table>` : ''}${footer ? `${rule}${footer}` : ''}${customButtons ? `<div>${customButtons}</div>` : ''}`;
 
@@ -149,7 +149,19 @@ export function signatureHtml(employee: Employee, company: CompanySettings, opti
     : '';
 
   if (compact) {
-    return `<table ${TABLE} style="${TABLE_STYLE};font-family:${font},Arial,sans-serif;font-size:${metrics.text}px;line-height:1.45;width:100%;max-width:520px"><tr><td style="vertical-align:top;border:0;border-left:3px solid ${accent};padding-left:${metrics.gap}px">${identity}</td></tr>${promoRow}</table>`;
+    // Minimal: one quiet contact line with no icons, then socials and the save link.
+    const linkStyle = `color:#29231f;text-decoration:none;font-size:${metrics.text}px`;
+    const parts = [
+      phoneHref ? `<a href="${e(phoneHref)}" style="${linkStyle}">${e(employee.phone)}</a>` : '',
+      emailHref ? `<a href="${e(emailHref)}" style="${linkStyle}">${e(employee.email)}</a>` : '',
+      websiteHref ? `<a href="${e(websiteHref)}" style="${linkStyle}">${e(employee.website_url.replace(/^https?:\/\//i, '').replace(/\/$/, ''))}</a>` : '',
+      calendarHref ? `<a href="${e(calendarHref)}" style="${linkStyle}">Book a meeting</a>` : '',
+    ].filter(Boolean);
+    const line = parts.length ? `<div style="margin-top:8px;line-height:1.7">${parts.join(`<span style="color:${accent};padding:0 7px">&#124;</span>`)}</div>` : '';
+    const where = enabled('location') && employee.location ? `<div style="color:#7a736d;font-size:${metrics.text}px;line-height:1.5">${e(employee.location)}</div>` : '';
+    const tail = social || saveButton ? `<div style="margin-top:10px;white-space:nowrap">${social}${saveButton ? `<span style="display:inline-block;vertical-align:top;margin-left:${social ? 5 : 0}px">${saveButton}</span>` : ''}</div>` : '';
+    const minimal = `<div style="font-family:${font},Arial,sans-serif;font-size:${metrics.name}px;line-height:1.15;font-weight:700;letter-spacing:-.45px;color:#211915">${e(employee.full_name)}</div><div style="margin-top:4px;color:#7a736d;font-size:${metrics.text}px;line-height:1.35">${roleLine}</div>${line}${where}${tail}${customButtons ? `<div>${customButtons}</div>` : ''}`;
+    return `<table ${TABLE} style="${TABLE_STYLE};font-family:${font},Arial,sans-serif;font-size:${metrics.text}px;line-height:1.45;width:100%;max-width:520px"><tr><td style="vertical-align:top;border:0;border-left:3px solid ${accent};padding-left:${metrics.gap}px">${minimal}</td></tr>${promoRow}</table>`;
   }
 
   return `<table ${TABLE} style="${TABLE_STYLE};font-family:${font},Arial,sans-serif;font-size:${metrics.text}px;line-height:1.45;width:100%;max-width:600px"><tr><td width="${metrics.photo + metrics.gap}" style="vertical-align:top;padding-right:${metrics.gap}px;border:0">${portrait}${brandMark}</td><td style="vertical-align:top;border:0">${identity}</td></tr>${promoRow}</table>`;
