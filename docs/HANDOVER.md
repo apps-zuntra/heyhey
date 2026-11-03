@@ -6,6 +6,9 @@ You are continuing work on **HeyHeyy** (formerly "Zuntra"): digital business car
 **Do:** digital cards, email signatures, virtual backgrounds, background scenes, UI polish, tests, CI, accessibility, performance, refactoring.
 **Leave out** (need approvals the owner does not have yet): integrations, payments/Stripe live keys, native CRM (HubSpot), SSO / SAML / SCIM. Do not start these.
 
+## Card templates are approved: do not redesign them
+The owner is happy with the current card templates (`src/components/card/templates`, their CSS, `src/utils/card-templates.ts`, the accent system). **No major changes.** Do not change their layout, spacing, typography or look. Allowed: bug fixes, accessibility fixes that do not change the look, and anything the owner asks for by name. Work that touches cards must happen around the templates (editor tools, health checks, image handling, new optional blocks that default to off), never by restyling them.
+
 ## Stack and commands
 - Vite 8, React 19, TypeScript, Tailwind v4, a small custom pathname router (`src/app/navigation.ts`, `src/App.tsx`). No Redux.
 - Backend: **Supabase**, used only through `zuntra_*` RPC functions with a **raw session token** (custom auth, not Supabase Auth). Edge functions in `supabase/functions` (Deno).
@@ -35,7 +38,7 @@ You are continuing work on **HeyHeyy** (formerly "Zuntra"): digital business car
 - Migrations `20261105` and `20261106` were applied and verified. **`20261107`-`20261110` may not be applied yet.** They are the last four parts of `supabase/manual-apply/5-campaigns-webhooks.sql`.
 - Edge functions `webhook-dispatch`, `create-checkout-session`, `card-claim` are **not confirmed deployed**. The webhook cron job (pg_cron + pg_net, every minute) was created.
 - No email provider is set up. `card-claim` is written for Resend and needs `RESEND_API_KEY`, `MAIL_FROM`, `PUBLIC_SITE_URL`.
-- **38 files are uncommitted** in the working tree: card templates, accent work, `docs/accent-colours.md`, `CoverStoryCard.tsx`, `BusinessCardEditorModal.tsx` (an editor-crash fix), `src/index.css` and more. They belong to earlier card work, not to the claim feature. Review them, make sure `tsc`, tests and build pass, then commit in logical groups. Never `git add -A` blindly and never discard them.
+- **38 files are uncommitted** in the working tree: card templates, accent work, `docs/accent-colours.md`, `CoverStoryCard.tsx`, `BusinessCardEditorModal.tsx` (an editor-crash fix), `src/index.css` and more. They belong to earlier card work, not to the claim feature. These include the approved template work: commit it as it is, without editing the designs. Make sure `tsc`, tests and build pass, then commit in logical groups. Never `git add -A` blindly and never discard them.
 
 ## Known pitfalls
 - `src/index.css` once had a global rule that hid any bare `#root > main.min-h-screen...` (meant for a loading screen). It now targets `main.route-loading` only. Avoid broad selectors.
@@ -50,7 +53,7 @@ You are continuing work on **HeyHeyy** (formerly "Zuntra"): digital business car
 2. Add CI (typecheck, tests, build), ESLint with React hooks rules, and a Playwright suite for sign-up, claim, lead capture and check-in.
 3. **Email signatures:** per-client test-render panel (Gmail, Outlook, Apple Mail, dark mode), install guides, save signatures server-side, team signatures, campaign banner under the signature, size/logo warnings.
 4. **Virtual backgrounds / scenes:** scene library (gradients and patterns made in code), brand-aware scenes, safe-area guides for Zoom/Meet/Teams, per-platform export sizes, shared workspace library.
-5. **Digital cards:** card health score, better image handling (crop, compression), more blocks (video, FAQ, testimonials, map, hours), version history, duplicate card, multi-language.
+5. **Digital cards (templates untouched):** card health score, better image handling (crop, compression), optional extra blocks that default to off (video, FAQ, testimonials, map, hours), version history, duplicate card, multi-language. None of these may alter how existing cards look.
 6. Accessibility pass, phone-first review of admin screens, empty/loading/error states, consistent components.
 7. Performance: main bundle is about 475 kB, admin chunk about 263 kB. Reduce what public card pages load.
 
