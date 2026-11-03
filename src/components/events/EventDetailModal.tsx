@@ -1,7 +1,8 @@
 import { csvDocument } from '../../utils/csv';
 import { publicPageUrl, downloadText } from '../../utils/presentation';
 import React, { useState } from 'react';
-import { attendanceSummary, badgeSheetHtml } from '../../utils/event-door';
+import { attendanceSummary, attendeesFromCsv, badgeSheetHtml, type ImportRow } from '../../utils/event-door';
+import { parseCsv } from '../../utils/csv';
 import { generateQrDataUrl } from '../../utils/qr';
 import {
   X,
@@ -25,6 +26,7 @@ interface EventDetailModalProps {
   event: EventItem | null;
   registrations: EventRegistration[];
   onToggleCheckIn: (regId: string) => void;
+  onImportAttendees?: (eventId: string, rows: ImportRow[]) => Promise<{ added: number; skipped: number; invalid: { row: number; reason: string }[] }>;
   onAddRegistration: (reg: Omit<EventRegistration, 'id' | 'created_at' | 'checked_in'>) => Promise<void> | void;
 }
 
@@ -35,6 +37,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
   registrations,
   onToggleCheckIn,
   onAddRegistration,
+  onImportAttendees,
 }) => {
   const dialogRef = useDialogFocus(isOpen, onClose);
   const [saving, setSaving] = useState(false);
@@ -46,6 +49,8 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
   const [walkinType, setWalkinType] = useState('');
   const [showWalkinForm, setShowWalkinForm] = useState(false);
   const [printing, setPrinting] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [importNote, setImportNote] = useState('');
 
   if (!isOpen || !event) return null;
 
@@ -68,6 +73,21 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
       for (const reg of filteredRegs) qr[reg.ticket_code] = await generateQrDataUrl(JSON.stringify({ passCode: reg.ticket_code, name: reg.name, eventId: event.id }), { width: 300 });
       downloadText(badgeSheetHtml(event.name, filteredRegs, qr), `${event.slug}-badges.html`, 'text/html');
     } finally { setPrinting(false); }
+  };
+
+  const handleImportFile = async (file: File | undefined) => {
+    if (!file || !onImportAttendees) return;
+    setImportNote('');
+    if (file.size > 2_000_000) { setImportNote('That file is too large. Keep it under 2 MB.'); return; }
+    const parsed = attendeesFromCsv(parseCsv(await file.text()));
+    if (parsed.error) { setImportNote(parsed.error); return; }
+    setImporting(true);
+    try {
+      const result = await onImportAttendees(event.id, parsed.rows);
+      const bad = result.invalid.length ? ` Skipped rows: ${result.invalid.slice(0, 5).map(i => `${i.row + 1} (${i.reason})`).join(', ')}${result.invalid.length > 5 ? '…' : ''}.` : '';
+      setImportNote(`Added ${result.added}, skipped ${result.skipped} (already registered or invalid).${bad}`);
+    } catch (err) { setImportNote(err instanceof Error ? err.message : 'The import failed. Nothing was changed.'); }
+    finally { setImporting(false); }
   };
 
   const handleExportCsv = () => {
@@ -189,9 +209,17 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
               <Download size={13} />
               <span>{printing ? 'Preparing…' : 'Print badges'}</span>
             </Button>
+            {onImportAttendees && (
+              <label className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-hairline text-xs font-mono hover:border-black transition-colors cursor-pointer ${importing ? 'opacity-50 pointer-events-none' : ''}`}>
+                <Plus size={13} />
+                <span>{importing ? 'Importing…' : 'Import attendees (CSV)'}</span>
+                <input type="file" accept=".csv,text/csv" className="sr-only" onChange={e => { void handleImportFile(e.target.files?.[0]); e.target.value = ''; }} />
+              </label>
+            )}
           </div>
         </div>
 
+        {importNote && <p role="status" className="px-6 py-2 text-xs font-mono bg-surface border-b border-hairline">{importNote}</p>}
         {attendance.total > 0 && (
           <div className="px-6 py-3 border-b border-hairline bg-surface text-xs font-mono flex flex-wrap gap-x-6 gap-y-1" aria-label="Attendance summary">
             <span><strong>{attendance.rate}%</strong> attended ({attendance.checkedIn}/{attendance.total})</span>

@@ -11,6 +11,7 @@ import {
   Department,
   CompanySettings,
   EventItem,
+  EventRegistration,
 } from '../../../types';
 import { PublicCard } from '../../card/PublicCard';
 import { ImageUpload } from '../../common/ImageUpload';
@@ -20,6 +21,7 @@ import Input from '../../common/Input';
 import { ConfirmDialog } from '../../common/ConfirmDialog';
 
 const EMPTY_EVENTS: EventItem[] = [];
+const EMPTY_REGISTRATIONS: EventRegistration[] = [];
 
 interface EventPassEditorModalProps {
   isOpen: boolean;
@@ -27,6 +29,7 @@ interface EventPassEditorModalProps {
   onSave: (employeeData: Partial<Employee>) => Promise<void>;
   employee: Employee | null;
   events?: EventItem[];
+  registrations?: EventRegistration[];
   departments: Department[];
   company: CompanySettings;
 }
@@ -37,6 +40,7 @@ export const EventPassEditorModal: React.FC<EventPassEditorModalProps> = ({
   onSave,
   employee,
   events = EMPTY_EVENTS,
+  registrations = EMPTY_REGISTRATIONS,
   departments,
   company,
 }) => {
@@ -253,6 +257,17 @@ export const EventPassEditorModal: React.FC<EventPassEditorModalProps> = ({
     );
   };
 
+  // Attendees of the chosen event, so a pass can be started from the list instead of retyped.
+  const attendeeChoices = registrations.filter(r => r.event_id === events.find(e => e.name === eventName)?.id);
+  const handleFillFromAttendee = (registrationId: string) => {
+    const reg = attendeeChoices.find(r => r.id === registrationId);
+    if (!reg) return;
+    handleNameChange(reg.name);
+    setEmail(reg.email);
+    if (reg.ticket_type) setPassRole(reg.ticket_type.replace(/\b\w/g, c => c.toUpperCase()));
+    // The admission code is deliberately not copied: this card is public, the admission QR must stay private.
+  };
+
   const handleSelectEvent = (eventTitle: string) => {
     setEventName(eventTitle);
     const matched = events.find((e) => e.name === eventTitle);
@@ -421,6 +436,16 @@ export const EventPassEditorModal: React.FC<EventPassEditorModalProps> = ({
                 </span>
                 <span className="text-[11px] text-slate font-sans">* Required fields</span>
               </div>
+
+              {attendeeChoices.length > 0 && !isEditing && (
+                <div>
+                  <label className="form-label" htmlFor="pass-attendee">Start from a registered attendee</label>
+                  <select id="pass-attendee" className="input" defaultValue="" onChange={e => handleFillFromAttendee(e.target.value)}>
+                    <option value="">Choose an attendee to fill the details…</option>
+                    {attendeeChoices.map(r => <option key={r.id} value={r.id}>{r.name} · {r.email}</option>)}
+                  </select>
+                </div>
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Input

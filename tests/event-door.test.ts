@@ -2,7 +2,8 @@ import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
-import { attendanceSummary, badgeSheetHtml, parseScan } from '../src/utils/event-door';
+import { attendanceSummary, attendeesFromCsv, badgeSheetHtml, parseScan } from '../src/utils/event-door';
+import { parseCsv } from '../src/utils/csv';
 import type { EventRegistration } from '../src/types';
 
 const reg = (over: Partial<EventRegistration>): EventRegistration => ({ id: 'r', event_id: 'e1', name: 'Ada', email: 'a@x.test', ticket_type: 'general', ticket_code: 'AAAA1111', checked_in: false, created_at: '2026-01-01T00:00:00Z', ...over });
@@ -51,7 +52,7 @@ before(async () => {
     create function extensions.crypt(v text,s text) returns text language sql as $$select md5(v)$$;
     create function extensions.digest(v text,algorithm text) returns bytea language sql as $$select decode(md5(v),'hex')$$;`);
   await db.exec(schema);
-  for (const file of ['20261030_harden_anonymous_rpcs', '20261107_event_checkin_feedback']) await db.exec(readFileSync(`supabase/migrations/${file}.sql`, 'utf8'));
+  for (const file of ['20261030_harden_anonymous_rpcs', '20261107_event_checkin_feedback', '20261108_import_registrations']) await db.exec(readFileSync(`supabase/migrations/${file}.sql`, 'utf8'));
   owner = (await rpc('zuntra_register', ['o@example.test', 'very-secure-password', 'Owner', ''])).token;
   outsider = (await rpc('zuntra_register', ['x@example.test', 'very-secure-password', 'Out', ''])).token;
   workspaceId = (await rpc('zuntra_create_workspace', [owner, 'Expo Co', 'expo-co', 'business', '#111111', '#222222', 'ivory'])).id;
@@ -85,4 +86,39 @@ test('a generated pass QR decodes back to the same payload (camera fallback path
   const found = jsQR(pixels, size, size);
   assert.equal(found?.data, payload);
   assert.deepEqual(parseScan(found!.data, 'evt-1'), { ticket: 'AB12CD34' });
+});
+
+test('CSV parsing handles quotes, semicolons, BOM and header variants', () => {
+  assert.deepEqual(parseCsv('﻿Name,Email\r\n"Lovelace, Ada","ada@x.test"\r\n"Say ""hi""",b@x.test\r\n'), [['Name', 'Email'], ['Lovelace, Ada', 'ada@x.test'], ['Say "hi"', 'b@x.test']]);
+  assert.deepEqual(parseCsv('a;b\n1;2'), [['a', 'b'], ['1', '2']]);
+  const eb = attendeesFromCsv(parseCsv('First Name,Last Name,Email Address,Organization,Ticket Type\nAda,Lovelace,ada@x.test,Acme,VIP'));
+  assert.deepEqual(eb.rows, [{ name: 'Ada Lovelace', email: 'ada@x.test', company: 'Acme', ticket_type: 'VIP' }]);
+  assert.match(attendeesFromCsv(parseCsv('Name\nAda')).error!, /email column/i);
+  assert.match(attendeesFromCsv(parseCsv('Email\nada@x.test')).error!, /name column/i);
+  assert.match(attendeesFromCsv([['Name', 'Email']]).error!, /at least one/);
+});
+
+test('importing an attendee list adds passes, skips repeats and bad rows, and is admin only', async () => {
+  const rows = [
+    { name: 'Grace Hopper', email: 'Grace@Example.test', company: 'Navy', ticket_type: 'VIP' },
+    { name: 'Ada Lovelace', email: 'ada@example.test', company: '', ticket_type: '' },   // already registered earlier
+    { name: '', email: 'noname@example.test' },
+    { name: 'Bad', email: 'not-an-email' },
+    { name: 'Alan Turing', email: 'alan@example.test' },
+  ];
+  await assert.rejects(rpc('zuntra_import_registrations', [outsider, eventId, JSON.stringify(rows)]), /denied|permission/i);
+  const result = await rpc('zuntra_import_registrations', [owner, eventId, JSON.stringify(rows)]);
+  assert.equal(result.added, 2); assert.equal(result.skipped, 3); assert.equal(result.invalid.length, 2);
+  const again = await rpc('zuntra_import_registrations', [owner, eventId, JSON.stringify(rows)]);
+  assert.equal(again.added, 0);
+  const saved = (await db.query<any>("select ticket_code, ticket_type, email from zuntra_registrations where event_id=$1 order by email", [eventId])).rows;
+  assert.equal(saved.length, 3);
+  assert.ok(saved.every(r => /^[0-9A-F]{8}$/.test(r.ticket_code)));
+  assert.equal(saved.find(r => r.email === 'grace@example.test').ticket_type, 'vip');
+  assert.equal(saved.find(r => r.email === 'alan@example.test').ticket_type, 'general');
+  // imported people can be checked in at the door like anyone else
+  const grace = saved.find(r => r.email === 'grace@example.test');
+  assert.equal((await rpc('zuntra_check_in', [owner, eventId, grace.ticket_code])).checked_in, true);
+  await assert.rejects(rpc('zuntra_import_registrations', [owner, eventId, '[]']), /empty/);
+  await assert.rejects(rpc('zuntra_import_registrations', [owner, 'missing', '[]']), /Event not found/);
 });

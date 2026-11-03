@@ -66,3 +66,27 @@ export function badgeSheetHtml(eventName: string, registrations: EventRegistrati
     `.type{margin:0;padding:2px 10px;border:1px solid #111;border-radius:99px;font-size:12px;text-transform:uppercase}.code{margin:0;font:12px monospace;color:#555}` +
     `@media screen{body{padding:16px;background:#f3f3f3}.badge{background:#fff}}</style></head><body><main>${badges}</main></body></html>`;
 }
+
+export interface ImportRow { name: string; email: string; company: string; ticket_type: string }
+export const MAX_IMPORT_ROWS = 2000;
+
+/** Maps an exported attendee list (Eventbrite, Luma, a spreadsheet) onto our fields by header name. */
+export function attendeesFromCsv(rows: string[][]): { rows: ImportRow[]; error?: string } {
+  if (rows.length < 2) return { rows: [], error: 'The file needs a header row and at least one attendee.' };
+  const header = rows[0].map(h => h.trim().toLowerCase().replace(/[^a-z]+/g, ' ').trim());
+  const find = (...names: string[]) => header.findIndex(h => names.includes(h));
+  const email = find('email', 'e mail', 'email address', 'attendee email');
+  const full = find('name', 'full name', 'attendee name', 'attendee');
+  const first = find('first name', 'firstname', 'given name');
+  const last = find('last name', 'lastname', 'surname', 'family name');
+  const company = find('company', 'organization', 'organisation', 'company name', 'employer');
+  const type = find('ticket type', 'ticket', 'type', 'ticket name', 'role', 'registration type');
+  if (email < 0) return { rows: [], error: 'No email column found. Add a column named Email.' };
+  if (full < 0 && first < 0) return { rows: [], error: 'No name column found. Add a column named Name, or First name and Last name.' };
+  if (rows.length - 1 > MAX_IMPORT_ROWS) return { rows: [], error: `Import up to ${MAX_IMPORT_ROWS} attendees at a time.` };
+  const cell = (r: string[], i: number) => (i >= 0 ? (r[i] ?? '').trim() : '');
+  return { rows: rows.slice(1).map(r => ({
+    name: full >= 0 && cell(r, full) ? cell(r, full) : [cell(r, first), cell(r, last)].filter(Boolean).join(' '),
+    email: cell(r, email), company: cell(r, company), ticket_type: cell(r, type),
+  })) };
+}

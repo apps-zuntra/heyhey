@@ -497,6 +497,12 @@ export const AdminLayout: React.FC = () => {
     }
   };
 
+  const handleImportAttendees = async (eventId: string, rows: { name: string; email: string; company: string; ticket_type: string }[]) => {
+    const result = await dataStore.importEventAttendees(eventId, rows);
+    await refreshData();
+    return result;
+  };
+
   const handleAddRegistration = async (regData: Omit<EventRegistration, 'id' | 'created_at' | 'checked_in'>) => {
     try {
       await dataStore.addEventRegistration(regData);
@@ -749,6 +755,7 @@ export const AdminLayout: React.FC = () => {
         onSave={handleSaveEventPass}
         employee={editingEventPass}
         events={eventItems}
+        registrations={eventRegistrations}
         departments={departments}
         company={company}
       />
@@ -802,6 +809,7 @@ export const AdminLayout: React.FC = () => {
         registrations={eventRegistrations.filter(r => r.event_id === selectedEventForDetail?.id)}
         onToggleCheckIn={id => { void handleToggleCheckIn(id).catch(error => setLoadError(errorMessage(error))); }}
         onAddRegistration={handleAddRegistration}
+        onImportAttendees={handleImportAttendees}
       />
 
       {/* Inline Confirmation Dialog */}

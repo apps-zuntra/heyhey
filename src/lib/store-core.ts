@@ -312,6 +312,9 @@ export function createDataStore(getClient: () => SupabaseClient, storage: Pick<S
       const ticket = parsed.ticket;
       return assertResult(await db().rpc('zuntra_check_in', { p_token: getToken(), event_id: eventId, ticket }));
     },
+    async importEventAttendees(eventId: string, rows: { name: string; email: string; company: string; ticket_type: string }[]): Promise<{ added: number; skipped: number; invalid: { row: number; reason: string }[] }> {
+      return assertResult(await db().rpc('zuntra_import_registrations', { p_token: getToken(), p_event_id: eventId, p_rows: rows })) as { added: number; skipped: number; invalid: { row: number; reason: string }[] };
+    },
     async toggleEventCheckIn(registrationId: string): Promise<void> {
       assertResult(await db().rpc('zuntra_toggle_check_in', { p_token: getToken(), registration_id: registrationId }));
     },
