@@ -76,3 +76,7 @@
  .signature-studio__controls{height:calc(100% - 68px);padding:18px;border:0}.signature-studio__preview{display:none;height:100%;padding:20px 16px}.signature-studio[data-view="preview"] .signature-studio__nav,.signature-studio[data-view="preview"] .signature-studio__controls{display:none}.signature-studio[data-view="preview"] .signature-studio__preview{display:flex}
  .signature-preview__paper{min-width:520px;min-height:250px;padding:28px;transform:scale(.64);transform-origin:center}.signature-preview__canvas{overflow:auto}.signature-studio__footer{min-height:68px;padding:10px 14px}.signature-studio__footer>div:first-child,.signature-studio__footer>p{display:none}.signature-studio__footer .btn{width:100%;min-width:0}
 }
+
+.signature-guide-steps{margin:10px 0 0;padding-left:22px;list-style:decimal;font-size:13px;line-height:1.5;color:#3a332d}
+.signature-guide-steps li{margin-bottom:6px;padding-left:2px}
+.signature-guide-steps li::marker{font-weight:700;color:#8a6d1f}
