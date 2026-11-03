@@ -86,7 +86,7 @@ export const StaffCheckinScanner: React.FC<StaffCheckinScannerProps> = ({
         <div className="w-full max-w-sm aspect-square">
           <QrCameraScanner onCode={code => void submit(code)} paused={busy} />
         </div>
-        <p className="text-[11px] font-mono text-white/50">Point the camera at the attendee's pass QR. A hardware scanner or typing also works below.</p>
+        <p className="text-[11px] font-mono text-white/50">Point the camera at the QR on the attendee's badge or pass. A hardware scanner or typing also works below.</p>
 
         {/* Scan Feedback Banner */}
         {statusResult && (

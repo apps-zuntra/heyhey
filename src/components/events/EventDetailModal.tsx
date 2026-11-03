@@ -27,6 +27,8 @@ interface EventDetailModalProps {
   registrations: EventRegistration[];
   onToggleCheckIn: (regId: string) => void;
   onImportAttendees?: (eventId: string, rows: ImportRow[]) => Promise<{ added: number; skipped: number; invalid: { row: number; reason: string }[] }>;
+  onCreateCards?: (eventId: string) => Promise<{ created: number; total: number }>;
+  onLoadBadges?: (eventId: string) => Promise<{ registration_id: string; name: string; company: string; ticket_type: string; slug: string }[]>;
   onAddRegistration: (reg: Omit<EventRegistration, 'id' | 'created_at' | 'checked_in'>) => Promise<void> | void;
 }
 
@@ -38,6 +40,8 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
   onToggleCheckIn,
   onAddRegistration,
   onImportAttendees,
+  onCreateCards,
+  onLoadBadges,
 }) => {
   const dialogRef = useDialogFocus(isOpen, onClose);
   const [saving, setSaving] = useState(false);
@@ -66,13 +70,33 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
   const checkinUrl = publicPageUrl('checkin', event.id);
 
   const attendance = attendanceSummary(eventRegs);
-  const handlePrintBadges = async () => {
-    setPrinting(true);
+  const handleCreateCards = async () => {
+    if (!onCreateCards) return;
+    setImportNote(''); setImporting(true);
     try {
+      const result = await onCreateCards(event.id);
+      setImportNote(result.created ? `Created ${result.created} attendee card${result.created === 1 ? '' : 's'}. Each shows only the name, role, company and event details publicly.` : 'Every attendee already has a card.');
+    } catch (err) { setImportNote(err instanceof Error ? err.message : 'Cards could not be created.'); }
+    finally { setImporting(false); }
+  };
+
+  const handlePrintBadges = async () => {
+    if (!onLoadBadges) return;
+    setPrinting(true); setImportNote('');
+    try {
+      const rows = await onLoadBadges(event.id);
+      if (rows.length === 0) { setImportNote('Create the attendee cards first. Each badge QR opens that attendee\'s card.'); return; }
       const qr: Record<string, string> = {};
-      for (const reg of filteredRegs) qr[reg.ticket_code] = await generateQrDataUrl(JSON.stringify({ passCode: reg.ticket_code, name: reg.name, eventId: event.id }), { width: 300 });
-      downloadText(badgeSheetHtml(event.name, filteredRegs, qr), `${event.slug}-badges.html`, 'text/html');
-    } finally { setPrinting(false); }
+      const items = [];
+      for (const row of rows) {
+        const url = publicPageUrl('card', row.slug);
+        qr[row.registration_id] = await generateQrDataUrl(url, { width: 300 });
+        items.push({ key: row.registration_id, name: row.name, company: row.company, ticket_type: row.ticket_type, caption: url.replace(/^https?:\/\//, '') });
+      }
+      downloadText(badgeSheetHtml(event.name, items, qr), `${event.slug}-badges.html`, 'text/html');
+      if (rows.length < eventRegs.length) setImportNote(`Printed ${rows.length} of ${eventRegs.length}. The others have no card yet: use Create attendee cards.`);
+    } catch (err) { setImportNote(err instanceof Error ? err.message : 'Badges could not be prepared.'); }
+    finally { setPrinting(false); }
   };
 
   const handleImportFile = async (file: File | undefined) => {
@@ -203,12 +227,18 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
             <Button variant="ghost"
               type="button"
               onClick={handlePrintBadges}
-              disabled={filteredRegs.length === 0 || printing}
+              disabled={eventRegs.length === 0 || printing}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-hairline text-xs font-mono hover:border-black transition-colors cursor-pointer disabled:opacity-50"
             >
               <Download size={13} />
               <span>{printing ? 'Preparing…' : 'Print badges'}</span>
             </Button>
+            {onCreateCards && (
+              <Button variant="ghost" type="button" onClick={handleCreateCards} disabled={eventRegs.length === 0 || importing}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-hairline text-xs font-mono hover:border-black transition-colors cursor-pointer disabled:opacity-50">
+                <Plus size={13} /><span>Create attendee cards</span>
+              </Button>
+            )}
             {onImportAttendees && (
               <label className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-hairline text-xs font-mono hover:border-black transition-colors cursor-pointer ${importing ? 'opacity-50 pointer-events-none' : ''}`}>
                 <Plus size={13} />

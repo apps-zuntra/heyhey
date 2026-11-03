@@ -31,12 +31,21 @@ test('attendance counts by ticket type and by hour', () => {
 });
 
 test('badge sheet escapes attendee text and only embeds PNG data URLs', () => {
-  const html = badgeSheetHtml('Expo <2026>', [reg({ name: '<img src=x onerror=alert(1)>', company: 'A&B' })], { AAAA1111: 'javascript:alert(1)' });
+  const item = { key: 'k1', name: '<img src=x onerror=alert(1)>', company: 'A&B', ticket_type: 'vip', caption: 'heyheyy.com/card/x' };
+  const html = badgeSheetHtml('Expo <2026>', [item], { k1: 'javascript:alert(1)' });
   assert.ok(!html.includes('<img src=x'));
   assert.ok(html.includes('&lt;img src=x onerror=alert(1)&gt;') && html.includes('A&amp;B') && html.includes('Expo &lt;2026&gt;'));
   assert.ok(!html.includes('javascript:'));
-  const ok = badgeSheetHtml('E', [reg({})], { AAAA1111: 'data:image/png;base64,AAAA' });
-  assert.ok(ok.includes('src="data:image/png;base64,AAAA"'));
+  const ok = badgeSheetHtml('E', [item], { k1: 'data:image/png;base64,AAAA' });
+  assert.ok(ok.includes('src="data:image/png;base64,AAAA"') && ok.includes('heyheyy.com/card/x'));
+  assert.equal((ok.match(/<img /g) ?? []).length, 1, 'one QR per badge');
+});
+
+test('a scan of the badge QR (the attendee card link) becomes a card lookup', () => {
+  assert.deepEqual(parseScan('https://heyheyy.com/card/ada-lovelace-3f9a2', 'e1'), { ticket: 'card:ada-lovelace-3f9a2' });
+  assert.deepEqual(parseScan('https://x.test/p/grace-1a2b3/', 'e1'), { ticket: 'card:grace-1a2b3' });
+  assert.match((parseScan('https://evil.test/login?next=/card/x', 'e1') as { error: string }).error, /not an event badge/);
+  assert.match((parseScan('http://x.test/card/a/b', 'e1') as { error: string }).error, /not an event badge/);
 });
 
 // The check-in function on the real schema chain.
@@ -52,7 +61,7 @@ before(async () => {
     create function extensions.crypt(v text,s text) returns text language sql as $$select md5(v)$$;
     create function extensions.digest(v text,algorithm text) returns bytea language sql as $$select decode(md5(v),'hex')$$;`);
   await db.exec(schema);
-  for (const file of ['20261030_harden_anonymous_rpcs', '20261107_event_checkin_feedback', '20261108_import_registrations']) await db.exec(readFileSync(`supabase/migrations/${file}.sql`, 'utf8'));
+  for (const file of ['20261030_harden_anonymous_rpcs', '20261107_event_checkin_feedback', '20261108_import_registrations', '20261109_event_attendee_cards']) await db.exec(readFileSync(`supabase/migrations/${file}.sql`, 'utf8'));
   owner = (await rpc('zuntra_register', ['o@example.test', 'very-secure-password', 'Owner', ''])).token;
   outsider = (await rpc('zuntra_register', ['x@example.test', 'very-secure-password', 'Out', ''])).token;
   workspaceId = (await rpc('zuntra_create_workspace', [owner, 'Expo Co', 'expo-co', 'business', '#111111', '#222222', 'ivory'])).id;
@@ -121,4 +130,31 @@ test('importing an attendee list adds passes, skips repeats and bad rows, and is
   assert.equal((await rpc('zuntra_check_in', [owner, eventId, grace.ticket_code])).checked_in, true);
   await assert.rejects(rpc('zuntra_import_registrations', [owner, eventId, '[]']), /empty/);
   await assert.rejects(rpc('zuntra_import_registrations', [owner, 'missing', '[]']), /Event not found/);
+});
+
+test('attendee cards: created once, public data only, badge list, and the badge QR checks people in', async () => {
+  const before = (await db.query<any>("select count(*)::int n from zuntra_registrations where event_id=$1 and card_id is null", [eventId])).rows[0].n;
+  assert.ok(before >= 3);
+  await assert.rejects(rpc('zuntra_create_event_cards', [outsider, eventId]), /denied|permission/i);
+  const first = await rpc('zuntra_create_event_cards', [owner, eventId]);
+  assert.equal(first.created, before);
+  assert.equal((await rpc('zuntra_create_event_cards', [owner, eventId])).created, 0, 'running it again creates nothing');
+  const cards = (await db.query<any>("select c.slug, c.name, c.template_id, c.is_active, c.meta, c.channels, r.ticket_code, r.email from zuntra_registrations r join zuntra_cards c on c.id=r.card_id where r.event_id=$1", [eventId])).rows;
+  assert.equal(new Set(cards.map(c => c.slug)).size, cards.length, 'slugs are unique');
+  for (const c of cards) {
+    assert.equal(c.template_id, 'event_pass'); assert.equal(c.is_active, true);
+    const text = JSON.stringify([c.meta, c.channels, c.name]);
+    assert.ok(!text.includes(c.ticket_code), 'the admission code is not on the public card');
+    assert.ok(!text.includes(c.email), 'the email is not on the public card');
+    assert.equal(c.meta.event_details.event_name, 'Expo');
+  }
+  const badges = await db.query<any>('select * from zuntra_event_badges($1,$2)', [owner, eventId]);
+  assert.equal(badges.rows.length, cards.length);
+  await assert.rejects(db.query('select * from zuntra_event_badges($1,$2)', [outsider, eventId]), /denied|permission/i);
+  // scanning a badge QR checks in the owner of that card; the same person cannot be checked in twice
+  const alan = cards.find(c => c.email === 'alan@example.test');
+  const res = await rpc('zuntra_check_in', [owner, eventId, `card:${alan.slug}`]);
+  assert.equal(res.email, 'alan@example.test');
+  await assert.rejects(rpc('zuntra_check_in', [owner, eventId, `card:${alan.slug}`]), /Alan Turing was already checked in/);
+  await assert.rejects(rpc('zuntra_check_in', [owner, eventId, 'card:no-such-card']), /Ticket not found/);
 });

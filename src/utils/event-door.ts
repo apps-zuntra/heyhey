@@ -4,6 +4,14 @@ import type { EventRegistration } from '../types';
 export function parseScan(raw: string, eventId: string): { ticket: string } | { error: string } {
   const text = raw.trim();
   if (!text) return { error: 'Enter a valid ticket code or email.' };
+  if (/^https?:\/\//i.test(text)) {
+    // The badge QR is the attendee's public card link: /card/<slug> (or /p/<slug>).
+    try {
+      const match = new URL(text).pathname.match(/^\/(?:card|p)\/([^/]+)\/?$/);
+      if (match) return { ticket: `card:${decodeURIComponent(match[1])}` };
+    } catch { /* fall through */ }
+    return { error: 'This QR code is not an event badge.' };
+  }
   if (!text.startsWith('{')) return { ticket: text };
   try {
     const payload = JSON.parse(text);
@@ -52,12 +60,14 @@ export function attendanceSummary(registrations: EventRegistration[]): Attendanc
 
 const esc = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
 
-/** A print-ready page of name badges, six to a sheet, each with the pass QR. `qr` maps a ticket code to a data: URL. */
-export function badgeSheetHtml(eventName: string, registrations: EventRegistration[], qr: Record<string, string>): string {
-  const badges = registrations.map(reg => {
-    const image = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(qr[reg.ticket_code] ?? '') ? qr[reg.ticket_code] : '';
-    return `<section class="badge"><p class="event">${esc(eventName)}</p><h1>${esc(reg.name)}</h1><p class="co">${esc(reg.company || '')}</p>` +
-      `<p class="type">${esc(reg.ticket_type)}</p>${image ? `<img alt="Admission QR code" src="${image}" width="150" height="150">` : ''}<p class="code">${esc(reg.ticket_code)}</p></section>`;
+export interface BadgeItem { key: string; name: string; company?: string; ticket_type: string; caption?: string }
+
+/** A print-ready page of name badges, six to a sheet, each with ONE QR (the attendee's card). `qr` maps item.key to a PNG data: URL. */
+export function badgeSheetHtml(eventName: string, items: BadgeItem[], qr: Record<string, string>): string {
+  const badges = items.map(item => {
+    const image = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(qr[item.key] ?? '') ? qr[item.key] : '';
+    return `<section class="badge"><p class="event">${esc(eventName)}</p><h1>${esc(item.name)}</h1><p class="co">${esc(item.company || '')}</p>` +
+      `<p class="type">${esc(item.ticket_type)}</p>${image ? `<img alt="QR code for ${esc(item.name)}'s card" src="${image}" width="150" height="150">` : ''}<p class="code">${esc(item.caption || '')}</p></section>`;
   }).join('');
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(eventName)} badges</title>` +
     `<style>@page{size:A4;margin:10mm}body{margin:0;font:14px Arial,sans-serif;color:#111}main{display:grid;grid-template-columns:1fr 1fr;gap:6mm}` +

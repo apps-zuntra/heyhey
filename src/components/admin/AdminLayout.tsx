@@ -503,6 +503,12 @@ export const AdminLayout: React.FC = () => {
     return result;
   };
 
+  const handleCreateEventCards = async (eventId: string) => {
+    const result = await dataStore.createEventCards(eventId);
+    await refreshData();
+    return result;
+  };
+
   const handleAddRegistration = async (regData: Omit<EventRegistration, 'id' | 'created_at' | 'checked_in'>) => {
     try {
       await dataStore.addEventRegistration(regData);
@@ -810,6 +816,8 @@ export const AdminLayout: React.FC = () => {
         onToggleCheckIn={id => { void handleToggleCheckIn(id).catch(error => setLoadError(errorMessage(error))); }}
         onAddRegistration={handleAddRegistration}
         onImportAttendees={handleImportAttendees}
+        onCreateCards={handleCreateEventCards}
+        onLoadBadges={eventId => dataStore.getEventBadges(eventId)}
       />
 
       {/* Inline Confirmation Dialog */}
