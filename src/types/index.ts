@@ -254,6 +254,30 @@ export interface CampaignInsights {
   qr_scans: number;
 }
 
+export interface Webhook {
+  id: string;
+  name: string;
+  url: string;
+  is_active: boolean;
+  /** Last four characters of the signing secret. The full secret is only shown once, when it is created or rotated. */
+  secret_hint: string;
+  last_status: number | null;
+  last_attempt_at: string | null;
+  last_error: string | null;
+  created_at: string;
+  pending: number;
+}
+export interface WebhookDelivery {
+  id: number;
+  event: string;
+  status: 'pending' | 'sent' | 'failed';
+  attempts: number;
+  response_status: number | null;
+  last_error: string | null;
+  created_at: string;
+  sent_at: string | null;
+}
+
 export interface LeadActivity {
   id: string;
   lead_id: string;

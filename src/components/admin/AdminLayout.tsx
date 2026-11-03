@@ -6,6 +6,7 @@ import {
   IdCard,
   BookUser,
   Megaphone,
+  Plug,
   Users,
   Palette,
   LayoutTemplate,
@@ -51,6 +52,7 @@ import { BannerEditorModal } from './creation/BannerEditorModal';
 import { SignatureBannerEditorModal } from './creation/SignatureBannerEditorModal';
 import { LeadsView } from './LeadsView';
 import { CampaignsView } from './CampaignsView';
+import { IntegrationsView } from './IntegrationsView';
 import { sharedKey } from '../../utils/onboarding';
 import { BillingView } from './BillingView';
 import { EventsView } from '../events/EventsView';
@@ -537,6 +539,7 @@ export const AdminLayout: React.FC = () => {
     { id: 'departments', label: 'Departments', icon: Building2, badge: departments.length },
     { id: 'card-settings', label: 'Card defaults', icon: LayoutTemplate },
     { id: 'enterprise', label: 'Access & Governance', icon: ShieldCheck },
+    { id: 'integrations', label: 'Integrations', icon: Plug },
     { id: 'billing', label: 'Plan & usage', icon: CreditCard },
     { id: 'company-settings', label: 'Brand & workspace', icon: Settings },
   ];
@@ -544,7 +547,7 @@ export const AdminLayout: React.FC = () => {
   const navGroups = isSoloMode
     ? [
         { title: 'Workspace', items: personalNavItems },
-        { title: 'Account', items: [{ id: 'company-settings', label: 'Workspace settings', icon: Settings }] },
+        { title: 'Account', items: [{ id: 'integrations', label: 'Integrations', icon: Plug }, { id: 'company-settings', label: 'Workspace settings', icon: Settings }] },
       ]
     : [
         { title: 'Workspace', items: companyNavItems },
@@ -647,6 +650,10 @@ export const AdminLayout: React.FC = () => {
 
         {activeTab === 'leads' && !route.resourceId && (
           <LeadsView leads={leads} employees={employees} onOpenContact={lead => navigate(workspacePath(currentOrg.id, 'leads', `/${encodeURIComponent(lead.id)}`))} onUpdateContact={handleUpdateContact} onArchiveContact={handleArchiveContact} onRestoreContact={handleRestoreContact} campaigns={campaigns} onAssignCampaign={handleAssignCampaign} />
+        )}
+
+        {activeTab === 'integrations' && (
+          <IntegrationsView canManage={currentOrg.member_role === 'owner' || currentOrg.member_role === 'admin'} />
         )}
 
         {activeTab === 'campaigns' && (

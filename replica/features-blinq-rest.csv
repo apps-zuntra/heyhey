@@ -18,9 +18,9 @@ Guided onboarding for individuals,onboarding,should,yes,yes,Home checklist: bran
 Guided onboarding for business admins,onboarding,should,yes,yes,Home checklist: brand; card; share; invite team; first contact; with progress
 Team invites and roles,admin,must,yes,yes,Owner; admin; member
 Departments and card policy,admin,should,yes,yes,Departments; card defaults
-Connect to a CRM,integrations,should,yes,no,No connection or webhook
+Connect to a CRM,integrations,should,yes,partial,Outgoing webhooks with signed requests and retries; no native HubSpot or Salesforce app
 Export contacts to HubSpot Salesforce Pipedrive Zoho Marketo,integrations,should,yes,yes,Export menu: HubSpot; Salesforce; Pipedrive; Zoho; with each tool's column names; Marketo imports the generic CSV
-Export contacts to Zapier,integrations,should,yes,no,Needs outgoing webhook
+Export contacts to Zapier,integrations,should,yes,yes,Webhooks by Zapier Catch Hook; guide on the Integrations screen; needs the function deployed
 Export contacts to Outlook or phone,integrations,could,yes,yes,Outlook and Google Contacts CSV; vCard file with every selected contact
 Enforced SSO (Azure AD and Okta),identity,could,yes,no,Enterprise; large
 SCIM user provisioning,identity,could,yes,no,Enterprise; large

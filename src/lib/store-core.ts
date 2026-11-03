@@ -1,6 +1,6 @@
 import { employeeFromRecord, employeeToRecord } from './card-record';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { AnalyticsSummary, Campaign, CampaignInsights, CardLeadForm, BillingSummary, CardEvent, CompanySettings, Department, Employee, EventItem, EventRegistration, LeadActivity, LeadContact, Organization, UserProfile, WorkspaceMember, MemberRole } from '../types';
+import type { AnalyticsSummary, Webhook, WebhookDelivery, Campaign, CampaignInsights, CardLeadForm, BillingSummary, CardEvent, CompanySettings, Department, Employee, EventItem, EventRegistration, LeadActivity, LeadContact, Organization, UserProfile, WorkspaceMember, MemberRole } from '../types';
 import { assertFunctionResult, assertResult } from './errors';
 
 export const INITIAL_COMPANY_SETTINGS: CompanySettings = { id: '', company_name: 'Your Company', logo_url: '', website: '', primary_color: '#ffd02f', secondary_color: '#4262ff', default_bio: '', default_theme: 'ivory' };
@@ -354,6 +354,29 @@ export function createDataStore(getClient: () => SupabaseClient, storage: Pick<S
       try { return (assertResult(await db().rpc('zuntra_get_card_lead_form', { card_id: cardId })) as CardLeadForm | null) || null; }
       catch { return null; }
     },
+    // ── Webhooks ───────────────────────────────────────────────────────────────
+    async getWebhooks(): Promise<Webhook[]> {
+      const rows = assertResult(await db().rpc('zuntra_list_webhooks', { p_token: getToken(), p_org_id: await orgId() }));
+      return (rows || []).map((row: any) => ({ ...row, pending: Number(row.pending) || 0 })) as Webhook[];
+    },
+    /** Returns the signing secret only when one was just created or rotated. */
+    async saveWebhook(webhook: { id?: string; name: string; url: string; is_active?: boolean; rotate_secret?: boolean }): Promise<{ id: string; secret: string | null }> {
+      return assertResult(await db().rpc('zuntra_save_webhook', { p_token: getToken(), p_org_id: await orgId(), p_webhook: webhook })) as { id: string; secret: string | null };
+    },
+    async deleteWebhook(id: string): Promise<void> {
+      assertResult(await db().rpc('zuntra_delete_webhook', { p_token: getToken(), p_org_id: await orgId(), p_webhook_id: id }));
+    },
+    async getWebhookDeliveries(id: string): Promise<WebhookDelivery[]> {
+      return assertResult(await db().rpc('zuntra_list_webhook_deliveries', { p_token: getToken(), p_org_id: await orgId(), p_webhook_id: id })) as WebhookDelivery[];
+    },
+    async sendTestWebhook(id: string): Promise<void> {
+      assertResult(await db().rpc('zuntra_send_test_webhook', { p_token: getToken(), p_org_id: await orgId(), p_webhook_id: id }));
+      await store.dispatchWebhooks();
+    },
+    /** Asks the dispatcher to send whatever is queued. Best effort: a scheduled run also sends it, so failure is fine. */
+    async dispatchWebhooks(): Promise<void> {
+      try { await db().functions.invoke('webhook-dispatch', { body: {} }); } catch { /* the schedule will pick it up */ }
+    },
     async getLeadActivities(id: string): Promise<LeadActivity[]> {
       return assertResult(await db().rpc('zuntra_list_lead_activities', { p_token: getToken(), p_org_id: await orgId(), p_lead_id: id })) as LeadActivity[];
     },
@@ -370,6 +393,7 @@ export function createDataStore(getClient: () => SupabaseClient, storage: Pick<S
         contact_company: payload.company || '', contact_note: payload.note || '',
         contact_answers: payload.answers || {},
       }));
+      void store.dispatchWebhooks();
     },
     async submitContactRequest(payload: { name: string; email: string; company?: string; subject?: string; message: string }): Promise<void> {
       assertResult(await db().rpc('zuntra_submit_contact_request', {

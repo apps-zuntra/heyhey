@@ -13,6 +13,7 @@ export const destinations: Record<string, { path: string; label: string }> = {
   'card-settings': { path: 'settings/design', label: 'Card defaults' },
   'company-settings': { path: 'settings/brand', label: 'Brand & workspace' },
   enterprise: { path: 'settings/access', label: 'Access & governance' },
+  integrations: { path: 'settings/integrations', label: 'Integrations' },
   billing: { path: 'settings/billing', label: 'Plan & usage' },
 };
 
