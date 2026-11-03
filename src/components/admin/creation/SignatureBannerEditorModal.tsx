@@ -64,6 +64,11 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
   const [promoText, setPromoText] = useState('See what we are building');
   const [promoUrl, setPromoUrl] = useState('');
   const [promoBgColor, setPromoBgColor] = useState('#211915');
+  const [campaignImageUrl, setCampaignImageUrl] = useState('');
+  const [campaignLinkUrl, setCampaignLinkUrl] = useState('');
+  const [campaignAltText, setCampaignAltText] = useState('');
+  const [campaignStartDate, setCampaignStartDate] = useState('');
+  const [campaignEndDate, setCampaignEndDate] = useState('');
   const [activeGuideTab, setActiveGuideTab] = useState<SignatureGuideId>('gmail');
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState('');
@@ -129,6 +134,11 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
       setPromoText(saved.promoText);
       setPromoUrl(saved.promoUrl);
       setPromoBgColor(saved.promoBgColor);
+      setCampaignImageUrl(saved.campaignImageUrl);
+      setCampaignLinkUrl(saved.campaignLinkUrl);
+      setCampaignAltText(saved.campaignAltText);
+      setCampaignStartDate(saved.campaignStartDate);
+      setCampaignEndDate(saved.campaignEndDate);
     };
 
     void (async () => {
@@ -171,7 +181,12 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
     promoText,
     promoUrl,
     promoBgColor,
-  }), [sigStyle, signatureSize, font, pickedAccent, visibleFields, saveLabel, includePromoBanner, promoText, promoUrl, promoBgColor]);
+    campaignImageUrl,
+    campaignLinkUrl,
+    campaignAltText,
+    campaignStartDate,
+    campaignEndDate,
+  }), [sigStyle, signatureSize, font, pickedAccent, visibleFields, saveLabel, includePromoBanner, promoText, promoUrl, promoBgColor, campaignImageUrl, campaignLinkUrl, campaignAltText, campaignStartDate, campaignEndDate]);
   const activeTeamTemplate = canManageTeam ? teamDraft : teamTemplate;
   const effectiveSettings = useMemo(() => mergeSignatureSettings(settingsForSave, activeTeamTemplate), [settingsForSave, activeTeamTemplate]);
   const canOverride = (group: SignatureOverrideGroup) => !activeTeamTemplate?.enabled || activeTeamTemplate.allowedOverrides.includes(group);
@@ -204,13 +219,20 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
   const effectivePromo = effectiveSettings.includePromoBanner || effectiveSettings.sigStyle === 'promo_strip'
     ? { text: effectiveSettings.promoText, url: effectiveSettings.promoUrl || cardUrl, color: effectiveSettings.promoBgColor }
     : undefined;
+  const effectiveCampaign = effectiveSettings.campaignImageUrl ? {
+    imageUrl: effectiveSettings.campaignImageUrl,
+    linkUrl: effectiveSettings.campaignLinkUrl,
+    altText: effectiveSettings.campaignAltText,
+    startDate: effectiveSettings.campaignStartDate,
+    endDate: effectiveSettings.campaignEndDate,
+  } : undefined;
   const buildHtml = (assetBase: string, allowInsecurePreview = false) => selectedEmp ? signatureHtml(selectedEmp, company, {
-    style: effectiveSettings.sigStyle, cardUrl, promo: effectivePromo, accent, font: effectiveSettings.font, size: effectiveSettings.signatureSize, visibleFields: effectiveSettings.visibleFields, saveLabel: effectiveSettings.saveLabel, assetBase,
+    style: effectiveSettings.sigStyle, cardUrl, promo: effectivePromo, campaign: effectiveCampaign, accent, font: effectiveSettings.font, size: effectiveSettings.signatureSize, visibleFields: effectiveSettings.visibleFields, saveLabel: effectiveSettings.saveLabel, assetBase,
     allowInsecurePreview,
   }) : '';
   // The preview loads icons from this app so it works locally; the copied signature always uses the live site.
-  const previewHtml = useMemo(() => buildHtml(window.location.origin, true), [selectedEmp, company, cardUrl, effectivePromo, accent, effectiveSettings]); // eslint-disable-line react-hooks/exhaustive-deps
-  const generatedHtml = useMemo(() => buildHtml(SITE_ORIGIN, false), [selectedEmp, company, cardUrl, effectivePromo, accent, effectiveSettings]); // eslint-disable-line react-hooks/exhaustive-deps
+  const previewHtml = useMemo(() => buildHtml(window.location.origin, true), [selectedEmp, company, cardUrl, effectivePromo, effectiveCampaign, accent, effectiveSettings]); // eslint-disable-line react-hooks/exhaustive-deps
+  const generatedHtml = useMemo(() => buildHtml(SITE_ORIGIN, false), [selectedEmp, company, cardUrl, effectivePromo, effectiveCampaign, accent, effectiveSettings]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     setLogoWidth(null);
@@ -232,9 +254,10 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
   const qualityChecks = useMemo(() => signatureQualityChecks({
     html: generatedHtml,
     logoWidth,
-    imageSources: [company.logo_url, selectedEmp?.profile_photo_url || ''],
+    imageSources: [company.logo_url, selectedEmp?.profile_photo_url || '', effectiveSettings.campaignImageUrl],
     hasContactMethod,
-  }), [generatedHtml, logoWidth, company.logo_url, selectedEmp?.profile_photo_url, hasContactMethod]);
+    missingMeaningfulAlt: Boolean(effectiveSettings.campaignImageUrl && !effectiveSettings.campaignAltText.trim()),
+  }), [generatedHtml, logoWidth, company.logo_url, selectedEmp?.profile_photo_url, effectiveSettings.campaignImageUrl, effectiveSettings.campaignAltText, hasContactMethod]);
 
   if (!isOpen) return null;
 
@@ -358,12 +381,22 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
         {(effectiveSettings.includePromoBanner || effectiveSettings.sigStyle === 'promo_strip') && (
           <div className="signature-control-card signature-control-stack">
             <Input label="Banner text" value={effectiveSettings.promoText} disabled={!canOverride('campaign')} onChange={(event) => setPromoText(event.target.value)} />
-            <Input label="Destination" value={effectiveSettings.promoUrl} disabled={!canOverride('campaign')} onChange={(event) => setPromoUrl(event.target.value)} placeholder={cardUrl} />
+            <Input label="Destination" value={canOverride('campaign') ? promoUrl : effectiveSettings.promoUrl} disabled={!canOverride('campaign')} onChange={(event) => setPromoUrl(event.target.value)} placeholder={cardUrl} />
             <div><span className="signature-control-label">Banner color</span><div className="signature-color-row">
               {['#211915', '#2563eb', '#06705c', '#a84b24'].map((color) => <button key={color} type="button" disabled={!canOverride('campaign')} aria-label={'Use ' + color + ' for banner'} aria-pressed={effectiveSettings.promoBgColor === color} onClick={() => setPromoBgColor(color)} style={{ backgroundColor: color }} />)}
             </div></div>
           </div>
         )}
+        <div className="signature-control-card signature-control-stack">
+          <div><span className="signature-control-label">Campaign image</span><p className="signature-helper">Shown below the signature only while its date window is active.</p></div>
+          <Input label="Image URL" value={canOverride('campaign') ? campaignImageUrl : effectiveSettings.campaignImageUrl} disabled={!canOverride('campaign')} onChange={(event) => setCampaignImageUrl(event.target.value)} placeholder="https://cdn.example.com/campaign.png" />
+          {effectiveSettings.campaignImageUrl && <>
+            <Input label="Image description" value={canOverride('campaign') ? campaignAltText : effectiveSettings.campaignAltText} disabled={!canOverride('campaign')} maxLength={160} onChange={(event) => setCampaignAltText(event.target.value)} placeholder="Visit us at the annual conference" />
+            <Input label="Link URL (optional)" value={canOverride('campaign') ? campaignLinkUrl : effectiveSettings.campaignLinkUrl} disabled={!canOverride('campaign')} onChange={(event) => setCampaignLinkUrl(event.target.value)} placeholder="https://example.com/event" />
+            <div className="signature-campaign-dates"><Input label="Starts (optional)" type="date" value={canOverride('campaign') ? campaignStartDate : effectiveSettings.campaignStartDate} disabled={!canOverride('campaign')} onChange={(event) => setCampaignStartDate(event.target.value)} /><Input label="Ends (optional)" type="date" min={(canOverride('campaign') ? campaignStartDate : effectiveSettings.campaignStartDate) || undefined} value={canOverride('campaign') ? campaignEndDate : effectiveSettings.campaignEndDate} disabled={!canOverride('campaign')} onChange={(event) => setCampaignEndDate(event.target.value)} /></div>
+            <p className="signature-helper">Start and end dates are inclusive. Leave either one blank for an open-ended campaign.</p>
+          </>}
+        </div>
       </>
     );
 

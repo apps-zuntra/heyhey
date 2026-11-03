@@ -88,6 +88,11 @@ test('settings reject unknown keys, large payloads, unsafe URLs, bad colours and
   await assert.rejects(saveSignature(ownerToken, cardId, { ...settings, pickedAccent: '#xyzxyz' }), /hex colour/);
   await assert.rejects(saveSignature(ownerToken, cardId, { ...settings, visibleFields: { email: 'yes' } }), /true or false/);
   await assert.rejects(saveSignature(ownerToken, cardId, { ...settings, visibleFields: { fax: true } }), /Unknown signature field/);
+  await assert.rejects(saveSignature(ownerToken, cardId, { ...settings, campaignImageUrl: 'http://cdn.example.test/banner.png' }), /https/);
+  await assert.rejects(saveSignature(ownerToken, cardId, { ...settings, campaignLinkUrl: 'javascript:alert(1)' }), /https/);
+  await assert.rejects(saveSignature(ownerToken, cardId, { ...settings, campaignStartDate: '2026-02-30' }), /YYYY-MM-DD/);
+  await assert.rejects(saveSignature(ownerToken, cardId, { ...settings, campaignStartDate: '2026-12-01', campaignEndDate: '2026-11-01' }), /on or after/);
+  await assert.rejects(saveSignature(ownerToken, cardId, { ...settings, campaignAltText: 'x'.repeat(161) }), /description is too long/);
 });
 
 test('tables have no browser grants, RPC grants are explicit, and the migration is idempotent', async () => {

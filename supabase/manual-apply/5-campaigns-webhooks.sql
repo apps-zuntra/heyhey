@@ -431,7 +431,8 @@ BEGIN
     SELECT key INTO v_key FROM jsonb_object_keys(p_settings) AS key
      WHERE key <> ALL (ARRAY[
        'sigStyle','signatureSize','font','pickedAccent','visibleFields',
-       'saveLabel','includePromoBanner','promoText','promoUrl','promoBgColor'
+       'saveLabel','includePromoBanner','promoText','promoUrl','promoBgColor',
+       'campaignImageUrl','campaignLinkUrl','campaignAltText','campaignStartDate','campaignEndDate'
      ]::TEXT[]) LIMIT 1;
     IF v_key IS NOT NULL THEN RAISE EXCEPTION 'Unknown signature setting: %', v_key; END IF;
     IF p_settings ? 'sigStyle' AND p_settings->>'sigStyle' NOT IN ('executive_banner','modern_compact','promo_strip') THEN RAISE EXCEPTION 'Choose a valid signature layout.'; END IF;
@@ -443,10 +444,12 @@ BEGIN
             IF v_text <> '' AND v_text !~ '^#[0-9A-Fa-f]{6}$' THEN RAISE EXCEPTION '% must be a six-digit hex colour.', v_key; END IF;
         END IF;
     END LOOP;
-    IF p_settings ? 'promoUrl' THEN
-        v_text := trim(p_settings->>'promoUrl');
+    FOREACH v_key IN ARRAY ARRAY['promoUrl','campaignImageUrl','campaignLinkUrl'] LOOP
+      IF p_settings ? v_key THEN
+        v_text := trim(p_settings->>v_key);
         IF v_text <> '' AND v_text !~ '^https://[^[:space:]]+$' THEN RAISE EXCEPTION 'Signature links must use https.'; END IF;
-    END IF;
+      END IF;
+    END LOOP;
     IF p_settings ? 'visibleFields' THEN
         IF jsonb_typeof(p_settings->'visibleFields') <> 'object' THEN RAISE EXCEPTION 'Visible fields must be an object.'; END IF;
         FOR v_key, v_value IN SELECT key, value FROM jsonb_each(p_settings->'visibleFields') LOOP
@@ -457,6 +460,23 @@ BEGIN
     IF p_settings ? 'includePromoBanner' AND jsonb_typeof(p_settings->'includePromoBanner') <> 'boolean' THEN RAISE EXCEPTION 'Banner visibility must be true or false.'; END IF;
     IF length(COALESCE(p_settings->>'saveLabel','')) > 40 THEN RAISE EXCEPTION 'Button label is too long.'; END IF;
     IF length(COALESCE(p_settings->>'promoText','')) > 120 THEN RAISE EXCEPTION 'Banner text is too long.'; END IF;
+    IF length(COALESCE(p_settings->>'campaignAltText','')) > 160 THEN RAISE EXCEPTION 'Campaign image description is too long.'; END IF;
+    IF length(COALESCE(p_settings->>'campaignImageUrl','')) > 500 OR length(COALESCE(p_settings->>'campaignLinkUrl','')) > 500 THEN RAISE EXCEPTION 'Campaign URL is too long.'; END IF;
+    FOREACH v_key IN ARRAY ARRAY['campaignStartDate','campaignEndDate'] LOOP
+      IF p_settings ? v_key THEN
+        v_text := p_settings->>v_key;
+        IF v_text <> '' THEN
+          IF v_text !~ '^\d{4}-\d{2}-\d{2}$' THEN RAISE EXCEPTION 'Campaign dates must use YYYY-MM-DD.'; END IF;
+          BEGIN
+            IF to_char(v_text::DATE, 'YYYY-MM-DD') <> v_text THEN RAISE EXCEPTION 'Campaign dates must use YYYY-MM-DD.'; END IF;
+          EXCEPTION
+            WHEN datetime_field_overflow OR invalid_datetime_format THEN RAISE EXCEPTION 'Campaign dates must use YYYY-MM-DD.';
+          END;
+        END IF;
+      END IF;
+    END LOOP;
+    IF NULLIF(p_settings->>'campaignStartDate','') IS NOT NULL AND NULLIF(p_settings->>'campaignEndDate','') IS NOT NULL
+       AND (p_settings->>'campaignEndDate') < (p_settings->>'campaignStartDate') THEN RAISE EXCEPTION 'Campaign end date must be on or after the start date.'; END IF;
     RETURN p_settings;
 END;
 $$;

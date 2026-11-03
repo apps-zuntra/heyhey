@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { signatureHtml, type SignatureOptions } from '../src/utils/signature';
+import { isSignatureCampaignActive, signatureHtml, type SignatureOptions } from '../src/utils/signature';
 import type { CompanySettings, Employee } from '../src/types';
 
 const person = (over: Partial<Employee> = {}): Employee => ({
@@ -78,4 +78,28 @@ test('compact and campaign layouts also render, with a promo banner when asked',
   assert.match(compact, /border-left:3px solid/);
   const promo = signatureHtml(person(), company, options({ style: 'promo_strip', promo: { text: 'Join us', url: 'https://heyheyy.com', color: '#111111' } }));
   assert.ok(promo.includes('Join us'));
+});
+
+test('campaign image is date-gated, linked with HTTPS only, and escapes every user value', () => {
+  const campaign = {
+    imageUrl: 'https://cdn.example.com/banner.png?offer=1&source=email',
+    linkUrl: 'https://example.com/event?name=<launch>',
+    altText: 'Join <Launch> & meet us',
+    startDate: '2026-11-01',
+    endDate: '2026-11-30',
+  };
+  const active = signatureHtml(person(), company, options({ campaign, now: '2026-11-15' }));
+  assert.ok(active.includes('cdn.example.com/banner.png?offer=1&amp;source=email'));
+  assert.ok(active.includes('example.com/event?name=%3Claunch%3E'));
+  assert.ok(active.includes('alt="Join &lt;Launch&gt; &amp; meet us"'));
+  assert.ok(!active.includes('<Launch>'));
+  assert.ok(!signatureHtml(person(), company, options({ campaign, now: '2026-10-31' })).includes('banner.png'));
+  assert.ok(!signatureHtml(person(), company, options({ campaign, now: '2026-12-01' })).includes('banner.png'));
+  assert.equal(isSignatureCampaignActive(campaign, '2026-11-01'), true, 'start is inclusive');
+  assert.equal(isSignatureCampaignActive(campaign, '2026-11-30'), true, 'end is inclusive');
+});
+
+test('campaign image and link reject non-HTTPS destinations', () => {
+  const html = signatureHtml(person(), company, options({ campaign: { imageUrl: 'http://cdn.example.com/banner.png', linkUrl: 'javascript:alert(1)', altText: 'Unsafe' }, now: '2026-11-15' }));
+  assert.ok(!html.includes('banner.png') && !html.includes('javascript:'));
 });

@@ -15,10 +15,19 @@ export type SignatureSize = 'small' | 'medium' | 'large';
 export type SignatureFont = 'Arial' | 'Georgia' | 'Trebuchet MS';
 export type SignatureField = 'phone' | 'email' | 'website' | 'location' | 'linkedin' | 'instagram' | 'whatsapp' | 'calendar';
 
+export interface SignatureCampaignBanner {
+  imageUrl: string;
+  linkUrl?: string;
+  altText?: string;
+  startDate?: string;
+  endDate?: string;
+}
+
 export interface SignatureOptions {
   style: SignatureStyle;
   cardUrl: string;
   promo?: { text: string; url: string; color: string };
+  campaign?: SignatureCampaignBanner;
   accent?: string;
   font?: SignatureFont;
   size?: SignatureSize;
@@ -30,6 +39,8 @@ export interface SignatureOptions {
   assetBase?: string;
   /** Local editor previews may use the development server. Exported HTML must leave this false. */
   allowInsecurePreview?: boolean;
+  /** Test hook for date-gated campaign rendering. Defaults to the current local date. */
+  now?: Date | string;
 }
 
 export const SIGNATURE_ICON_PATH = '/email-icons';
@@ -59,6 +70,24 @@ function safeAssetUrl(value: string = '', base = '', allowHttp = false) {
     try { return safeExternalUrl(new URL(trimmed.replace(/^\.\//, '/'), base).href, allowHttp); } catch { return ''; }
   }
   return safeExternalUrl(trimmed, allowHttp);
+}
+
+function localDate(value: Date | string | undefined) {
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  const date = value instanceof Date ? value : value ? new Date(value) : new Date();
+  if (!Number.isFinite(date.getTime())) return '';
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+export function isSignatureCampaignActive(campaign?: SignatureCampaignBanner, now?: Date | string) {
+  if (!campaign?.imageUrl) return false;
+  const today = localDate(now);
+  return Boolean(today)
+    && (!campaign.startDate || campaign.startDate <= today)
+    && (!campaign.endDate || campaign.endDate >= today);
 }
 
 /** Icons are real images (white glyph) on a coloured circle: unicode symbols render as emoji or boxes in many email clients. */
@@ -164,6 +193,17 @@ export function signatureHtml(employee: Employee, company: CompanySettings, opti
   const promoRow = promo && promoHref
     ? `<tr><td colspan="2" style="padding-top:16px;border:0"><a href="${e(promoHref)}" style="display:block;background:${promoColor};color:#ffffff;text-decoration:none;border-radius:9px;padding:${options.style === 'promo_strip' ? '17px 20px' : '12px 16px'};font-size:${options.style === 'promo_strip' ? metrics.text + 2 : metrics.text}px;font-weight:700">${e(promo.text)} &nbsp;&#8594;</a></td></tr>`
     : '';
+  const campaign = options.campaign;
+  const campaignImage = isSignatureCampaignActive(campaign, options.now)
+    ? safeAssetUrl(campaign!.imageUrl, base, allowHttp)
+    : '';
+  const campaignHref = safeExternalUrl(campaign?.linkUrl || '', allowHttp);
+  const campaignImageHtml = campaignImage
+    ? `<img src="${e(campaignImage)}" width="600" alt="${e(campaign?.altText || '')}" style="display:block;width:100%;max-width:600px;height:auto;border:0" />`
+    : '';
+  const campaignRow = campaignImageHtml
+    ? `<tr><td colspan="2" style="padding-top:14px;border:0">${campaignHref ? `<a href="${e(campaignHref)}" style="display:block;text-decoration:none;border:0">${campaignImageHtml}</a>` : campaignImageHtml}</td></tr>`
+    : '';
 
   if (compact) {
     // Minimal: one quiet contact line with no icons, then socials and the save link.
@@ -178,8 +218,8 @@ export function signatureHtml(employee: Employee, company: CompanySettings, opti
     const where = enabled('location') && employee.location ? `<div style="color:#7a736d;font-size:${metrics.text}px;line-height:1.5">${e(employee.location)}</div>` : '';
     const tail = social || saveButton ? `<div style="margin-top:10px;white-space:nowrap">${social}${saveButton ? `<span style="display:inline-block;vertical-align:top;margin-left:${social ? 5 : 0}px">${saveButton}</span>` : ''}</div>` : '';
     const minimal = `<div style="font-family:${font},Arial,sans-serif;font-size:${metrics.name}px;line-height:1.15;font-weight:700;letter-spacing:-.45px;color:#211915">${e(employee.full_name)}</div><div style="margin-top:4px;color:#7a736d;font-size:${metrics.text}px;line-height:1.35">${roleLine}</div>${line}${where}${tail}${customButtons ? `<div>${customButtons}</div>` : ''}`;
-    return `<table ${TABLE} style="${TABLE_STYLE};font-family:${font},Arial,sans-serif;font-size:${metrics.text}px;line-height:1.45;width:100%;max-width:520px"><tr><td style="vertical-align:top;border:0;border-left:3px solid ${accent};padding-left:${metrics.gap}px">${minimal}</td></tr>${promoRow}</table>`;
+    return `<table ${TABLE} style="${TABLE_STYLE};font-family:${font},Arial,sans-serif;font-size:${metrics.text}px;line-height:1.45;width:100%;max-width:520px"><tr><td style="vertical-align:top;border:0;border-left:3px solid ${accent};padding-left:${metrics.gap}px">${minimal}</td></tr>${promoRow}${campaignRow}</table>`;
   }
 
-  return `<table ${TABLE} style="${TABLE_STYLE};font-family:${font},Arial,sans-serif;font-size:${metrics.text}px;line-height:1.45;width:100%;max-width:600px"><tr><td width="${metrics.photo + metrics.gap}" style="vertical-align:top;padding-right:${metrics.gap}px;border:0">${portrait}${brandMark}</td><td style="vertical-align:top;border:0">${identity}</td></tr>${promoRow}</table>`;
+  return `<table ${TABLE} style="${TABLE_STYLE};font-family:${font},Arial,sans-serif;font-size:${metrics.text}px;line-height:1.45;width:100%;max-width:600px"><tr><td width="${metrics.photo + metrics.gap}" style="vertical-align:top;padding-right:${metrics.gap}px;border:0">${portrait}${brandMark}</td><td style="vertical-align:top;border:0">${identity}</td></tr>${promoRow}${campaignRow}</table>`;
 }

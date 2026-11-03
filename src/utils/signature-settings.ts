@@ -13,6 +13,11 @@ export interface SignatureSettings {
   promoText: string;
   promoUrl: string;
   promoBgColor: string;
+  campaignImageUrl: string;
+  campaignLinkUrl: string;
+  campaignAltText: string;
+  campaignStartDate: string;
+  campaignEndDate: string;
 }
 
 export type SignatureOverrideGroup = 'layout' | 'brand' | 'fields' | 'button' | 'campaign';
@@ -45,6 +50,11 @@ export const DEFAULT_SIGNATURE_SETTINGS: SignatureSettings = {
   promoText: 'See what we are building',
   promoUrl: '',
   promoBgColor: '#211915',
+  campaignImageUrl: '',
+  campaignLinkUrl: '',
+  campaignAltText: '',
+  campaignStartDate: '',
+  campaignEndDate: '',
 };
 
 export const SIGNATURE_OVERRIDE_GROUPS: { id: SignatureOverrideGroup; label: string; hint: string }[] = [
@@ -81,6 +91,12 @@ function httpsUrl(value: unknown) {
   }
 }
 
+function dateOnly(value: unknown) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return '';
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value ? value : '';
+}
+
 /**
  * Reads current and legacy browser settings defensively. Unknown keys are dropped
  * so the object sent to the database always matches the server-side allow-list.
@@ -103,6 +119,9 @@ export function sanitizeSignatureSettings(value: unknown): SignatureSettings {
     ? input.promoBgColor
     : DEFAULT_SIGNATURE_SETTINGS.promoBgColor;
 
+  const campaignStartDate = dateOnly(input.campaignStartDate);
+  const rawEndDate = dateOnly(input.campaignEndDate);
+  const campaignEndDate = campaignStartDate && rawEndDate && rawEndDate < campaignStartDate ? '' : rawEndDate;
   return {
     sigStyle: styles.includes(input.sigStyle as SignatureStyle) ? input.sigStyle as SignatureStyle : DEFAULT_SIGNATURE_SETTINGS.sigStyle,
     signatureSize: sizes.includes(input.signatureSize as SignatureSize) ? input.signatureSize as SignatureSize : DEFAULT_SIGNATURE_SETTINGS.signatureSize,
@@ -114,6 +133,11 @@ export function sanitizeSignatureSettings(value: unknown): SignatureSettings {
     promoText: text(input.promoText, DEFAULT_SIGNATURE_SETTINGS.promoText, 120),
     promoUrl: httpsUrl(input.promoUrl),
     promoBgColor,
+    campaignImageUrl: httpsUrl(input.campaignImageUrl),
+    campaignLinkUrl: httpsUrl(input.campaignLinkUrl),
+    campaignAltText: text(input.campaignAltText, '', 160),
+    campaignStartDate,
+    campaignEndDate,
   };
 }
 
@@ -137,7 +161,7 @@ const GROUP_KEYS: Record<SignatureOverrideGroup, (keyof SignatureSettings)[]> = 
   brand: ['pickedAccent'],
   fields: ['visibleFields'],
   button: ['saveLabel'],
-  campaign: ['includePromoBanner', 'promoText', 'promoUrl', 'promoBgColor'],
+  campaign: ['includePromoBanner', 'promoText', 'promoUrl', 'promoBgColor', 'campaignImageUrl', 'campaignLinkUrl', 'campaignAltText', 'campaignStartDate', 'campaignEndDate'],
 };
 
 /** Team choices are the base. Personal settings are layered only for groups the admin unlocked. */

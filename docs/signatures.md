@@ -38,3 +38,7 @@ Workspace owners and admins can enable one team template from the Team section. 
 The template is the base. Admins explicitly unlock any of five personal override groups: layout, brand, contact fields, card button, and campaign. A card’s saved design is not deleted when a group is locked; it starts applying again if the group is later unlocked or the team template is disabled.
 
 `zuntra_get_team_signature` is available to any workspace member. `zuntra_save_team_signature` requires an owner or admin. The `zuntra_team_signatures` table has RLS enabled and no direct browser grants.
+
+## Campaign image
+
+The Banners section can add one HTTPS image beneath the existing signature and text call to action. The image has required descriptive text in the preflight checklist, an optional HTTPS destination, and optional inclusive start and end dates. An open start or end makes the window one-sided. Before the start and after the end, the image row is not present in copied HTML at all. This pass does not add click tracking.
