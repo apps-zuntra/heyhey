@@ -205,6 +205,15 @@ export function createDataStore(getClient: () => SupabaseClient, storage: Pick<S
       assertResult(await db().rpc('zuntra_delete_card', { p_token: getToken(), p_card_id: id, p_org_id: await orgId() }));
     },
 
+    // ── Email signatures ─────────────────────────────────────────────────────
+    async getSignature(cardId: string): Promise<import('../utils/signature-settings').SignatureSettings | null> {
+      const settings = assertResult(await db().rpc('zuntra_get_signature', { p_token: getToken(), p_card_id: cardId }));
+      return (settings || null) as import('../utils/signature-settings').SignatureSettings | null;
+    },
+    async saveSignature(cardId: string, settings: import('../utils/signature-settings').SignatureSettings): Promise<import('../utils/signature-settings').SignatureSettings> {
+      return assertResult(await db().rpc('zuntra_save_signature', { p_token: getToken(), p_card_id: cardId, p_settings: settings })) as import('../utils/signature-settings').SignatureSettings;
+    },
+
     // ── Departments ────────────────────────────────────────────────────────────
     async getDepartments(): Promise<Department[]> {
       return assertResult(await db().rpc('zuntra_list_departments', { p_token: getToken(), p_org_id: await orgId() })) as Department[];

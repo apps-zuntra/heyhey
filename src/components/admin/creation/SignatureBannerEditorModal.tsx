@@ -1,9 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarDays, Check, Copy, Download, Globe2, Image as ImageIcon, LayoutTemplate, Link2, Mail, MapPin, MessageCircle, Palette, PanelTop, Phone, Settings2, UserRound, X } from 'lucide-react';
 import { useDialogFocus } from '../../../hooks/useDialogFocus';
 import { SignatureField, SignatureFont, SignatureSize, SignatureStyle, signatureHtml } from '../../../utils/signature';
 import { downloadText, publicCardUrl, resolveCardCompanyName, safeWebUrl } from '../../../utils/presentation';
 import { ACCENT_SWATCHES, normalizeAccent } from '../../../utils/accent';
+import { DEFAULT_SIGNATURE_FIELDS, DEFAULT_SIGNATURE_SETTINGS, SIGNATURE_STORAGE_PREFIX, sanitizeSignatureSettings, type SignatureSettings } from '../../../utils/signature-settings';
+import { dataStore } from '../../../lib/store';
 import { CompanySettings, Employee } from '../../../types';
 import Button from '../../common/Button';
 import Input from '../../common/Input';
@@ -67,11 +69,6 @@ const INSTALL_STEPS: Record<'gmail' | 'outlook' | 'apple', string[]> = {
     'Paste into the preview box, then close the window to save.',
   ],
 };
-const SAVED_KEY = 'heyheyy.signature.';
-const initialFields: Record<SignatureField, boolean> = {
-  phone: true, email: true, website: true, location: true, linkedin: true, instagram: true, whatsapp: true, calendar: true,
-};
-
 export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProps> = ({ isOpen, onClose, employees, company }) => {
   const dialogRef = useDialogFocus(isOpen, onClose);
   const [editorView, setEditorView] = useState<'edit' | 'preview'>('edit');
@@ -81,7 +78,7 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
   const [signatureSize, setSignatureSize] = useState<SignatureSize>('medium');
   const [font, setFont] = useState<SignatureFont>('Arial');
   const [pickedAccent, setPickedAccent] = useState('');
-  const [visibleFields, setVisibleFields] = useState(initialFields);
+  const [visibleFields, setVisibleFields] = useState(DEFAULT_SIGNATURE_FIELDS);
   const [saveLabel, setSaveLabel] = useState('Save contact');
   const [includePromoBanner, setIncludePromoBanner] = useState(false);
   const [promoText, setPromoText] = useState('See what we are building');
@@ -90,37 +87,98 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
   const [activeGuideTab, setActiveGuideTab] = useState<'gmail' | 'outlook' | 'apple'>('gmail');
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState('');
+  const [persistenceState, setPersistenceState] = useState<'loading' | 'saved' | 'saving' | 'offline' | 'migrated'>('loading');
+  const lastPersisted = useRef('');
 
   useEffect(() => {
     if (!employees.some((employee) => employee.id === selectedEmpId)) setSelectedEmpId(employees[0]?.id || '');
   }, [employees, selectedEmpId]);
-  // Each card remembers its own signature design in this browser.
+  // Server settings win. Browser settings are retained as an offline fallback and
+  // are moved to the workspace automatically when no server copy exists yet.
   const [restoredFor, setRestoredFor] = useState('');
   useEffect(() => {
-    if (!selectedEmpId || restoredFor === selectedEmpId) return;
+    if (!selectedEmpId) return;
+    let cancelled = false;
+    setRestoredFor('');
+    setPersistenceState('loading');
+    let localSettings: SignatureSettings | null = null;
     try {
-      const saved = JSON.parse(localStorage.getItem(SAVED_KEY + selectedEmpId) || 'null');
-      if (saved && typeof saved === 'object') {
-        if (['executive_banner', 'modern_compact', 'promo_strip'].includes(saved.sigStyle)) setSigStyle(saved.sigStyle);
-        if (['small', 'medium', 'large'].includes(saved.signatureSize)) setSignatureSize(saved.signatureSize);
-        if (['Arial', 'Georgia', 'Trebuchet MS'].includes(saved.font)) setFont(saved.font);
-        setPickedAccent(normalizeAccent(saved.pickedAccent) || '');
-        if (saved.visibleFields && typeof saved.visibleFields === 'object') setVisibleFields({ ...initialFields, ...saved.visibleFields });
-        if (typeof saved.saveLabel === 'string') setSaveLabel(saved.saveLabel.slice(0, 40));
-        setIncludePromoBanner(saved.includePromoBanner === true);
-        if (typeof saved.promoText === 'string') setPromoText(saved.promoText.slice(0, 120));
-        if (typeof saved.promoUrl === 'string') setPromoUrl(saved.promoUrl.slice(0, 500));
-        if (/^#[0-9a-f]{6}$/i.test(saved.promoBgColor || '')) setPromoBgColor(saved.promoBgColor);
+      const raw = JSON.parse(localStorage.getItem(SIGNATURE_STORAGE_PREFIX + selectedEmpId) || 'null');
+      if (raw && typeof raw === 'object') localSettings = sanitizeSignatureSettings(raw);
+    } catch { /* storage unavailable or corrupt */ }
+
+    const apply = (saved: SignatureSettings) => {
+      setSigStyle(saved.sigStyle);
+      setSignatureSize(saved.signatureSize);
+      setFont(saved.font);
+      setPickedAccent(saved.pickedAccent);
+      setVisibleFields(saved.visibleFields);
+      setSaveLabel(saved.saveLabel);
+      setIncludePromoBanner(saved.includePromoBanner);
+      setPromoText(saved.promoText);
+      setPromoUrl(saved.promoUrl);
+      setPromoBgColor(saved.promoBgColor);
+    };
+
+    void (async () => {
+      let resolved = localSettings || sanitizeSignatureSettings(DEFAULT_SIGNATURE_SETTINGS);
+      let state: typeof persistenceState = 'offline';
+      try {
+        const serverSettings = await dataStore.getSignature(selectedEmpId);
+        if (serverSettings) {
+          resolved = sanitizeSignatureSettings(serverSettings);
+          state = 'saved';
+        } else if (localSettings) {
+          resolved = sanitizeSignatureSettings(await dataStore.saveSignature(selectedEmpId, localSettings));
+          state = 'migrated';
+        } else {
+          state = 'saved';
+        }
+      } catch {
+        // Missing connection or a not-yet-applied migration must never destroy the local design.
+        state = 'offline';
       }
-    } catch { /* storage unavailable or corrupt: keep defaults */ }
-    setRestoredFor(selectedEmpId);
-  }, [selectedEmpId, restoredFor]);
+      if (cancelled) return;
+      apply(resolved);
+      const serialized = JSON.stringify(resolved);
+      lastPersisted.current = serialized;
+      try { localStorage.setItem(SIGNATURE_STORAGE_PREFIX + selectedEmpId, serialized); } catch { /* storage unavailable */ }
+      setRestoredFor(selectedEmpId);
+      setPersistenceState(state);
+    })();
+    return () => { cancelled = true; };
+  }, [selectedEmpId]);
+
+  const settingsForSave = useMemo<SignatureSettings>(() => sanitizeSignatureSettings({
+    sigStyle,
+    signatureSize,
+    font,
+    pickedAccent,
+    visibleFields,
+    saveLabel,
+    includePromoBanner,
+    promoText,
+    promoUrl,
+    promoBgColor,
+  }), [sigStyle, signatureSize, font, pickedAccent, visibleFields, saveLabel, includePromoBanner, promoText, promoUrl, promoBgColor]);
+
   useEffect(() => {
     if (!selectedEmpId || restoredFor !== selectedEmpId) return;
-    try {
-      localStorage.setItem(SAVED_KEY + selectedEmpId, JSON.stringify({ sigStyle, signatureSize, font, pickedAccent, visibleFields, saveLabel, includePromoBanner, promoText, promoUrl, promoBgColor }));
-    } catch { /* ignore */ }
-  }, [restoredFor, selectedEmpId, sigStyle, signatureSize, font, pickedAccent, visibleFields, saveLabel, includePromoBanner, promoText, promoUrl, promoBgColor]);
+    const serialized = JSON.stringify(settingsForSave);
+    try { localStorage.setItem(SIGNATURE_STORAGE_PREFIX + selectedEmpId, serialized); } catch { /* storage unavailable */ }
+    if (serialized === lastPersisted.current) return;
+    setPersistenceState('saving');
+    const timer = window.setTimeout(() => {
+      void dataStore.saveSignature(selectedEmpId, settingsForSave).then((saved) => {
+        const clean = sanitizeSignatureSettings(saved);
+        const cleanSerialized = JSON.stringify(clean);
+        lastPersisted.current = cleanSerialized;
+        try { localStorage.setItem(SIGNATURE_STORAGE_PREFIX + selectedEmpId, cleanSerialized); } catch { /* storage unavailable */ }
+        setPersistenceState('saved');
+      }).catch(() => setPersistenceState('offline'));
+    }, 650);
+    return () => window.clearTimeout(timer);
+  }, [restoredFor, selectedEmpId, settingsForSave]);
   useEffect(() => {
     dialogRef.current?.querySelector('.signature-studio__body')?.scrollTo({ top: 0 });
   }, [editorView, activeSection, dialogRef]);
@@ -336,7 +394,7 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
           </section>
         </div>
         <footer className="signature-studio__footer">
-          <div><strong>Ready to use</strong><span>Copy once, then paste into your email settings.</span></div>
+          <div><strong>{persistenceState === 'loading' ? 'Loading design' : persistenceState === 'saving' ? 'Saving design' : persistenceState === 'offline' ? 'Saved on this device' : 'Saved to workspace'}</strong><span>{persistenceState === 'offline' ? 'We’ll sync it when the workspace is available.' : persistenceState === 'migrated' ? 'Your browser design is now available to the team.' : 'Copy once, then paste into your email settings.'}</span></div>
           {copyError && <p role="alert">{copyError}</p>}
           <Button variant="primary" type="button" disabled={!selectedEmp} onClick={handleCopySignature}>{copied ? <Check size={17} /> : <Copy size={17} />}{copied ? 'Signature copied' : 'Copy formatted signature'}</Button>
         </footer>
