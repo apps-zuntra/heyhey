@@ -24,3 +24,9 @@ The automated PGlite test performs the same persistence check without browser st
 The Settings section contains separate, current steps for Gmail, new Outlook, classic Outlook for Windows, and Apple Mail for Mac. Each guide has its own copy button. The clipboard payload includes rich `text/html` plus a readable `text/plain` version; older browsers fall back to copying the rendered preview.
 
 Send a test message after installation. Gmail may clip very long messages, Outlook may strip unsupported CSS, and Apple Mail can invert colours in dark mode. The studio links to each vendor’s official guide beside the steps.
+
+## Client test renders
+
+The preview panel has Live, Gmail, Outlook, and Dark mode views. Gmail removes positioning, floats, animation, and filters; Outlook also removes properties commonly ignored by the Word rendering engine; Dark mode maps light surfaces and dark text to a forced-dark palette. Gmail and dark mode use a narrower viewport.
+
+These are deterministic approximations, not screenshots from the mail clients. The panel labels them as such, and a real test email remains the release check.

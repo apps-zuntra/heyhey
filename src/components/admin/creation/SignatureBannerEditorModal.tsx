@@ -11,6 +11,7 @@ import { CompanySettings, Employee } from '../../../types';
 import Button from '../../common/Button';
 import Input from '../../common/Input';
 import { SignatureInstallGuides, type SignatureGuideId } from '../../signature/SignatureInstallGuides';
+import { ClientTestRenderPanel } from '../../signature/ClientTestRenderPanel';
 import './signature-studio.css';
 
 interface SignatureBannerEditorModalProps {
@@ -393,8 +394,7 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
           </section>
           <section className="signature-studio__preview" aria-label="Live signature preview">
             <div className="signature-preview__topline"><div><span>Live preview</span><small>{selectedEmp?.full_name || 'Select a cardholder'}</small></div><span className="signature-preview__badge">Email safe</span></div>
-            <div className="signature-preview__canvas"><div className="signature-preview__paper">{selectedEmp ? <div dangerouslySetInnerHTML={{ __html: previewHtml }} /> : <p>Add a cardholder to preview a signature.</p>}</div></div>
-            <div className="signature-preview__caption"><Check size={16} /><span>Links open the cardholder’s current contact details.</span></div>
+            <ClientTestRenderPanel html={selectedEmp ? previewHtml : ''} />
           </section>
         </div>
         <footer className="signature-studio__footer">

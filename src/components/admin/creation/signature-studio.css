@@ -60,10 +60,13 @@
 .signature-preview__topline span{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
 .signature-preview__topline small{margin-top:2px;color:rgb(65 58 39/66%);font-size:11px}
 .signature-preview__badge{padding:6px 9px;color:#4e472f!important;background:rgb(255 253 246/52%);border:1px solid rgb(87 77 48/18%);border-radius:999px;font-size:9px!important}
+.signature-client-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:12px;padding:4px;background:rgb(255 253 246/34%);border:1px solid rgb(87 77 48/13%);border-radius:10px}.signature-client-tabs button{min-height:29px;padding:4px;color:#675f48;background:transparent;border:0;border-radius:7px;font-size:9px}.signature-client-tabs button[aria-pressed="true"]{color:#302a1d;background:#fffdf8;box-shadow:0 1px 4px rgb(70 55 29/10%)}
+.signature-client-note{margin:7px 0 0;color:rgb(61 53 33/72%);font-size:9px;line-height:1.35;text-align:center}
 .signature-preview__canvas{flex:1;min-height:0;display:grid;place-items:center;padding:28px 0}
 .signature-preview__paper{width:min(650px,100%);min-height:270px;display:flex;align-items:center;padding:40px;overflow:auto;background:#fffdf9;border:1px solid rgb(87 72 48/10%);border-radius:22px;box-shadow:0 24px 50px rgb(70 55 29/16%)}
 .signature-preview__paper>div{width:100%}
 .signature-preview__paper>p{margin:auto;color:#8d847c;font-size:13px}
+.signature-preview__canvas[data-client="gmail"] .signature-preview__paper{width:min(540px,100%)}.signature-preview__canvas[data-client="outlook"] .signature-preview__paper{width:min(600px,100%);border-radius:3px}.signature-preview__canvas[data-client="dark"] .signature-preview__paper{width:min(540px,100%);background:#202124;border-color:#5f6368}
 .signature-preview__caption{display:flex;align-items:center;justify-content:center;gap:7px;color:rgb(61 53 33/72%);font-size:11px}
 .signature-studio__footer{min-height:70px;display:flex;align-items:center;gap:20px;padding:12px 20px 12px 28px;background:#fffdf9;border-top:1px solid #e0d9cf}
 .signature-studio__footer>div:first-child{display:flex;flex-direction:column;margin-right:auto}
@@ -78,7 +81,7 @@
  .signature-studio__mobile-tabs{display:grid;grid-template-columns:1fr 1fr;padding:7px;background:#f0ebdf;border-bottom:1px solid #ddd6ca}.signature-studio__mobile-tabs button{min-height:36px;color:#7a7169;background:transparent;border:0;border-radius:8px;font-size:12px}.signature-studio__mobile-tabs button[aria-pressed="true"]{color:#211915;background:#fffdf9;box-shadow:0 1px 5px rgb(65 49 36/8%)}
  .signature-studio__body{display:block;overflow:hidden}.signature-studio__nav{display:flex;overflow-x:auto;padding:7px;border-right:0;border-bottom:1px solid #e4ded4}.signature-studio__nav button{min-width:72px;min-height:53px;margin:0 2px}
  .signature-studio__controls{height:calc(100% - 68px);padding:18px;border:0}.signature-studio__preview{display:none;height:100%;padding:20px 16px}.signature-studio[data-view="preview"] .signature-studio__nav,.signature-studio[data-view="preview"] .signature-studio__controls{display:none}.signature-studio[data-view="preview"] .signature-studio__preview{display:flex}
- .signature-preview__paper{min-width:520px;min-height:250px;padding:28px;transform:scale(.64);transform-origin:center}.signature-preview__canvas{overflow:auto}.signature-studio__footer{min-height:68px;padding:10px 14px}.signature-studio__footer>div:first-child,.signature-studio__footer>p{display:none}.signature-studio__footer .btn{width:100%;min-width:0}
+ .signature-client-tabs{margin-top:9px}.signature-client-note{min-height:24px}.signature-preview__paper{min-width:520px;min-height:250px;padding:28px;transform:scale(.64);transform-origin:center}.signature-preview__canvas{overflow:auto}.signature-studio__footer{min-height:68px;padding:10px 14px}.signature-studio__footer>div:first-child,.signature-studio__footer>p{display:none}.signature-studio__footer .btn{width:100%;min-width:0}
 }
 
 .signature-guide-steps{margin:10px 0 0;padding-left:22px;list-style:decimal;font-size:13px;line-height:1.5;color:#3a332d}
