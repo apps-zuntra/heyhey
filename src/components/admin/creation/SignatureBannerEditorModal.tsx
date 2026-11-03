@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { CalendarDays, Check, Copy, Download, Globe2, Image as ImageIcon, LayoutTemplate, Link2, Mail, MapPin, MessageCircle, Palette, PanelTop, Phone, Settings2, UserRound, X } from 'lucide-react';
+import { AlertTriangle, CalendarDays, Check, Copy, Download, Globe2, Image as ImageIcon, LayoutTemplate, Link2, Mail, MapPin, MessageCircle, Palette, PanelTop, Phone, Settings2, UserRound, X } from 'lucide-react';
 import { useDialogFocus } from '../../../hooks/useDialogFocus';
 import { SignatureField, SignatureFont, SignatureSize, SignatureStyle, signatureHtml } from '../../../utils/signature';
 import { downloadText, publicCardUrl, resolveCardCompanyName, safeWebUrl } from '../../../utils/presentation';
 import { ACCENT_SWATCHES, normalizeAccent } from '../../../utils/accent';
 import { DEFAULT_SIGNATURE_FIELDS, DEFAULT_SIGNATURE_SETTINGS, SIGNATURE_STORAGE_PREFIX, sanitizeSignatureSettings, type SignatureSettings } from '../../../utils/signature-settings';
 import { dataStore } from '../../../lib/store';
+import { signatureQualityChecks } from '../../../utils/signature-quality';
 import { CompanySettings, Employee } from '../../../types';
 import Button from '../../common/Button';
 import Input from '../../common/Input';
@@ -87,6 +88,7 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
   const [activeGuideTab, setActiveGuideTab] = useState<'gmail' | 'outlook' | 'apple'>('gmail');
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState('');
+  const [logoWidth, setLogoWidth] = useState<number | null>(null);
   const [persistenceState, setPersistenceState] = useState<'loading' | 'saved' | 'saving' | 'offline' | 'migrated'>('loading');
   const lastPersisted = useRef('');
 
@@ -190,12 +192,37 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
   const effectivePromo = includePromoBanner || sigStyle === 'promo_strip'
     ? { text: promoText, url: promoUrl || cardUrl, color: promoBgColor }
     : undefined;
-  const buildHtml = (assetBase: string) => selectedEmp ? signatureHtml(selectedEmp, company, {
+  const buildHtml = (assetBase: string, allowInsecurePreview = false) => selectedEmp ? signatureHtml(selectedEmp, company, {
     style: sigStyle, cardUrl, promo: effectivePromo, accent, font, size: signatureSize, visibleFields, saveLabel, assetBase,
+    allowInsecurePreview,
   }) : '';
   // The preview loads icons from this app so it works locally; the copied signature always uses the live site.
-  const previewHtml = useMemo(() => buildHtml(window.location.origin), [selectedEmp, company, sigStyle, cardUrl, effectivePromo, accent, font, signatureSize, visibleFields, saveLabel]); // eslint-disable-line react-hooks/exhaustive-deps
-  const generatedHtml = useMemo(() => buildHtml(SITE_ORIGIN), [selectedEmp, company, sigStyle, cardUrl, effectivePromo, accent, font, signatureSize, visibleFields, saveLabel]); // eslint-disable-line react-hooks/exhaustive-deps
+  const previewHtml = useMemo(() => buildHtml(window.location.origin, true), [selectedEmp, company, sigStyle, cardUrl, effectivePromo, accent, font, signatureSize, visibleFields, saveLabel]); // eslint-disable-line react-hooks/exhaustive-deps
+  const generatedHtml = useMemo(() => buildHtml(SITE_ORIGIN, false), [selectedEmp, company, sigStyle, cardUrl, effectivePromo, accent, font, signatureSize, visibleFields, saveLabel]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    setLogoWidth(null);
+    if (!company.logo_url) return;
+    const image = new Image();
+    image.onload = () => setLogoWidth(image.naturalWidth || null);
+    image.onerror = () => setLogoWidth(null);
+    image.src = company.logo_url;
+    return () => { image.onload = null; image.onerror = null; };
+  }, [company.logo_url]);
+
+  const hasContactMethod = Boolean(selectedEmp && (
+    (visibleFields.email && selectedEmp.email && selectedEmp.channel_visibility?.email !== false)
+    || (visibleFields.phone && selectedEmp.phone && selectedEmp.channel_visibility?.phone !== false && company.card_settings?.showDirectCall !== false)
+    || (visibleFields.website && selectedEmp.website_url && selectedEmp.channel_visibility?.website !== false)
+    || (visibleFields.whatsapp && selectedEmp.whatsapp_number && selectedEmp.channel_visibility?.whatsapp !== false && company.card_settings?.showWhatsApp !== false)
+    || (visibleFields.calendar && selectedEmp.calendar_url && selectedEmp.channel_visibility?.calendar !== false)
+  ));
+  const qualityChecks = useMemo(() => signatureQualityChecks({
+    html: generatedHtml,
+    logoWidth,
+    imageSources: [company.logo_url, selectedEmp?.profile_photo_url || ''],
+    hasContactMethod,
+  }), [generatedHtml, logoWidth, company.logo_url, selectedEmp?.profile_photo_url, hasContactMethod]);
 
   if (!isOpen) return null;
 
@@ -330,6 +357,12 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
 
     if (activeSection === 'settings') return (
       <>
+        <div className="signature-control-card signature-quality-card">
+          <div className="signature-quality-card__heading"><span className="signature-control-label">Preflight checklist</span><strong>{qualityChecks.filter((check) => check.passed).length}/{qualityChecks.length} ready</strong></div>
+          <ul className="signature-quality-list">
+            {qualityChecks.map((check) => <li key={check.key} data-passed={check.passed}><span>{check.passed ? <Check size={15} /> : <AlertTriangle size={15} />}</span><div><strong>{check.label}</strong><small>{check.passed ? 'Ready' : check.hint}</small></div></li>)}
+          </ul>
+        </div>
         <div className="signature-control-card">
           <span className="signature-control-label">Install your signature</span>
           <div className="signature-guide-tabs">

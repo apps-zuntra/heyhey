@@ -28,6 +28,8 @@ export interface SignatureOptions {
   showCustomLinks?: boolean;
   /** Public origin that serves /email-icons/*.png. Email clients load icons from here, so use the live site when copying. */
   assetBase?: string;
+  /** Local editor previews may use the development server. Exported HTML must leave this false. */
+  allowInsecurePreview?: boolean;
 }
 
 export const SIGNATURE_ICON_PATH = '/email-icons';
@@ -37,15 +39,26 @@ const validHex = (value?: string) => Boolean(value && /^#[0-9a-f]{6}$/i.test(val
 const TABLE = 'role="presentation" cellpadding="0" cellspacing="0" border="0"';
 const TABLE_STYLE = 'border:0;border-collapse:collapse;mso-table-lspace:0;mso-table-rspace:0';
 
-function safeAssetUrl(value: string = '') {
+function safeExternalUrl(value: string = '', allowHttp = false) {
+  const safe = safeWebUrl(value);
+  if (!safe) return '';
+  try {
+    const protocol = new URL(safe).protocol;
+    return protocol === 'https:' || (allowHttp && protocol === 'http:') ? safe : '';
+  } catch {
+    return '';
+  }
+}
+
+function safeAssetUrl(value: string = '', base = '', allowHttp = false) {
   const trimmed = value.trim();
   const firstSegment = trimmed.replace(/^\.\//, '').split('/')[0];
   const looksLikeAppAsset = trimmed.startsWith('/') || trimmed.startsWith('./') || (trimmed.includes('/') && !firstSegment.includes('.'));
   if (looksLikeAppAsset) {
-    if (typeof window === 'undefined') return '';
-    try { return safeWebUrl(new URL(trimmed.replace(/^\.\//, '/'), window.location.origin).href); } catch { return ''; }
+    if (!base) return '';
+    try { return safeExternalUrl(new URL(trimmed.replace(/^\.\//, '/'), base).href, allowHttp); } catch { return ''; }
   }
-  return safeWebUrl(trimmed);
+  return safeExternalUrl(trimmed, allowHttp);
 }
 
 /** Icons are real images (white glyph) on a coloured circle: unicode symbols render as emoji or boxes in many email clients. */
@@ -76,10 +89,11 @@ export function signatureHtml(employee: Employee, company: CompanySettings, opti
     large: { photo: 112, name: 27, text: 13, gap: 24 },
   }[size];
   const compact = options.style === 'modern_compact';
-  const base = safeWebUrl(options.assetBase || '').replace(/\/$/, '');
-  const photo = safeAssetUrl(employee.profile_photo_url);
-  const logo = safeAssetUrl(company.logo_url);
-  const cardUrl = safeWebUrl(options.cardUrl);
+  const allowHttp = options.allowInsecurePreview === true;
+  const base = safeExternalUrl(options.assetBase || '', allowHttp).replace(/\/$/, '');
+  const photo = safeAssetUrl(employee.profile_photo_url, base, allowHttp);
+  const logo = safeAssetUrl(company.logo_url, base, allowHttp);
+  const cardUrl = safeExternalUrl(options.cardUrl, allowHttp);
   const visibility = employee.channel_visibility || {};
   const selected = options.visibleFields || {};
   const enabled = (field: SignatureField) => selected[field] !== false;
@@ -89,10 +103,10 @@ export function signatureHtml(employee: Employee, company: CompanySettings, opti
   const phoneHref = visibility.phone !== false && company.card_settings?.showDirectCall !== false && enabled('phone')
     ? safeTelUrl(employee.phone)
     : '';
-  const websiteHref = visibility.website !== false && enabled('website') ? safeWebUrl(employee.website_url) : '';
-  const linkedinHref = visibility.linkedin !== false && enabled('linkedin') ? safeWebUrl(employee.linkedin_url) : '';
-  const instagramHref = enabled('instagram') ? safeWebUrl(employee.instagram_url) : '';
-  const calendarHref = visibility.calendar !== false && enabled('calendar') ? safeWebUrl(employee.calendar_url) : '';
+  const websiteHref = visibility.website !== false && enabled('website') ? safeExternalUrl(employee.website_url, allowHttp) : '';
+  const linkedinHref = visibility.linkedin !== false && enabled('linkedin') ? safeExternalUrl(employee.linkedin_url, allowHttp) : '';
+  const instagramHref = enabled('instagram') ? safeExternalUrl(employee.instagram_url, allowHttp) : '';
+  const calendarHref = visibility.calendar !== false && enabled('calendar') ? safeExternalUrl(employee.calendar_url, allowHttp) : '';
   const whatsappHref = visibility.whatsapp !== false && company.card_settings?.showWhatsApp !== false && enabled('whatsapp')
     ? safeWhatsappUrl(employee.whatsapp_number)
     : '';
@@ -130,7 +144,10 @@ export function signatureHtml(employee: Employee, company: CompanySettings, opti
   const saveLabel = e(options.saveLabel?.trim() || 'Save contact');
   const buttonStyle = `display:inline-block;background:${accent};color:#ffffff;text-decoration:none;border-radius:7px;padding:8px 13px;font-size:${Math.max(10, metrics.text - 1)}px;font-weight:700`;
   const saveButton = cardUrl ? `<a href="${e(cardUrl)}" style="${buttonStyle}">${saveLabel}</a>` : '';
-  const customLinks = options.showCustomLinks === false ? [] : cleanCustomLinks(employee.custom_links).slice(0, 3);
+  const customLinks = options.showCustomLinks === false ? [] : cleanCustomLinks(employee.custom_links)
+    .map((link) => ({ ...link, url: safeExternalUrl(link.url, allowHttp) }))
+    .filter((link) => link.url)
+    .slice(0, 3);
   const customButtons = customLinks
     .map((link) => `<a href="${e(link.url)}" style="display:inline-block;margin:6px 6px 0 0;border:1px solid ${accent};color:${accent};text-decoration:none;border-radius:7px;padding:6px 11px;font-size:${Math.max(10, metrics.text - 1)}px;font-weight:700">${e(link.label)}</a>`)
     .join('');
@@ -143,7 +160,7 @@ export function signatureHtml(employee: Employee, company: CompanySettings, opti
 
   const promo = options.promo;
   const promoColor = validHex(promo?.color) ? promo!.color : accent;
-  const promoHref = safeWebUrl(promo?.url || '') || cardUrl;
+  const promoHref = safeExternalUrl(promo?.url || '', allowHttp) || cardUrl;
   const promoRow = promo && promoHref
     ? `<tr><td colspan="2" style="padding-top:16px;border:0"><a href="${e(promoHref)}" style="display:block;background:${promoColor};color:#ffffff;text-decoration:none;border-radius:9px;padding:${options.style === 'promo_strip' ? '17px 20px' : '12px 16px'};font-size:${options.style === 'promo_strip' ? metrics.text + 2 : metrics.text}px;font-weight:700">${e(promo.text)} &nbsp;&#8594;</a></td></tr>`
     : '';

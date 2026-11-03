@@ -38,6 +38,20 @@ test('user text is escaped and unsafe links are dropped', () => {
   assert.ok(!html.includes('>Bad<'), 'unsafe custom link removed');
 });
 
+test('exported images and web links are HTTPS only', () => {
+  const html = signatureHtml(person({
+    profile_photo_url: 'http://cdn.example.com/ada.jpg',
+    website_url: 'http://ada.dev',
+    linkedin_url: 'http://linkedin.com/in/ada',
+    custom_links: [{ label: 'Unsafe transport', url: 'http://example.com' }],
+  }), { ...company, logo_url: 'http://cdn.example.com/logo.png' }, options({
+    cardUrl: 'http://heyheyy.test/card/ada',
+    promo: { text: 'Offer', url: 'http://example.com/offer', color: '#111111' },
+  }));
+  assert.ok(!/\b(?:src|href)="http:\/\//i.test(html), 'HTTP resources are omitted from exported HTML');
+  assert.ok(!html.includes('Unsafe transport'));
+});
+
 test('hidden fields and privacy settings are respected', () => {
   const hidden = signatureHtml(person({ channel_visibility: { email: false, phone: false } } as Partial<Employee>), company, options());
   assert.ok(!hidden.includes('mailto:') && !hidden.includes('tel:'), 'private channels are not published');
