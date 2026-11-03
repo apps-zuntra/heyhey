@@ -10,6 +10,7 @@ import { signatureQualityChecks } from '../../../utils/signature-quality';
 import { CompanySettings, Employee } from '../../../types';
 import Button from '../../common/Button';
 import Input from '../../common/Input';
+import { SignatureInstallGuides, type SignatureGuideId } from '../../signature/SignatureInstallGuides';
 import './signature-studio.css';
 
 interface SignatureBannerEditorModalProps {
@@ -46,30 +47,6 @@ const LAYOUTS: { id: SignatureStyle; label: string; hint: string }[] = [
   { id: 'modern_compact', label: 'Minimal', hint: 'One contact line' },
   { id: 'promo_strip', label: 'Campaign', hint: 'With a banner' },
 ];
-const INSTALL_STEPS: Record<'gmail' | 'outlook' | 'apple', string[]> = {
-  gmail: [
-    'Click “Copy formatted signature” below.',
-    'In Gmail on a computer, click the gear icon, then “See all settings”.',
-    'Scroll to “Signature”, click “Create new” and give it a name.',
-    'Paste into the signature box.',
-    'Under “Signature defaults”, choose it for new emails and replies.',
-    'Click “Save Changes” at the bottom. Nothing applies until you do.',
-  ],
-  outlook: [
-    'Click “Copy formatted signature” below.',
-    'Outlook on the web: click the gear icon and search for “Signature”. Classic Outlook: File → Options → Mail → Signatures.',
-    'Create a new signature and paste into the editor.',
-    'Choose it as the default for new messages and replies.',
-    'Save.',
-  ],
-  apple: [
-    'Click “Copy formatted signature” below.',
-    'In Mail on a Mac, open Mail → Settings → Signatures.',
-    'Pick your account, click + and name the signature.',
-    'Untick “Always match my default message font”, or the formatting is lost.',
-    'Paste into the preview box, then close the window to save.',
-  ],
-};
 export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProps> = ({ isOpen, onClose, employees, company }) => {
   const dialogRef = useDialogFocus(isOpen, onClose);
   const [editorView, setEditorView] = useState<'edit' | 'preview'>('edit');
@@ -85,7 +62,7 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
   const [promoText, setPromoText] = useState('See what we are building');
   const [promoUrl, setPromoUrl] = useState('');
   const [promoBgColor, setPromoBgColor] = useState('#211915');
-  const [activeGuideTab, setActiveGuideTab] = useState<'gmail' | 'outlook' | 'apple'>('gmail');
+  const [activeGuideTab, setActiveGuideTab] = useState<SignatureGuideId>('gmail');
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState('');
   const [logoWidth, setLogoWidth] = useState<number | null>(null);
@@ -365,13 +342,7 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
         </div>
         <div className="signature-control-card">
           <span className="signature-control-label">Install your signature</span>
-          <div className="signature-guide-tabs">
-            {(['gmail', 'outlook', 'apple'] as const).map((tab) => <button key={tab} type="button" aria-pressed={activeGuideTab === tab} onClick={() => setActiveGuideTab(tab)}>{tab === 'apple' ? 'Apple Mail' : tab}</button>)}
-          </div>
-          <ol className="signature-guide-steps">
-            {INSTALL_STEPS[activeGuideTab].map((step) => <li key={step}>{step}</li>)}
-          </ol>
-          <p className="signature-guide-copy">Send yourself a test email to check it. On phones, the Gmail and Outlook apps only support plain-text signatures; Apple Mail on iPhone supports ones with images.</p>
+          <SignatureInstallGuides active={activeGuideTab} onActiveChange={setActiveGuideTab} onCopy={handleCopySignature} copied={copied} copyDisabled={!selectedEmp} />
         </div>
         <button type="button" className="signature-download-button" disabled={!selectedEmp} onClick={() => downloadText(generatedHtml, (selectedEmp?.slug || 'card') + '-signature.html', 'text/html')}><Download size={18} /> Download HTML</button>
       </>

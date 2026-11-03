@@ -19,3 +19,8 @@ The database accepts fewer than 8 KB per settings object. Unknown keys, invalid 
 
 The automated PGlite test performs the same persistence check without browser storage and verifies member access, outsider denial, validation, grants, and migration idempotency. A production Supabase project is still required for the final live check.
 
+## Installing
+
+The Settings section contains separate, current steps for Gmail, new Outlook, classic Outlook for Windows, and Apple Mail for Mac. Each guide has its own copy button. The clipboard payload includes rich `text/html` plus a readable `text/plain` version; older browsers fall back to copying the rendered preview.
+
+Send a test message after installation. Gmail may clip very long messages, Outlook may strip unsupported CSS, and Apple Mail can invert colours in dark mode. The studio links to each vendor’s official guide beside the steps.

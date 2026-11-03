@@ -46,8 +46,10 @@
 .signature-info-card{display:flex;gap:12px;color:#845e2d;background:#fff6e8;border-color:#edd8b8}
 .signature-info-card strong{display:block;color:#583d1b;font-size:12px}
 .signature-info-card p{margin:3px 0 0;font-size:11px;line-height:1.45}
-.signature-guide-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.signature-guide-copy{min-height:65px;margin:13px 0 0;color:#6f665f;font-size:11px;line-height:1.55}
+.signature-guide-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.signature-guide-copy-button{width:100%;min-height:39px;display:flex;align-items:center;justify-content:center;gap:7px;margin-top:9px;color:#fff;background:#211915;border:0;border-radius:8px;font-size:11px;font-weight:700}.signature-guide-copy-button:disabled{opacity:.45}
+.signature-guide-quirk{margin-top:12px;padding:10px 11px;color:#745829;background:#fff8e9;border-left:3px solid #d6a746;border-radius:3px 7px 7px 3px}.signature-guide-quirk strong{display:block;color:#4e3a1c;font-size:10px}.signature-guide-quirk p{margin:3px 0 0;font-size:10px;line-height:1.45}
+.signature-guide-help{display:inline-flex;align-items:center;gap:5px;margin-top:10px;color:#7d5145;font-size:10px;font-weight:700;text-decoration:none}.signature-guide-help:hover{text-decoration:underline}
 .signature-quality-card__heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.signature-quality-card__heading .signature-control-label{margin:0}.signature-quality-card__heading>strong{color:#746c64;font-size:10px}
 .signature-quality-list{display:grid;gap:7px;margin:12px 0 0;padding:0;list-style:none}.signature-quality-list li{display:flex;align-items:flex-start;gap:9px;padding:8px;color:#9a4d23;background:#fff7ed;border:1px solid #f0d7bb;border-radius:8px}.signature-quality-list li[data-passed="true"]{color:#3c725b;background:#f2f8f4;border-color:#cfe3d7}.signature-quality-list li>span{width:21px;height:21px;display:grid;place-items:center;flex:0 0 auto}.signature-quality-list li>div{min-width:0}.signature-quality-list strong,.signature-quality-list small{display:block}.signature-quality-list strong{color:#3a3029;font-size:10px}.signature-quality-list small{margin-top:2px;color:currentColor;font-size:9px;line-height:1.35}
 .signature-download-button{width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;color:#372d27;background:transparent;border:1px solid #cfc6bc;border-radius:10px;font-size:12px;font-weight:700}
