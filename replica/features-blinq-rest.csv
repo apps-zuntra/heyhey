@@ -1,0 +1,27 @@
+feature,area,priority,original,clone,notes
+Change password,account,must,yes,yes,Account security page: zuntra_change_password
+Account recovery (reset password),account,must,yes,yes,Recovery code flow
+Delete my account,account,must,yes,yes,zuntra_delete_account with password check
+Sign out everywhere,account,should,yes,yes,zuntra_signout_all
+Change my email address,account,should,yes,no,No RPC or screen; email is fixed at sign-up
+Verify my email address,account,should,yes,no,Accounts are usable without proving the address
+Email notification preferences and unsubscribe,account,should,yes,no,No notification emails are sent yet so nothing to unsubscribe from
+System requirements page,account,could,yes,no,Help content only
+Plans overview with cards limit,billing,must,yes,yes,Starter; Pro; Team; Enterprise; limit shown on Plan & usage
+Subscribe with a card (checkout),billing,must,yes,partial,Built with Stripe test mode; live keys not set
+Cancel my subscription,billing,must,yes,partial,Via Stripe billing portal; works once Stripe is configured
+Invoices and billing contact,billing,should,yes,partial,Via Stripe billing portal; not shown inside the app
+Free trial,billing,should,yes,no,No trial period configured
+Refund requests,billing,could,yes,skip,Handled by support policy not software
+Credits and refer and earn,billing,could,yes,no,Not built
+Guided onboarding for individuals,onboarding,should,yes,partial,Account setup chooses Individual or Organisation; no checklist or tour
+Guided onboarding for business admins,onboarding,should,yes,no,No setup checklist (brand; first card; invite team)
+Team invites and roles,admin,must,yes,yes,Owner; admin; member
+Departments and card policy,admin,should,yes,yes,Departments; card defaults
+Connect to a CRM,integrations,should,yes,no,No connection or webhook
+Export contacts to HubSpot Salesforce Pipedrive Zoho Marketo,integrations,should,yes,partial,CSV and vCard only; no ready made column mapping per CRM
+Export contacts to Zapier,integrations,should,yes,no,Needs outgoing webhook
+Export contacts to Outlook or phone,integrations,could,yes,partial,vCard download for one contact
+Enforced SSO (Azure AD and Okta),identity,could,yes,no,Enterprise; large
+SCIM user provisioning,identity,could,yes,no,Enterprise; large
+SAML for Google Workspace,identity,could,yes,no,Enterprise; large
