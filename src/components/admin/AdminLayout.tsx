@@ -5,6 +5,7 @@ import {
   CreditCard,
   IdCard,
   BookUser,
+  Megaphone,
   Users,
   Palette,
   LayoutTemplate,
@@ -28,7 +29,7 @@ import {
   WorkspaceMember,
   MemberRole
 } from '../../types';
-import { CardEvent } from '../../types';
+import { CardEvent, Campaign } from '../../types';
 import { dataStore, INITIAL_COMPANY_SETTINGS, INITIAL_ANALYTICS } from '../../lib/store';
 import { useAuth } from '../../lib/auth';
 import { WorkspaceHome } from './WorkspaceHome';
@@ -49,6 +50,7 @@ import { WidgetEditorModal } from './creation/WidgetEditorModal';
 import { BannerEditorModal } from './creation/BannerEditorModal';
 import { SignatureBannerEditorModal } from './creation/SignatureBannerEditorModal';
 import { LeadsView } from './LeadsView';
+import { CampaignsView } from './CampaignsView';
 import { BillingView } from './BillingView';
 import { EventsView } from '../events/EventsView';
 import { CreateEventModal } from '../events/CreateEventModal';
@@ -101,6 +103,7 @@ export const AdminLayout: React.FC = () => {
   const [departments, setDepartments] = useState<Department[]>([]);
   const [company, setCompany] = useState<CompanySettings>(INITIAL_COMPANY_SETTINGS);
   const [analytics, setAnalytics] = useState<AnalyticsSummary>(INITIAL_ANALYTICS);
+  const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [leads, setLeads] = useState<LeadContact[]>([]);
   const [eventCounts, setEventCounts] = useState<Record<string, number>>({});
   const [eventItems, setEventItems] = useState<EventItem[]>([]);
@@ -175,7 +178,8 @@ export const AdminLayout: React.FC = () => {
         events,
         leadsList,
         hubEvents,
-        regsList
+        regsList,
+        campaignList
       ] = await Promise.all([
         // workspace members removed
         dataStore.getEmployees(),
@@ -186,6 +190,8 @@ export const AdminLayout: React.FC = () => {
         dataStore.getLeads(),
         dataStore.getEventItems(),
         dataStore.getEventRegistrations(),
+        // Campaigns are optional: a workspace that has not run the campaigns migration still loads.
+        dataStore.getCampaigns().catch(() => [] as Campaign[]),
       ]);
 
       if (version !== loadVersion.current) return;
@@ -197,6 +203,7 @@ export const AdminLayout: React.FC = () => {
       setCompany(compSettings || INITIAL_COMPANY_SETTINGS);
       setAnalytics(analyticsData);
       setLeads(leadsList || []);
+      setCampaigns(campaignList || []);
       setEventItems(hubEvents || []);
       setEventRegistrations(regsList || []);
 
@@ -443,6 +450,11 @@ export const AdminLayout: React.FC = () => {
     } catch (error) { setLoadError(errorMessage(error)); }
   };
 
+  const handleAssignCampaign = async (leadIds: string[], campaignId: string | null) => {
+    await dataStore.assignLeadsToCampaign(leadIds, campaignId);
+    await refreshData();
+  };
+
   const handleArchiveContact = (lead: LeadContact) => {
     setConfirmDialog({
       title: 'Move contact to trash?',
@@ -497,6 +509,7 @@ export const AdminLayout: React.FC = () => {
     { id: 'overview', label: 'Home', icon: House },
     { id: 'employees', label: 'My cards', icon: IdCard, badge: employees.length },
     { id: 'leads', label: 'Contacts', icon: BookUser, badge: leads.length },
+    { id: 'campaigns', label: 'Campaigns', icon: Megaphone },
     { id: 'assets', label: 'Sharing assets', icon: Share2 },
     { id: 'card-settings', label: 'Design', icon: Palette },
     { id: 'analytics', label: 'Insights', icon: ChartNoAxesColumn },
@@ -507,6 +520,7 @@ export const AdminLayout: React.FC = () => {
     { id: 'employees', label: 'Cards', icon: IdCard, badge: employees.length },
     { id: 'leads', label: 'Contacts', icon: BookUser, badge: leads.length },
     { id: 'events', label: 'Events', icon: CalendarDays, badge: eventItems.length },
+    { id: 'campaigns', label: 'Campaigns', icon: Megaphone },
     { id: 'assets', label: 'Sharing assets', icon: Share2 },
     { id: 'analytics', label: 'Insights', icon: ChartNoAxesColumn },
   ];
@@ -625,7 +639,11 @@ export const AdminLayout: React.FC = () => {
         )}
 
         {activeTab === 'leads' && !route.resourceId && (
-          <LeadsView leads={leads} employees={employees} onOpenContact={lead => navigate(workspacePath(currentOrg.id, 'leads', `/${encodeURIComponent(lead.id)}`))} onUpdateContact={handleUpdateContact} onArchiveContact={handleArchiveContact} onRestoreContact={handleRestoreContact} />
+          <LeadsView leads={leads} employees={employees} onOpenContact={lead => navigate(workspacePath(currentOrg.id, 'leads', `/${encodeURIComponent(lead.id)}`))} onUpdateContact={handleUpdateContact} onArchiveContact={handleArchiveContact} onRestoreContact={handleRestoreContact} campaigns={campaigns} onAssignCampaign={handleAssignCampaign} />
+        )}
+
+        {activeTab === 'campaigns' && (
+          <CampaignsView leads={leads} employees={employees} canManage={currentOrg.member_role === 'owner' || currentOrg.member_role === 'admin'} onRefresh={refreshData} />
         )}
 
         {/* TeamMembersView removed in single-tenant mode */}

@@ -1,6 +1,6 @@
 import { employeeFromRecord, employeeToRecord } from './card-record';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { AnalyticsSummary, BillingSummary, CardEvent, CompanySettings, Department, Employee, EventItem, EventRegistration, LeadActivity, LeadContact, Organization, UserProfile, WorkspaceMember, MemberRole } from '../types';
+import type { AnalyticsSummary, Campaign, CampaignInsights, CardLeadForm, BillingSummary, CardEvent, CompanySettings, Department, Employee, EventItem, EventRegistration, LeadActivity, LeadContact, Organization, UserProfile, WorkspaceMember, MemberRole } from '../types';
 import { assertFunctionResult, assertResult } from './errors';
 
 export const INITIAL_COMPANY_SETTINGS: CompanySettings = { id: '', company_name: 'Your Company', logo_url: '', website: '', primary_color: '#ffd02f', secondary_color: '#4262ff', default_bio: '', default_theme: 'ivory' };
@@ -332,6 +332,28 @@ export function createDataStore(getClient: () => SupabaseClient, storage: Pick<S
     async restoreLead(id: string): Promise<void> {
       assertResult(await db().rpc('zuntra_restore_lead', { p_token: getToken(), p_org_id: await orgId(), p_lead_id: id }));
     },
+    // ── Campaigns (event lead capture) ─────────────────────────────────────────
+    async getCampaigns(): Promise<Campaign[]> {
+      const rows = assertResult(await db().rpc('zuntra_list_campaigns', { p_token: getToken(), p_org_id: await orgId() }));
+      return (rows || []).map((row: any) => ({ ...row, lead_count: Number(row.lead_count) || 0 })) as Campaign[];
+    },
+    async saveCampaign(campaign: Partial<Campaign>): Promise<string> {
+      return assertResult(await db().rpc('zuntra_save_campaign', { p_token: getToken(), p_org_id: await orgId(), p_campaign: campaign })) as string;
+    },
+    async archiveCampaign(id: string, archive = true): Promise<void> {
+      assertResult(await db().rpc('zuntra_archive_campaign', { p_token: getToken(), p_org_id: await orgId(), p_campaign_id: id, p_archive: archive }));
+    },
+    async assignLeadsToCampaign(leadIds: string[], campaignId: string | null): Promise<number> {
+      return Number(assertResult(await db().rpc('zuntra_assign_leads_campaign', { p_token: getToken(), p_org_id: await orgId(), p_lead_ids: leadIds.map(Number), p_campaign_id: campaignId }))) || 0;
+    },
+    async getCampaignInsights(id: string): Promise<CampaignInsights> {
+      return assertResult(await db().rpc('zuntra_campaign_insights', { p_token: getToken(), p_org_id: await orgId(), p_campaign_id: id })) as CampaignInsights;
+    },
+    /** Public: the form this card should show right now, or null when no campaign is running. */
+    async getCardLeadForm(cardId: string): Promise<CardLeadForm | null> {
+      try { return (assertResult(await db().rpc('zuntra_get_card_lead_form', { card_id: cardId })) as CardLeadForm | null) || null; }
+      catch { return null; }
+    },
     async getLeadActivities(id: string): Promise<LeadActivity[]> {
       return assertResult(await db().rpc('zuntra_list_lead_activities', { p_token: getToken(), p_org_id: await orgId(), p_lead_id: id })) as LeadActivity[];
     },
@@ -346,6 +368,7 @@ export function createDataStore(getClient: () => SupabaseClient, storage: Pick<S
         card_id: employeeId, contact_name: payload.name || payload.full_name,
         contact_email: payload.email, contact_phone: payload.phone || '',
         contact_company: payload.company || '', contact_note: payload.note || '',
+        contact_answers: payload.answers || {},
       }));
     },
     async submitContactRequest(payload: { name: string; email: string; company?: string; subject?: string; message: string }): Promise<void> {

@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
-import { normalizeAccent, accentInk } from '../../utils/accent';
+import React, { useEffect, useState } from 'react';
+import { normalizeAccent, accentInk, accentOnSurface } from '../../utils/accent';
 import './card-accent.css';
 import './card-layout.css';
 import { Check } from 'lucide-react';
-import { Employee, CompanySettings } from '../../types';
+import { CardLeadForm, Employee, CompanySettings } from '../../types';
 import { ThemeConfig, resolveTheme } from '../../utils/themes';
 import { downloadVCard } from '../../utils/vcard';
 import { dataStore } from '../../lib/store';
@@ -46,6 +46,20 @@ export const CardShell: React.FC<CardShellProps> = ({
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isExchangeModalOpen, setIsExchangeModalOpen] = useState(false);
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
+  // A running campaign can add custom fields and (lead capture mode) require the form before the card is shown.
+  const [leadForm, setLeadForm] = useState<CardLeadForm | null>(null);
+  const gateKey = leadForm ? `heyheyy.gate.${leadForm.campaign_id}.${employee.id}` : '';
+  const [gatePassed, setGatePassed] = useState(false);
+  useEffect(() => {
+    if (isPreview || !employee.id) return;
+    let active = true;
+    dataStore.getCardLeadForm(employee.id).then(form => { if (active) setLeadForm(form); });
+    return () => { active = false; };
+  }, [employee.id, isPreview]);
+  useEffect(() => {
+    try { setGatePassed(Boolean(gateKey) && localStorage.getItem(gateKey) === '1'); } catch { setGatePassed(false); }
+  }, [gateKey]);
+  const gateActive = Boolean(leadForm?.gate) && !gatePassed && !isPreview;
 
   const accentOverride = normalizeAccent(employee.accent_color);
   const baseTheme = resolveTheme(themeName);
@@ -82,7 +96,12 @@ export const CardShell: React.FC<CardShellProps> = ({
     : `w-full sm:max-w-[440px] min-h-[100dvh] sm:min-h-0 sm:h-auto mx-auto ${theme.cardBg} border sm:rounded-[28px] sm:shadow-2xl flex flex-col overflow-hidden relative transition-all ${theme.isDark ? 'dark text-surface' : 'text-ink'}`;
 
   return (
-    <div className={`public-card-shell ${outerContainerClass}${accentOverride ? ' has-custom-accent' : ''}`} style={accentOverride ? ({ '--card-accent': accentOverride, '--card-on-accent': accentInk(accentOverride) } as React.CSSProperties) : undefined}>
+    <div className={`public-card-shell ${outerContainerClass}${accentOverride ? ' has-custom-accent' : ''}`} style={accentOverride ? ({
+      '--card-accent': accentOverride,
+      '--card-on-accent': accentInk(accentOverride),
+      '--card-accent-on-light': accentOnSurface(accentOverride, '#ffffff'),
+      '--card-accent-on-dark': accentOnSurface(accentOverride, '#181715'),
+    } as React.CSSProperties) : undefined}>
       {hasAuroraBackground && <AuroraBackground theme={themeName} inCard={isPreview} />}
 
       {/* Floating Toast Notification */}
@@ -129,11 +148,16 @@ export const CardShell: React.FC<CardShellProps> = ({
       {/* Modals */}
       <ExchangeDetailsModal
         employee={employee}
-        isOpen={isExchangeModalOpen}
-        onClose={() => setIsExchangeModalOpen(false)}
+        isOpen={isExchangeModalOpen || gateActive}
+        onClose={() => {
+          if (gateActive) { try { localStorage.setItem(gateKey, '1'); } catch { /* ignore */ } setGatePassed(true); }
+          setIsExchangeModalOpen(false);
+        }}
         theme={theme}
         onSuccess={showToast}
         isPreview={isPreview}
+        leadForm={leadForm}
+        gate={gateActive}
       />
 
       <ShareQrModal

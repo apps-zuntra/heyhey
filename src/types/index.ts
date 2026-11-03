@@ -141,6 +141,7 @@ export type CardTemplateId =
   | 'noir'
   | 'glass'
   | 'connect'
+  | 'cover_story'
   | 'photo'
   | 'company_card'
   | 'scan_share'
@@ -211,6 +212,46 @@ export interface LeadContact {
   deleted_at?: string;
   updated_at?: string;
   created_at: string;
+  /** Campaign (event) the lead was captured in. */
+  campaign_id?: string | null;
+  /** Answers to the campaign's custom form fields, keyed by field label. */
+  custom_answers?: Record<string, string>;
+  /** Admin-only metadata stamped by the campaign (source, region, topic ...). */
+  hidden_data?: Record<string, string>;
+}
+
+export type CampaignFieldType = 'text' | 'longtext' | 'choice';
+export interface CampaignField {
+  id: string;
+  label: string;
+  type: CampaignFieldType;
+  required: boolean;
+  options: string[];
+}
+export interface CampaignForm { fields: CampaignField[]; gate: boolean }
+export interface Campaign {
+  id: string;
+  name: string;
+  description: string;
+  starts_at: string | null;
+  ends_at: string | null;
+  is_active: boolean;
+  form: CampaignForm;
+  hidden_fields: Record<string, string>;
+  archived_at: string | null;
+  created_at: string;
+  lead_count: number;
+}
+/** What a visitor's card needs to show the running campaign's form. */
+export interface CardLeadForm { campaign_id: string; campaign_name: string; fields: CampaignField[]; gate: boolean }
+export interface CampaignInsights {
+  leads: number;
+  by_status: Record<string, number>;
+  by_card: { card_id: string; name: string; count: number }[];
+  by_day: { day: string; count: number }[];
+  top_tags: { tag: string; count: number }[];
+  card_views: number;
+  qr_scans: number;
 }
 
 export interface LeadActivity {

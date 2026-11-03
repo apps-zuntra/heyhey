@@ -1,0 +1,389 @@
+-- Event lead capture: campaigns, custom lead form, hidden fields, insights.
+-- A campaign is one event (or one push). While it is active, every card in the workspace tags new leads with it,
+-- shows its custom form, and stamps the campaign's hidden fields onto the lead. All access goes through RPCs.
+
+CREATE TABLE IF NOT EXISTS zuntra_campaigns (
+    id            UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+    org_id        TEXT        NOT NULL REFERENCES zuntra_workspaces(id) ON DELETE CASCADE,
+    name          TEXT        NOT NULL,
+    description   TEXT        NOT NULL DEFAULT '',
+    starts_at     TIMESTAMPTZ,
+    ends_at       TIMESTAMPTZ,
+    is_active     BOOLEAN     NOT NULL DEFAULT true,
+    -- {"fields":[{"id":"q1","label":"Budget","type":"text|longtext|choice","required":false,"options":[]}],"gate":false}
+    form          JSONB       NOT NULL DEFAULT '{"fields":[],"gate":false}',
+    -- {"Source":"Expo 2026","Region":"EMEA"}: stamped on every lead, only ever shown to admins.
+    hidden_fields JSONB       NOT NULL DEFAULT '{}',
+    archived_at   TIMESTAMPTZ,
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_zuntra_campaigns_org ON zuntra_campaigns(org_id, created_at DESC);
+ALTER TABLE zuntra_campaigns ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE zuntra_leads ADD COLUMN IF NOT EXISTS campaign_id UUID REFERENCES zuntra_campaigns(id) ON DELETE SET NULL;
+ALTER TABLE zuntra_leads ADD COLUMN IF NOT EXISTS custom_answers JSONB NOT NULL DEFAULT '{}';
+ALTER TABLE zuntra_leads ADD COLUMN IF NOT EXISTS hidden_data JSONB NOT NULL DEFAULT '{}';
+CREATE INDEX IF NOT EXISTS idx_zuntra_leads_campaign ON zuntra_leads(campaign_id, created_at DESC) WHERE campaign_id IS NOT NULL;
+
+-- ──────────────────────────────────────────────────────────────────────────────
+-- Helpers
+-- ──────────────────────────────────────────────────────────────────────────────
+
+-- The one campaign a card is currently running: active, not archived, inside its dates. Newest start wins.
+CREATE OR REPLACE FUNCTION zuntra_card_active_campaign(p_card_id TEXT)
+RETURNS zuntra_campaigns
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, extensions AS $$
+    SELECT k.* FROM zuntra_campaigns k
+      JOIN zuntra_cards c ON c.org_id = k.org_id
+     WHERE c.id = p_card_id
+       AND k.is_active AND k.archived_at IS NULL
+       AND (k.starts_at IS NULL OR k.starts_at <= now())
+       AND (k.ends_at IS NULL OR k.ends_at >= now())
+     ORDER BY k.starts_at DESC NULLS LAST, k.created_at DESC
+     LIMIT 1;
+$$;
+REVOKE ALL ON FUNCTION zuntra_card_active_campaign(TEXT) FROM PUBLIC;
+
+-- Validates and normalises a form definition. Raises a readable error for anything unusual.
+CREATE OR REPLACE FUNCTION zuntra_clean_campaign_form(p_form JSONB)
+RETURNS JSONB
+LANGUAGE plpgsql IMMUTABLE AS $$
+DECLARE
+    v_fields JSONB := '[]'::jsonb;
+    v_item JSONB;
+    v_idx INT := 0;
+    v_label TEXT;
+    v_type TEXT;
+    v_options JSONB;
+    v_labels TEXT[] := ARRAY[]::TEXT[];
+BEGIN
+    IF p_form IS NULL OR jsonb_typeof(p_form) <> 'object' THEN
+        RETURN '{"fields":[],"gate":false}'::jsonb;
+    END IF;
+    IF jsonb_typeof(COALESCE(p_form->'fields', '[]'::jsonb)) <> 'array' THEN
+        RAISE EXCEPTION 'Form fields must be a list.';
+    END IF;
+    IF jsonb_array_length(COALESCE(p_form->'fields', '[]'::jsonb)) > 3 THEN
+        RAISE EXCEPTION 'A lead form can have up to 3 custom fields.';
+    END IF;
+    FOR v_item IN SELECT * FROM jsonb_array_elements(COALESCE(p_form->'fields', '[]'::jsonb)) LOOP
+        v_idx := v_idx + 1;
+        v_label := left(trim(COALESCE(v_item->>'label', '')), 60);
+        IF v_label = '' THEN RAISE EXCEPTION 'Every custom field needs a label.'; END IF;
+        IF lower(v_label) = ANY(v_labels) THEN RAISE EXCEPTION 'Custom field labels must be different from each other.'; END IF;
+        v_labels := v_labels || lower(v_label);
+        v_type := COALESCE(v_item->>'type', 'text');
+        IF v_type NOT IN ('text', 'longtext', 'choice') THEN RAISE EXCEPTION 'Choose a valid field type.'; END IF;
+        v_options := '[]'::jsonb;
+        IF v_type = 'choice' THEN
+            SELECT COALESCE(jsonb_agg(to_jsonb(left(trim(o), 60))), '[]'::jsonb) INTO v_options
+              FROM jsonb_array_elements_text(CASE WHEN jsonb_typeof(v_item->'options') = 'array' THEN v_item->'options' ELSE '[]'::jsonb END) o
+             WHERE trim(o) <> '';
+            IF jsonb_array_length(v_options) < 2 OR jsonb_array_length(v_options) > 8 THEN
+                RAISE EXCEPTION 'A choice field needs between 2 and 8 options.';
+            END IF;
+        END IF;
+        v_fields := v_fields || jsonb_build_array(jsonb_build_object(
+            'id', 'q' || v_idx, 'label', v_label, 'type', v_type,
+            'required', COALESCE((v_item->>'required')::boolean, false), 'options', v_options));
+    END LOOP;
+    RETURN jsonb_build_object('fields', v_fields, 'gate', COALESCE((p_form->>'gate')::boolean, false));
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION zuntra_clean_hidden_fields(p_hidden JSONB)
+RETURNS JSONB
+LANGUAGE plpgsql IMMUTABLE AS $$
+DECLARE
+    v_out JSONB := '{}'::jsonb;
+    r RECORD;
+    v_key TEXT;
+BEGIN
+    IF p_hidden IS NULL OR jsonb_typeof(p_hidden) <> 'object' THEN RETURN '{}'::jsonb; END IF;
+    FOR r IN SELECT key, value FROM jsonb_each_text(p_hidden) LOOP
+        v_key := left(trim(r.key), 40);
+        IF v_key = '' OR trim(COALESCE(r.value, '')) = '' THEN CONTINUE; END IF;
+        v_out := v_out || jsonb_build_object(v_key, left(trim(r.value), 120));
+    END LOOP;
+    IF (SELECT count(*) FROM jsonb_object_keys(v_out)) > 5 THEN RAISE EXCEPTION 'Use up to 5 hidden fields.'; END IF;
+    RETURN v_out;
+END;
+$$;
+
+-- ──────────────────────────────────────────────────────────────────────────────
+-- Public: the form a card should show right now (never includes hidden fields)
+-- ──────────────────────────────────────────────────────────────────────────────
+CREATE OR REPLACE FUNCTION zuntra_get_card_lead_form(card_id TEXT)
+RETURNS JSONB
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, extensions AS $$
+DECLARE
+    k zuntra_campaigns;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM zuntra_cards WHERE id = card_id AND is_active = true) THEN RETURN NULL; END IF;
+    k := zuntra_card_active_campaign(card_id);
+    IF k.id IS NULL THEN RETURN NULL; END IF;
+    RETURN jsonb_build_object('campaign_id', k.id, 'campaign_name', k.name,
+        'fields', COALESCE(k.form->'fields', '[]'::jsonb), 'gate', COALESCE((k.form->>'gate')::boolean, false));
+END;
+$$;
+REVOKE ALL ON FUNCTION zuntra_get_card_lead_form(TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION zuntra_get_card_lead_form(TEXT) TO anon, authenticated;
+
+-- ──────────────────────────────────────────────────────────────────────────────
+-- Public: submit a lead. Same checks as before, plus campaign tagging, custom answers and hidden fields.
+-- ──────────────────────────────────────────────────────────────────────────────
+DROP FUNCTION IF EXISTS zuntra_exchange_contact(TEXT, TEXT, TEXT, TEXT, TEXT, TEXT);
+CREATE OR REPLACE FUNCTION zuntra_exchange_contact(
+    card_id         TEXT,
+    contact_name    TEXT,
+    contact_email   TEXT,
+    contact_phone   TEXT   DEFAULT '',
+    contact_company TEXT   DEFAULT '',
+    contact_note    TEXT   DEFAULT '',
+    contact_answers JSONB  DEFAULT '{}'
+)
+RETURNS VOID
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, extensions
+AS $$
+DECLARE
+    v_name TEXT;
+    v_email TEXT;
+    v_phone TEXT;
+    v_company TEXT;
+    v_note TEXT;
+    v_headers TEXT;
+    v_source_ip TEXT := NULL;
+    v_recent_source INT;
+    v_recent_card INT;
+    k zuntra_campaigns;
+    v_field JSONB;
+    v_value TEXT;
+    v_answers JSONB := '{}'::jsonb;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM zuntra_cards WHERE id = card_id AND is_active = true) THEN
+        RAISE EXCEPTION 'This card is not currently accepting contact exchanges.' USING ERRCODE = 'P0001';
+    END IF;
+
+    v_name := trim(coalesce(contact_name, ''));
+    v_email := lower(trim(coalesce(contact_email, '')));
+    v_phone := trim(coalesce(contact_phone, ''));
+    v_company := trim(coalesce(contact_company, ''));
+    v_note := trim(coalesce(contact_note, ''));
+
+    IF length(v_name) < 1 OR length(v_name) > 120 THEN
+        RAISE EXCEPTION 'Name must be between 1 and 120 characters.' USING ERRCODE = 'P0001';
+    END IF;
+    IF length(v_email) < 3 OR length(v_email) > 254 OR v_email !~ '^[^\s@]+@[^\s@]+\.[^\s@]+$' THEN
+        RAISE EXCEPTION 'Enter a valid email address.' USING ERRCODE = 'P0001';
+    END IF;
+    IF length(v_phone) > 50 THEN
+        RAISE EXCEPTION 'Phone number must not exceed 50 characters.' USING ERRCODE = 'P0001';
+    END IF;
+    IF length(v_company) > 120 THEN
+        RAISE EXCEPTION 'Company name must not exceed 120 characters.' USING ERRCODE = 'P0001';
+    END IF;
+    IF length(v_note) > 2000 THEN
+        RAISE EXCEPTION 'Note must not exceed 2000 characters.' USING ERRCODE = 'P0001';
+    END IF;
+
+    -- Custom answers are checked against the campaign that is running right now.
+    k := zuntra_card_active_campaign(card_id);
+    IF k.id IS NOT NULL THEN
+        FOR v_field IN SELECT * FROM jsonb_array_elements(COALESCE(k.form->'fields', '[]'::jsonb)) LOOP
+            v_value := left(trim(COALESCE(contact_answers->>(v_field->>'id'), '')), 500);
+            IF v_value = '' THEN
+                IF COALESCE((v_field->>'required')::boolean, false) THEN
+                    RAISE EXCEPTION 'Please answer: %', v_field->>'label' USING ERRCODE = 'P0001';
+                END IF;
+                CONTINUE;
+            END IF;
+            IF v_field->>'type' = 'choice' AND NOT (v_field->'options') ? v_value THEN
+                RAISE EXCEPTION 'Choose one of the listed options for: %', v_field->>'label' USING ERRCODE = 'P0001';
+            END IF;
+            v_answers := v_answers || jsonb_build_object(v_field->>'label', v_value);
+        END LOOP;
+    END IF;
+
+    IF EXISTS (
+        SELECT 1 FROM zuntra_leads
+        WHERE zuntra_leads.card_id = zuntra_exchange_contact.card_id
+          AND zuntra_leads.contact_email = v_email
+          AND zuntra_leads.created_at > now() - INTERVAL '24 hours'
+    ) THEN
+        RETURN;
+    END IF;
+
+    v_headers := current_setting('request.headers', true);
+    IF v_headers IS NOT NULL AND v_headers <> '' THEN
+        BEGIN
+            v_source_ip := (v_headers::json->>'x-forwarded-for');
+            IF v_source_ip IS NOT NULL THEN
+                v_source_ip := trim(split_part(v_source_ip, ',', 1));
+            END IF;
+        EXCEPTION WHEN OTHERS THEN
+            v_source_ip := NULL;
+        END;
+    END IF;
+
+    IF v_source_ip IS NOT NULL AND v_source_ip <> '' THEN
+        SELECT count(*) INTO v_recent_source
+        FROM zuntra_leads
+        WHERE source_ip = v_source_ip
+          AND created_at > now() - INTERVAL '1 hour';
+        IF v_recent_source >= 15 THEN
+            RAISE EXCEPTION 'Too many contact exchanges from this source. Please try again later.' USING ERRCODE = 'P0001';
+        END IF;
+    ELSE
+        SELECT count(*) INTO v_recent_card
+        FROM zuntra_leads
+        WHERE zuntra_leads.card_id = zuntra_exchange_contact.card_id
+          AND created_at > now() - INTERVAL '1 hour';
+        IF v_recent_card >= 30 THEN
+            RAISE EXCEPTION 'Too many contact exchanges for this card. Please try again later.' USING ERRCODE = 'P0001';
+        END IF;
+    END IF;
+
+    INSERT INTO zuntra_leads (card_id, contact_name, contact_email, contact_phone, contact_company, contact_note, source_ip,
+                              campaign_id, custom_answers, hidden_data)
+    VALUES (card_id, v_name, v_email, v_phone, v_company, v_note, v_source_ip,
+            k.id, v_answers, COALESCE(k.hidden_fields, '{}'::jsonb));
+END;
+$$;
+REVOKE ALL ON FUNCTION zuntra_exchange_contact(TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, JSONB) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION zuntra_exchange_contact(TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, JSONB) TO anon, authenticated;
+
+-- ──────────────────────────────────────────────────────────────────────────────
+-- Admin: list, save, archive, assign, insights
+-- ──────────────────────────────────────────────────────────────────────────────
+CREATE OR REPLACE FUNCTION zuntra_list_campaigns(p_token TEXT, p_org_id TEXT)
+RETURNS TABLE (
+    id UUID, name TEXT, description TEXT, starts_at TIMESTAMPTZ, ends_at TIMESTAMPTZ, is_active BOOLEAN,
+    form JSONB, hidden_fields JSONB, archived_at TIMESTAMPTZ, created_at TIMESTAMPTZ, lead_count BIGINT
+)
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, extensions AS $$
+BEGIN
+    PERFORM zuntra_require_workspace(p_token, p_org_id, 'member');
+    RETURN QUERY
+    SELECT k.id, k.name, k.description, k.starts_at, k.ends_at, k.is_active, k.form, k.hidden_fields, k.archived_at, k.created_at,
+           (SELECT count(*) FROM zuntra_leads l WHERE l.campaign_id = k.id AND l.deleted_at IS NULL)
+      FROM zuntra_campaigns k
+     WHERE k.org_id = p_org_id
+     ORDER BY k.archived_at NULLS FIRST, k.created_at DESC;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION zuntra_save_campaign(p_token TEXT, p_org_id TEXT, p_campaign JSONB)
+RETURNS UUID
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, extensions AS $$
+DECLARE
+    v_id UUID;
+    v_name TEXT := left(trim(COALESCE(p_campaign->>'name', '')), 80);
+    v_start TIMESTAMPTZ := NULLIF(p_campaign->>'starts_at', '')::timestamptz;
+    v_end TIMESTAMPTZ := NULLIF(p_campaign->>'ends_at', '')::timestamptz;
+    v_form JSONB;
+    v_hidden JSONB;
+BEGIN
+    PERFORM zuntra_require_workspace(p_token, p_org_id, 'admin');
+    IF v_name = '' THEN RAISE EXCEPTION 'Give the campaign a name.'; END IF;
+    IF v_start IS NOT NULL AND v_end IS NOT NULL AND v_end <= v_start THEN RAISE EXCEPTION 'The end must be after the start.'; END IF;
+    v_form := zuntra_clean_campaign_form(p_campaign->'form');
+    v_hidden := zuntra_clean_hidden_fields(p_campaign->'hidden_fields');
+
+    IF NULLIF(p_campaign->>'id', '') IS NULL THEN
+        INSERT INTO zuntra_campaigns (org_id, name, description, starts_at, ends_at, is_active, form, hidden_fields)
+        VALUES (p_org_id, v_name, left(COALESCE(p_campaign->>'description', ''), 500), v_start, v_end,
+                COALESCE((p_campaign->>'is_active')::boolean, true), v_form, v_hidden)
+        RETURNING id INTO v_id;
+    ELSE
+        v_id := (p_campaign->>'id')::uuid;
+        UPDATE zuntra_campaigns SET name = v_name, description = left(COALESCE(p_campaign->>'description', ''), 500),
+               starts_at = v_start, ends_at = v_end, is_active = COALESCE((p_campaign->>'is_active')::boolean, is_active),
+               form = v_form, hidden_fields = v_hidden, updated_at = now()
+         WHERE id = v_id AND org_id = p_org_id;
+        IF NOT FOUND THEN RAISE EXCEPTION 'Campaign not found or access denied.' USING ERRCODE = '42501'; END IF;
+        -- Hidden fields re-sync onto contacts that were already captured.
+        UPDATE zuntra_leads SET hidden_data = v_hidden WHERE campaign_id = v_id;
+    END IF;
+    RETURN v_id;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION zuntra_archive_campaign(p_token TEXT, p_org_id TEXT, p_campaign_id UUID, p_archive BOOLEAN DEFAULT true)
+RETURNS VOID
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, extensions AS $$
+BEGIN
+    PERFORM zuntra_require_workspace(p_token, p_org_id, 'admin');
+    UPDATE zuntra_campaigns SET archived_at = CASE WHEN p_archive THEN now() ELSE NULL END, updated_at = now()
+     WHERE id = p_campaign_id AND org_id = p_org_id;
+    IF NOT FOUND THEN RAISE EXCEPTION 'Campaign not found or access denied.' USING ERRCODE = '42501'; END IF;
+END;
+$$;
+
+-- Adds (or removes, with NULL) leads to a campaign after the fact. Hidden fields follow the campaign.
+CREATE OR REPLACE FUNCTION zuntra_assign_leads_campaign(p_token TEXT, p_org_id TEXT, p_lead_ids BIGINT[], p_campaign_id UUID)
+RETURNS INT
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, extensions AS $$
+DECLARE
+    v_hidden JSONB := '{}'::jsonb;
+    v_count INT;
+BEGIN
+    PERFORM zuntra_require_workspace(p_token, p_org_id, 'member');
+    IF cardinality(p_lead_ids) > 500 THEN RAISE EXCEPTION 'Choose up to 500 contacts at a time.'; END IF;
+    IF p_campaign_id IS NOT NULL THEN
+        SELECT hidden_fields INTO v_hidden FROM zuntra_campaigns WHERE id = p_campaign_id AND org_id = p_org_id;
+        IF NOT FOUND THEN RAISE EXCEPTION 'Campaign not found or access denied.' USING ERRCODE = '42501'; END IF;
+    END IF;
+    UPDATE zuntra_leads l SET campaign_id = p_campaign_id,
+           hidden_data = CASE WHEN p_campaign_id IS NULL THEN '{}'::jsonb ELSE v_hidden END, updated_at = now()
+      FROM zuntra_cards c
+     WHERE l.id = ANY(p_lead_ids) AND c.id = l.card_id AND c.org_id = p_org_id AND l.deleted_at IS NULL;
+    GET DIAGNOSTICS v_count = ROW_COUNT;
+    RETURN v_count;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION zuntra_campaign_insights(p_token TEXT, p_org_id TEXT, p_campaign_id UUID)
+RETURNS JSONB
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, extensions AS $$
+DECLARE
+    k zuntra_campaigns;
+    v_from TIMESTAMPTZ;
+    v_to TIMESTAMPTZ;
+BEGIN
+    PERFORM zuntra_require_workspace(p_token, p_org_id, 'member');
+    SELECT * INTO k FROM zuntra_campaigns WHERE id = p_campaign_id AND org_id = p_org_id;
+    IF NOT FOUND THEN RAISE EXCEPTION 'Campaign not found or access denied.' USING ERRCODE = '42501'; END IF;
+    v_from := COALESCE(k.starts_at, k.created_at);
+    v_to := COALESCE(k.ends_at, now());
+    RETURN jsonb_build_object(
+        'leads', (SELECT count(*) FROM zuntra_leads l WHERE l.campaign_id = k.id AND l.deleted_at IS NULL),
+        'by_status', COALESCE((SELECT jsonb_object_agg(s, n) FROM (SELECT COALESCE(l.status, 'new') s, count(*) n FROM zuntra_leads l WHERE l.campaign_id = k.id AND l.deleted_at IS NULL GROUP BY 1) x), '{}'::jsonb),
+        'by_card', COALESCE((SELECT jsonb_agg(jsonb_build_object('card_id', card_id, 'name', name, 'count', n) ORDER BY n DESC)
+                               FROM (SELECT l.card_id, c.name, count(*) n FROM zuntra_leads l JOIN zuntra_cards c ON c.id = l.card_id WHERE l.campaign_id = k.id AND l.deleted_at IS NULL GROUP BY l.card_id, c.name ORDER BY n DESC LIMIT 20) x), '[]'::jsonb),
+        'by_day', COALESCE((SELECT jsonb_agg(jsonb_build_object('day', d, 'count', n) ORDER BY d)
+                               FROM (SELECT (l.created_at AT TIME ZONE 'UTC')::date d, count(*) n FROM zuntra_leads l WHERE l.campaign_id = k.id AND l.deleted_at IS NULL GROUP BY 1) x), '[]'::jsonb),
+        'top_tags', COALESCE((SELECT jsonb_agg(jsonb_build_object('tag', t, 'count', n) ORDER BY n DESC)
+                               FROM (SELECT t, count(*) n FROM zuntra_leads l, jsonb_array_elements_text(l.tags) t WHERE l.campaign_id = k.id AND l.deleted_at IS NULL GROUP BY t ORDER BY n DESC LIMIT 8) x), '[]'::jsonb),
+        'card_views', (SELECT count(*) FROM zuntra_card_events e JOIN zuntra_cards c ON c.id = e.card_id WHERE c.org_id = p_org_id AND e.event_type = 'view' AND e.created_at BETWEEN v_from AND v_to),
+        'qr_scans', (SELECT count(*) FROM zuntra_card_events e JOIN zuntra_cards c ON c.id = e.card_id WHERE c.org_id = p_org_id AND e.event_type = 'qr_scan' AND e.created_at BETWEEN v_from AND v_to)
+    );
+END;
+$$;
+
+DO $$
+DECLARE f TEXT;
+BEGIN
+    FOREACH f IN ARRAY ARRAY[
+        'zuntra_list_campaigns(TEXT,TEXT)',
+        'zuntra_save_campaign(TEXT,TEXT,JSONB)',
+        'zuntra_archive_campaign(TEXT,TEXT,UUID,BOOLEAN)',
+        'zuntra_assign_leads_campaign(TEXT,TEXT,BIGINT[],UUID)',
+        'zuntra_campaign_insights(TEXT,TEXT,UUID)'
+    ] LOOP
+        EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC', f);
+        EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO anon, authenticated', f);
+    END LOOP;
+END $$;

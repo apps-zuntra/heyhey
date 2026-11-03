@@ -14,7 +14,8 @@ import {
   ArchiveRestore,
   Trash2,
 } from 'lucide-react';
-import { LeadContact, Employee } from '../../types';
+import { LeadContact, Employee, Campaign } from '../../types';
+import { leadsExportTable } from '../../utils/campaign';
 import Button from '../common/Button';
 import Input from '../common/Input';
 
@@ -25,17 +26,23 @@ interface LeadsViewProps {
   onUpdateContact?: (lead: LeadContact, changes: Partial<LeadContact>) => Promise<void>;
   onArchiveContact?: (lead: LeadContact) => void;
   onRestoreContact?: (lead: LeadContact) => Promise<void>;
+  campaigns?: Campaign[];
+  /** Adds contacts to a campaign after the fact (or removes them, with null). */
+  onAssignCampaign?: (leadIds: string[], campaignId: string | null) => Promise<void>;
 }
 
 const leadStatuses = ['new', 'contacted', 'qualified', 'won', 'lost'] as const;
 
-export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenContact, onUpdateContact, onArchiveContact, onRestoreContact }) => {
+export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenContact, onUpdateContact, onArchiveContact, onRestoreContact, campaigns = [], onAssignCampaign }) => {
   const [search, setSearch] = useState('');
   const [selectedEmp, setSelectedEmp] = useState('all');
   const [dateFilter, setDateFilter] = useState<'all' | '7d' | '30d' | '90d'>('all');
   const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'name' | 'company'>('newest');
   const [statusFilter, setStatusFilter] = useState<'all' | NonNullable<LeadContact['status']>>('all');
   const [showTrash, setShowTrash] = useState(false);
+  const [campaignFilter, setCampaignFilter] = useState<'all' | 'none' | string>('all');
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkError, setBulkError] = useState('');
   const [copyError, setCopyError] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copiedField, setCopiedField] = useState<string | null>(null);
@@ -46,6 +53,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenCo
       const matchesTrash = showTrash ? Boolean(lead.deleted_at) : !lead.deleted_at;
       const matchesStatus = statusFilter === 'all' || (lead.status || 'new') === statusFilter;
       const matchesEmp = selectedEmp === 'all' || lead.employee_id === selectedEmp;
+      const matchesCampaign = campaignFilter === 'all' || (campaignFilter === 'none' ? !lead.campaign_id : lead.campaign_id === campaignFilter);
       const matchesSearch =
         (lead.name ?? '').toLowerCase().includes(search.toLowerCase()) ||
         (lead.email ?? '').toLowerCase().includes(search.toLowerCase()) ||
@@ -59,7 +67,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenCo
         matchesDate = Number.isFinite(leadTime) && now - leadTime <= days * 24 * 60 * 60 * 1000;
       }
 
-      return matchesTrash && matchesStatus && matchesEmp && matchesSearch && matchesDate;
+      return matchesTrash && matchesStatus && matchesEmp && matchesCampaign && matchesSearch && matchesDate;
     })
     .sort((a, b) => {
       if (sortBy === 'newest') return (b.created_at ?? '').localeCompare(a.created_at ?? '');
@@ -69,7 +77,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenCo
       return 0;
     });
 
-  const hasActiveFilters = search.trim() !== '' || selectedEmp !== 'all' || dateFilter !== 'all' || statusFilter !== 'all' || showTrash;
+  const hasActiveFilters = search.trim() !== '' || selectedEmp !== 'all' || dateFilter !== 'all' || statusFilter !== 'all' || campaignFilter !== 'all' || showTrash;
 
   const handleCopy = async (lead: LeadContact) => {
     const text = `${lead.name} (${lead.company || 'N/A'})\nEmail: ${lead.email}\nPhone: ${lead.phone || 'N/A'}\nNote: ${lead.note || 'N/A'}`;
@@ -94,25 +102,23 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenCo
     }
   };
 
-  const handleExportCsv = () => {
-    const headers = ['Date', 'Status', 'Lead Name', 'Email', 'Phone', 'Company', 'Received By', 'Follow up', 'Tags', 'Note'];
-    const rows = filteredLeads.map((l) => [
-      new Date(l.created_at).toLocaleDateString(),
-      l.status || 'new',
-      l.name,
-      l.email,
-      l.phone,
-      l.company,
-      l.employee_name,
-      l.next_follow_up_at || '',
-      (l.tags || []).join(', '),
-      l.note,
-    ]);
+  const selectedLeads = filteredLeads.filter((lead) => selectedIds.includes(lead.id));
+  const allShownSelected = filteredLeads.length > 0 && selectedLeads.length === filteredLeads.length;
+  const toggleSelected = (id: string) => setSelectedIds((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
+
+  const exportLeads = (list: LeadContact[], label: string) => {
     downloadText(
-      csvDocument([headers, ...rows]),
-      `zuntra-captured-leads-${new Date().toISOString().slice(0, 10)}.csv`,
+      csvDocument(leadsExportTable(list, employees, campaigns)),
+      `zuntra-${label}-${new Date().toISOString().slice(0, 10)}.csv`,
       'text/csv;charset=utf-8;'
     );
+  };
+  const handleExportCsv = () => exportLeads(filteredLeads, 'captured-leads');
+  const assignSelected = async (value: string) => {
+    if (!onAssignCampaign || !value) return;
+    setBulkError('');
+    try { await onAssignCampaign(selectedLeads.map((lead) => lead.id), value === 'none' ? null : value); setSelectedIds([]); }
+    catch (error) { setBulkError(error instanceof Error ? error.message : 'Could not update those contacts.'); }
   };
 
   return (
@@ -204,6 +210,14 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenCo
             {leadStatuses.map(status => <option key={status} value={status}>{status.charAt(0).toUpperCase() + status.slice(1)}</option>)}
           </Input>
 
+          {campaigns.length > 0 && (
+            <Input as="select" aria-label="Filter by campaign" value={campaignFilter} onChange={(e) => setCampaignFilter(e.target.value)} className="py-2 px-3 text-xs bg-surface border-hairline rounded-lg">
+              <option value="all">All campaigns</option>
+              <option value="none">No campaign</option>
+              {campaigns.map(campaign => <option key={campaign.id} value={campaign.id}>{campaign.name}</option>)}
+            </Input>
+          )}
+
           <Button variant="ghost" onClick={() => setShowTrash(value => !value)} className="text-xs">
             <ArchiveRestore size={14}/>{showTrash ? 'Back to contacts' : `Trash (${leads.filter(lead => lead.deleted_at).length})`}
           </Button>
@@ -216,6 +230,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenCo
                 setSelectedEmp('all');
                 setDateFilter('all');
                 setStatusFilter('all');
+                setCampaignFilter('all');
                 setShowTrash(false);
               }}
               className="text-xs text-brand-blue hover:underline py-2 px-2"
@@ -225,6 +240,29 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenCo
           )}
         </div>
       </div>
+
+      {!showTrash && filteredLeads.length > 0 && (
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-hairline bg-white px-3.5 py-2.5 text-xs" role="group" aria-label="Bulk actions">
+          <label className="inline-flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" checked={allShownSelected} onChange={() => setSelectedIds(allShownSelected ? [] : filteredLeads.map((lead) => lead.id))} aria-label="Select all shown contacts" />
+            <span>{selectedLeads.length > 0 ? `${selectedLeads.length} selected` : 'Select all'}</span>
+          </label>
+          {selectedLeads.length > 0 && (
+            <>
+              <Button variant="secondary" onClick={() => exportLeads(selectedLeads, 'selected-contacts')} className="inline-flex items-center gap-1.5 text-xs"><Download size={13} /> Export selected</Button>
+              {onAssignCampaign && campaigns.length > 0 && (
+                <Input as="select" aria-label="Add selected to campaign" value="" onChange={(e) => void assignSelected(e.target.value)} className="py-1.5 px-2.5 text-xs bg-surface border-hairline rounded-lg">
+                  <option value="">Add to campaign...</option>
+                  {campaigns.filter(campaign => !campaign.archived_at).map(campaign => <option key={campaign.id} value={campaign.id}>{campaign.name}</option>)}
+                  <option value="none">Remove from campaign</option>
+                </Input>
+              )}
+              <button type="button" onClick={() => setSelectedIds([])} className="text-slate underline">Clear</button>
+            </>
+          )}
+          {bulkError && <span role="alert" className="text-red-700">{bulkError}</span>}
+        </div>
+      )}
 
       {/* CRM contact cards */}
       <div>
@@ -267,6 +305,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenCo
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
             {filteredLeads.map((lead) => (
               <article key={lead.id} className="p-5 bg-white border border-hairline rounded-2xl shadow-2xs hover:shadow-sm transition-shadow flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                {!showTrash && <input type="checkbox" className="mt-1.5 shrink-0" checked={selectedIds.includes(lead.id)} onChange={() => toggleSelected(lead.id)} aria-label={`Select ${lead.name}`} />}
                 <div className="space-y-3 flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2.5">
                     <span className="font-sans text-base text-ink font-medium">
@@ -279,7 +318,13 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenCo
                       </span>
                     )}
                     <span className="rounded-full border border-hairline bg-surface px-2 py-0.5 text-[11px] capitalize text-slate">{lead.status || 'new'}</span>
+                    {lead.campaign_id && campaigns.find(campaign => campaign.id === lead.campaign_id) && <span className="rounded-full border border-hairline bg-white px-2 py-0.5 text-[11px] text-slate">{campaigns.find(campaign => campaign.id === lead.campaign_id)!.name}</span>}
                   </div>
+                  {lead.custom_answers && Object.keys(lead.custom_answers).length > 0 && (
+                    <dl className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate">
+                      {Object.entries(lead.custom_answers).map(([question, answer]) => <div key={question} className="inline-flex gap-1"><dt className="text-steel">{question}:</dt><dd className="text-ink">{answer}</dd></div>)}
+                    </dl>
+                  )}
 
                   {/* Contact details with one-click copy */}
                   <div className="flex flex-col items-start gap-2 text-xs text-slate">

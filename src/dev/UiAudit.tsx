@@ -7,6 +7,9 @@ import { useState } from 'react';
 import { OverviewView } from '../components/admin/OverviewView';
 import { EmployeesView } from '../components/admin/EmployeesView';
 import { LeadsView } from '../components/admin/LeadsView';
+import { CampaignsView } from '../components/admin/CampaignsView';
+import { ExchangeDetailsModal } from '../components/card/modals/ExchangeDetailsModal';
+import { resolveTheme } from '../utils/themes';
 import { DepartmentsView } from '../components/admin/DepartmentsView';
 import { EventsView } from '../components/events/EventsView';
 import { AssetsHubView } from '../components/admin/AssetsHubView';
@@ -34,7 +37,7 @@ const org: Organization={id:'fixture',name:company.company_name,slug:'fixture',l
 const noop=()=>{}; const save=async()=>{};
 const loadAnalytics=async()=>({...INITIAL_ANALYTICS,totalViews:120,eventsByDate:[{date:'2026-09-24',views:30,interactions:8},{date:'2026-09-25',views:40,interactions:16},{date:'2026-09-26',views:50,interactions:20}]});
 const policyStore={getCardPolicy:async()=>({indexable:true,allowPublicQrDownload:true,showDirectCall:true,showWhatsApp:true}),saveCardPolicy:async()=>{}};
-const pages=['home','people','card-detail','contact-detail','overview','employees','leads','events','assets','departments','settings','analytics','enterprise','billing','branding','registration'];
+const pages=['home','people','card-detail','contact-detail','overview','employees','leads','campaigns','lead-form','events','assets','departments','settings','analytics','enterprise','billing','branding','registration'];
 export default function UiAudit(){
  const [page,setPage]=useState(new URLSearchParams(location.search).get('page') || 'home');
  const [empty,setEmpty]=useState(false);const [modal,setModal]=useState('');
@@ -49,7 +52,9 @@ export default function UiAudit(){
  {page==='contact-detail'&&<ContactDetail contact={lead} onBack={()=>setPage('leads')}/>}
  {page==='overview'&&<OverviewView employees={employees} company={company} analytics={INITIAL_ANALYTICS} onNavigate={setPage} onAddBusinessCard={actions.onOpenBusinessCard} onAddEventPass={actions.onOpenEventPass} {...actions}/>}
  {page==='employees'&&<EmployeesView employees={employees} departments={departments} company={company} eventCounts={{}} onAddBusinessCard={actions.onOpenBusinessCard} onAddEventPass={actions.onOpenEventPass} onEditEmployee={()=>setModal('card')} onToggleStatus={save} onDeleteEmployee={save} {...actions}/>}
- {page==='leads'&&<LeadsView employees={employees} leads={empty?[]:[lead]}/>}
+ {page==='leads'&&<LeadsView employees={employees} leads={empty?[]:[lead,{...lead,id:'lead2',name:'Priya Shah',email:'priya@example.com',campaign_id:'k1',custom_answers:{Budget:'50k+'}}]} campaigns={[{id:'k1',name:'Web Summit 2026',description:'',starts_at:null,ends_at:null,is_active:true,form:{gate:false,fields:[]},hidden_fields:{},archived_at:null,created_at:'2026-01-01',lead_count:1}]} onAssignCampaign={save}/>}
+ {page==='campaigns'&&<CampaignsView leads={empty?[]:[{...lead,campaign_id:'k1',custom_answers:{Budget:'10-50k'}}]} employees={employees} canManage onRefresh={save}/>}
+ {page==='lead-form'&&<ExchangeDetailsModal employee={employee} isOpen onClose={()=>setPage('home')} theme={resolveTheme('ivory')} onSuccess={noop} leadForm={{campaign_id:'k1',campaign_name:'Expo 2026',gate:new URLSearchParams(location.search).get('gate')==='1',fields:[{id:'q1',label:'Budget',type:'choice',required:true,options:['<10k','10-50k','50k+']},{id:'q2',label:'What are you interested in?',type:'text',required:false,options:[]}]}} gate={new URLSearchParams(location.search).get('gate')==='1'}/>}
  {page==='departments'&&<DepartmentsView employees={employees} departments={departments} onCreateDepartment={save} onDeleteDepartment={save}/>}
  {page==='events'&&<EventsView company={company} events={empty?[]:[event]} registrations={[]} onOpenCreateModal={()=>setModal('event')} onSelectEvent={()=>setModal('detail')}/>}
  {page==='assets'&&<AssetsHubView employees={employees} company={company} onOpenWidgetStudio={actions.onOpenWidget} onOpenBannerStudio={actions.onOpenBanner} onOpenSignatureStudio={actions.onOpenSignatureBanner}/>}

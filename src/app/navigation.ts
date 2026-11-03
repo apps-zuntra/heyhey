@@ -4,6 +4,7 @@ export const destinations: Record<string, { path: string; label: string }> = {
   overview: { path: 'home', label: 'Home' },
   employees: { path: 'cards', label: 'Cards' },
   leads: { path: 'contacts', label: 'Contacts' },
+  campaigns: { path: 'campaigns', label: 'Campaigns' },
   events: { path: 'events', label: 'Events' },
   analytics: { path: 'insights', label: 'Insights' },
   people: { path: 'people', label: 'People' },

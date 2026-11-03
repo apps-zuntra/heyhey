@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { X, Send, CheckCircle2, User, Mail, Phone, Building2, MessageSquare, Loader2 } from 'lucide-react';
-import { Employee } from '../../../types';
+import { CardLeadForm, Employee } from '../../../types';
 import { dataStore } from '../../../lib/store';
 import { ThemeConfig } from '../../../utils/themes';
 import Button from '../../common/Button';
+import { accentInk } from '../../../utils/accent';
+import { isNetworkError, queueLead } from '../../../utils/lead-queue';
 
 interface ExchangeDetailsModalProps {
   employee: Employee;
@@ -12,6 +14,10 @@ interface ExchangeDetailsModalProps {
   theme: ThemeConfig;
   onSuccess: (message: string) => void;
   isPreview?: boolean;
+  /** The running campaign's form: custom fields. */
+  leadForm?: CardLeadForm | null;
+  /** Lead capture mode: the form must be completed to see the card, so it cannot be dismissed. */
+  gate?: boolean;
 }
 
 export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
@@ -21,12 +27,16 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
   theme,
   onSuccess,
   isPreview = false,
+  leadForm = null,
+  gate = false,
 }) => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [company, setCompany] = useState('');
   const [note, setNote] = useState('');
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [queued, setQueued] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -48,22 +58,39 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
       return;
     }
 
+    const missing = (leadForm?.fields || []).find(field => field.required && !(answers[field.id] || '').trim());
+    if (missing) {
+      setError(`Please answer: ${missing.label}`);
+      return;
+    }
+
     setError(null);
     setSubmitting(true);
 
     try {
+      let savedOffline = false;
       if (!isPreview) {
-        await dataStore.exchangeContact(employee.id, {
+        const payload = {
           employee_id: employee.id,
           name: name.trim(),
           email: email.trim(),
           phone: phone.trim(),
           company: company.trim(),
           note: note.trim(),
-        });
+          answers: Object.fromEntries((leadForm?.fields || []).map(field => [field.id, (answers[field.id] || '').trim()]).filter(([, value]) => value)),
+        };
+        try {
+          await dataStore.exchangeContact(employee.id, payload);
+        } catch (sendError) {
+          // No signal (common at events): keep it on this device and send it when the connection is back.
+          if (!isNetworkError(sendError)) throw sendError;
+          queueLead(localStorage, employee.id, payload);
+          savedOffline = true;
+        }
       }
+      setQueued(savedOffline);
       setSubmitted(true);
-      onSuccess(isPreview ? 'Preview complete — no details were sent.' : `Sent your details to ${employee.full_name}!`);
+      onSuccess(isPreview ? 'Preview complete — no details were sent.' : savedOffline ? 'Saved. It will be sent when you are back online.' : `Sent your details to ${employee.full_name}!`);
       setTimeout(() => {
         setSubmitted(false);
         setName('');
@@ -71,6 +98,7 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
         setPhone('');
         setCompany('');
         setNote('');
+        setAnswers({});
         onClose();
       }, 2800);
     } catch (err) {
@@ -82,7 +110,7 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+    <div className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 backdrop-blur-sm animate-fade-in ${gate ? 'bg-black/90' : 'bg-black/60'}`} role="dialog" aria-modal="true" aria-label="Contact details form">
       <div
         className={`w-full max-w-md rounded-t-3xl sm:rounded-2xl p-6 sm:p-7 shadow-2xl relative border ${
           theme.isDark
@@ -100,14 +128,14 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
               Connect with {(employee.full_name ?? '').split(' ')[0]}
             </h3>
           </div>
-          <Button variant="ghost"
+          {!gate && <Button variant="ghost"
             type="button"
             onClick={onClose}
             className="w-8 h-8 rounded-full flex items-center justify-center text-steel hover:text-black dark:hover:text-white transition-colors bg-black/5 dark:bg-white/5"
             aria-label="Close modal"
           >
             <X size={16} />
-          </Button>
+          </Button>}
         </div>
 
         {submitted ? (
@@ -116,10 +144,10 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
               <CheckCircle2 size={32} />
             </div>
             <h4 className="font-sans text-lg text-emerald-600 dark:text-emerald-400 font-medium">
-              {isPreview ? 'Preview complete' : 'Details exchanged!'}
+              {isPreview ? 'Preview complete' : queued ? 'Saved for sending' : 'Details exchanged!'}
             </h4>
             <p className="text-xs text-steel mt-1 max-w-xs mb-4">
-              {isPreview ? 'No details were sent or stored in this preview.' : `Your contact details have been shared with ${employee.full_name}.`}
+              {isPreview ? 'No details were sent or stored in this preview.' : queued ? 'You appear to be offline. Your details are saved on this device and will be sent automatically when you are back online.' : `Your contact details have been shared with ${employee.full_name}.`}
             </p>
             <Button
               type="button"
@@ -130,6 +158,7 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
                 setPhone('');
                 setCompany('');
                 setNote('');
+                setAnswers({});
                 onClose();
               }}
               className="px-6 py-2 rounded-full text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white"
@@ -140,7 +169,7 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
         ) : (
           <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
             <p className="text-xs text-steel leading-relaxed">
-              Drop your details below to exchange cards. Your info goes directly to {employee.full_name}&apos;s contact inbox.
+              {gate ? `Share your details to view ${employee.full_name}'s card.` : 'Drop your details below to exchange cards.'} Your info goes directly to {employee.full_name}&apos;s contact inbox.
             </p>
 
             {error && (
@@ -252,6 +281,31 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
               </div>
             </div>
 
+            {(leadForm?.fields || []).map(field => {
+              const inputClass = `w-full text-xs px-3 py-2.5 rounded-xl border focus:outline-none transition-all ${
+                theme.isDark
+                  ? 'bg-[#22201D] border-[#33302A] text-white focus:border-brand-blue'
+                  : 'bg-surface border-hairline text-black focus:border-ink'
+              }`;
+              return (
+                <div key={field.id}>
+                  <label htmlFor={`lead-${field.id}`} className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-1">
+                    {field.label}{field.required ? <span className="text-red-500"> *</span> : ' (Optional)'}
+                  </label>
+                  {field.type === 'choice' ? (
+                    <select id={`lead-${field.id}`} value={answers[field.id] || ''} onChange={(e) => setAnswers(prev => ({ ...prev, [field.id]: e.target.value }))} className={inputClass} required={field.required}>
+                      <option value="">Choose one</option>
+                      {field.options.map(option => <option key={option} value={option}>{option}</option>)}
+                    </select>
+                  ) : field.type === 'longtext' ? (
+                    <textarea id={`lead-${field.id}`} rows={2} maxLength={500} value={answers[field.id] || ''} onChange={(e) => setAnswers(prev => ({ ...prev, [field.id]: e.target.value }))} className={`${inputClass} resize-none`} required={field.required} />
+                  ) : (
+                    <input id={`lead-${field.id}`} type="text" maxLength={500} value={answers[field.id] || ''} onChange={(e) => setAnswers(prev => ({ ...prev, [field.id]: e.target.value }))} className={inputClass} required={field.required} />
+                  )}
+                </div>
+              );
+            })}
+
             <div className="pt-2">
               <Button
                 type="submit"
@@ -259,7 +313,7 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
                 className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs font-medium uppercase tracking-wider transition-all shadow-md disabled:opacity-50"
                 style={{
                   backgroundColor: theme.accent,
-                  color: '#FFFFFF',
+                  color: accentInk(theme.accent),
                 }}
               >
                 {submitting ? (
