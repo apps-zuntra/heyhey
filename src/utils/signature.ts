@@ -56,7 +56,7 @@ function iconImage(base: string, name: IconName, bg: string, size: number) {
 
 function contactRow(base: string, icon: IconName, label: string, href: string, bg: string, fontSize: number) {
   if (!label || !href) return '';
-  return `<tr><td width="30" style="padding:3px 8px 3px 0;vertical-align:middle;border:0">${iconImage(base, icon, bg, 22)}</td><td style="padding:3px 0;vertical-align:middle;border:0"><a href="${e(href)}" style="color:#29231f;text-decoration:none;font-size:${fontSize}px">${e(label)}</a></td></tr>`;
+  return `<td width="30" style="padding:4px 8px 4px 0;vertical-align:middle;border:0">${iconImage(base, icon, bg, 22)}</td><td style="padding:4px 14px 4px 0;vertical-align:middle;border:0"><a href="${e(href)}" style="color:#29231f;text-decoration:none;font-size:${fontSize}px">${e(label)}</a></td>`;
 }
 
 /** Email-client-safe HTML. Uses tables and inline styles so copy/paste works in major clients. */
@@ -103,9 +103,12 @@ export function signatureHtml(employee: Employee, company: CompanySettings, opti
     websiteHref ? contactRow(base, 'globe', employee.website_url.replace(/^https?:\/\//i, '').replace(/\/$/, ''), websiteHref, accent, metrics.text) : '',
     calendarHref ? contactRow(base, 'calendar', 'Book a meeting', calendarHref, accent, metrics.text) : '',
     enabled('location') && employee.location
-      ? `<tr><td width="30" style="padding:3px 8px 3px 0;vertical-align:middle;border:0">${iconImage(base, 'pin', accent, 22)}</td><td style="padding:3px 0;color:#29231f;font-size:${metrics.text}px;vertical-align:middle;border:0">${e(employee.location)}</td></tr>`
+      ? `<td width="30" style="padding:4px 8px 4px 0;vertical-align:middle;border:0">${iconImage(base, 'pin', accent, 22)}</td><td style="padding:4px 14px 4px 0;color:#29231f;font-size:${metrics.text}px;vertical-align:middle;border:0">${e(employee.location)}</td>`
       : '',
-  ].filter(Boolean).join('');
+  ].filter(Boolean);
+  // Two columns when there is enough to show, like a business card; one column otherwise.
+  const perRow = !compact && rows.length > 2 ? 2 : 1;
+  const rowsHtml = Array.from({ length: Math.ceil(rows.length / perRow) }, (_, i) => `<tr>${rows.slice(i * perRow, i * perRow + perRow).join('')}</tr>`).join('');
 
   const socialIcon = (href: string, icon: IconName, label: string) => href && base
     ? `<a href="${e(href)}" title="${e(label)}" style="display:inline-block;margin-right:7px;text-decoration:none">${iconImage(base, icon, accent, 26).replace('display:block;', 'display:inline-block;')}</a>`
@@ -132,7 +135,11 @@ export function signatureHtml(employee: Employee, company: CompanySettings, opti
     .map((link) => `<a href="${e(link.url)}" style="display:inline-block;margin:6px 6px 0 0;border:1px solid ${accent};color:${accent};text-decoration:none;border-radius:7px;padding:6px 11px;font-size:${Math.max(10, metrics.text - 1)}px;font-weight:700">${e(link.label)}</a>`)
     .join('');
 
-  const identity = `<div style="font-family:${font},Arial,sans-serif;font-size:${metrics.name}px;line-height:1.15;font-weight:700;letter-spacing:-.45px;color:#211915">${e(employee.full_name)}</div><div style="margin-top:4px;color:#6f6862;font-size:${metrics.text}px;line-height:1.35">${roleLine}</div>${rows ? `<table ${TABLE} style="${TABLE_STYLE};margin-top:10px">${rows}</table>` : ''}${social || saveButton ? `<div style="margin-top:10px;white-space:nowrap">${social}${saveButton ? `<span style="display:inline-block;vertical-align:top;margin-left:${social ? 5 : 0}px">${saveButton}</span>` : ''}</div>` : ''}${customButtons ? `<div>${customButtons}</div>` : ''}`;
+  const rule = `<div style="height:1px;line-height:1px;font-size:1px;background:#e4dfd9;margin:10px 0 6px">&nbsp;</div>`;
+  const footer = social || saveButton
+    ? `<table ${TABLE} style="${TABLE_STYLE};width:100%;margin-top:6px"><tr><td style="vertical-align:middle;border:0;white-space:nowrap">${social}</td><td align="right" style="vertical-align:middle;border:0;text-align:right">${saveButton}</td></tr></table>`
+    : '';
+  const identity = `<div style="font-family:${font},Arial,sans-serif;font-size:${metrics.name}px;line-height:1.15;font-weight:700;letter-spacing:-.45px;color:#211915">${e(employee.full_name)}</div><div style="margin-top:4px;color:#7a736d;font-size:${metrics.text}px;line-height:1.35">${roleLine}</div>${rowsHtml ? `${rule}<table ${TABLE} style="${TABLE_STYLE}">${rowsHtml}</table>` : ''}${footer ? `${rule}${footer}` : ''}${customButtons ? `<div>${customButtons}</div>` : ''}`;
 
   const promo = options.promo;
   const promoColor = validHex(promo?.color) ? promo!.color : accent;
@@ -145,5 +152,5 @@ export function signatureHtml(employee: Employee, company: CompanySettings, opti
     return `<table ${TABLE} style="${TABLE_STYLE};font-family:${font},Arial,sans-serif;font-size:${metrics.text}px;line-height:1.45;width:100%;max-width:520px"><tr><td style="vertical-align:top;border:0;border-left:3px solid ${accent};padding-left:${metrics.gap}px">${identity}</td></tr>${promoRow}</table>`;
   }
 
-  return `<table ${TABLE} style="${TABLE_STYLE};font-family:${font},Arial,sans-serif;font-size:${metrics.text}px;line-height:1.45;width:100%;max-width:560px"><tr><td width="${metrics.photo + metrics.gap}" style="vertical-align:top;padding-right:${metrics.gap}px;border:0">${portrait}${brandMark}</td><td style="vertical-align:top;border:0;border-bottom:1px solid #ded8d2;padding-bottom:8px">${identity}</td></tr>${promoRow}</table>`;
+  return `<table ${TABLE} style="${TABLE_STYLE};font-family:${font},Arial,sans-serif;font-size:${metrics.text}px;line-height:1.45;width:100%;max-width:600px"><tr><td width="${metrics.photo + metrics.gap}" style="vertical-align:top;padding-right:${metrics.gap}px;border:0">${portrait}${brandMark}</td><td style="vertical-align:top;border:0">${identity}</td></tr>${promoRow}</table>`;
 }
