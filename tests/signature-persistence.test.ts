@@ -7,6 +7,7 @@ import { PGlite } from '@electric-sql/pglite';
 const db = new PGlite();
 let ownerToken = '';
 let memberToken = '';
+let adminToken = '';
 let outsiderToken = '';
 let workspaceId = '';
 let cardId = '';
@@ -34,10 +35,13 @@ before(async () => {
 
   ownerToken = (await rpc('zuntra_register', ['owner@signatures.test', 'very-secure-password', 'Owner', ''])).token;
   memberToken = (await rpc('zuntra_register', ['member@signatures.test', 'very-secure-password', 'Member', ''])).token;
+  adminToken = (await rpc('zuntra_register', ['admin@signatures.test', 'very-secure-password', 'Admin', ''])).token;
   outsiderToken = (await rpc('zuntra_register', ['outsider@signatures.test', 'very-secure-password', 'Outsider', ''])).token;
   workspaceId = (await rpc('zuntra_create_workspace', [ownerToken, 'Signature Co', 'signature-co', 'business', '#111111', '#222222', 'ivory'])).id;
   const memberId = (await q("select id from zuntra_user_accounts where email='member@signatures.test'"))[0].id;
+  const adminId = (await q("select id from zuntra_user_accounts where email='admin@signatures.test'"))[0].id;
   await db.query("insert into zuntra_workspace_members(workspace_id,user_id,email,role,status) values($1,$2,'member@signatures.test','member','active')", [workspaceId, memberId]);
+  await db.query("insert into zuntra_workspace_members(workspace_id,user_id,email,role,status) values($1,$2,'admin@signatures.test','admin','active')", [workspaceId, adminId]);
   await rpc('zuntra_create_card', [ownerToken, workspaceId, { slug: 'signature-card', name: 'Ada', is_active: true }]);
   cardId = (await q("select id from zuntra_cards where slug='signature-card'"))[0].id;
 });
@@ -65,6 +69,18 @@ test('an outsider cannot read or replace another workspace card settings', async
   await assert.rejects(saveSignature(outsiderToken, cardId, settings), /denied/i);
 });
 
+test('team templates are readable by members, writable by admins only, and validate override groups', async () => {
+  const template = { enabled: true, settings: { ...settings, sigStyle: 'modern_compact', pickedAccent: '#334455' }, allowedOverrides: ['fields', 'button'] };
+  assert.equal(await rpc('zuntra_get_team_signature', [memberToken, workspaceId]), null);
+  await assert.rejects(db.query('select zuntra_save_team_signature($1,$2,$3::jsonb)', [memberToken, workspaceId, JSON.stringify(template)]), /permission/i);
+  const saved = (await db.query<any>('select zuntra_save_team_signature($1,$2,$3::jsonb) as result', [adminToken, workspaceId, JSON.stringify(template)])).rows[0].result;
+  assert.deepEqual(saved, template);
+  assert.deepEqual(await rpc('zuntra_get_team_signature', [memberToken, workspaceId]), template);
+  await assert.rejects(rpc('zuntra_get_team_signature', [outsiderToken, workspaceId]), /denied/i);
+  await assert.rejects(db.query('select zuntra_save_team_signature($1,$2,$3::jsonb)', [ownerToken, workspaceId, JSON.stringify({ ...template, allowedOverrides: ['layout', 'everything'] })]), /Unknown signature override group/);
+  await assert.rejects(db.query('select zuntra_save_team_signature($1,$2,$3::jsonb)', [ownerToken, workspaceId, JSON.stringify({ ...template, extra: true })]), /Unknown team signature setting/);
+});
+
 test('settings reject unknown keys, large payloads, unsafe URLs, bad colours and bad field shapes', async () => {
   await assert.rejects(saveSignature(ownerToken, cardId, { ...settings, surprise: true }), /Unknown signature setting/);
   await assert.rejects(saveSignature(ownerToken, cardId, { ...settings, promoText: 'x'.repeat(8_200) }), /smaller than 8 KB/);
@@ -78,12 +94,15 @@ test('tables have no browser grants, RPC grants are explicit, and the migration 
   const privileges = (await q(`select
     has_table_privilege('anon','public.zuntra_signatures','select') as table_read,
     has_table_privilege('authenticated','public.zuntra_signatures','update') as table_write,
+    has_table_privilege('anon','public.zuntra_team_signatures','select') as team_table_read,
     has_function_privilege('public','public.zuntra_get_signature(text,text)','execute') as public_get,
     has_function_privilege('anon','public.zuntra_get_signature(text,text)','execute') as anon_get,
     has_function_privilege('authenticated','public.zuntra_save_signature(text,text,jsonb)','execute') as auth_save,
-    has_function_privilege('anon','public.zuntra_validate_signature_settings(jsonb)','execute') as helper`))[0];
-  assert.deepEqual(privileges, { table_read: false, table_write: false, public_get: false, anon_get: true, auth_save: true, helper: false });
+    has_function_privilege('anon','public.zuntra_get_team_signature(text,text)','execute') as anon_team_get,
+    has_function_privilege('authenticated','public.zuntra_save_team_signature(text,text,jsonb)','execute') as auth_team_save,
+    has_function_privilege('anon','public.zuntra_validate_signature_settings(jsonb)','execute') as helper,
+    has_function_privilege('anon','public.zuntra_validate_team_signature(jsonb)','execute') as team_helper`))[0];
+  assert.deepEqual(privileges, { table_read: false, table_write: false, team_table_read: false, public_get: false, anon_get: true, auth_save: true, anon_team_get: true, auth_team_save: true, helper: false, team_helper: false });
   await db.exec(readFileSync('supabase/migrations/20261111_signatures.sql', 'utf8'));
   assert.equal((await getSignature(ownerToken, cardId)).saveLabel, 'Add to contacts');
 });
-

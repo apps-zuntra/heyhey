@@ -30,3 +30,11 @@ Send a test message after installation. Gmail may clip very long messages, Outlo
 The preview panel has Live, Gmail, Outlook, and Dark mode views. Gmail removes positioning, floats, animation, and filters; Outlook also removes properties commonly ignored by the Word rendering engine; Dark mode maps light surfaces and dark text to a forced-dark palette. Gmail and dark mode use a narrower viewport.
 
 These are deterministic approximations, not screenshots from the mail clients. The panel labels them as such, and a real test email remains the release check.
+
+## Team templates
+
+Workspace owners and admins can enable one team template from the Team section. It stores layout, font, size, brand colour, default contact-field choices, button copy, and campaign choices once per workspace. Every rendered signature still fills in the selected cardholder’s own name, title, company, portrait, and contact details.
+
+The template is the base. Admins explicitly unlock any of five personal override groups: layout, brand, contact fields, card button, and campaign. A card’s saved design is not deleted when a group is locked; it starts applying again if the group is later unlocked or the team template is disabled.
+
+`zuntra_get_team_signature` is available to any workspace member. `zuntra_save_team_signature` requires an owner or admin. The `zuntra_team_signatures` table has RLS enabled and no direct browser grants.

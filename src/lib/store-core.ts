@@ -213,6 +213,13 @@ export function createDataStore(getClient: () => SupabaseClient, storage: Pick<S
     async saveSignature(cardId: string, settings: import('../utils/signature-settings').SignatureSettings): Promise<import('../utils/signature-settings').SignatureSettings> {
       return assertResult(await db().rpc('zuntra_save_signature', { p_token: getToken(), p_card_id: cardId, p_settings: settings })) as import('../utils/signature-settings').SignatureSettings;
     },
+    async getTeamSignature(workspaceId: string): Promise<import('../utils/signature-settings').TeamSignatureTemplate | null> {
+      const template = assertResult(await db().rpc('zuntra_get_team_signature', { p_token: getToken(), p_org_id: workspaceId }));
+      return (template || null) as import('../utils/signature-settings').TeamSignatureTemplate | null;
+    },
+    async saveTeamSignature(workspaceId: string, template: import('../utils/signature-settings').TeamSignatureTemplate): Promise<import('../utils/signature-settings').TeamSignatureTemplate> {
+      return assertResult(await db().rpc('zuntra_save_team_signature', { p_token: getToken(), p_org_id: workspaceId, p_template: template })) as import('../utils/signature-settings').TeamSignatureTemplate;
+    },
 
     // ── Departments ────────────────────────────────────────────────────────────
     async getDepartments(): Promise<Department[]> {

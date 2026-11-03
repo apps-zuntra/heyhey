@@ -15,6 +15,14 @@ export interface SignatureSettings {
   promoBgColor: string;
 }
 
+export type SignatureOverrideGroup = 'layout' | 'brand' | 'fields' | 'button' | 'campaign';
+
+export interface TeamSignatureTemplate {
+  enabled: boolean;
+  settings: SignatureSettings;
+  allowedOverrides: SignatureOverrideGroup[];
+}
+
 export const DEFAULT_SIGNATURE_FIELDS: Record<SignatureField, boolean> = {
   phone: true,
   email: true,
@@ -37,6 +45,20 @@ export const DEFAULT_SIGNATURE_SETTINGS: SignatureSettings = {
   promoText: 'See what we are building',
   promoUrl: '',
   promoBgColor: '#211915',
+};
+
+export const SIGNATURE_OVERRIDE_GROUPS: { id: SignatureOverrideGroup; label: string; hint: string }[] = [
+  { id: 'layout', label: 'Layout and size', hint: 'Cardholders can choose the layout, font, and scale.' },
+  { id: 'brand', label: 'Brand colour', hint: 'Cardholders can choose their own accent.' },
+  { id: 'fields', label: 'Contact fields', hint: 'Cardholders can hide or show available contact methods.' },
+  { id: 'button', label: 'Card button', hint: 'Cardholders can change the button label.' },
+  { id: 'campaign', label: 'Campaign banner', hint: 'Cardholders can use their own campaign call to action.' },
+];
+
+export const DEFAULT_TEAM_SIGNATURE_TEMPLATE: TeamSignatureTemplate = {
+  enabled: false,
+  settings: DEFAULT_SIGNATURE_SETTINGS,
+  allowedOverrides: [],
 };
 
 const styles: SignatureStyle[] = ['executive_banner', 'modern_compact', 'promo_strip'];
@@ -95,3 +117,37 @@ export function sanitizeSignatureSettings(value: unknown): SignatureSettings {
   };
 }
 
+export function sanitizeTeamSignatureTemplate(value: unknown): TeamSignatureTemplate {
+  const input = value && typeof value === 'object' && !Array.isArray(value)
+    ? value as Record<string, unknown>
+    : {};
+  const knownGroups = new Set(SIGNATURE_OVERRIDE_GROUPS.map((group) => group.id));
+  const allowedOverrides = Array.isArray(input.allowedOverrides)
+    ? [...new Set(input.allowedOverrides.filter((group): group is SignatureOverrideGroup => typeof group === 'string' && knownGroups.has(group as SignatureOverrideGroup)))]
+    : [];
+  return {
+    enabled: input.enabled === true,
+    settings: sanitizeSignatureSettings(input.settings),
+    allowedOverrides,
+  };
+}
+
+const GROUP_KEYS: Record<SignatureOverrideGroup, (keyof SignatureSettings)[]> = {
+  layout: ['sigStyle', 'signatureSize', 'font'],
+  brand: ['pickedAccent'],
+  fields: ['visibleFields'],
+  button: ['saveLabel'],
+  campaign: ['includePromoBanner', 'promoText', 'promoUrl', 'promoBgColor'],
+};
+
+/** Team choices are the base. Personal settings are layered only for groups the admin unlocked. */
+export function mergeSignatureSettings(personal: SignatureSettings, team?: TeamSignatureTemplate | null): SignatureSettings {
+  if (!team?.enabled) return sanitizeSignatureSettings(personal);
+  const merged = sanitizeSignatureSettings(team.settings);
+  for (const group of team.allowedOverrides) {
+    for (const key of GROUP_KEYS[group]) {
+      Object.assign(merged, { [key]: personal[key] });
+    }
+  }
+  return sanitizeSignatureSettings(merged);
+}

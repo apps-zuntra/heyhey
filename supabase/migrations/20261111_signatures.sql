@@ -11,6 +11,14 @@ CREATE INDEX IF NOT EXISTS idx_zuntra_signatures_org ON public.zuntra_signatures
 ALTER TABLE public.zuntra_signatures ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.zuntra_signatures FROM PUBLIC, anon, authenticated;
 
+CREATE TABLE IF NOT EXISTS public.zuntra_team_signatures (
+    org_id     TEXT PRIMARY KEY REFERENCES public.zuntra_workspaces(id) ON DELETE CASCADE,
+    settings   JSONB NOT NULL DEFAULT '{}'::jsonb,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+ALTER TABLE public.zuntra_team_signatures ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.zuntra_team_signatures FROM PUBLIC, anon, authenticated;
+
 CREATE OR REPLACE FUNCTION public.zuntra_validate_signature_settings(p_settings JSONB)
 RETURNS JSONB
 LANGUAGE plpgsql
@@ -90,6 +98,49 @@ BEGIN
 END;
 $$;
 
+CREATE OR REPLACE FUNCTION public.zuntra_validate_team_signature(p_template JSONB)
+RETURNS JSONB
+LANGUAGE plpgsql
+IMMUTABLE
+SET search_path = public, extensions
+AS $$
+DECLARE
+    v_key TEXT;
+    v_item JSONB;
+    v_group TEXT;
+    v_allowed JSONB := '[]'::jsonb;
+BEGIN
+    IF p_template IS NULL OR jsonb_typeof(p_template) <> 'object' THEN
+        RAISE EXCEPTION 'Team signature template must be an object.';
+    END IF;
+    IF octet_length(convert_to(p_template::text, 'UTF8')) >= 8192 THEN
+        RAISE EXCEPTION 'Team signature template must be smaller than 8 KB.';
+    END IF;
+    SELECT key INTO v_key FROM jsonb_object_keys(p_template) AS key
+     WHERE key <> ALL (ARRAY['enabled','settings','allowedOverrides']::TEXT[]) LIMIT 1;
+    IF v_key IS NOT NULL THEN RAISE EXCEPTION 'Unknown team signature setting: %', v_key; END IF;
+    IF p_template ? 'enabled' AND jsonb_typeof(p_template->'enabled') <> 'boolean' THEN
+        RAISE EXCEPTION 'Team signature status must be true or false.';
+    END IF;
+    IF p_template ? 'allowedOverrides' AND jsonb_typeof(p_template->'allowedOverrides') <> 'array' THEN
+        RAISE EXCEPTION 'Allowed signature overrides must be a list.';
+    END IF;
+    FOR v_item IN SELECT value FROM jsonb_array_elements(COALESCE(p_template->'allowedOverrides', '[]'::jsonb)) LOOP
+        IF jsonb_typeof(v_item) <> 'string' THEN RAISE EXCEPTION 'Choose valid signature override groups.'; END IF;
+        v_group := v_item #>> '{}';
+        IF v_group NOT IN ('layout','brand','fields','button','campaign') THEN
+            RAISE EXCEPTION 'Unknown signature override group: %', v_group;
+        END IF;
+        IF NOT v_allowed ? v_group THEN v_allowed := v_allowed || jsonb_build_array(v_group); END IF;
+    END LOOP;
+    RETURN jsonb_build_object(
+      'enabled', COALESCE((p_template->>'enabled')::boolean, false),
+      'settings', public.zuntra_validate_signature_settings(COALESCE(p_template->'settings', '{}'::jsonb)),
+      'allowedOverrides', v_allowed
+    );
+END;
+$$;
+
 CREATE OR REPLACE FUNCTION public.zuntra_get_signature(p_token TEXT, p_card_id TEXT)
 RETURNS JSONB
 LANGUAGE plpgsql
@@ -131,9 +182,45 @@ BEGIN
 END;
 $$;
 
+CREATE OR REPLACE FUNCTION public.zuntra_get_team_signature(p_token TEXT, p_org_id TEXT)
+RETURNS JSONB
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public, extensions
+AS $$
+DECLARE v_template JSONB;
+BEGIN
+    PERFORM public.zuntra_require_workspace(p_token, p_org_id, 'member');
+    SELECT settings INTO v_template FROM public.zuntra_team_signatures WHERE org_id = p_org_id;
+    RETURN v_template;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.zuntra_save_team_signature(p_token TEXT, p_org_id TEXT, p_template JSONB)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, extensions
+AS $$
+DECLARE v_clean JSONB;
+BEGIN
+    PERFORM public.zuntra_require_workspace(p_token, p_org_id, 'admin');
+    v_clean := public.zuntra_validate_team_signature(p_template);
+    INSERT INTO public.zuntra_team_signatures(org_id, settings, updated_at)
+    VALUES (p_org_id, v_clean, now())
+    ON CONFLICT (org_id) DO UPDATE SET settings = EXCLUDED.settings, updated_at = now();
+    RETURN v_clean;
+END;
+$$;
+
 REVOKE ALL ON FUNCTION public.zuntra_validate_signature_settings(JSONB) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.zuntra_validate_team_signature(JSONB) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.zuntra_get_signature(TEXT, TEXT) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.zuntra_save_signature(TEXT, TEXT, JSONB) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.zuntra_get_team_signature(TEXT, TEXT) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.zuntra_save_team_signature(TEXT, TEXT, JSONB) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.zuntra_get_signature(TEXT, TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.zuntra_save_signature(TEXT, TEXT, JSONB) TO anon, authenticated;
-
+GRANT EXECUTE ON FUNCTION public.zuntra_get_team_signature(TEXT, TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.zuntra_save_team_signature(TEXT, TEXT, JSONB) TO anon, authenticated;

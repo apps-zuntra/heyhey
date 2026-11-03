@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, CalendarDays, Check, Copy, Download, Globe2, Image as ImageIcon, LayoutTemplate, Link2, Mail, MapPin, MessageCircle, Palette, PanelTop, Phone, Settings2, UserRound, X } from 'lucide-react';
+import { AlertTriangle, CalendarDays, Check, Copy, Download, Globe2, Image as ImageIcon, LayoutTemplate, Link2, Mail, MapPin, MessageCircle, Palette, PanelTop, Phone, Settings2, UserRound, UsersRound, X } from 'lucide-react';
 import { useDialogFocus } from '../../../hooks/useDialogFocus';
 import { SignatureField, SignatureFont, SignatureSize, SignatureStyle, signatureHtml } from '../../../utils/signature';
 import { downloadText, publicCardUrl, resolveCardCompanyName, safeWebUrl } from '../../../utils/presentation';
 import { ACCENT_SWATCHES, normalizeAccent } from '../../../utils/accent';
-import { DEFAULT_SIGNATURE_FIELDS, DEFAULT_SIGNATURE_SETTINGS, SIGNATURE_STORAGE_PREFIX, sanitizeSignatureSettings, type SignatureSettings } from '../../../utils/signature-settings';
+import { DEFAULT_SIGNATURE_FIELDS, DEFAULT_SIGNATURE_SETTINGS, DEFAULT_TEAM_SIGNATURE_TEMPLATE, SIGNATURE_OVERRIDE_GROUPS, SIGNATURE_STORAGE_PREFIX, mergeSignatureSettings, sanitizeSignatureSettings, sanitizeTeamSignatureTemplate, type SignatureOverrideGroup, type SignatureSettings, type TeamSignatureTemplate } from '../../../utils/signature-settings';
 import { dataStore } from '../../../lib/store';
 import { signatureQualityChecks } from '../../../utils/signature-quality';
 import { CompanySettings, Employee } from '../../../types';
@@ -21,13 +21,14 @@ interface SignatureBannerEditorModalProps {
   company: CompanySettings;
 }
 
-type StudioSection = 'details' | 'email' | 'links' | 'design' | 'banner' | 'settings';
+type StudioSection = 'details' | 'email' | 'links' | 'design' | 'banner' | 'team' | 'settings';
 const NAV_ITEMS = [
   { id: 'details', label: 'Details', icon: UserRound },
   { id: 'email', label: 'Email', icon: Mail },
   { id: 'links', label: 'Links', icon: Link2 },
   { id: 'design', label: 'Design', icon: Palette },
   { id: 'banner', label: 'Banners', icon: PanelTop },
+  { id: 'team', label: 'Team', icon: UsersRound },
   { id: 'settings', label: 'Settings', icon: Settings2 },
 ] as const;
 const THEMES: string[] = ACCENT_SWATCHES.filter(swatch => swatch.name !== 'Lime').map(swatch => swatch.value);
@@ -68,11 +69,41 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
   const [copyError, setCopyError] = useState('');
   const [logoWidth, setLogoWidth] = useState<number | null>(null);
   const [persistenceState, setPersistenceState] = useState<'loading' | 'saved' | 'saving' | 'offline' | 'migrated'>('loading');
+  const [workspaceId, setWorkspaceId] = useState('');
+  const [canManageTeam, setCanManageTeam] = useState(false);
+  const [teamTemplate, setTeamTemplate] = useState<TeamSignatureTemplate | null>(null);
+  const [teamDraft, setTeamDraft] = useState<TeamSignatureTemplate>(DEFAULT_TEAM_SIGNATURE_TEMPLATE);
+  const [teamSaveState, setTeamSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const lastPersisted = useRef('');
 
   useEffect(() => {
     if (!employees.some((employee) => employee.id === selectedEmpId)) setSelectedEmpId(employees[0]?.id || '');
   }, [employees, selectedEmpId]);
+  useEffect(() => {
+    if (!isOpen) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const org = await dataStore.getActiveOrganization();
+        if (!org || cancelled) return;
+        setWorkspaceId(org.id);
+        const canManage = org.member_role === 'owner' || org.member_role === 'admin';
+        setCanManageTeam(canManage);
+        const stored = await dataStore.getTeamSignature(org.id);
+        if (cancelled) return;
+        const clean = stored ? sanitizeTeamSignatureTemplate(stored) : null;
+        setTeamTemplate(clean);
+        setTeamDraft(clean || sanitizeTeamSignatureTemplate(DEFAULT_TEAM_SIGNATURE_TEMPLATE));
+      } catch {
+        if (!cancelled) {
+          setCanManageTeam(false);
+          setTeamTemplate(null);
+          setTeamDraft(sanitizeTeamSignatureTemplate(DEFAULT_TEAM_SIGNATURE_TEMPLATE));
+        }
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [isOpen]);
   // Server settings win. Browser settings are retained as an offline fallback and
   // are moved to the workspace automatically when no server copy exists yet.
   const [restoredFor, setRestoredFor] = useState('');
@@ -141,6 +172,9 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
     promoUrl,
     promoBgColor,
   }), [sigStyle, signatureSize, font, pickedAccent, visibleFields, saveLabel, includePromoBanner, promoText, promoUrl, promoBgColor]);
+  const activeTeamTemplate = canManageTeam ? teamDraft : teamTemplate;
+  const effectiveSettings = useMemo(() => mergeSignatureSettings(settingsForSave, activeTeamTemplate), [settingsForSave, activeTeamTemplate]);
+  const canOverride = (group: SignatureOverrideGroup) => !activeTeamTemplate?.enabled || activeTeamTemplate.allowedOverrides.includes(group);
 
   useEffect(() => {
     if (!selectedEmpId || restoredFor !== selectedEmpId) return;
@@ -165,18 +199,18 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
 
   const selectedEmp = employees.find((employee) => employee.id === selectedEmpId) || employees[0];
   // Follows the card's own accent (then the brand colour) until a colour is picked here.
-  const accent = normalizeAccent(pickedAccent) || normalizeAccent(selectedEmp?.accent_color) || (/^#[0-9a-f]{6}$/i.test(company.primary_color || '') ? company.primary_color : THEMES[0]);
+  const accent = normalizeAccent(effectiveSettings.pickedAccent) || normalizeAccent(selectedEmp?.accent_color) || (/^#[0-9a-f]{6}$/i.test(company.primary_color || '') ? company.primary_color : THEMES[0]);
   const cardUrl = selectedEmp ? publicCardUrl(selectedEmp.slug) : window.location.origin;
-  const effectivePromo = includePromoBanner || sigStyle === 'promo_strip'
-    ? { text: promoText, url: promoUrl || cardUrl, color: promoBgColor }
+  const effectivePromo = effectiveSettings.includePromoBanner || effectiveSettings.sigStyle === 'promo_strip'
+    ? { text: effectiveSettings.promoText, url: effectiveSettings.promoUrl || cardUrl, color: effectiveSettings.promoBgColor }
     : undefined;
   const buildHtml = (assetBase: string, allowInsecurePreview = false) => selectedEmp ? signatureHtml(selectedEmp, company, {
-    style: sigStyle, cardUrl, promo: effectivePromo, accent, font, size: signatureSize, visibleFields, saveLabel, assetBase,
+    style: effectiveSettings.sigStyle, cardUrl, promo: effectivePromo, accent, font: effectiveSettings.font, size: effectiveSettings.signatureSize, visibleFields: effectiveSettings.visibleFields, saveLabel: effectiveSettings.saveLabel, assetBase,
     allowInsecurePreview,
   }) : '';
   // The preview loads icons from this app so it works locally; the copied signature always uses the live site.
-  const previewHtml = useMemo(() => buildHtml(window.location.origin, true), [selectedEmp, company, sigStyle, cardUrl, effectivePromo, accent, font, signatureSize, visibleFields, saveLabel]); // eslint-disable-line react-hooks/exhaustive-deps
-  const generatedHtml = useMemo(() => buildHtml(SITE_ORIGIN, false), [selectedEmp, company, sigStyle, cardUrl, effectivePromo, accent, font, signatureSize, visibleFields, saveLabel]); // eslint-disable-line react-hooks/exhaustive-deps
+  const previewHtml = useMemo(() => buildHtml(window.location.origin, true), [selectedEmp, company, cardUrl, effectivePromo, accent, effectiveSettings]); // eslint-disable-line react-hooks/exhaustive-deps
+  const generatedHtml = useMemo(() => buildHtml(SITE_ORIGIN, false), [selectedEmp, company, cardUrl, effectivePromo, accent, effectiveSettings]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     setLogoWidth(null);
@@ -189,11 +223,11 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
   }, [company.logo_url]);
 
   const hasContactMethod = Boolean(selectedEmp && (
-    (visibleFields.email && selectedEmp.email && selectedEmp.channel_visibility?.email !== false)
-    || (visibleFields.phone && selectedEmp.phone && selectedEmp.channel_visibility?.phone !== false && company.card_settings?.showDirectCall !== false)
-    || (visibleFields.website && selectedEmp.website_url && selectedEmp.channel_visibility?.website !== false)
-    || (visibleFields.whatsapp && selectedEmp.whatsapp_number && selectedEmp.channel_visibility?.whatsapp !== false && company.card_settings?.showWhatsApp !== false)
-    || (visibleFields.calendar && selectedEmp.calendar_url && selectedEmp.channel_visibility?.calendar !== false)
+    (effectiveSettings.visibleFields.email && selectedEmp.email && selectedEmp.channel_visibility?.email !== false)
+    || (effectiveSettings.visibleFields.phone && selectedEmp.phone && selectedEmp.channel_visibility?.phone !== false && company.card_settings?.showDirectCall !== false)
+    || (effectiveSettings.visibleFields.website && selectedEmp.website_url && selectedEmp.channel_visibility?.website !== false)
+    || (effectiveSettings.visibleFields.whatsapp && selectedEmp.whatsapp_number && selectedEmp.channel_visibility?.whatsapp !== false && company.card_settings?.showWhatsApp !== false)
+    || (effectiveSettings.visibleFields.calendar && selectedEmp.calendar_url && selectedEmp.channel_visibility?.calendar !== false)
   ));
   const qualityChecks = useMemo(() => signatureQualityChecks({
     html: generatedHtml,
@@ -257,7 +291,7 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
   };
 
   const toggleField = (field: SignatureField) => {
-    if (fieldAvailable(field)) setVisibleFields((current) => ({ ...current, [field]: !current[field] }));
+    if (fieldAvailable(field) && canOverride('fields')) setVisibleFields((current) => ({ ...current, [field]: !current[field] }));
   };
 
   const fieldButtons = (options = FIELD_OPTIONS) => (
@@ -265,7 +299,7 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
       {options.map(({ id, label, icon: Icon }) => {
         const available = fieldAvailable(id);
         return (
-          <button key={id} type="button" disabled={!available} aria-pressed={available && visibleFields[id]} onClick={() => toggleField(id)} title={available ? 'Toggle ' + label : label + ' is unavailable on this card'}>
+          <button key={id} type="button" disabled={!available || !canOverride('fields')} aria-pressed={available && effectiveSettings.visibleFields[id]} onClick={() => toggleField(id)} title={!canOverride('fields') ? 'Locked by the team signature template' : available ? 'Toggle ' + label : label + ' is unavailable on this card'}>
             <Icon size={21} /><span>{label}</span>
           </button>
         );
@@ -298,7 +332,7 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
       <>
         <div className="signature-control-card">
           <label className="signature-control-label" htmlFor="signature-save-label">Card button label</label>
-          <Input id="signature-save-label" value={saveLabel} maxLength={28} onChange={(event) => setSaveLabel(event.target.value)} placeholder="Save contact" />
+          <Input id="signature-save-label" value={effectiveSettings.saveLabel} disabled={!canOverride('button')} maxLength={28} onChange={(event) => setSaveLabel(event.target.value)} placeholder="Save contact" />
           <p className="signature-helper">This button opens the cardholder’s live digital card.</p>
         </div>
         <div className="signature-control-card signature-info-card"><Mail size={20} /><div><strong>Ready for inboxes</strong><p>Contact links use email-safe HTML that works in Gmail, Outlook, and Apple Mail.</p></div></div>
@@ -318,20 +352,48 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
         <div className="signature-control-card">
           <div className="signature-panel-heading">
             <div><span className="signature-control-label">Promotional banner</span><p className="signature-helper">Add one focused call to action.</p></div>
-            <button type="button" className="signature-switch" aria-pressed={includePromoBanner} onClick={() => setIncludePromoBanner((value) => !value)}><span /></button>
+            <button type="button" className="signature-switch" disabled={!canOverride('campaign')} aria-pressed={effectiveSettings.includePromoBanner} onClick={() => setIncludePromoBanner((value) => !value)}><span /></button>
           </div>
         </div>
-        {(includePromoBanner || sigStyle === 'promo_strip') && (
+        {(effectiveSettings.includePromoBanner || effectiveSettings.sigStyle === 'promo_strip') && (
           <div className="signature-control-card signature-control-stack">
-            <Input label="Banner text" value={promoText} onChange={(event) => setPromoText(event.target.value)} />
-            <Input label="Destination" value={promoUrl} onChange={(event) => setPromoUrl(event.target.value)} placeholder={cardUrl} />
+            <Input label="Banner text" value={effectiveSettings.promoText} disabled={!canOverride('campaign')} onChange={(event) => setPromoText(event.target.value)} />
+            <Input label="Destination" value={effectiveSettings.promoUrl} disabled={!canOverride('campaign')} onChange={(event) => setPromoUrl(event.target.value)} placeholder={cardUrl} />
             <div><span className="signature-control-label">Banner color</span><div className="signature-color-row">
-              {['#211915', '#2563eb', '#06705c', '#a84b24'].map((color) => <button key={color} type="button" aria-label={'Use ' + color + ' for banner'} aria-pressed={promoBgColor === color} onClick={() => setPromoBgColor(color)} style={{ backgroundColor: color }} />)}
+              {['#211915', '#2563eb', '#06705c', '#a84b24'].map((color) => <button key={color} type="button" disabled={!canOverride('campaign')} aria-label={'Use ' + color + ' for banner'} aria-pressed={effectiveSettings.promoBgColor === color} onClick={() => setPromoBgColor(color)} style={{ backgroundColor: color }} />)}
             </div></div>
           </div>
         )}
       </>
     );
+
+    if (activeSection === 'team') {
+      if (!canManageTeam) return <div className="signature-control-card signature-info-card"><UsersRound size={20} /><div><strong>Admin access required</strong><p>Workspace owners and admins manage the team signature template.</p></div></div>;
+      const updateTeamSettings = (changes: Partial<SignatureSettings>) => setTeamDraft((current) => ({ ...current, settings: sanitizeSignatureSettings({ ...current.settings, ...changes }) }));
+      const toggleTeamField = (field: SignatureField) => updateTeamSettings({ visibleFields: { ...teamDraft.settings.visibleFields, [field]: !teamDraft.settings.visibleFields[field] } });
+      const toggleOverride = (group: SignatureOverrideGroup) => setTeamDraft((current) => ({ ...current, allowedOverrides: current.allowedOverrides.includes(group) ? current.allowedOverrides.filter((item) => item !== group) : [...current.allowedOverrides, group] }));
+      return (
+        <>
+          <div className="signature-control-card">
+            <div className="signature-panel-heading"><div><span className="signature-control-label">Use one team template</span><p className="signature-helper">Names, titles, and contact details still come from each person’s card.</p></div><button type="button" className="signature-switch" aria-pressed={teamDraft.enabled} onClick={() => setTeamDraft((current) => ({ ...current, enabled: !current.enabled }))}><span /></button></div>
+          </div>
+          <div className="signature-control-card">
+            <div className="signature-panel-heading"><div><span className="signature-control-label">Template design</span><p className="signature-helper">Start from this card, then adjust the shared layout and brand.</p></div><button type="button" className="signature-inline-action" onClick={() => updateTeamSettings(settingsForSave)}>Use card design</button></div>
+            <div className="signature-layout-grid signature-team-layouts">{LAYOUTS.map((layout) => <button key={layout.id} type="button" aria-pressed={teamDraft.settings.sigStyle === layout.id} onClick={() => updateTeamSettings({ sigStyle: layout.id })}><LayoutTemplate size={18} /><strong>{layout.label}</strong></button>)}</div>
+            <div className="signature-team-selects"><select aria-label="Team font" value={teamDraft.settings.font} onChange={(event) => updateTeamSettings({ font: event.target.value as SignatureFont })}><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Trebuchet MS">Trebuchet</option></select><select aria-label="Team signature size" value={teamDraft.settings.signatureSize} onChange={(event) => updateTeamSettings({ signatureSize: event.target.value as SignatureSize })}><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select></div>
+            <div className="signature-color-row signature-team-colors">{THEMES.map((color) => <button key={color} type="button" aria-label={'Use team theme ' + color} aria-pressed={(normalizeAccent(teamDraft.settings.pickedAccent) || THEMES[0]).toLowerCase() === color.toLowerCase()} onClick={() => updateTeamSettings({ pickedAccent: color })} style={{ backgroundColor: color }} />)}</div>
+            <Input label="Card button label" value={teamDraft.settings.saveLabel} maxLength={28} onChange={(event) => updateTeamSettings({ saveLabel: event.target.value })} />
+            <span className="signature-control-label signature-team-fields-label">Default contact fields</span>
+            <div className="signature-field-grid">{FIELD_OPTIONS.map(({ id, label, icon: Icon }) => <button key={id} type="button" aria-pressed={teamDraft.settings.visibleFields[id]} onClick={() => toggleTeamField(id)}><Icon size={19} /><span>{label}</span></button>)}</div>
+          </div>
+          <div className="signature-control-card"><span className="signature-control-label">Cardholder overrides</span><p className="signature-helper">Only checked groups can replace the team template with a card’s own saved choices.</p><div className="signature-override-list">{SIGNATURE_OVERRIDE_GROUPS.map((group) => <label key={group.id}><input type="checkbox" checked={teamDraft.allowedOverrides.includes(group.id)} onChange={() => toggleOverride(group.id)} /><span><strong>{group.label}</strong><small>{group.hint}</small></span></label>)}</div></div>
+          <button type="button" className="signature-download-button signature-team-save" disabled={!workspaceId || teamSaveState === 'saving'} onClick={() => {
+            setTeamSaveState('saving');
+            void dataStore.saveTeamSignature(workspaceId, teamDraft).then((saved) => { const clean = sanitizeTeamSignatureTemplate(saved); setTeamTemplate(clean); setTeamDraft(clean); setTeamSaveState('saved'); }).catch(() => setTeamSaveState('error'));
+          }}>{teamSaveState === 'saving' ? 'Saving team template…' : teamSaveState === 'saved' ? 'Team template saved' : teamSaveState === 'error' ? 'Try saving again' : 'Save team template'}</button>
+        </>
+      );
+    }
 
     if (activeSection === 'settings') return (
       <>
@@ -354,20 +416,20 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
         <div className="signature-control-card">
           <span className="signature-control-label">Pick a layout</span>
           <div className="signature-layout-grid">
-            {LAYOUTS.map((layout) => <button key={layout.id} type="button" aria-pressed={sigStyle === layout.id} onClick={() => setSigStyle(layout.id)}><LayoutTemplate size={20} /><strong>{layout.label}</strong><small>{layout.hint}</small></button>)}
+            {LAYOUTS.map((layout) => <button key={layout.id} type="button" disabled={!canOverride('layout')} aria-pressed={effectiveSettings.sigStyle === layout.id} onClick={() => setSigStyle(layout.id)}><LayoutTemplate size={20} /><strong>{layout.label}</strong><small>{layout.hint}</small></button>)}
           </div>
         </div>
         <div className="signature-control-card">
           <label className="signature-control-label" htmlFor="signature-font">Font</label>
-          <select id="signature-font" value={font} onChange={(event) => setFont(event.target.value as SignatureFont)}><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Trebuchet MS">Trebuchet</option></select>
+          <select id="signature-font" disabled={!canOverride('layout')} value={effectiveSettings.font} onChange={(event) => setFont(event.target.value as SignatureFont)}><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Trebuchet MS">Trebuchet</option></select>
         </div>
         <div className="signature-control-card">
           <span className="signature-control-label">Choose theme</span>
-          <div className="signature-color-row">{THEMES.map((color) => <button key={color} type="button" aria-label={'Use theme ' + color} aria-pressed={accent.toLowerCase() === color.toLowerCase()} onClick={() => setPickedAccent(color)} style={{ backgroundColor: color }} />)}</div>
+          <div className="signature-color-row">{THEMES.map((color) => <button key={color} type="button" disabled={!canOverride('brand')} aria-label={'Use theme ' + color} aria-pressed={accent.toLowerCase() === color.toLowerCase()} onClick={() => setPickedAccent(color)} style={{ backgroundColor: color }} />)}</div>
         </div>
         <div className="signature-control-card">
           <span className="signature-control-label">Size</span>
-          <div className="signature-size-picker">{(['small', 'medium', 'large'] as const).map((value) => <button key={value} type="button" aria-pressed={signatureSize === value} onClick={() => setSignatureSize(value)}>{value}</button>)}</div>
+          <div className="signature-size-picker">{(['small', 'medium', 'large'] as const).map((value) => <button key={value} type="button" disabled={!canOverride('layout')} aria-pressed={effectiveSettings.signatureSize === value} onClick={() => setSignatureSize(value)}>{value}</button>)}</div>
         </div>
       </>
     );
@@ -386,10 +448,11 @@ export const SignatureBannerEditorModal: React.FC<SignatureBannerEditorModalProp
         </div>
         <div className="signature-studio__body">
           <nav className="signature-studio__nav" aria-label="Signature sections">
-            {NAV_ITEMS.map(({ id, label, icon: Icon }) => <button key={id} type="button" aria-current={activeSection === id ? 'page' : undefined} onClick={() => { setActiveSection(id); setEditorView('edit'); }}><Icon size={22} /><span>{label}</span></button>)}
+            {NAV_ITEMS.filter((item) => item.id !== 'team' || canManageTeam).map(({ id, label, icon: Icon }) => <button key={id} type="button" aria-current={activeSection === id ? 'page' : undefined} onClick={() => { setActiveSection(id); setEditorView('edit'); }}><Icon size={22} /><span>{label}</span></button>)}
           </nav>
           <section className="signature-studio__controls" aria-label={activeSection + ' settings'}>
             <div className="signature-studio__section-title"><span>{NAV_ITEMS.find((item) => item.id === activeSection)?.label}</span><p>Make it yours, then copy it straight into your email.</p></div>
+            {activeTeamTemplate?.enabled && activeSection !== 'team' && <div className="signature-team-lock-note"><UsersRound size={15} /><span>Team template active. Locked choices are managed by a workspace admin.</span></div>}
             {renderSection()}
           </section>
           <section className="signature-studio__preview" aria-label="Live signature preview">
