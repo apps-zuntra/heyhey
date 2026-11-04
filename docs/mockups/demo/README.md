@@ -1,7 +1,7 @@
 # HeyHeyy product demo images
 
 Real screenshots of the real app (card templates, Contacts, Events, Insights), composed on colour panels.
-The names, companies and numbers are illustrative sample data; the people are drawn avatars.
+The names, companies and numbers are illustrative sample data; the people and photos are the sample profiles already in the repo (Arjun Mehta, Elena Rostova, ...).
 
 | File | Size | Use |
 |---|---|---|
