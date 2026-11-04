@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>HeyHeyy hero mockup</title>
+<style>
+  :root{--ink:#14251c;--muted:#5d6b63;--lime:#d6f279;--green:#60794c;--teal:#0fbcb0;--blue:#4262ff;--coral:#ff9999;--line:#e4e7df}
+  *{box-sizing:border-box;margin:0}
+  body{background:#f4f5f0;font:13px/1.35 Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);display:flex;align-items:center;justify-content:center;min-height:100vh}
+  .canvas{position:relative;width:1200px;height:680px;background:#fff;border-radius:28px;box-shadow:0 30px 80px rgba(20,37,28,.14),0 2px 6px rgba(20,37,28,.06);overflow:hidden;
+    background-image:radial-gradient(#dfe3d8 1px,transparent 1px);background-size:22px 22px}
+  .canvas::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(255,255,255,0) 30%,rgba(255,255,255,.55) 100%);pointer-events:none}
+  svg.lines{position:absolute;inset:0;width:1200px;height:680px}
+  .label{position:absolute;top:30px;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:21px;color:var(--green)}
+  .label small{display:block;font:600 8px/1.2 Inter,Arial,sans-serif;font-style:normal;letter-spacing:.16em;color:#8a948d;margin-top:3px}
+  .card{position:absolute;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 26px rgba(20,37,28,.10);padding:11px 13px}
+  .tag{display:inline-block;font:700 8px/1 Inter,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:3px 6px;border-radius:5px;background:#eef6d2;color:#3d5a24;margin-bottom:6px}
+  .tag.blue{background:#e5e9ff;color:#2b3fb8}.tag.coral{background:#ffe4e4;color:#a33}.tag.teal{background:#d9f5f2;color:#0a6f68}
+  .row{display:flex;align-items:center;gap:9px}
+  .avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#60794c,#d6f279);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex:none}
+  .name{font-weight:700;font-size:13px}.sub{color:var(--muted);font-size:11px}
+  .qr{width:50px;height:50px;border-radius:6px;background:url(data:image/png;base64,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) center/cover;image-rendering:pixelated;outline:1px solid var(--line);flex:none}
+  .hub{position:absolute;left:420px;top:250px;width:160px;height:160px;border-radius:50%;background:#fff;box-shadow:0 0 0 10px rgba(214,242,121,.35),0 0 0 22px rgba(15,188,176,.10),0 20px 50px rgba(96,121,76,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:3}
+  .hub::before{content:"";position:absolute;inset:-4px;border-radius:50%;padding:4px;background:conic-gradient(#60794c,#d6f279,#0fbcb0,#4262ff,#ff9999,#60794c);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+  .mark{width:58px;height:58px;border-radius:16px;background:var(--ink);color:var(--lime);display:flex;align-items:center;justify-content:center;font:800 30px/1 Inter,Arial,sans-serif;letter-spacing:-.04em;box-shadow:0 8px 18px rgba(20,37,28,.3)}
+  .hub b{margin-top:9px;font-size:14px;letter-spacing:-.01em}.hub span{font-size:8px;letter-spacing:.14em;color:#8a948d;font-weight:600;margin-top:2px}
+  .chips{position:absolute;left:370px;top:432px;width:260px;text-align:center;z-index:3}
+  .chips i{display:inline-block;font-style:normal;font-size:9px;font-weight:600;color:var(--green);border:1px solid #cdd9bf;background:#f7faee;border-radius:99px;padding:3px 8px;margin:2px}
+  /* phone */
+  .phone{position:absolute;left:932px;top:150px;width:214px;height:456px;border-radius:34px;background:#0e1511;padding:8px;box-shadow:0 30px 60px rgba(20,37,28,.35);z-index:4;transform:rotate(3deg)}
+  .screen{width:100%;height:100%;border-radius:27px;background:#fff;overflow:hidden;position:relative}
+  .notch{position:absolute;left:50%;top:6px;transform:translateX(-50%);width:62px;height:16px;border-radius:99px;background:#0e1511;z-index:2}
+  .cover{height:128px;background:linear-gradient(135deg,#14251c,#60794c 60%,#d6f279)}
+  .pav{position:absolute;left:16px;top:96px;width:64px;height:64px;border-radius:50%;border:4px solid #fff;background:linear-gradient(135deg,#ffd8f4,#ff9999);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:#fff}
+  .plogo{position:absolute;right:16px;top:108px;height:34px;padding:0 9px;border-radius:9px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;font-weight:800;font-size:11px;letter-spacing:.04em;box-shadow:0 6px 14px rgba(20,37,28,.12)}
+  .pbody{padding:44px 16px 0}
+  .pname{font-weight:800;font-size:18px;letter-spacing:-.02em}.prole{color:var(--muted);font-size:11px;margin-top:2px}
+  .pbtn{margin-top:12px;height:34px;border-radius:10px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+  .prow{margin-top:8px;display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:10px;background:#f4f7ee;font-size:11px;font-weight:600}
+  .dot{width:18px;height:18px;border-radius:6px;background:var(--lime);flex:none}
+  .pqr{position:absolute;left:0;right:0;text-align:center;white-space:nowrap;bottom:12px;font-size:8px;letter-spacing:.12em;color:#8a948d;font-weight:700}
+  .foot{position:absolute;left:0;right:0;bottom:18px;text-align:center;font:600 9px/1 Inter,Arial,sans-serif;letter-spacing:.2em;color:#9aa49c;z-index:3}
+</style></head><body>
+<div class="canvas" id="canvas">
+  <svg class="lines" viewBox="0 0 1200 680" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="gIn" gradientUnits="userSpaceOnUse" x1="264" y1="0" x2="420" y2="0"><stop offset="0" stop-color="#d6f279"/><stop offset=".6" stop-color="#60794c"/><stop offset="1" stop-color="#0fbcb0"/></linearGradient>
+      <linearGradient id="gOut" gradientUnits="userSpaceOnUse" x1="580" y1="0" x2="960" y2="0"><stop offset="0" stop-color="#0fbcb0"/><stop offset=".5" stop-color="#4262ff"/><stop offset="1" stop-color="#ff9999"/></linearGradient>
+    </defs>
+    <!-- inputs -> hub -->
+    <path d="M264 172 C 345 172, 345 330, 420 330" stroke="url(#gIn)" stroke-width="2.2" opacity=".9"/>
+    <path d="M264 330 L 420 330" stroke="url(#gIn)" stroke-width="2.2" opacity=".9"/>
+    <path d="M264 490 C 345 490, 345 330, 420 330" stroke="url(#gIn)" stroke-width="2.2" opacity=".9"/>
+    <!-- hub -> outputs -->
+    <path d="M580 330 C 630 330, 625 170, 660 170" stroke="url(#gOut)" stroke-width="2.2" opacity=".9"/>
+    <path d="M580 330 L 960 330" stroke="url(#gOut)" stroke-width="2.2" opacity=".9"/>
+    <path d="M580 330 C 630 330, 625 502, 660 502" stroke="url(#gOut)" stroke-width="2.2" opacity=".9"/>
+    <g fill="#fff" stroke="#60794c" stroke-width="2"><circle cx="340" cy="250" r="4.5"/><circle cx="340" cy="330" r="4.5"/><circle cx="340" cy="410" r="4.5"/><circle cx="620" cy="250" r="4.5"/><circle cx="620" cy="410" r="4.5"/></g>
+  </svg>
+
+  <div class="label" style="left:44px">your details…<small>CARDS · BADGES · SIGNATURES</small></div>
+  <div class="label" style="right:44px;text-align:right">…every connection<small>CONTACTS · LEADS · FOLLOW-UPS</small></div>
+
+  <!-- inputs -->
+  <div class="card" style="left:44px;top:128px;width:220px;transform:rotate(-2deg)">
+    <span class="tag">Business card</span>
+    <div class="row"><div class="avatar">AM</div><div><div class="name">Alex Morgan</div><div class="sub">Design director · Northwind</div></div><div class="qr" style="margin-left:auto"></div></div>
+  </div>
+  <div class="card" style="left:44px;top:276px;width:220px;transform:rotate(1.5deg)">
+    <span class="tag blue">Event badge</span>
+    <div class="row"><div style="flex:1"><div class="name">Web Summit 2026</div><div class="sub">Priya Nair · VIP · Hall B</div></div><div class="qr"></div></div>
+  </div>
+  <div class="card" style="left:44px;top:430px;width:220px;transform:rotate(-1.5deg)">
+    <span class="tag coral">Email signature</span>
+    <div style="border-left:3px solid var(--lime);padding-left:9px"><div class="name" style="font-size:12px">Alex Morgan</div><div class="sub">Design director · Northwind</div><div class="sub" style="color:#4262ff">+1 555 0100 · northwind.com</div></div>
+  </div>
+
+  <div class="hub"><div class="mark">H</div><b>HeyHeyy</b><span>DIGITAL CARDS</span></div>
+  <div class="chips"><i>Share</i><i>Scan</i><i>Capture</i><i>Follow up</i></div>
+
+  <!-- outputs -->
+  <div class="card" style="left:660px;top:118px;width:214px;transform:rotate(1.5deg);z-index:5">
+    <span class="tag teal">New contact</span>
+    <div class="row"><div class="avatar" style="background:linear-gradient(135deg,#4262ff,#0fbcb0)">PN</div><div><div class="name">Priya Nair</div><div class="sub">Acme · met at Web Summit</div></div></div>
+    <div style="margin-top:8px;display:flex;gap:5px;flex-wrap:wrap"><span class="tag" style="margin:0">Hot lead</span><span class="tag blue" style="margin:0">Follow up Fri</span></div>
+  </div>
+  <div class="card" style="left:660px;top:452px;width:214px;transform:rotate(-1.5deg);z-index:5">
+    <span class="tag">Export</span>
+    <div class="name" style="font-size:12px">42 contacts ready</div>
+    <div style="margin-top:7px;display:flex;gap:5px;flex-wrap:wrap"><span class="tag blue" style="margin:0">HubSpot</span><span class="tag blue" style="margin:0">Salesforce</span><span class="tag blue" style="margin:0">CSV</span></div>
+  </div>
+
+  <div class="phone"><div class="screen"><div class="notch"></div>
+    <div class="cover"></div><div class="pav">AM</div><div class="plogo">NORTHWIND</div>
+    <div class="pbody"><div class="pname">Alex Morgan</div><div class="prole">Design director · Northwind</div>
+      <div class="pbtn">Save contact</div>
+      <div class="prow"><span class="dot"></span>Call +1 555 0100</div>
+      <div class="prow"><span class="dot" style="background:#ffd8f4"></span>alex@northwind.com</div>
+      <div class="prow"><span class="dot" style="background:#d9f5f2"></span>Book a meeting</div>
+    </div><div class="pqr">PULL DOWN FOR QR</div></div></div>
+
+  <div class="foot">FOR FOUNDERS · TEAMS · EVENTS</div>
+</div>
+</body></html>
