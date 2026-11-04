@@ -1,6 +1,8 @@
 # HeyHeyy: handover for the next assistant
 
-# ASSIGNMENT FOR CHATGPT (do this first, nothing else)
+# ASSIGNMENT FOR CHATGPT: COMPLETE (2026-11-04). See docs/SIGNATURES_HANDOVER.md and docs/signatures.md. Do not redo it.
+
+Reviewed by Claude: tsc, 182 tests and the build pass; only signature files were changed. Still open: apply migration 20261111 and confirm the real-client tests listed in docs/SIGNATURES_HANDOVER.md. The brief below is kept for reference.
 
 **Task: make email signatures production quality.** You own this area end to end. Another assistant (Claude) is working at the same time on virtual backgrounds, scenes, the uncommitted-file cleanup and CI, so **stay inside the files listed below**.
 
@@ -88,7 +90,7 @@ The owner is happy with the current card templates (`src/components/card/templat
 ## Suggested next work (in order)
 1. Commit the uncommitted files safely (see above).
 2. Add CI (typecheck, tests, build), ESLint with React hooks rules, and a Playwright suite for sign-up, claim, lead capture and check-in.
-3. **Email signatures:** per-client test-render panel (Gmail, Outlook, Apple Mail, dark mode), install guides, save signatures server-side, team signatures, campaign banner under the signature, size/logo warnings.
+3. ~~**Email signatures:** per-client test-render panel (Gmail, Outlook, Apple Mail, dark mode), install guides, save signatures server-side, team signatures, campaign banner under the signature, size/logo warnings.~~ (done)
 4. **Virtual backgrounds / scenes:** scene library (gradients and patterns made in code), brand-aware scenes, safe-area guides for Zoom/Meet/Teams, per-platform export sizes, shared workspace library.
 5. **Digital cards (templates untouched):** card health score, better image handling (crop, compression), optional extra blocks that default to off (video, FAQ, testimonials, map, hours), version history, duplicate card, multi-language. None of these may alter how existing cards look.
 6. Accessibility pass, phone-first review of admin screens, empty/loading/error states, consistent components.
