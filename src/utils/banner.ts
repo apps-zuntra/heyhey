@@ -1,4 +1,5 @@
 import { escapeHtml as e } from './presentation';
+import { brandPalette, sceneSvg, type Palette } from './banner-scenes';
 
 export type BannerQrSize = 'small' | 'medium' | 'large';
 export type BannerSide = 'left' | 'right';
@@ -22,17 +23,21 @@ export interface BannerOptions {
   logo?: string;
   /** Optional background photo as a data URL. Only data: images are used, because the SVG is rasterised offline. */
   photo?: string;
+  /** Background scene drawn in code (see banner-scenes). Defaults to the classic circles. */
+  scene?: string;
+  /** Used when preset is 'brand': a dark, readable palette is built from this colour. */
+  brandColor?: string;
 }
 
 export const MAX_BANNER_LINES = 4;
-const PALETTES: Record<string, [string, string, string]> = {
+const PALETTES: Record<string, Palette> = {
   slate: ['#152d27', '#24483b', '#d8f3a8'],
   studio: ['#14283f', '#26445c', '#b8d9f4'],
   amber: ['#432c25', '#765244', '#f9d9ae'],
   clean: ['#f2f0e9', '#e6e5db', '#273e32'],
   indigo: ['#26243f', '#464065', '#dfd1ff'],
 };
-export const BANNER_PRESET_IDS = Object.keys(PALETTES);
+export const BANNER_PRESET_IDS = [...Object.keys(PALETTES), 'brand'];
 
 const INK = '#14251c';
 const QR_SIZES: Record<BannerQrSize, number> = { small: 150, medium: 200, large: 260 };
@@ -93,14 +98,14 @@ function detailsPanel(o: BannerOptions, x: number, y: number, w: number) {
 }
 
 export function bannerSvg(o: BannerOptions) {
-  const [bg, secondary, accent] = PALETTES[o.preset] || PALETTES.slate;
+  const palette: Palette = o.preset === 'brand' ? brandPalette(o.brandColor || '') : PALETTES[o.preset] || PALETTES.slate;
+  const [, , accent] = palette;
   const photo = safeDataImage(o.photo);
   const meeting = o.height > 600;
   const side = o.side === 'left' ? 'left' : 'right';
-  const shapeX = o.width * (side === 'right' ? .1 : .9);
   const background = photo
     ? `<image href="${photo}" x="0" y="0" width="${o.width}" height="${o.height}" preserveAspectRatio="xMidYMid slice"/>`
-    : `<rect width="100%" height="100%" fill="${bg}"/><circle cx="${shapeX}" cy="${o.height * .9}" r="${o.height * .85}" fill="${secondary}"/><circle cx="${shapeX}" cy="${o.height * .9}" r="${o.height * .62}" fill="none" stroke="${accent}" stroke-opacity=".16" stroke-width="2"/><rect y="${o.height - 14}" width="${o.width}" height="14" fill="${accent}"/>`;
+    : sceneSvg(o.scene || 'circles', o.width, o.height, palette, side);
 
   let content = '';
   if (meeting) {

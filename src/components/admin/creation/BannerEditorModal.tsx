@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { bannerSvg, BannerQrSize, BannerSide, MAX_BANNER_LINES } from '../../../utils/banner';
 import { publicCardUrl, resolveCardCompanyName } from '../../../utils/presentation';
 import { generateQrDataUrl } from '../../../utils/qr';
+import { SCENES, brandPalette, safeZones, sceneSvg, type Palette } from '../../../utils/banner-scenes';
 import {
   X,
   Video,
@@ -22,7 +23,7 @@ interface BannerEditorModalProps {
 }
 
 type BannerFormat = 'meeting_16_9' | 'linkedin_banner' | 'twitter_header';
-type BannerPreset = 'slate' | 'studio' | 'amber' | 'clean' | 'indigo';
+type BannerPreset = 'slate' | 'studio' | 'amber' | 'clean' | 'indigo' | 'brand';
 
 export const BannerEditorModal: React.FC<BannerEditorModalProps> = ({
   isOpen,
@@ -36,6 +37,8 @@ export const BannerEditorModal: React.FC<BannerEditorModalProps> = ({
   const [selectedEmpId, setSelectedEmpId] = useState<string>(employees[0]?.id || '');
   const [format, setFormat] = useState<BannerFormat>('meeting_16_9');
   const [preset, setPreset] = useState<BannerPreset>('slate');
+  const [scene, setScene] = useState('circles');
+  const [showGuides, setShowGuides] = useState(false);
 
   // Custom Content
   const [showQrCode, setShowQrCode] = useState(true);
@@ -148,11 +151,23 @@ export const BannerEditorModal: React.FC<BannerEditorModalProps> = ({
     },
   ];
 
+  const brandColor = /^#[0-9a-f]{6}$/i.test(company.primary_color || '') ? company.primary_color : '';
+  if (brandColor) {
+    const [b1, b2] = brandPalette(brandColor);
+    presets.push({ id: 'brand', label: 'My brand colour', bgClass: `linear-gradient(135deg, ${b1}, ${b2})`, textColor: '#FFFFFF' });
+  }
+  const scenePalettes: Record<string, Palette> = {
+    slate: ['#152d27', '#24483b', '#d8f3a8'], studio: ['#14283f', '#26445c', '#b8d9f4'], amber: ['#432c25', '#765244', '#f9d9ae'],
+    clean: ['#f2f0e9', '#e6e5db', '#273e32'], indigo: ['#26243f', '#464065', '#dfd1ff'],
+  };
+  const thumbPalette: Palette = preset === 'brand' && brandColor ? brandPalette(brandColor) : scenePalettes[preset] || scenePalettes.slate;
+  const sceneThumb = (id: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90" viewBox="0 0 160 90">${sceneSvg(id, 160, 90, thumbPalette, side)}</svg>`)}`;
+
   const [qr, setQr] = useState('');
   const [exportError, setExportError] = useState('');
   useEffect(() => { let active = true; setQr(''); generateQrDataUrl(cardUrl, {width: 640, margin: 4, color: {dark: '#14251c', light: '#ffffff'}}).then(value => {if(active) setQr(value);}).catch(() => {if(active) setExportError('QR generation failed. Please reopen the studio.');}); return () => {active = false;}; }, [cardUrl]);
   const [width, height] = format === 'linkedin_banner' ? [1584,396] : format === 'twitter_header' ? [1500,500] : [1920,1080];
-  const svg = bannerSvg({ width, height, preset, heading, lines, scanLabel, qr, showQrCode, qrSize, side, logo: showLogo ? logoData : '', photo });
+  const svg = bannerSvg({ width, height, preset: preset === 'brand' && !brandColor ? 'slate' : preset, scene, brandColor, heading, lines, scanLabel, qr, showQrCode, qrSize, side, logo: showLogo ? logoData : '', photo });
   const previewUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   const handleDownloadBanner = async () => {
     setDownloading(true); setExportError('');
@@ -288,6 +303,21 @@ export const BannerEditorModal: React.FC<BannerEditorModalProps> = ({
               </div>
             </div>
 
+            {/* 3b. Scene */}
+            <div className="space-y-2">
+              <label className="form-label" id="scene-label">Scene</label>
+              <div className="grid grid-cols-5 gap-1.5" role="group" aria-labelledby="scene-label">
+                {SCENES.map((item) => (
+                  <button key={item.id} type="button" aria-pressed={scene === item.id} title={item.hint} onClick={() => setScene(item.id)}
+                    className={`rounded-lg border overflow-hidden text-left ${scene === item.id ? 'border-ink ring-2 ring-ink/20' : 'border-hairline hover:border-slate'}`}>
+                    <img src={sceneThumb(item.id)} alt="" className="w-full aspect-video block" />
+                    <span className="block px-1 py-0.5 text-[10px] font-medium text-ink truncate">{item.label}</span>
+                  </button>
+                ))}
+              </div>
+              <p className="text-[11px] text-slate">{photo ? 'Your own photo is used instead of a scene. Remove it to use a scene.' : 'Scenes keep the middle calm because you sit in front of it.'}</p>
+            </div>
+
             {/* 4. Details */}
             <div className="space-y-2.5 pt-2 border-t border-hairline">
               <label className="form-label">4. Details panel</label>
@@ -375,7 +405,19 @@ export const BannerEditorModal: React.FC<BannerEditorModalProps> = ({
                 </span>
               </div>
 
-              <img src={previewUrl} alt={`Banner for ${selectedEmp?.full_name || 'your profile'}`} className="w-full rounded-xl shadow-xl border border-black/10" />
+              <div className="relative">
+                <img src={previewUrl} alt={`Banner for ${selectedEmp?.full_name || 'your profile'}`} className="w-full rounded-xl shadow-xl border border-black/10" />
+                {showGuides && safeZones(format === 'meeting_16_9' ? 'meeting' : format === 'linkedin_banner' ? 'linkedin' : 'twitter', side).map((zone) => (
+                  <div key={zone.label} aria-hidden className="absolute border-2 border-dashed border-amber-300 bg-amber-300/10 rounded-lg pointer-events-none flex items-start justify-center"
+                    style={{ left: `${zone.x * 100}%`, top: `${zone.y * 100}%`, width: `${zone.w * 100}%`, height: `${zone.h * 100}%` }}>
+                    <span className="mt-1 px-1.5 py-0.5 rounded bg-black/60 text-white text-[10px] font-mono">{zone.label}</span>
+                  </div>
+                ))}
+              </div>
+              <label className="flex items-center gap-2 text-xs text-slate cursor-pointer">
+                <input type="checkbox" checked={showGuides} onChange={(ev) => setShowGuides(ev.target.checked)} className="rounded text-brand-blue" />
+                <span>Show where you will sit (guide only, not in the downloaded image)</span>
+              </label>
               {exportError && <p role="alert" className="text-sm text-red-700">{exportError}</p>}
 
               <div className="text-center text-xs text-slate">
