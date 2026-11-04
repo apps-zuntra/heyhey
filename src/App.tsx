@@ -53,6 +53,7 @@ import { AuthProvider, useAuth } from './lib/auth';
 import { Loader2 } from 'lucide-react';
 
 const UiAudit = import.meta.env.DEV ? lazy(() => import('./dev/UiAudit')) : null;
+const DemoCapture = import.meta.env.DEV ? lazy(() => import('./dev/DemoCapture')) : null;
 const VisualCapture = import.meta.env.DEV ? lazy(() => import('./dev/MarketingVisualCapture')) : null;
 
 // `/pricing/` and `/pricing` are the same page; keep one canonical form for routing.
@@ -133,6 +134,7 @@ const MainRouter: React.FC = () => {
   }, []);
 
   if (import.meta.env.DEV && currentPath === '/__ui-audit' && UiAudit) return <Suspense fallback={<p>Loading local UI review…</p>}><UiAudit /></Suspense>;
+  if (import.meta.env.DEV && currentPath === '/__demo-capture' && DemoCapture) return <Suspense fallback={<p>Loading…</p>}><DemoCapture /></Suspense>;
   if (import.meta.env.DEV && currentPath === '/__visual-capture' && VisualCapture) return <Suspense fallback={<p>Loading visual capture harness…</p>}><VisualCapture /></Suspense>;
   if (currentPath === '/design-studio' || currentPath === '/studio') return <DesignStudio />;
   if (currentPath === '/recover-data') return <main className="max-w-3xl mx-auto p-8 space-y-6"><h1 className="text-3xl">Recover your browser data</h1><LegacyRecovery /><a className="text-brand-blue" href="/login">Sign in to import into a cloud workspace</a></main>;

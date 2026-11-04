@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>HeyHeyy product demo images</title>
+<style>
+  *{box-sizing:border-box;margin:0}
+  body{background:#e9e7de;font-family:Inter,-apple-system,"Segoe UI",Arial,sans-serif;padding:30px;display:flex;flex-direction:column;gap:40px;align-items:flex-start}
+  .art{position:relative;overflow:hidden;border-radius:36px;flex:none}
+  .hero{width:1600px;height:1000px;background:#f1efe6}
+  .hero .panel{position:absolute;inset:28px;border-radius:30px;background:#d6f279;overflow:hidden}
+  .tile{width:1000px;height:1000px}
+  .tile .panel{position:absolute;inset:0}
+  .win{position:absolute;background:#fff;border-radius:18px;box-shadow:0 40px 80px rgba(20,37,28,.28),0 2px 6px rgba(20,37,28,.12);overflow:hidden;border:1px solid rgba(20,37,28,.08)}
+  .win .bar{height:38px;background:#f3f4f1;border-bottom:1px solid #e3e6df;display:flex;align-items:center;gap:7px;padding:0 15px}
+  .win .bar i{width:11px;height:11px;border-radius:50%;background:#d5d9d0}
+  .win .bar i:nth-child(1){background:#ff8d85}.win .bar i:nth-child(2){background:#ffd46b}.win .bar i:nth-child(3){background:#86d58f}
+  .win .body{position:relative;overflow:hidden}
+  .win img{display:block;position:absolute;left:0;top:0;width:100%}
+  .phone{position:absolute;background:#0d1210;border-radius:54px;padding:11px;box-shadow:0 50px 90px rgba(20,37,28,.38),0 0 0 2px #2a312d inset}
+  .phone .scr{position:relative;width:100%;height:100%;border-radius:44px;overflow:hidden;background:#fff}
+  .phone .scr img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center}
+  .phone .isl{position:absolute;left:50%;top:11px;transform:translateX(-50%);width:34%;height:26px;border-radius:99px;background:#0d1210;z-index:2}
+</style></head><body>
+
+<!-- 1. HERO: the dashboard and the card, side by side -->
+<div class="art hero" id="hero"><div class="panel">
+  <div class="win" style="left:70px;top:120px;width:960px">
+    <div class="bar"><i></i><i></i><i></i></div>
+    <div class="body" style="height:690px"><img src="assets/view-leads.png" alt="Contacts dashboard"></div>
+  </div>
+  <div class="phone" style="left:985px;top:90px;width:340px;height:609px;transform:rotate(-4deg)"><div class="scr"><div class="isl"></div><img src="assets/card-aura.png" alt="Aura card"></div></div>
+  <div class="phone" style="left:1130px;top:215px;width:360px;height:646px;transform:rotate(3deg)"><div class="scr"><div class="isl"></div><img src="assets/card-scan.png" alt="Scan and Share card"></div></div>
+</div></div>
+
+<!-- 2. TILE: digital cards -->
+<div class="art tile" id="tile-cards"><div class="panel" style="background:#ff7a66">
+  <div class="phone" style="left:80px;top:190px;width:410px;height:738px;transform:rotate(-4deg)"><div class="scr"><div class="isl"></div><img src="assets/card-connect.png" alt="Connect card"></div></div>
+  <div class="phone" style="left:510px;top:80px;width:410px;height:738px;transform:rotate(3deg)"><div class="scr"><div class="isl"></div><img src="assets/card-poster.png" alt="Poster card"></div></div>
+</div></div>
+
+<!-- 3. TILE: events -->
+<div class="art tile" id="tile-events"><div class="panel" style="background:#c9c2ff">
+  <div class="win" style="left:60px;top:90px;width:880px">
+    <div class="bar"><i></i><i></i><i></i></div>
+    <div class="body" style="height:520px"><img src="assets/view-events.png" alt="Events dashboard"></div>
+  </div>
+  <div class="phone" style="left:560px;top:430px;width:340px;height:609px;transform:rotate(3deg)"><div class="scr"><div class="isl"></div><img src="assets/card-scan.png" alt="Attendee card"></div></div>
+</div></div>
+
+<!-- 4. TILE: insights -->
+<div class="art tile" id="tile-insights"><div class="panel" style="background:#bfe8d0">
+  <div class="win" style="left:70px;top:150px;width:860px">
+    <div class="bar"><i></i><i></i><i></i></div>
+    <div class="body" style="height:690px"><img src="assets/view-analytics.png" alt="Card analytics"></div>
+  </div>
+</div></div>
+</body></html>
