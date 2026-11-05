@@ -10,19 +10,22 @@ import { AnalyticsSummary, Employee } from '../../types';
 import { dataStore } from '../../lib/store';
 import Button from '../common/Button';
 import Input from '../common/Input';
+import type { CardRank } from '../../utils/card-ranking';
 
 interface AnalyticsViewProps {
   employees: Employee[];
   loadAnalytics?: typeof dataStore.getAnalytics;
+  loadRanking?: (timeframe: string) => Promise<CardRank[]>;
 }
 
-export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ employees, loadAnalytics = dataStore.getAnalytics }) => {
+export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ employees, loadAnalytics = dataStore.getAnalytics, loadRanking = dataStore.getCardRanking }) => {
   const [timeframe, setTimeframe] = useState<'7d' | '30d' | '90d' | 'all'>('30d');
   const [selectedEmployeeId, setSelectedEmployeeId] = useState<string>('all');
   const [analytics, setAnalytics] = useState<AnalyticsSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error,setError] = useState('');
   const [attempt,setAttempt] = useState(0);
+  const [ranking, setRanking] = useState<CardRank[]>([]);
 
   useEffect(() => {
     let isMounted = true;
@@ -43,6 +46,13 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ employees, loadAna
       isMounted = false;
     };
   }, [timeframe, selectedEmployeeId, attempt, loadAnalytics]);
+
+  useEffect(() => {
+    let current = true;
+    if (employees.length < 2) { setRanking([]); return; }
+    loadRanking(timeframe).then((rows) => { if (current) setRanking(rows); }).catch(() => { if (current) setRanking([]); });
+    return () => { current = false; };
+  }, [timeframe, employees.length, attempt, loadRanking]);
 
   const maxVal = analytics?.eventsByDate.reduce((max, cur) => Math.max(max, cur.views, cur.interactions), 1) || 1;
 
@@ -105,6 +115,27 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ employees, loadAna
         </div>
       ) : (
         <>
+          {selectedEmployeeId === 'all' && ranking.length > 1 && (
+            <section className="bg-[#FFFFFF] rounded-xl border border-hairline shadow-2xs p-5" aria-labelledby="best-cards-title">
+              <h2 id="best-cards-title" className="text-base text-ink">Best-performing cards</h2>
+              <p className="text-xs text-slate mt-1">Ranked by results: people who saved the contact or shared their details back. The percentage is results per view.</p>
+              <ol className="mt-3 divide-y divide-hairline">
+                {ranking.slice(0, 5).map((row, index) => {
+                  const person = employees.find((employee) => employee.id === row.employee_id);
+                  return (
+                    <li key={row.employee_id} className="flex items-center gap-3 py-2.5 text-sm">
+                      <span className="w-5 text-steel tabular-nums">{index + 1}</span>
+                      <span className="flex-1 min-w-0 truncate text-ink">{person?.full_name || 'Removed card'}</span>
+                      <span className="text-xs text-slate tabular-nums">{row.views} views</span>
+                      <span className="text-xs text-slate tabular-nums">{row.results} results</span>
+                      <span className="w-12 text-right text-xs font-medium text-ink tabular-nums">{row.rate}%</span>
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          )}
+
           {/* Metric Cards Grid */}
           <div className="grid grid-cols-2 xl:grid-cols-6 gap-3 sm:gap-4">
             <div className="bg-[#FFFFFF] p-4 rounded-xl border border-hairline shadow-2xs">

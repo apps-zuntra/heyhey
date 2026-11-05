@@ -8,6 +8,7 @@ export const INITIAL_COMPANY_SETTINGS: CompanySettings = { id: '', company_name:
 export const INITIAL_ANALYTICS: AnalyticsSummary = { totalViews: 0, uniqueVisitors: 0, totalQrScans: 0, totalContactSaves: 0, totalContactExchanges: 0, totalShares: 0, totalLinkClicks: 0, sourceBreakdown: {}, deviceBreakdown: {}, eventsByDate: [], eventsByType: { view: 0, qr_scan: 0, save_contact: 0, exchange_contact: 0, share: 0, email_click: 0, phone_click: 0, linkedin_click: 0, website_click: 0, calendar_click: 0, showcase_click: 0 } };
 export interface CardPolicy { indexable: boolean; allowPublicQrDownload: boolean; showDirectCall: boolean; showWhatsApp: boolean }
 export const DEFAULT_CARD_POLICY: CardPolicy = { indexable: true, allowPublicQrDownload: true, showDirectCall: true, showWhatsApp: true };
+import { rankCards, type CardRank } from '../utils/card-ranking';
 export type PublicCardData = { employee: Employee; company: CompanySettings & { card_settings?: CardPolicy } };
 
 export function summarizeEvents(events: CardEvent[], timeframe = '30d', employeeId?: string, now = Date.now()): AnalyticsSummary {
@@ -293,6 +294,10 @@ export function createDataStore(getClient: () => SupabaseClient, storage: Pick<S
       return summarizeEvents(await store.getEvents(), timeframe, employeeId);
     },
 
+    async getCardRanking(timeframe = '30d'): Promise<CardRank[]> {
+      return rankCards(await store.getEvents(), timeframe);
+    },
+
     // ── Event Items ────────────────────────────────────────────────────────────
     async getEventItems(): Promise<EventItem[]> {
       const rows = assertResult(await db().rpc('zuntra_list_events', { p_token: getToken(), p_org_id: await orgId() })) as Record<string, any>[];
@@ -370,6 +375,9 @@ export function createDataStore(getClient: () => SupabaseClient, storage: Pick<S
     },
     async archiveLead(id: string): Promise<void> {
       assertResult(await db().rpc('zuntra_archive_lead', { p_token: getToken(), p_org_id: await orgId(), p_lead_id: id }));
+    },
+    async mergeLeads(keepId: string, removeId: string): Promise<void> {
+      assertResult(await db().rpc('zuntra_merge_leads', { p_token: getToken(), p_org_id: await orgId(), p_keep_id: keepId, p_remove_id: removeId }));
     },
     async restoreLead(id: string): Promise<void> {
       assertResult(await db().rpc('zuntra_restore_lead', { p_token: getToken(), p_org_id: await orgId(), p_lead_id: id }));

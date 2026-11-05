@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import { LeadContact, Employee, Campaign } from '../../types';
 import { leadsExportTable } from '../../utils/campaign';
+import { findDuplicateContacts } from '../../utils/duplicates';
+import { DEFAULT_FILTERS, SAVED_FILTERS_KEY, parseSavedFilters, upsertSavedFilter, type ContactFilters, type SavedFilter } from '../../utils/saved-filters';
 import { crmRows, leadsToVcf, type CrmFormat } from '../../utils/crm-export';
 import { ExportMenu } from './ExportMenu';
 import Button from '../common/Button';
@@ -28,6 +30,8 @@ interface LeadsViewProps {
   onUpdateContact?: (lead: LeadContact, changes: Partial<LeadContact>) => Promise<void>;
   onArchiveContact?: (lead: LeadContact) => void;
   onRestoreContact?: (lead: LeadContact) => Promise<void>;
+  /** Combines two contacts that are the same person into the first one. */
+  onMergeContacts?: (keep: LeadContact, remove: LeadContact) => void;
   campaigns?: Campaign[];
   /** Adds contacts to a campaign after the fact (or removes them, with null). */
   onAssignCampaign?: (leadIds: string[], campaignId: string | null) => Promise<void>;
@@ -35,7 +39,7 @@ interface LeadsViewProps {
 
 const leadStatuses = ['new', 'contacted', 'qualified', 'won', 'lost'] as const;
 
-export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenContact, onUpdateContact, onArchiveContact, onRestoreContact, campaigns = [], onAssignCampaign }) => {
+export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenContact, onUpdateContact, onArchiveContact, onRestoreContact, onMergeContacts, campaigns = [], onAssignCampaign }) => {
   const [search, setSearch] = useState('');
   const [selectedEmp, setSelectedEmp] = useState('all');
   const [dateFilter, setDateFilter] = useState<'all' | '7d' | '30d' | '90d'>('all');
@@ -49,7 +53,18 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenCo
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copiedField, setCopiedField] = useState<string | null>(null);
 
+  const [savedFilters, setSavedFilters] = useState<SavedFilter[]>(() => { try { return parseSavedFilters(localStorage.getItem(SAVED_FILTERS_KEY)); } catch { return []; } });
+  const persistFilters = (next: SavedFilter[]) => { setSavedFilters(next); try { localStorage.setItem(SAVED_FILTERS_KEY, JSON.stringify(next)); } catch { /* private window: the filter still works for this visit */ } };
+  const currentFilters: ContactFilters = { search, employee: selectedEmp, date: dateFilter, sort: sortBy, status: statusFilter, campaign: campaignFilter };
+  const applyFilters = (f: ContactFilters) => { setSearch(f.search); setSelectedEmp(f.employee); setDateFilter(f.date); setSortBy(f.sort); setStatusFilter(f.status as typeof statusFilter); setCampaignFilter(f.campaign); setSelectedIds([]); };
+  const isFiltered = JSON.stringify(currentFilters) !== JSON.stringify(DEFAULT_FILTERS);
+  const saveCurrentFilter = () => {
+    const name = window.prompt('Name this view (for example, "Hot leads this month")');
+    if (name?.trim()) persistFilters(upsertSavedFilter(savedFilters, name, currentFilters));
+  };
+
   const now = Date.now();
+  const duplicates = React.useMemo(() => findDuplicateContacts(leads), [leads]);
   const filteredLeads = leads
     .filter((lead) => {
       const matchesTrash = showTrash ? Boolean(lead.deleted_at) : !lead.deleted_at;
@@ -238,6 +253,20 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenCo
         </div>
       </div>
 
+      {/* Saved views */}
+      {!showTrash && (savedFilters.length > 0 || isFiltered) && (
+        <div className="flex flex-wrap items-center gap-2 text-xs" aria-label="Saved views">
+          {savedFilters.map((item) => (
+            <span key={item.name} className="inline-flex items-center rounded-full border border-hairline bg-white">
+              <button type="button" onClick={() => applyFilters(item.filters)} className="pl-3 pr-2 py-1 text-ink hover:underline">{item.name}</button>
+              <button type="button" onClick={() => persistFilters(savedFilters.filter((other) => other.name !== item.name))} aria-label={`Delete saved view ${item.name}`} className="pr-2.5 pl-1 py-1 text-steel hover:text-ink">×</button>
+            </span>
+          ))}
+          {isFiltered && <button type="button" onClick={saveCurrentFilter} className="rounded-full border border-dashed border-hairline px-3 py-1 text-slate hover:text-ink">Save this view</button>}
+          {isFiltered && <button type="button" onClick={() => applyFilters(DEFAULT_FILTERS)} className="px-2 py-1 text-slate underline">Clear filters</button>}
+        </div>
+      )}
+
       {!showTrash && filteredLeads.length > 0 && (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-hairline bg-white px-3.5 py-2.5 text-xs" role="group" aria-label="Bulk actions">
           <label className="inline-flex items-center gap-2 cursor-pointer">
@@ -315,6 +344,11 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenCo
                       </span>
                     )}
                     <span className="rounded-full border border-hairline bg-surface px-2 py-0.5 text-[11px] capitalize text-slate">{lead.status || 'new'}</span>
+                    {!showTrash && duplicates.has(lead.id) && <span className="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] text-amber-800" title="Same email or phone as another contact">Possible duplicate</span>}
+                    {!showTrash && onMergeContacts && (() => {
+                      const other = leads.find((candidate) => candidate.id === duplicates.get(lead.id)?.[0]);
+                      return other ? <button type="button" onClick={() => onMergeContacts(lead, other)} className="text-[11px] text-ink underline underline-offset-2">Merge with {other.name || 'the other copy'}</button> : null;
+                    })()}
                     {lead.campaign_id && campaigns.find(campaign => campaign.id === lead.campaign_id) && <span className="rounded-full border border-hairline bg-white px-2 py-0.5 text-[11px] text-slate">{campaigns.find(campaign => campaign.id === lead.campaign_id)!.name}</span>}
                   </div>
                   {lead.custom_answers && Object.keys(lead.custom_answers).length > 0 && (

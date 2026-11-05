@@ -471,6 +471,19 @@ export const AdminLayout: React.FC = () => {
     });
   };
 
+  const handleMergeContacts = (keep: LeadContact, remove: LeadContact) => {
+    setConfirmDialog({
+      title: 'Merge these contacts?',
+      message: `${remove.name || 'The second contact'} will be combined into ${keep.name || 'this contact'}: blank details are filled in, notes and tags are joined, and the extra copy goes to the trash for 30 days.`,
+      confirmLabel: 'Merge',
+      onConfirm: async () => {
+        setConfirmDialog(null);
+        try { await dataStore.mergeLeads(keep.id, remove.id); await refreshData(); }
+        catch (error) { setLoadError(errorMessage(error)); }
+      },
+    });
+  };
+
   const handleRestoreContact = async (lead: LeadContact) => {
     try { await dataStore.restoreLead(lead.id); await refreshData(); }
     catch (error) { setLoadError(errorMessage(error)); }
@@ -671,7 +684,7 @@ export const AdminLayout: React.FC = () => {
         )}
 
         {activeTab === 'leads' && !route.resourceId && (
-          <LeadsView leads={leads} employees={employees} onOpenContact={lead => navigate(workspacePath(currentOrg.id, 'leads', `/${encodeURIComponent(lead.id)}`))} onUpdateContact={handleUpdateContact} onArchiveContact={handleArchiveContact} onRestoreContact={handleRestoreContact} campaigns={campaigns} onAssignCampaign={handleAssignCampaign} />
+          <LeadsView leads={leads} employees={employees} onOpenContact={lead => navigate(workspacePath(currentOrg.id, 'leads', `/${encodeURIComponent(lead.id)}`))} onUpdateContact={handleUpdateContact} onArchiveContact={handleArchiveContact} onRestoreContact={handleRestoreContact} onMergeContacts={handleMergeContacts} campaigns={campaigns} onAssignCampaign={handleAssignCampaign} />
         )}
 
         {activeTab === 'integrations' && (
