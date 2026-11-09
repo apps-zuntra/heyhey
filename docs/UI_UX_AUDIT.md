@@ -40,9 +40,11 @@ Re-ran the same checks after the fixes.
 | 1 | Withdrawn | Not a bug. |
 | 2 | Fixed | Labels connected to their fields on Branding, the lead form, event registration, and a label on the Cards search. Unlabelled fields: 15 to 0. |
 | 3 | Fixed | Chart legend stacks under the title on phones; six metric cards now fill three even rows. |
-| 4 | Mostly fixed | Phone-width rule in `src/components/admin/touch-targets.css` (buttons 40px, fields 44px). Under-size controls on phones: 59 to 8. Left: three checkboxes (13px), two link-style buttons 34px high, and an email link. |
+| 4 | Mostly fixed | Phone-width rule in `src/components/admin/touch-targets.css` (buttons 40px, fields 44px). Under-size controls on phones: 59 to 8. Then fixed the rest: checkboxes 24px, icon links and event links 40px. Only an email address inside the signature preview is left (not a control). |
 | 5 | Fixed | Caption reads "No saves yet" at zero, green only when there are saves (and a darker green for readability). |
-| 6-8 | Open | Small text, contact-name colour on phones, blank space in the home hero. |
-| 9 | Open | Re-check Billing with a real session. |
+| 6 | Fixed | The 9px badges and form hint are now 10px. The 10px uppercase section labels are a deliberate style and the 8px "DIGITAL" label is part of the approved card design, so both stay. |
+| 7 | Withdrawn | Not a bug. Names looked grey only because the review page has no open-contact handler, so the button is disabled at 50% opacity. In the app it is enabled. (Also tidied: the select checkbox now sits in the card's top corner on phones instead of taking its own row.) |
+| 8 | Fixed | The home hero box no longer stretches to the checklist's height, so the gap is gone. |
+| 9 | Not actionable here | Billing only shows the sign-in message because the review page has no session. It is payments, which is out of scope. |
 
 Still true after the fixes: no console errors, no sideways scrolling at 390px on any of the 19 screens.

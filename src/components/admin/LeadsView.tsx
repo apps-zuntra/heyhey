@@ -355,9 +355,9 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenCo
         ) : (
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
             {filteredLeads.map((lead) => (
-              <article key={lead.id} className="p-5 bg-white border border-hairline rounded-2xl shadow-2xs hover:shadow-sm transition-shadow flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                {!showTrash && <input type="checkbox" className="mt-1.5 shrink-0 self-start" checked={selectedIds.includes(lead.id)} onChange={() => toggleSelected(lead.id)} aria-label={`Select ${lead.name}`} />}
-                <div className="space-y-3 flex-1 min-w-0">
+              <article key={lead.id} className="relative p-5 bg-white border border-hairline rounded-2xl shadow-2xs hover:shadow-sm transition-shadow flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                {!showTrash && <input type="checkbox" className="absolute top-4 right-4 sm:static sm:mt-1.5 shrink-0 self-start" checked={selectedIds.includes(lead.id)} onChange={() => toggleSelected(lead.id)} aria-label={`Select ${lead.name}`} />}
+                <div className="space-y-3 flex-1 min-w-0 pr-8 sm:pr-0">
                   <div className="flex flex-wrap items-center gap-2.5">
                     <span className="font-sans text-base text-ink font-medium">
                       <button className="text-left hover:underline" onClick={() => onOpenContact?.(lead)} disabled={!onOpenContact}>{lead.name}</button>

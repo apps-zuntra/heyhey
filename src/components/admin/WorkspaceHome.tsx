@@ -114,7 +114,7 @@ export function WorkspaceHome({
 
       {/* Hero Feature & Task Queue */}
       <div className={`grid gap-5 ${hidden ? '' : 'lg:grid-cols-[1.3fr_1fr]'}`}>
-        <section className="home-feature rounded-3xl p-6 sm:p-8 flex flex-col justify-between gap-8">
+        <section className="home-feature rounded-3xl p-6 sm:p-8 flex flex-col gap-8 lg:self-start">
           <div>
             <p className="eyebrow">
               {primary
