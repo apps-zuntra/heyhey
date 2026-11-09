@@ -126,7 +126,21 @@ await flow('8. A saved contacts view survives a reload and can be removed', asyn
   await ownerPage.getByRole('button', { name: 'New this week', exact: true }).waitFor({ state: 'detached' });
 });
 
-await flow('9. Opening a private page while signed out asks for login, then returns to that page', async (errors) => {
+await flow('9. An empty Contacts page can be filled with clearly marked samples, then cleared', async (errors) => {
+  watch(ownerPage, errors);
+  mock.state.leads = []; // pretend this workspace has no contacts yet
+  await ownerPage.reload();
+  await ownerPage.getByText('No captured contacts yet').waitFor();
+  await ownerPage.getByRole('button', { name: /add a few sample contacts/i }).click();
+  await ownerPage.getByText('Maya Thompson').waitFor();
+  assert.ok(await ownerPage.getByText(/sample contacts/i).first().isVisible(), 'the page says these are samples');
+  await shot(ownerPage, '10-sample-contacts');
+  await ownerPage.getByRole('button', { name: /clear sample contacts/i }).click();
+  await ownerPage.getByText('No captured contacts yet').waitFor();
+  assert.equal(mock.state.leads.length, 0, 'the samples are gone');
+});
+
+await flow('10. Opening a private page while signed out asks for login, then returns to that page', async (errors) => {
   const c = await newContext(); const page = await c.newPage(); watch(page, errors);
   await page.goto(`${BASE}/app/${mock.state.orgs[0].id}/leads`);
   await page.getByRole('heading', { name: 'Sign in to workspace' }).waitFor({ timeout: 8000 });

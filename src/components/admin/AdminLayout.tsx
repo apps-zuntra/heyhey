@@ -485,6 +485,13 @@ export const AdminLayout: React.FC = () => {
     });
   };
 
+  const handleSampleContacts = async (action: 'load' | 'clear') => {
+    try {
+      if (action === 'load') await dataStore.loadSampleContacts(); else await dataStore.clearSampleContacts();
+      await refreshData();
+    } catch (error) { setLoadError(errorMessage(error)); }
+  };
+
   const handleRestoreContact = async (lead: LeadContact) => {
     try { await dataStore.restoreLead(lead.id); await refreshData(); }
     catch (error) { setLoadError(errorMessage(error)); }
@@ -685,7 +692,7 @@ export const AdminLayout: React.FC = () => {
         )}
 
         {activeTab === 'leads' && !route.resourceId && (
-          <LeadsView leads={leads} employees={employees} onOpenContact={lead => navigate(workspacePath(currentOrg.id, 'leads', `/${encodeURIComponent(lead.id)}`))} onUpdateContact={handleUpdateContact} onArchiveContact={handleArchiveContact} onRestoreContact={handleRestoreContact} onMergeContacts={handleMergeContacts} campaigns={campaigns} onAssignCampaign={handleAssignCampaign} />
+          <LeadsView leads={leads} employees={employees} onOpenContact={lead => navigate(workspacePath(currentOrg.id, 'leads', `/${encodeURIComponent(lead.id)}`))} onUpdateContact={handleUpdateContact} onArchiveContact={handleArchiveContact} onRestoreContact={handleRestoreContact} onMergeContacts={handleMergeContacts} onSampleContacts={handleSampleContacts} hasCards={employees.length > 0} campaigns={campaigns} onAssignCampaign={handleAssignCampaign} />
         )}
 
         {activeTab === 'integrations' && (

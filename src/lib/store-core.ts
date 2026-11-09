@@ -401,6 +401,14 @@ export function createDataStore(getClient: () => SupabaseClient, storage: Pick<S
     async mergeLeads(keepId: string, removeId: string): Promise<void> {
       assertResult(await db().rpc('zuntra_merge_leads', { p_token: getToken(), p_org_id: await orgId(), p_keep_id: keepId, p_remove_id: removeId }));
     },
+    /** Adds a few clearly marked example contacts so a new workspace is not blank. Returns how many were added. */
+    async loadSampleContacts(): Promise<number> {
+      return Number(assertResult(await db().rpc('zuntra_load_sample_contacts', { p_token: getToken(), p_org_id: await orgId() }))) || 0;
+    },
+    /** Removes the example contacts (and only those). Returns how many were removed. */
+    async clearSampleContacts(): Promise<number> {
+      return Number(assertResult(await db().rpc('zuntra_clear_sample_contacts', { p_token: getToken(), p_org_id: await orgId() }))) || 0;
+    },
     async restoreLead(id: string): Promise<void> {
       assertResult(await db().rpc('zuntra_restore_lead', { p_token: getToken(), p_org_id: await orgId(), p_lead_id: id }));
     },

@@ -32,6 +32,10 @@ interface LeadsViewProps {
   onRestoreContact?: (lead: LeadContact) => Promise<void>;
   /** Combines two contacts that are the same person into the first one. */
   onMergeContacts?: (keep: LeadContact, remove: LeadContact) => void;
+  /** Adds or removes the clearly marked example contacts. */
+  onSampleContacts?: (action: 'load' | 'clear') => Promise<void>;
+  /** Sample contacts attach to a card, so they are offered only once one exists. */
+  hasCards?: boolean;
   campaigns?: Campaign[];
   /** Adds contacts to a campaign after the fact (or removes them, with null). */
   onAssignCampaign?: (leadIds: string[], campaignId: string | null) => Promise<void>;
@@ -39,7 +43,13 @@ interface LeadsViewProps {
 
 const leadStatuses = ['new', 'contacted', 'qualified', 'won', 'lost'] as const;
 
-export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenContact, onUpdateContact, onArchiveContact, onRestoreContact, onMergeContacts, campaigns = [], onAssignCampaign }) => {
+export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenContact, onUpdateContact, onArchiveContact, onRestoreContact, onMergeContacts, onSampleContacts, hasCards = true, campaigns = [], onAssignCampaign }) => {
+  const [sampleBusy, setSampleBusy] = useState(false);
+  const runSample = async (action: 'load' | 'clear') => {
+    if (!onSampleContacts) return;
+    setSampleBusy(true);
+    try { await onSampleContacts(action); } finally { setSampleBusy(false); }
+  };
   const [search, setSearch] = useState('');
   const [selectedEmp, setSelectedEmp] = useState('all');
   const [dateFilter, setDateFilter] = useState<'all' | '7d' | '30d' | '90d'>('all');
@@ -160,6 +170,14 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenCo
 
         <div className="self-start sm:self-auto"><ExportMenu label={`Export (${filteredLeads.length})`} disabled={filteredLeads.length === 0} onExport={handleExportCsv} /></div>
       </div>
+      {onSampleContacts && leads.some(l => l.tags?.includes('Sample')) && (
+        <div role="status" className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-xl border border-hairline bg-surface-soft px-4 py-3 text-sm text-slate">
+          <span>Some of these are <strong className="text-ink">sample contacts</strong>, here so you can see how Contacts works. They are marked "Sample".</span>
+          <button type="button" disabled={sampleBusy} onClick={() => void runSample('clear')} className="self-start sm:self-auto text-xs font-semibold text-ink underline underline-offset-2 disabled:opacity-50">
+            {sampleBusy ? 'Clearing…' : 'Clear sample contacts'}
+          </button>
+        </div>
+      )}
 
       {/* Filter / Search Bar */}
       <div className="flex flex-col lg:flex-row flex-wrap gap-3 bg-[#FFFFFF] p-3.5 rounded-xl border border-hairline shadow-2xs">
@@ -325,6 +343,13 @@ export const LeadsView: React.FC<LeadsViewProps> = ({ leads, employees, onOpenCo
                 <CreditCard size={14} />
                 <span>View &amp; Share Your Cards</span>
               </a>
+            )}
+            {!hasActiveFilters && !showTrash && onSampleContacts && hasCards && (
+              <div className="pt-1">
+                <button type="button" disabled={sampleBusy} onClick={() => void runSample('load')} className="text-xs font-semibold text-ink underline underline-offset-2 disabled:opacity-50">
+                  {sampleBusy ? 'Adding…' : 'Or add a few sample contacts to look around'}
+                </button>
+              </div>
             )}
           </div>
         ) : (

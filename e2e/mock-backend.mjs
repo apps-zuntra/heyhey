@@ -55,6 +55,16 @@ export function createMockBackend() {
       k.contact_phone ||= r.contact_phone; k.contact_company ||= r.contact_company; k.contact_note = [k.contact_note, r.contact_note].filter(Boolean).join('\n\n');
       r.deleted_at = now(); return null;
     },
+    zuntra_load_sample_contacts: (a) => {
+      const card = state.cards.find((c) => c.org_id === a.p_org_id); if (!card) return { error: 'Create a card first, then add sample contacts to it.' };
+      if (state.leads.some((l) => l.hidden_data?.sample && !l.deleted_at)) return 0;
+      ['Maya Thompson', 'Daniel Okafor', 'Sofia Reyes', 'Liam Chen', 'Aisha Rahman', 'Tom Becker'].forEach((n, i) => state.leads.push({
+        id: id('lead'), card_id: card.id, contact_name: n, contact_email: `${n.split(' ')[0].toLowerCase()}@sample.example`, contact_phone: '', contact_company: '', contact_note: '',
+        status: 'new', tags: ['Sample'], hidden_data: { sample: true }, created_at: now(), deleted_at: null, custom_answers: {},
+      }));
+      return 6;
+    },
+    zuntra_clear_sample_contacts: (a) => { const n = state.leads.filter((l) => l.hidden_data?.sample).length; state.leads = state.leads.filter((l) => !l.hidden_data?.sample); return n; },
   };
   const arrayish = /_list_|_get_workspaces|_campaign_insights/;
   async function handle(route) {
