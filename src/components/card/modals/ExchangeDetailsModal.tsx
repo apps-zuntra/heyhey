@@ -179,12 +179,12 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
             )}
 
             <div>
-              <label className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-1">
+              <label htmlFor="lead-1" className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-1">
                 Your Name <span className="text-red-400">*</span>
               </label>
               <div className="relative">
                 <User size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-steel" />
-                <input
+                <input id="lead-1"
                   type="text"
                   required
                   placeholder="e.g. Alex Morgan"
@@ -201,12 +201,12 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-1">
+                <label htmlFor="lead-2" className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-1">
                   Email <span className="text-[9px] text-slate font-normal">(or Phone)</span>
                 </label>
                 <div className="relative">
                   <Mail size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-steel" />
-                  <input
+                  <input id="lead-2"
                     type="email"
                     placeholder="alex@domain.com"
                     value={email}
@@ -221,12 +221,12 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
               </div>
 
               <div>
-                <label className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-1">
+                <label htmlFor="lead-3" className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-1">
                   Phone <span className="text-[9px] text-slate font-normal">(or Email)</span>
                 </label>
                 <div className="relative">
                   <Phone size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-steel" />
-                  <input
+                  <input id="lead-3"
                     type="tel"
                     placeholder="+1 (555) 000-0000"
                     value={phone}
@@ -242,12 +242,12 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
             </div>
 
             <div>
-              <label className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-1">
+              <label htmlFor="lead-4" className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-1">
                 Company or Project (Optional)
               </label>
               <div className="relative">
                 <Building2 size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-steel" />
-                <input
+                <input id="lead-4"
                   type="text"
                   placeholder="e.g. Acme AI, Stealth Startup"
                   value={company}
@@ -262,12 +262,12 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
             </div>
 
             <div>
-              <label className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-1">
+              <label htmlFor="lead-5" className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-1">
                 Note or Event Context (Optional)
               </label>
               <div className="relative">
                 <MessageSquare size={14} className="absolute left-3 top-3 text-steel" />
-                <textarea
+                <textarea id="lead-5"
                   rows={2}
                   placeholder="Met at keynote session, interested in partnership..."
                   value={note}

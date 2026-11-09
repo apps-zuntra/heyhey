@@ -1,3 +1,4 @@
+import '../components/admin/touch-targets.css';
 import { WorkspaceHome } from '../components/admin/WorkspaceHome';
 import { PeopleView } from '../components/admin/PeopleView';
 import { CardOverview } from '../components/admin/CardOverview';

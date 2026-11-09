@@ -199,6 +199,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
+                aria-label="Search cards"
                 placeholder="Search by name, role, email, identifier..."
                 className="w-full pl-9 pr-4 py-2 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
               />

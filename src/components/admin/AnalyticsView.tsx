@@ -174,7 +174,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ employees, loadAna
               <div className="font-sans text-2xl text-ink">
                 {analytics.totalContactSaves}
               </div>
-              <div className="text-[10px] text-[#5DB872] mt-0.5">vCard (.vcf) downloaded</div>
+              <div className={`text-[10px] mt-0.5 ${analytics.totalContactSaves > 0 ? 'text-[#2f7a45]' : 'text-steel'}`}>{analytics.totalContactSaves > 0 ? 'vCard (.vcf) downloaded' : 'No saves yet'}</div>
             </div>
 
             <div className="bg-[#FFFFFF] p-4 rounded-xl border border-hairline shadow-2xs">
@@ -188,7 +188,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ employees, loadAna
               <div className="text-[10px] text-steel mt-0.5">Native share & copy link</div>
             </div>
 
-            <div className="col-span-2 md:col-span-1 bg-[#FFFFFF] p-4 rounded-xl border border-hairline shadow-2xs">
+            <div className="bg-[#FFFFFF] p-4 rounded-xl border border-hairline shadow-2xs">
               <div className="flex items-center justify-between text-steel mb-1.5">
                 <span className="text-[11px] font-mono uppercase tracking-wider">Link Clicks</span>
                 <MousePointerClick size={15} />
@@ -202,7 +202,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ employees, loadAna
 
           {/* Activity Over Time: Elegant Restrained Bar Timeline */}
           <div className="bg-[#FFFFFF] rounded-xl border border-hairline p-6 shadow-2xs">
-            <div className="flex items-center justify-between pb-4 mb-4 border-b border-hairline">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pb-4 mb-4 border-b border-hairline">
               <div>
                 <h2 className="font-sans text-lg text-ink">Timeline Activity</h2>
                 <p className="text-xs text-slate">

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import './touch-targets.css';
 import {
   House,
   Building2,

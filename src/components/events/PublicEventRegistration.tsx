@@ -170,10 +170,10 @@ export const PublicEventRegistration: React.FC<PublicEventRegistrationProps> = (
             </p>
 
             <div>
-              <label className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-1">
+              <label htmlFor="event-reg-1" className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-1">
                 Full Name *
               </label>
-              <input
+              <input id="event-reg-1"
                 type="text"
                 required
                 placeholder="e.g. Jordan Lee"
@@ -184,10 +184,10 @@ export const PublicEventRegistration: React.FC<PublicEventRegistrationProps> = (
             </div>
 
             <div>
-              <label className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-1">
+              <label htmlFor="event-reg-2" className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-1">
                 Work Email *
               </label>
-              <input
+              <input id="event-reg-2"
                 type="email"
                 required
                 placeholder="jordan@company.com"
@@ -198,10 +198,10 @@ export const PublicEventRegistration: React.FC<PublicEventRegistrationProps> = (
             </div>
 
             <div>
-              <label className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-1">
+              <label htmlFor="event-reg-3" className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-1">
                 Company / Organization
               </label>
-              <input
+              <input id="event-reg-3"
                 type="text"
                 placeholder="e.g. OpenAI, DeepMind, Stripe"
                 value={company}
@@ -211,10 +211,10 @@ export const PublicEventRegistration: React.FC<PublicEventRegistrationProps> = (
             </div>
 
             <div>
-              <label className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-1">
+              <label htmlFor="event-reg-4" className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-1">
                 Ticket Tier / Pass Type
               </label>
-              <Input as="select"
+              <Input id="event-reg-4" as="select"
                 value={ticketType}
                 onChange={(e) => setTicketType(e.target.value)}
                 className="w-full text-xs sm:text-sm p-3 rounded-xl border border-hairline focus:outline-none focus:border-brand-blue bg-surface"

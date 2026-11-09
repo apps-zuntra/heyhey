@@ -160,10 +160,11 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-charcoal mb-1.5">
+              <label htmlFor="company-name" className="block text-xs font-medium text-charcoal mb-1.5">
                 Company Name *
               </label>
               <input
+                id="company-name"
                 type="text"
                 required
                 value={companyName}
@@ -177,10 +178,11 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-charcoal mb-1.5">
+              <label htmlFor="company-website" className="block text-xs font-medium text-charcoal mb-1.5">
                 Company Website
               </label>
               <input
+                id="company-website"
                 type="url"
                 value={website}
                 onChange={(e) => setWebsite(e.target.value)}
@@ -212,17 +214,19 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-charcoal mb-1.5">
+              <label htmlFor="primary-color-text" className="block text-xs font-medium text-charcoal mb-1.5">
                 Primary Brand Accent
               </label>
               <div className="flex items-center gap-2">
                 <input
                   type="color"
+                  aria-label="Primary brand accent, colour picker"
                   value={primaryColor}
                   onChange={(e) => setPrimaryColor(e.target.value)}
                   className="w-10 h-10 rounded border border-hairline cursor-pointer p-0.5 bg-transparent"
                 />
                 <input
+                  id="primary-color-text"
                   type="text"
                   value={primaryColor}
                   onChange={(e) => setPrimaryColor(e.target.value)}
@@ -235,17 +239,19 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-charcoal mb-1.5">
+              <label htmlFor="secondary-color-text" className="block text-xs font-medium text-charcoal mb-1.5">
                 Secondary Accent Color
               </label>
               <div className="flex items-center gap-2">
                 <input
                   type="color"
+                  aria-label="Secondary accent colour, colour picker"
                   value={secondaryColor}
                   onChange={(e) => setSecondaryColor(e.target.value)}
                   className="w-10 h-10 rounded border border-hairline cursor-pointer p-0.5 bg-transparent"
                 />
                 <input
+                  id="secondary-color-text"
                   type="text"
                   value={secondaryColor}
                   onChange={(e) => setSecondaryColor(e.target.value)}
@@ -268,10 +274,11 @@ export const CompanySettingsView: React.FC<CompanySettingsViewProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-charcoal mb-1.5">
+            <label htmlFor="default-bio" className="block text-xs font-medium text-charcoal mb-1.5">
               Default Employee Biography
             </label>
             <textarea
+              id="default-bio"
               rows={3}
               value={defaultBio}
               onChange={(e) => setDefaultBio(e.target.value)}
