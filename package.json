@@ -11,7 +11,8 @@
     "cms:preview": "vite preview --config cms/vite.config.ts",
     "preview": "vite preview",
     "test": "node --import tsx --test tests/*.test.ts",
-    "capture:marketing-visuals": "node scripts/capture-marketing-visuals.mjs"
+    "capture:marketing-visuals": "node scripts/capture-marketing-visuals.mjs",
+    "test:e2e": "node e2e/flows.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.8",
