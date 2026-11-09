@@ -41,6 +41,10 @@ await flow('1. A new person signs up and reaches their workspace', async (errors
   await ownerPage.getByText("I've saved my recovery code").click(); await cont.click();
   await ownerPage.getByText(/Welcome, Priya/).waitFor(); assert.match(ownerPage.url(), /\/app\/.+\/home/);
   assert.equal(mock.state.orgs.length, 1, 'a workspace was created');
+  await ownerPage.waitForTimeout(500);
+  const wsCalls = mock.state.calls.filter(c => c === 'zuntra_get_workspaces').length;
+  console.log(`      workspace list requested ${wsCalls}x from sign-up to home`);
+  assert.ok(wsCalls <= 4, `the workspace list should be shared between screens, not re-fetched (${wsCalls} requests)`);
 });
 
 await flow('2. They create and publish a card, and it appears in My cards', async (errors) => {

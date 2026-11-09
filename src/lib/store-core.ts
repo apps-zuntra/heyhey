@@ -81,6 +81,25 @@ export function createDataStore(getClient: () => SupabaseClient, storage: Pick<S
     throw new Error('Please sign in to access your workspace.');
   }
 
+  // Workspace list cache: one screen triggers many data calls and each used to
+  // re-fetch the list. Share the in-flight request and keep it for a few seconds;
+  // anything that changes workspaces clears it, and it is keyed by session token.
+  const WORKSPACE_TTL_MS = 5000;
+  let wsCache: { token: string; at: number; promise: Promise<Organization[]> } | null = null;
+  function invalidateWorkspaces() { wsCache = null; }
+  function fetchWorkspaces(): Promise<Organization[]> {
+    const token = getToken();
+    if (wsCache && wsCache.token === token && Date.now() - wsCache.at < WORKSPACE_TTL_MS) return wsCache.promise;
+    const promise = (async () => {
+      const rows = assertResult(await db().rpc('zuntra_get_workspaces', { p_token: token })) as Organization[];
+      return rows.map(org => ({ ...org, owner_id: org.owner_id ?? org.zuntra_owner_id }));
+    })();
+    const entry = { token, at: Date.now(), promise };
+    wsCache = entry;
+    promise.catch(() => { if (wsCache === entry) wsCache = null; });
+    return promise;
+  }
+
   // Resolve active organization ID (from localStorage preference or first workspace).
   async function orgId(): Promise<string> {
     const org = await store.getActiveOrganization();
@@ -103,13 +122,10 @@ export function createDataStore(getClient: () => SupabaseClient, storage: Pick<S
 
     // ── Workspaces ────────────────────────────────────────────────────────────
     async getOrganizations(): Promise<Organization[]> {
-      const rows = assertResult(await db().rpc('zuntra_get_workspaces', { p_token: getToken() })) as Organization[];
-      return rows.map(org => ({ ...org, owner_id: org.owner_id ?? org.zuntra_owner_id }));
+      return fetchWorkspaces();
     },
     async getActiveOrganization(): Promise<Organization | null> {
-      const token = getToken();
-      const rows = assertResult(await db().rpc('zuntra_get_workspaces', { p_token: token })) as Organization[];
-      const orgs = rows.map(org => ({ ...org, owner_id: org.owner_id ?? org.zuntra_owner_id }));
+      const orgs = await fetchWorkspaces();
       let selected: string | null = null;
       try {
         const uid = JSON.parse(storage.getItem('zuntra_secure_session') || '{}')?.user?.id;
@@ -137,6 +153,7 @@ export function createDataStore(getClient: () => SupabaseClient, storage: Pick<S
     },
     async removeWorkspaceMember(workspaceId: string, memberId: string): Promise<void> {
       assertResult(await db().rpc('zuntra_remove_member', { p_token: getToken(), p_workspace_id: workspaceId, p_member_id: memberId }));
+      invalidateWorkspaces();
     },
     async getBillingSummary(workspaceId: string): Promise<BillingSummary> {
       return assertResult(await db().rpc('zuntra_get_billing_summary', { p_token: getToken(), p_workspace_id: workspaceId })) as BillingSummary;
@@ -156,6 +173,7 @@ export function createDataStore(getClient: () => SupabaseClient, storage: Pick<S
       const name = data.name?.trim();
       if (!name) throw new Error('Enter a workspace name.');
       const slug = `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'workspace'}-${Date.now().toString(36)}`;
+      invalidateWorkspaces();
       const result = assertResult(await db().rpc('zuntra_create_workspace', {
         p_token: token,
         p_name: name,
@@ -165,8 +183,10 @@ export function createDataStore(getClient: () => SupabaseClient, storage: Pick<S
         p_secondary_color: data.secondary_color || '#4262ff',
         p_default_theme: data.default_theme || 'ivory',
       })) as { id: string };
+      invalidateWorkspaces();
       if (data.account_mode) {
         assertResult(await db().rpc('zuntra_update_workspace', { p_token: token, p_workspace_id: result.id, p_changes: { card_settings: { account_mode: data.account_mode } } }));
+        invalidateWorkspaces();
       }
       try {
         const uid = JSON.parse(storage.getItem('zuntra_secure_session') || '{}')?.user?.id;
@@ -273,6 +293,7 @@ export function createDataStore(getClient: () => SupabaseClient, storage: Pick<S
         changesJson.card_settings = { ...(org as Organization & { card_settings?: Record<string, unknown> }).card_settings, account_mode: changes.account_mode };
       }
       assertResult(await db().rpc('zuntra_update_workspace', { p_token: getToken(), p_workspace_id: id, p_changes: changesJson }));
+      invalidateWorkspaces();
     },
     async getCardPolicy(): Promise<CardPolicy> {
       const org = await store.getActiveOrganization();
@@ -283,6 +304,7 @@ export function createDataStore(getClient: () => SupabaseClient, storage: Pick<S
       if (!org) throw new Error('No workspace selected.');
       const existing = (org as Organization & { card_settings?: Record<string, unknown> }).card_settings;
       assertResult(await db().rpc('zuntra_update_workspace', { p_token: getToken(), p_workspace_id: org.id, p_changes: { card_settings: { ...existing, ...policy } } }));
+      invalidateWorkspaces();
     },
 
     // ── Analytics ──────────────────────────────────────────────────────────────
