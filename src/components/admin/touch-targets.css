@@ -9,6 +9,11 @@
     min-height: 40px;
     min-width: 40px;
   }
+  .workspace-content input[type='checkbox'],
+  .workspace-content input[type='radio'] {
+    width: 24px;
+    height: 24px;
+  }
   .workspace-content label:has(> input[type='checkbox']),
   .workspace-content label:has(> input[type='radio']) {
     min-height: 40px;

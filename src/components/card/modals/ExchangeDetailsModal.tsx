@@ -202,7 +202,7 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label htmlFor="lead-2" className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-1">
-                  Email <span className="text-[9px] text-slate font-normal">(or Phone)</span>
+                  Email <span className="text-[10px] text-slate font-normal">(or Phone)</span>
                 </label>
                 <div className="relative">
                   <Mail size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-steel" />
@@ -222,7 +222,7 @@ export const ExchangeDetailsModal: React.FC<ExchangeDetailsModalProps> = ({
 
               <div>
                 <label htmlFor="lead-3" className="text-[10px] font-mono uppercase tracking-wider text-steel block mb-1">
-                  Phone <span className="text-[9px] text-slate font-normal">(or Email)</span>
+                  Phone <span className="text-[10px] text-slate font-normal">(or Email)</span>
                 </label>
                 <div className="relative">
                   <Phone size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-steel" />

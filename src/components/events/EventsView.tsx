@@ -178,7 +178,7 @@ export const EventsView: React.FC<EventsViewProps> = ({
                       href={regUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-hairline text-xs font-mono text-ink hover:border-black transition-colors text-center"
+                      className="flex items-center justify-center gap-1.5 py-2 min-h-10 sm:min-h-0 px-3 rounded-xl border border-hairline text-xs font-mono text-ink hover:border-black transition-colors text-center"
                     >
                       <ExternalLink size={12} />
                       <span>Registration page</span>
@@ -188,7 +188,7 @@ export const EventsView: React.FC<EventsViewProps> = ({
                       href={checkinUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-hairline bg-white text-xs font-mono text-slate hover:border-ink hover:text-ink transition-colors text-center"
+                      className="flex items-center justify-center gap-1.5 py-2 min-h-10 sm:min-h-0 px-3 rounded-xl border border-hairline bg-white text-xs font-mono text-slate hover:border-ink hover:text-ink transition-colors text-center"
                     >
                       <QrCode size={12} />
                       <span>Check-in</span>

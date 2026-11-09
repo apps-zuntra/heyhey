@@ -223,7 +223,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     href={`/card/${emp.slug}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="p-1.5 rounded text-slate hover:text-ink hover:bg-surface border border-hairline transition-colors"
+                    className="inline-flex items-center justify-center min-h-10 min-w-10 sm:min-h-0 sm:min-w-0 p-1.5 rounded text-slate hover:text-ink hover:bg-surface border border-hairline transition-colors"
                     title="Open Card"
                   >
                     <ArrowUpRight size={13} />

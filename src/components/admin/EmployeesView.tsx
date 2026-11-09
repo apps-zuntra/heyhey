@@ -298,7 +298,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <button className="font-semibold text-ink text-sm truncate text-left hover:underline" onClick={() => (onOpenCard ?? onEditEmployee)(emp)}>{emp.full_name}</button>
                             <span
-                              className={`text-[9px] font-mono uppercase px-1.5 py-0.5 rounded font-bold shrink-0 ${
+                              className={`text-[10px] font-mono uppercase px-1.5 py-0.5 rounded font-bold shrink-0 ${
                                 isEventPass
                                   ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                                   : 'bg-blue-50 text-brand-blue border border-blue-200'
@@ -355,7 +355,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                           href={`/card/${emp.slug}`}
                           target="_blank"
                           rel="noreferrer"
-                          className="p-2 rounded-lg text-slate hover:text-ink hover:bg-surface transition-colors"
+                          className="inline-flex items-center justify-center min-h-10 min-w-10 sm:min-h-0 sm:min-w-0 p-2 rounded-lg text-slate hover:text-ink hover:bg-surface transition-colors"
                           title="View Public Card"
                           aria-label="View Public Card"
                         >
@@ -508,7 +508,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                                   {emp.employee_id}
                                 </span>
                                 <span
-                                  className={`text-[9px] font-mono uppercase px-1.5 py-0.2 rounded font-semibold ${
+                                  className={`text-[10px] font-mono uppercase px-1.5 py-0.2 rounded font-semibold ${
                                     isEventPass
                                       ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                                       : 'bg-blue-50 text-brand-blue border border-blue-200'
@@ -593,7 +593,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                               href={`/card/${emp.slug}`}
                               target="_blank"
                               rel="noreferrer"
-                              className="p-1.5 rounded-lg text-slate hover:text-ink hover:bg-surface transition-colors"
+                              className="inline-flex items-center justify-center min-h-10 min-w-10 sm:min-h-0 sm:min-w-0 p-1.5 rounded-lg text-slate hover:text-ink hover:bg-surface transition-colors"
                               title="View Public Card"
                             >
                               <ExternalLink size={15} />
