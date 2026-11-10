@@ -1,6 +1,16 @@
+# robots.txt for https://www.heyheyy.me
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /admin/
 Disallow: /app
+Disallow: /app/
+Disallow: /recover-data
+Disallow: /reset-password
+Disallow: /claim/
+Disallow: /checkin/
+Disallow: /__ui-audit
+Disallow: /__demo-capture
+Disallow: /__visual-capture
 
-Sitemap: https://zuntra.cards/sitemap.xml
+Sitemap: https://www.heyheyy.me/sitemap.xml

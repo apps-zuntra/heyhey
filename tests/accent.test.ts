@@ -1,6 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ACCENT_SWATCHES, normalizeAccent } from '../src/utils/accent';
+import {
+  ACCENT_SWATCHES,
+  accentFromPixels,
+  accentInk,
+  accentOnSurface,
+  accentShade,
+  contrastRatio,
+  hexToOklch,
+  normalizeAccent,
+  toAccentBand,
+} from '../src/utils/accent';
 import { employeeFromRecord, employeeToRecord } from '../src/lib/card-record';
 
 test('accent colours accept only 6-digit hex values', () => {
@@ -21,15 +31,14 @@ test('a card accent colour survives saving and loading without a schema change',
   assert.equal(employeeFromRecord({ ...record, id: 'c1' }).accent_color, '#be185d');
 });
 
-test('text on an accent colour stays readable', async () => {
-  const { accentInk } = await import('../src/utils/accent');
+test('text on an accent colour stays readable', () => {
   assert.equal(accentInk('#abd64d'), '#14221b'); // light lime -> dark ink
   assert.equal(accentInk('#d97706'), '#14221b'); // amber: white is only 3.2:1, dark ink is 5.2:1
   assert.equal(accentInk('#1f2937'), '#ffffff'); // dark ink -> white text
+  assert.equal(accentInk('#777777'), '#000000'); // the narrow mid-tone gap gets an AA-safe fallback
   assert.equal(accentInk('not-a-colour'), '#ffffff');
 });
 
-import { accentFromPixels } from '../src/utils/accent';
 import { cleanCustomLinks } from '../src/utils/custom-links';
 
 test('accent is taken from the most prominent colourful hue, ignoring greys and white', () => {
@@ -66,13 +75,10 @@ test('custom links survive the card record round trip', () => {
   assert.deepEqual(employeeFromRecord({ ...record, id: '1', full_name: 'Ada', slug: 'ada' }).custom_links, links);
 });
 
-import { accentFromPixels as pixelsToAccent, contrastRatio, hexToOklch, toAccentBand } from '../src/utils/accent';
-
-test('every accent swatch gives readable button text, is visible on white, and the set is one family', async () => {
-  const { accentInk: ink } = await import('../src/utils/accent');
+test('every accent swatch gives readable button text, is visible on white, and the set is one family', () => {
   const hues: number[] = [];
   for (const { name, value } of ACCENT_SWATCHES) {
-    assert.ok(contrastRatio(ink(value), value) >= 4.5, `${name}: button text ${contrastRatio(ink(value), value).toFixed(1)}:1`);
+    assert.ok(contrastRatio(accentInk(value), value) >= 4.5, `${name}: button text ${contrastRatio(accentInk(value), value).toFixed(1)}:1`);
     assert.ok(contrastRatio('#ffffff', value) >= 1.6 || contrastRatio(value, '#ffffff') >= 1.6, `${name} visible on white`);
     const [L, C, H] = hexToOklch(value);
     if (name !== 'Ink' && name !== 'Lime') {
@@ -87,10 +93,29 @@ test('every accent swatch gives readable button text, is visible on white, and t
   assert.equal(new Set(ACCENT_SWATCHES.map(s => s.value)).size, ACCENT_SWATCHES.length);
 });
 
+test('accent roles stay readable on light and dark card surfaces without changing hue', () => {
+  const colours = [...ACCENT_SWATCHES.map(swatch => swatch.value), '#ffffff', '#000000', '#facc15', '#fb7185', '#777777'];
+  for (const colour of colours) {
+    assert.ok(contrastRatio(accentInk(colour), colour) >= 4.5, `${colour}: readable on-accent ink`);
+    assert.ok(contrastRatio(accentOnSurface(colour, '#ffffff'), '#ffffff') >= 4.5, `${colour}: readable on light card`);
+    assert.ok(contrastRatio(accentOnSurface(colour, '#181715'), '#181715') >= 4.5, `${colour}: readable on dark card`);
+    assert.ok(contrastRatio(accentInk(colour), accentShade(colour)) >= 4.5, `${colour}: readable gradient stop`);
+  }
+
+  for (const colour of ['#b83255', '#abd64d', '#facc15', '#2966cc', '#fb7185']) {
+    const originalHue = hexToOklch(colour)[2];
+    for (const variant of [accentOnSurface(colour, '#ffffff'), accentOnSurface(colour, '#181715'), accentShade(colour)]) {
+      const variantHue = hexToOklch(variant)[2];
+      const delta = Math.min(Math.abs(originalHue - variantHue), 360 - Math.abs(originalHue - variantHue));
+      assert.ok(delta < 5, `${colour} -> ${variant}: hue shift ${delta.toFixed(1)}°`);
+    }
+  }
+});
+
 test('a colour taken from a photo lands in the same lightness band with readable text', () => {
   for (const photo of ['#d97706', '#facc15', '#4ade80', '#1e3a8a', '#fb7185', '#a3a3a3']) {
     const tuned = toAccentBand(photo);
     assert.ok(contrastRatio('#ffffff', tuned) >= 4.5, `${photo} -> ${tuned}`);
   }
-  assert.match(pixelsToAccent(new Uint8ClampedArray([40, 120, 60, 255, 40, 120, 60, 255])), /^#[0-9a-f]{6}$/);
+  assert.match(accentFromPixels(new Uint8ClampedArray([40, 120, 60, 255, 40, 120, 60, 255])), /^#[0-9a-f]{6}$/);
 });

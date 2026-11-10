@@ -154,6 +154,13 @@ export const ContactPage: React.FC = () => {
       description:
         "Get in touch with the HeyHeyy team for enterprise inquiries, sales demos, account support, or partnership opportunities.",
       canonicalPath: "/contact",
+      structuredData: {
+        "@context": "https://schema.org",
+        "@type": "ContactPage",
+        "name": "HeyHeyy Contact & Support",
+        "url": "https://www.heyheyy.me/contact",
+        "description": "Enterprise inquiries, sales demos, account support, or partnership opportunities."
+      },
     });
   }, []);
 

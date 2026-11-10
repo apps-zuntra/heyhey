@@ -7,10 +7,14 @@
   --connection-border: #dce0e5;
   --connection-accent: #315dba;
   --connection-on-accent: #ffffff;
+  --connection-accent-on-light: #315dba;
+  --connection-accent-on-dark: #8facf0;
+  --connection-accent-fg: var(--connection-accent-on-light);
   --connection-gutter: 24px;
   --connection-radius: 10px;
 }
 .connection-card.connection-dark {
+  --connection-accent-fg: var(--connection-accent-on-dark);
   --connection-surface: #20252d;
   --connection-text: #f7f8fa;
   --connection-muted: #bac3cf;

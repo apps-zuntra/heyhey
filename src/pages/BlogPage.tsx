@@ -216,12 +216,39 @@ export const BlogPage: React.FC = () => {
   const [posts, setPosts] = useState<BlogPost[]>(fallbackPosts);
 
   useEffect(() => {
-    updatePageSEO({
-      title: "Blog & Identity Research — HeyHeyy",
-      description:
-        "Tactical playbooks, technical hardware deep-dives on NFC smart cards, and industry research on the transition to living digital business cards.",
-      canonicalPath: "/blog",
-    });
+    if (selectedPost) {
+      updatePageSEO({
+        title: `${selectedPost.title} — HeyHeyy Blog`,
+        description: selectedPost.excerpt,
+        canonicalPath: `/blog#${selectedPost.id}`,
+        ogType: "article",
+        structuredData: {
+          "@context": "https://schema.org",
+          "@type": "Article",
+          "headline": selectedPost.title,
+          "description": selectedPost.excerpt,
+          "author": {
+            "@type": "Person",
+            "name": selectedPost.author,
+          },
+          "publisher": {
+            "@type": "Organization",
+            "name": "HeyHeyy",
+            "url": "https://www.heyheyy.me",
+          },
+        },
+      });
+    } else {
+      updatePageSEO({
+        title: "Blog & Identity Research — HeyHeyy",
+        description:
+          "Tactical playbooks, technical hardware deep-dives on NFC smart cards, and industry research on the transition to living digital business cards.",
+        canonicalPath: "/blog",
+      });
+    }
+  }, [selectedPost]);
+
+  useEffect(() => {
     void getPublishedCmsContent('post').then(items => {
       if (!items.length) return;
       setPosts(items.map((item,index) => ({

@@ -5,7 +5,7 @@ import { Employee, CompanySettings, CardEventType } from '../../../types';
 import { CardShell } from '../CardShell';
 import { dataStore } from '../../../lib/store';
 import { safeWebUrl, safeMailtoUrl, safeTelUrl, safeWhatsappUrl, resolveCardCompanyName } from '../../../utils/presentation';
-import { normalizeAccent } from '../../../utils/accent';
+import { accentInk, accentOnSurface, normalizeAccent } from '../../../utils/accent';
 import { CardBrandLogo } from './CardBrandLogo';
 import './identity-card.css';
 
@@ -23,10 +23,8 @@ export function IdentityCard({employee:e, company, theme, qrDataUrl, isPreview=f
   const themeAccents: Record<string,string> = {emerald:'#285445',indigo:'#51477a',sunset:'#885443',frost:'#456879'};
   const validBrandColor = /^#[0-9a-f]{6}$/i.test(company?.primary_color || '') ? company!.primary_color : '';
   const accent = normalizeAccent(e.accent_color) || validBrandColor || themeAccents[theme] || '#355c48';
-  const coverRgb = accent.slice(1).match(/.{2}/g)?.map(value => Number.parseInt(value, 16)) || [53, 92, 72];
   const customAccent = Boolean(normalizeAccent(e.accent_color));
-  const coverInk = (coverRgb[0] * 299 + coverRgb[1] * 587 + coverRgb[2] * 114) / 1000 > 155 ? '#14221b' : '#ffffff';
-  const onAccent = coverInk === '#ffffff' ? '#ffffff' : '#14221b';
+  const onAccent = accentInk(accent);
   const cardCompany = resolveCardCompanyName(e, company);
   const brandTitle = event ? e.event_details?.event_name || cardCompany : cardCompany;
   const log = (type: CardEventType) => {if(!isPreview) void dataStore.logEvent(e.id,type);};
@@ -38,7 +36,13 @@ export function IdentityCard({employee:e, company, theme, qrDataUrl, isPreview=f
   ].filter(c=>c.href);
   const webLink = (url: string | undefined, label: string, type: CardEventType='website_click') => safeWebUrl(url) ? <a className="identity-resource" href={safeWebUrl(url)} target="_blank" rel="noopener noreferrer" onClick={()=>log(type)}><span>{label}</span><ArrowUpRight size={18}/></a> : null;
   return <CardShell employee={e} company={company} themeName={theme} qrDataUrl={qrDataUrl} isPreview={isPreview} hideActionDock>
-    {({openExchangeModal, openQrModal, saveContact}) => <article className={`identity-card identity-${variant}${heroed ? ' identity-heroed' : ''}${customAccent ? ' identity-custom-accent' : ''}`} style={{'--identity-accent':accent,'--identity-cover-ink':coverInk,'--identity-on-accent':onAccent} as CSSProperties}>
+    {({openExchangeModal, openQrModal, saveContact}) => <article className={`identity-card identity-${variant}${heroed ? ' identity-heroed' : ''}${customAccent ? ' identity-custom-accent' : ''}`} style={{
+      '--identity-accent': accent,
+      '--identity-cover-ink': onAccent,
+      '--identity-on-accent': onAccent,
+      '--identity-accent-on-light': accentOnSurface(accent, '#fffefb'),
+      '--identity-accent-on-dark': accentOnSurface(accent, '#191b1a'),
+    } as CSSProperties}>
       <header className="identity-cover">
         {e.cover_photo_url && (
           <img src={e.cover_photo_url} alt="" className="identity-cover-image" style={{ objectPosition: `${e.artwork_settings?.focal_x ?? 50}% center` }} />

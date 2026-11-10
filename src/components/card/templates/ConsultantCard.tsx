@@ -3,6 +3,7 @@ import { CardShell } from '../CardShell';
 import { resolveCardCompanyName } from '../../../utils/presentation';
 import { ContactActionsRow } from '../widgets/ContactActionsRow';
 import { CardBrandLogo } from './CardBrandLogo';
+import { accentOnSurface } from '../../../utils/accent';
 
 interface ConsultantCardProps {
   employee: Employee;
@@ -46,7 +47,7 @@ export const ConsultantCard: React.FC<ConsultantCardProps> = ({
           <div className="flex items-center gap-4">
             <div
               className="w-20 h-20 rounded-full p-1 border-2 shadow-sm flex-shrink-0"
-              style={{ borderColor: t.accent }}
+              style={{ borderColor: accentOnSurface(t.accent, t.isDark ? '#181715' : '#ffffff', 3) }}
             >
               {employee.profile_photo_url ? (
                 <img

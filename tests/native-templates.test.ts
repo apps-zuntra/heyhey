@@ -5,7 +5,7 @@ import { SHOWPIECE_CARD_TEMPLATES, BUSINESS_CARD_TEMPLATE_IDS, RETIRED_CARD_TEMP
 
 test('native business-card catalog is curated and has no duplicate layouts', () => {
   assert.equal(NEW_CARD_TEMPLATES.length, 14);
-  assert.equal(BUSINESS_CARD_TEMPLATE_IDS.length, 4);
+  assert.equal(BUSINESS_CARD_TEMPLATE_IDS.length, 5);
   assert.equal(new Set(BUSINESS_CARD_TEMPLATE_IDS).size, BUSINESS_CARD_TEMPLATE_IDS.length);
 });
 
@@ -88,9 +88,24 @@ test('showpiece layouts each have their own markup branch and styles', () => {
   }
 });
 
-test('only Connect, Scan & Share, Poster and Classic are offered; every other layout is retired but still defined', () => {
-  assert.deepEqual([...BUSINESS_CARD_TEMPLATE_IDS].sort(), ['classic', 'connect', 'poster', 'scan_share']);
+test('the curated five-card collection is offered; every other layout is retired but still defined', () => {
+  assert.deepEqual([...BUSINESS_CARD_TEMPLATE_IDS].sort(), ['classic', 'connect', 'cover_story', 'poster', 'scan_share']);
   for (const id of RETIRED_CARD_TEMPLATE_IDS) assert.ok(TEMPLATES_CATALOG.some(t => t.id === id) || ['minimal','banner','executive','consultant','agency','local_business'].includes(id), `${id} still renders`);
+});
+
+test('Cover Story is a distinct image-led template with its own route and styling', () => {
+  const component = readFileSync(new URL('../src/components/card/templates/CoverStoryCard.tsx', import.meta.url), 'utf8');
+  const stylesheet = readFileSync(new URL('../src/components/card/templates/cover-story-card.css', import.meta.url), 'utf8');
+  const router = readFileSync(new URL('../src/components/card/PublicCard.tsx', import.meta.url), 'utf8');
+  assert.match(router, /case 'cover_story'/);
+  assert.match(component, /cover-story-portrait/);
+  assert.match(component, /cover-story-brand-plate/);
+  assert.match(component, /<PullDownQr/);
+  assert.match(component, /showFloatingTrigger=\{false\}/);
+  assert.match(component, /Share card/);
+  assert.match(stylesheet, /\.cover-story-hero/);
+  assert.match(stylesheet, /\.cover-story-channel-icon/);
+  assert.match(stylesheet, /\.cover-story-footer/);
 });
 
 test('Classic has its own component, styles and route, with light and dark themes', () => {

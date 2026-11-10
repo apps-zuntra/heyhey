@@ -39,7 +39,7 @@ export function safeWhatsappUrl(phone: string = '') {
 
 export function publicPageUrl(kind: 'card' | 'event' | 'checkin', slug: string) {
   const configured = import.meta.env?.VITE_PUBLIC_SITE_URL;
-  const browserOrigin = typeof window !== 'undefined' ? window.location.origin : 'https://heyheyy.com';
+  const browserOrigin = typeof window !== 'undefined' ? window.location.origin : 'https://www.heyheyy.me';
   const origin = safeWebUrl(configured || '') || browserOrigin;
   return `${origin.replace(/\/$/, '')}/${kind}/${encodeURIComponent(slug)}`;
 }

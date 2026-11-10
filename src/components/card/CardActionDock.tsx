@@ -2,7 +2,7 @@ import React from 'react';
 import { Download, UserPlus, QrCode } from 'lucide-react';
 import { ThemeConfig } from '../../utils/themes';
 import Button from '../common/Button';
-import { accentInk } from '../../utils/accent';
+import { accentInk, accentOnSurface } from '../../utils/accent';
 
 interface CardActionDockProps {
   theme: ThemeConfig;
@@ -24,6 +24,9 @@ export const CardActionDock: React.FC<CardActionDockProps> = ({
   primaryLabel = 'Save Contact',
   secondaryLabel = 'Exchange Info',
 }) => {
+  const accentForeground = accent
+    ? accentOnSurface(accent, theme.isDark ? '#181715' : '#ffffff', 3)
+    : undefined;
   return (
     <div
       className="card-action-dock shrink-0 sticky bottom-0 left-0 right-0 z-40 px-4 py-3 pb-[calc(12px+env(safe-area-inset-bottom))] backdrop-blur-md border-t transition-all"
@@ -57,7 +60,7 @@ export const CardActionDock: React.FC<CardActionDockProps> = ({
               : 'bg-surface border-hairline text-ink hover:border-ink'
           }`}
         >
-          <UserPlus size={14} style={accent ? { color: accent } : undefined} />
+          <UserPlus size={14} style={accentForeground ? { color: accentForeground } : undefined} />
           <span>{secondaryLabel}</span>
         </Button>
 
@@ -71,7 +74,7 @@ export const CardActionDock: React.FC<CardActionDockProps> = ({
               : 'bg-surface border-hairline text-ink hover:border-ink'
           }`}
           aria-label="View QR code and share options"
-          style={accent ? { borderColor: accent, color: accent } : undefined}
+          style={accentForeground ? { borderColor: accentForeground, color: accentForeground } : undefined}
         >
           <QrCode size={17} />
         </Button>

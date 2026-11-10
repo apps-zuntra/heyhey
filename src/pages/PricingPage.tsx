@@ -190,11 +190,25 @@ export const PricingPage: React.FC = () => {
   const [cmsPricing,setCmsPricing]=useState<any[]>([]);
 
   useEffect(() => {
+    const faqSchema = {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": questions.map(([q, a]) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": a,
+        },
+      })),
+    };
+
     updatePageSEO({
       title: "Pricing Plans & Tiers — HeyHeyy",
       description:
         "Transparent pricing for individuals, high-growth teams, and enterprise summits. Start free forever or unlock team governance.",
       canonicalPath: "/pricing",
+      structuredData: faqSchema,
     });
     void getPublishedCmsContent('pricing').then(setCmsPricing);
   }, []);

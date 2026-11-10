@@ -5,6 +5,7 @@ import { dataStore } from '../../../lib/store';
 import Button from '../../common/Button';
 import { resolveCardCompanyName, safeWebUrl } from '../../../utils/presentation';
 import { CardBrandLogo } from './CardBrandLogo';
+import { accentOnSurface } from '../../../utils/accent';
 
 interface CreatorCardProps {
   employee: Employee;
@@ -77,7 +78,7 @@ export const CreatorCard: React.FC<CreatorCardProps> = ({
             <div className="flex items-center gap-3">
               <div
                 className="w-16 h-16 rounded-2xl p-0.5 border shadow-md flex-shrink-0"
-                style={{ borderColor: t.accent }}
+                style={{ borderColor: accentOnSurface(t.accent, t.isDark ? '#181715' : '#ffffff', 3) }}
               >
                 {employee.profile_photo_url ? (
                   <img
