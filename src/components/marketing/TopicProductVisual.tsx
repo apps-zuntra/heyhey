@@ -28,7 +28,7 @@ export const TopicProductVisual: React.FC<TopicProductVisualProps> = ({ visual, 
               <span className="dot dot-yellow" />
               <span className="dot dot-green" />
             </div>
-            <span className="topic-browser-url">zuntra.cards</span>
+            <span className="topic-browser-url">heyheyy.com</span>
           </div>
         )}
 

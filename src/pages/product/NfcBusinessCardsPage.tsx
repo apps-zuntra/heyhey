@@ -18,7 +18,7 @@ export const NfcBusinessCardsPage: React.FC = () => {
     badgeLayerColor: '#ffbee8',
     title: 'NFC Smart Business Cards',
     headline: 'Tap against any modern phone to share your card in milliseconds.',
-    subheadline: 'Write your permanent Zuntra link to any standard NFC smart card, metal card, ring, or sticker. No special apps required for the tap to work.',
+    subheadline: 'Write your permanent HeyHeyy link to any standard NFC smart card, metal card, ring, or sticker. No special apps required for the tap to work.',
     visual: {
       src: '/marketing/visuals/nfc-tap.webp',
       alt: 'Physical matte black NFC smart card tapping a smartphone with animated contactless wave signal',

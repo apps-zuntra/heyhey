@@ -1,0 +1,100 @@
+/* The hero picture and the phone-screen overlay share one frame, so the overlay stays glued to the phone at every size.
+   The stage reproduces object-fit: cover (bottom aligned) for the 2880x1664 picture, and everything inside it is sized in
+   container units of the stage width (1cqw = 1% of the picture's width). */
+.hero .hero-art-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  container-type: size;
+}
+.hero-art-stage {
+  --stage-w: max(100cqw, calc(100cqh * 2880 / 1664));
+  --stage-x: 0.5; /* horizontal alignment of the picture, like object-position */
+  position: absolute;
+  bottom: 0;
+  left: calc((100cqw - var(--stage-w)) * var(--stage-x));
+  width: var(--stage-w);
+  aspect-ratio: 2880 / 1664;
+  container-type: inline-size;
+}
+.hero-art-stage-img { display: block; width: 100%; height: 100%; }
+
+/* The phone's screen, measured on the picture: centre about (70.5%, 62%), tilted 8.5 degrees. The top is left clear for
+   the dynamic island. */
+.hero-phone-screen {
+  position: absolute;
+  left: 70.53%;
+  top: 62.1%;
+  width: 8.6cqw;
+  height: 17.2cqw;
+  transform: translate(-50%, -50%) rotate(8.5deg);
+  border-radius: 1.5cqw;
+  overflow: hidden;
+  background: #fff;
+  pointer-events: none;
+  font-family: "DM Sans", sans-serif;
+  color: #17170f;
+}
+.hero-phone-slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+.hero-phone-slide.is-active { opacity: 1; }
+.hero-phone-cover {
+  width: 100%;
+  height: 4.6cqw;
+  padding: 0.6cqw 0.8cqw;
+  font-size: 0.55cqw;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.hero-phone-avatar {
+  width: 3.6cqw;
+  height: 3.6cqw;
+  margin-top: -1.8cqw;
+  border: 0.28cqw solid #fff;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #eee;
+}
+.hero-phone-name { margin: 0.5cqw 0 0; font-size: 0.82cqw; font-weight: 700; letter-spacing: -0.01em; }
+.hero-phone-role { margin: 0.12cqw 0 0; font-size: 0.56cqw; color: #5d5d52; }
+.hero-phone-save {
+  margin-top: 0.9cqw;
+  padding: 0.5cqw 1.3cqw;
+  border-radius: 999px;
+  background: #17170f;
+  color: #fff;
+  font-size: 0.55cqw;
+  font-weight: 700;
+}
+.hero-phone-chips { display: flex; gap: 0.4cqw; margin-top: 0.8cqw; }
+.hero-phone-chips span {
+  padding: 0.35cqw 0.6cqw;
+  border-radius: 0.4cqw;
+  background: #f3f3ee;
+  font-size: 0.45cqw;
+  font-weight: 700;
+  color: #4a4a40;
+}
+
+/* Same treatment the plain picture had on phones: below the copy, shifted to the phone's side, faded in. */
+@media (max-width: 760px) {
+  .hero .hero-art-frame {
+    inset: auto 0 0 0;
+    height: 390px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
+  }
+  .hero-art-stage { --stage-x: 0.68; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-phone-slide { transition: none; }
+}

@@ -30,7 +30,7 @@ const features = [
       { icon: Wifi, title: 'NFC Smart Cards', description: 'Tap-to-share with NFC-enabled physical cards and tags.', href: '/nfc-business-cards' },
       { icon: Mail, title: 'Email Signatures', description: 'Branded email signatures with live links to your digital card.', href: '/email-signatures' },
       { icon: Video, title: 'Virtual Backgrounds', description: 'High-res Zoom, Teams, and Google Meet backgrounds with embedded QR code.', href: '/virtual-backgrounds' },
-      { icon: Palette, title: 'Design Studio & Templates', description: '20+ crafted visual layouts that adapt automatically to your brand colors and typography.', href: '/studio' },
+      { icon: Palette, title: 'Design Studio & Templates', description: 'Crafted visual layouts that adapt automatically to your brand colors and typography.', href: '/studio' },
     ],
   },
   {
@@ -56,8 +56,8 @@ export const ProductPage: React.FC = () => {
 
   useEffect(() => {
     updatePageSEO({
-      title: 'Products & Features — Zuntra Digital Cards',
-      description: 'Explore Zuntra’s full suite: native responsive card layouts, dynamic QR codes, NFC tap cards, 2-way lead capture, email signatures, and analytics.',
+      title: 'Products & Features — HeyHeyy',
+      description: 'Explore HeyHeyy’s full suite: native responsive card layouts, dynamic QR codes, NFC tap cards, 2-way lead capture, email signatures, and analytics.',
       canonicalPath: '/product',
     });
   }, []);
@@ -91,7 +91,7 @@ export const ProductPage: React.FC = () => {
               </a>
               <a
                 href="/how-it-works"
-                className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-transparent border border-ink hover:bg-ink hover:text-white text-ink text-sm font-semibold transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-white border border-ink hover:bg-surface text-ink text-sm font-semibold transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>See How It Works</span>
               </a>
@@ -150,7 +150,7 @@ export const ProductPage: React.FC = () => {
                       <p className="text-xs text-slate leading-relaxed">{item.description}</p>
                     </div>
                     <span className="text-xs font-bold text-brand-blue group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
-                      Learn more
+                      Learn more →
                     </span>
                   </a>
                 ))}

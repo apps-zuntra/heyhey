@@ -89,7 +89,7 @@ export const TOPIC_PAGES: Record<string, TopicPageData> = {
     subheadline: 'Leave paper behind. Share your full professional profile with an instant 1-tap address book save. Zero app downloads required for your recipients.',
     visual: {
       src: '/marketing/visuals/digital-business-card.webp',
-      alt: 'Zuntra digital business card profile showing avatar, title, contact buttons, and one-tap save contact button',
+      alt: 'HeyHeyy digital business card profile showing avatar, title, contact buttons, and one-tap save contact button',
       width: 960,
       height: 1480,
       caption: 'Recipient-first mobile card with instant 1-tap address book save',
@@ -108,7 +108,7 @@ export const TOPIC_PAGES: Record<string, TopicPageData> = {
     ],
     comparison: {
       legacy: 'Competitors force your contacts to install an app or register before viewing full contact details.',
-      zuntra: 'Zuntra runs natively in standard mobile browsers with 1-tap address book download and zero app friction.',
+      zuntra: 'HeyHeyy runs natively in standard mobile browsers with 1-tap address book download and zero app friction.',
     },
   },
 
@@ -141,7 +141,7 @@ export const TOPIC_PAGES: Record<string, TopicPageData> = {
     badge: 'HARDWARE TAP-TO-SHARE',
     title: 'NFC Smart Business Cards',
     headline: 'Tap against any modern phone to share your card in milliseconds.',
-    subheadline: 'Write your permanent Zuntra link to any standard NFC smart card, metal card, ring, or sticker. No special apps required for the tap to work.',
+    subheadline: 'Write your permanent HeyHeyy link to any standard NFC smart card, metal card, ring, or sticker. No special apps required for the tap to work.',
     visual: {
       src: '/marketing/visuals/nfc-tap.webp',
       alt: 'Physical matte black NFC smart card tapping a smartphone with animated contactless wave signal',
@@ -253,7 +253,7 @@ export const TOPIC_PAGES: Record<string, TopicPageData> = {
     subheadline: 'All leads captured through your card forms land in your workspace directory with tags, timestamps, source card attribution, and 1-click exports.',
     visual: {
       src: '/marketing/visuals/contact-directory.webp',
-      alt: 'Zuntra contact directory interface showing searchable table, tag filters, source attribution, and export actions',
+      alt: 'HeyHeyy contact directory interface showing searchable table, tag filters, source attribution, and export actions',
       width: 1760,
       height: 1120,
       caption: 'Private contact directory with source attribution and CSV export',
@@ -299,7 +299,7 @@ export const TOPIC_PAGES: Record<string, TopicPageData> = {
     subheadline: 'Audit views, QR scans, vCard saves, and link interactions with 7d, 30d, and 90d analytics and department breakdown.',
     visual: {
       src: '/marketing/visuals/analytics-dashboard.webp',
-      alt: 'Zuntra analytics telemetry dashboard displaying total card views, unique scans, vCard saves, and engagement trends',
+      alt: 'HeyHeyy analytics telemetry dashboard displaying total card views, unique scans, vCard saves, and engagement trends',
       width: 1760,
       height: 1120,
       caption: 'Real-time engagement telemetry: views, scans, vCard saves, and conversion rate',
@@ -320,7 +320,7 @@ export const TOPIC_PAGES: Record<string, TopicPageData> = {
     badge: 'ALL SOLUTIONS',
     title: 'Solutions Overview',
     headline: 'Tailored networking architectures for every stage and team.',
-    subheadline: 'Whether you network alone or equip hundreds of corporate executives, Zuntra delivers the exact balance of personal identity and administrative control.',
+    subheadline: 'Whether you network alone or equip hundreds of corporate executives, HeyHeyy delivers the exact balance of personal identity and administrative control.',
     keyFeatures: [
       { title: 'For Individuals', description: 'Free forever cards for solo professionals, creators, and freelancers.', icon: Users },
       { title: 'For Small Business', description: 'Standardized smart cards without enterprise complexity or price floors.', icon: Briefcase },
@@ -346,7 +346,7 @@ export const TOPIC_PAGES: Record<string, TopicPageData> = {
     },
     keyFeatures: [
       { title: 'Free Forever Tier', description: '2 active cards at $0 with dynamic QR codes and full vCard saving.', icon: Check },
-      { title: 'Vanity URL Slug', description: 'Claim a clean link (zuntra.cards/yourname) for social bios and resumes.', icon: Zap },
+      { title: 'Vanity URL Slug', description: 'Claim a clean link (heyheyy.com/yourname) for social bios and resumes.', icon: Zap },
       { title: 'Custom Payment Badges', description: 'Direct links for Stripe, PayPal, Cash App, or UPI right on your profile.', icon: Wallet },
       { title: '1-Click Cancellation', description: 'Upgrade to Solo Pro ($4.99/mo) and cancel anytime with one click in settings.', icon: Shield },
     ],
@@ -515,9 +515,9 @@ export const TOPIC_PAGES: Record<string, TopicPageData> = {
     slug: 'how-it-works',
     category: 'Platform',
     badge: 'THE PROCESS',
-    title: 'How Zuntra Cards Works',
+    title: 'How HeyHeyy Works',
     headline: 'Three simple steps from signup to an unforgettable connection.',
-    subheadline: 'Discover how Zuntra delivers a completely frictionless networking experience for both the sender and the recipient on every smartphone.',
+    subheadline: 'Discover how HeyHeyy delivers a completely frictionless networking experience for both the sender and the recipient on every smartphone.',
     keyFeatures: [
       { title: '1. Create Your Card in 60s', description: 'Choose from curated archetypes. Add your photo, verified channels, and portfolio links.', icon: Layers },
       { title: '2. Share Anywhere', description: 'Display your high-contrast QR code from your lockscreen, tap an NFC card, or send your link.', icon: QrCode },
@@ -535,7 +535,7 @@ export const TOPIC_PAGES: Record<string, TopicPageData> = {
     subheadline: 'Explore our library of networking best practices, NFC card tutorials, QR code design guides, and digital business card case studies.',
     keyFeatures: [
       { title: 'Networking Best Practices', description: 'How to make meaningful professional connections at conferences and trade shows.', icon: BookOpen },
-      { title: 'NFC Programming Guides', description: 'How to write your permanent Zuntra link to standard physical NFC tags and cards.', icon: Wifi },
+      { title: 'NFC Programming Guides', description: 'How to write your permanent HeyHeyy link to standard physical NFC tags and cards.', icon: Wifi },
       { title: 'Lockscreen Badge Setup', description: 'How to save your high-contrast QR badge for immediate offline retrieval.', icon: Smartphone },
       { title: 'Team Rollout Strategies', description: 'How enterprise companies deploy digital cards to hundreds of employees.', icon: Building2 },
     ],
@@ -591,7 +591,7 @@ export const TOPIC_PAGES: Record<string, TopicPageData> = {
     category: 'Resources',
     badge: 'COMMON QUESTIONS',
     title: 'Frequently Asked Questions',
-    headline: 'Everything you need to know about Zuntra Cards.',
+    headline: 'Everything you need to know about HeyHeyy.',
     subheadline: 'Clear answers on card creation, recipient experience, NFC compatibility, privacy, and team management.',
     keyFeatures: [
       { title: 'Zero App Footprint', description: 'Neither you nor your contacts need to install a mobile app to create, view, or save contact details.', icon: Smartphone },
@@ -601,7 +601,7 @@ export const TOPIC_PAGES: Record<string, TopicPageData> = {
     ],
     faqs: [
       { q: 'Does the recipient need an app or account?', a: 'No. That is our core advantage over legacy platforms. Recipients view your card in their normal browser and tap one button to download your contact details directly into their phone.' },
-      { q: 'Can I write my link to an NFC card myself?', a: 'Yes. You can use standard free NFC writing tools (like NFC Tools on iOS or Android) to write your permanent Zuntra link to any NTAG213/215/216 NFC card or tag.' },
+      { q: 'Can I write my link to an NFC card myself?', a: 'Yes. You can use standard free NFC writing tools (like NFC Tools on iOS or Android) to write your permanent HeyHeyy link to any NTAG213/215/216 NFC card or tag.' },
       { q: 'How does lead capture work?', a: 'When someone views your card, they can tap "Connect / Exchange Info" to send you their name, email, phone, company, and notes. These leads are immediately synced to your workspace Lead CRM.' },
       { q: 'Can I export my contacts?', a: 'Yes. You can export all captured contacts at any time in standardized CSV or vCard format.' },
     ],
@@ -615,7 +615,7 @@ export const TOPIC_PAGES: Record<string, TopicPageData> = {
     headline: 'We are here to help you connect better.',
     subheadline: 'Have a question about your account, physical NFC cards, or team workspaces? Reach out directly to our support engineering team.',
     keyFeatures: [
-      { title: 'Direct Email Support', description: 'Reach our team directly at support@zuntra.cards for rapid technical assistance.', icon: Mail },
+      { title: 'Direct Email Support', description: 'Reach our team directly at support@heyheyy.com for rapid technical assistance.', icon: Mail },
       { title: '24-Hour SLA for Paid Plans', description: 'Solo Pro and Team subscribers receive prioritized engineering support.', icon: Zap },
       { title: 'Security Inquiries', description: 'Contact our security team regarding data policies, RLS audits, and compliance.', icon: Shield },
       { title: 'Feature Requests', description: 'Suggest new card templates, integrations, or export formats.', icon: HelpCircle },
@@ -629,7 +629,7 @@ export const TOPIC_PAGES: Record<string, TopicPageData> = {
     badge: 'WHO WE ARE',
     title: 'Company Overview',
     headline: 'Building recipient-first software for real-world connections.',
-    subheadline: 'We started Zuntra with a simple belief: the best business card is the one that actually becomes a contact in someone’s phone without friction or surveillance.',
+    subheadline: 'We started HeyHeyy with a simple belief: the best business card is the one that actually becomes a contact in someone’s phone without friction or surveillance.',
     keyFeatures: [
       { title: 'Recipient-First Principle', description: 'We design every screen for the person receiving the card, not to force app downloads.', icon: Check },
       { title: 'Zero Surveillance', description: 'We will never record private meetings, eavesdrop on conversations, or sell contact data.', icon: Shield },
@@ -642,9 +642,9 @@ export const TOPIC_PAGES: Record<string, TopicPageData> = {
     slug: 'about',
     category: 'Company',
     badge: 'OUR MISSION',
-    title: 'About Zuntra Cards',
+    title: 'About HeyHeyy',
     headline: 'You made an impression. We make it stay.',
-    subheadline: 'Zuntra Cards was created to fix what traditional digital cards broke: app download walls, surprise subscription renewals, and permanent accidental lead deletions.',
+    subheadline: 'HeyHeyy was created to fix what traditional digital cards broke: app download walls, surprise subscription renewals, and permanent accidental lead deletions.',
     keyFeatures: [
       { title: 'Design That WOWs', description: 'Curated editorial, minimal, and executive layouts that look stunning on any screen.', icon: Layers },
       { title: 'Frictionless Handoff', description: 'Scan, open, tap save. The contact lands where it belongs: in their phone.', icon: Download },
@@ -659,7 +659,7 @@ export const TOPIC_PAGES: Record<string, TopicPageData> = {
     badge: 'TALK TO US',
     title: 'Book a Demo & Enterprise Sales',
     headline: 'Equip your organization with modern digital cards.',
-    subheadline: 'Speak with our enterprise team about deploying Zuntra Cards across your company, custom domain branding, and centralized lead governance.',
+    subheadline: 'Speak with our enterprise team about deploying HeyHeyy across your company, custom domain branding, and centralized lead governance.',
     keyFeatures: [
       { title: 'Custom Subdomain Setup', description: 'Learn how to run cards directly on cards.yourcompany.com with custom SSL.', icon: Globe },
       { title: 'Bulk Employee Onboarding', description: 'Discover automated CSV and API sync workflows for large enterprise rosters.', icon: Users },
@@ -672,7 +672,7 @@ export const TOPIC_PAGES: Record<string, TopicPageData> = {
     slug: 'careers',
     category: 'Company',
     badge: 'JOIN OUR TEAM',
-    title: 'Careers at Zuntra',
+    title: 'Careers at HeyHeyy',
     headline: 'Help us reinvent the way people connect.',
     subheadline: 'We are a small, focused team building beautiful, reliable software with modern web standards. We value clean code, high aesthetic standards, and deep user respect.',
     keyFeatures: [
@@ -719,7 +719,7 @@ export const TOPIC_PAGES: Record<string, TopicPageData> = {
     badge: 'DATA PROTECTION',
     title: 'Security Architecture',
     headline: 'Zero-trust architecture built on PostgreSQL RLS.',
-    subheadline: 'Learn how Zuntra safeguards corporate cards and customer contact data with row-level security policies, encrypted sessions, and isolated multi-tenancy.',
+    subheadline: 'Learn how HeyHeyy safeguards corporate cards and customer contact data with row-level security policies, encrypted sessions, and isolated multi-tenancy.',
     keyFeatures: [
       { title: 'Row-Level Security (RLS)', description: 'Database policies guarantee that users can only access cards and leads in their workspace.', icon: Shield },
       { title: 'TLS 1.3 & HTTPS Everywhere', description: 'All card views, QR scans, and API transactions are encrypted in transit.', icon: Lock },
@@ -797,7 +797,7 @@ function getTopicActions(data: TopicPageData, signedIn: boolean) {
     primaryHref: signedIn ? '/admin' : '/signup',
     primaryLabel: signedIn ? 'Open Workspace' : `Start with ${data.title}`,
     secondaryHref: '/contact-us',
-    secondaryLabel: 'Talk to Zuntra',
+    secondaryLabel: 'Talk to HeyHeyy',
   };
 }
 
@@ -828,7 +828,7 @@ export const TopicPageView: React.FC<{ slug: string }> = ({ slug }) => {
 
   React.useEffect(() => {
     updatePageSEO({
-      title: `${data.headline} | Zuntra Cards`,
+      title: `${data.headline} | HeyHeyy`,
       description: data.subheadline,
       canonicalPath: `/${slug}`,
     });
@@ -851,7 +851,7 @@ export const TopicPageView: React.FC<{ slug: string }> = ({ slug }) => {
             </div>
 
             <h1 className="text-4xl sm:text-6xl lg:text-7xl text-ink font-semibold tracking-[-2px] leading-tight">
-              {slug === 'faq' ? <>Everything you need to<br />know about Zuntra Cards.</> : data.headline}
+              {data.headline}
             </h1>
 
             <p className="text-base sm:text-xl text-slate max-w-3xl mx-auto leading-relaxed">
@@ -868,12 +868,15 @@ export const TopicPageView: React.FC<{ slug: string }> = ({ slug }) => {
               </a>
               <a
                 href={actions.secondaryHref}
-                className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-transparent border border-ink hover:bg-ink hover:text-white text-ink text-sm font-semibold transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-white border border-ink hover:bg-surface text-ink text-sm font-semibold transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>{actions.secondaryLabel}</span>
               </a>
             </div>
 
+            <p className="text-xs text-steel pt-2">
+              {data.keyFeatures.slice(0, 2).map((feature) => feature.title).join(' • ')}
+            </p>
           </div>
           {data.visual ? (
             <TopicProductVisual visual={data.visual} priority={true} />
@@ -954,7 +957,7 @@ export const TopicPageView: React.FC<{ slug: string }> = ({ slug }) => {
               </div>
               <div className="space-y-2 border-t md:border-t-0 md:border-l border-hairline pt-4 md:pt-0 md:pl-6">
                 <span className="text-[11px] font-mono uppercase tracking-wider text-emerald-700 font-bold flex items-center gap-1">
-                  <Check size={14} /> Zuntra Recipient-First Difference
+                  <Check size={14} /> HeyHeyy Recipient-First Difference
                 </span>
                 <p className="text-xs text-ink font-medium leading-relaxed">
                   {comparison.zuntra}

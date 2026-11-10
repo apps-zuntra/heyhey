@@ -1,0 +1,615 @@
+import React, { useState } from 'react';
+import {
+  Search,
+  ExternalLink,
+  Edit3,
+  Copy,
+  Download,
+  Trash2,
+  Check,
+  Power,
+  Mail,
+  CreditCard,
+  Share2,
+  Eye,
+  Ticket
+} from 'lucide-react';
+import { Employee, Department, CompanySettings } from '../../types';
+import { downloadQrCode, generateQrDataUrl } from '../../utils/qr';
+import { EmailSignatureModal } from './EmailSignatureModal';
+import { TemplateGalleryModal } from '../card/gallery/TemplateGalleryModal';
+import { CardDistributionModal } from '../card/distribution/CardDistributionModal';
+import { CardPreviewModal } from '../card/modals/CardPreviewModal';
+import { CreateMenuDropdown } from './creation/CreateMenuDropdown';
+import Button from '../common/Button';
+import Input from '../common/Input';
+import { RowActionsMenu, type RowAction } from './RowActionsMenu';
+
+interface EmployeesViewProps {
+  employees: Employee[];
+  departments: Department[];
+  company: CompanySettings;
+  eventCounts: Record<string, number>;
+  onAddEmployee?: () => void;
+  onAddBusinessCard: () => void;
+  onAddEventPass: () => void;
+  onOpenWidget?: () => void;
+  onOpenBanner?: () => void;
+  onOpenSignatureBanner?: () => void;
+  onOpenCard?: (emp: Employee) => void;
+  onEditEmployee: (emp: Employee) => void;
+  onToggleStatus: (emp: Employee) => Promise<void> | void;
+  onDeleteEmployee: (emp: Employee) => Promise<void> | void;
+}
+
+/** The publish state IS the control: a labelled switch, so people do not have to guess what a power icon does. */
+const StatusToggle: React.FC<{ active: boolean; name: string; onToggle: () => void; compact?: boolean }> = ({ active, name, onToggle, compact }) => (
+  <button
+    type="button"
+    aria-label={`${name}'s card is ${active ? 'published' : 'unpublished'}. ${active ? 'Unpublish it' : 'Publish it'}`}
+    title={active ? 'Published. Click to unpublish' : 'Unpublished. Click to publish'}
+    onClick={onToggle}
+    className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full border ${compact ? 'pl-1 pr-2.5 py-0.5 text-[11px]' : 'pl-1.5 pr-3 py-1 text-xs'} font-medium transition-colors cursor-pointer ${
+      active ? 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100' : 'border-hairline bg-surface text-slate hover:border-ink hover:text-ink'
+    }`}
+  >
+    <span aria-hidden="true" className={`relative inline-block h-4 w-7 shrink-0 rounded-full transition-colors ${active ? 'bg-emerald-500' : 'bg-steel/60'}`}>
+      <span className={`absolute top-0.5 h-3 w-3 rounded-full bg-white shadow transition-all ${active ? 'left-3.5' : 'left-0.5'}`} />
+    </span>
+    <span>{active ? 'Published' : 'Unpublished'}</span>
+  </button>
+);
+
+export const EmployeesView: React.FC<EmployeesViewProps> = ({
+  employees,
+  departments,
+  company,
+  eventCounts,
+  onAddBusinessCard,
+  onAddEventPass,
+  onOpenWidget,
+  onOpenBanner,
+  onOpenSignatureBanner,
+  onOpenCard,
+  onEditEmployee,
+  onToggleStatus,
+  onDeleteEmployee,
+}) => {
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('all');
+  const [selectedDept, setSelectedDept] = useState<string>('all');
+  const [selectedType, setSelectedType] = useState<string>('all');
+  const [sort, setSort] = useState<'default' | 'name' | 'views'>('default');
+  const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
+  const [signatureEmployee, setSignatureEmployee] = useState<Employee | null>(null);
+  const [distributionEmployee, setDistributionEmployee] = useState<Employee | null>(null);
+  const [distributionQrUrl, setDistributionQrUrl] = useState<string>('');
+  const [galleryOpen, setGalleryOpen] = useState(false);
+  const [previewEmployee, setPreviewEmployee] = useState<Employee | null>(null);
+
+  React.useEffect(() => {
+    if (distributionEmployee) {
+      const url = `${window.location.origin}/card/${distributionEmployee.slug}`;
+      generateQrDataUrl(url).then(setDistributionQrUrl);
+    }
+  }, [distributionEmployee]);
+
+  const businessCardsCount = employees.filter((e) => (e.card_type || 'business') === 'business').length;
+  const eventPassesCount = employees.filter((e) => e.card_type === 'event_pass').length;
+
+  const filteredEmployees = employees.filter((emp) => {
+    if (status !== 'all' && emp.is_active !== (status === 'published')) return false;
+    const matchesSearch =
+      (emp.full_name ?? '').toLowerCase().includes(search.toLowerCase()) ||
+      (emp.job_title ?? '').toLowerCase().includes(search.toLowerCase()) ||
+      (emp.email ?? '').toLowerCase().includes(search.toLowerCase()) ||
+      (emp.slug ?? '').toLowerCase().includes(search.toLowerCase()) ||
+      (emp.employee_id ?? '').toLowerCase().includes(search.toLowerCase());
+
+    const matchesDept = selectedDept === 'all' || emp.department_id === selectedDept;
+    const matchesType = selectedType === 'all' || (emp.card_type || 'business') === selectedType;
+
+    return matchesSearch && matchesDept && matchesType;
+  }).sort((a, b) => {
+    if (sort === 'name') return (a.full_name ?? '').localeCompare(b.full_name ?? '');
+    if (sort === 'views') return (eventCounts[b.id] || 0) - (eventCounts[a.id] || 0);
+    return 0;
+  });
+
+  const handleCopyLink = async (slug: string) => {
+    const url = `${window.location.origin}/card/${slug}`;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+      } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = url;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      }
+      setCopiedSlug(slug);
+      setTimeout(() => setCopiedSlug(null), 2000);
+    } catch {
+      window.prompt('Copy your card link:', url);
+    }
+  };
+
+  const handleDownloadQr = (emp: Employee) => {
+    const url = `${window.location.origin}/card/${emp.slug}`;
+    downloadQrCode(url, `${emp.slug}-qr.png`);
+  };
+
+  const rowActions = (emp: Employee): RowAction[] => {
+    const isEventPass = emp.card_type === 'event_pass';
+    const needsPublish = 'Publish this card first';
+    return [
+      { key: 'preview', label: 'Preview card', icon: <Eye size={15} />, onSelect: () => setPreviewEmployee(emp) },
+      { key: 'open', label: 'Open public card', icon: <ExternalLink size={15} />, href: `/card/${emp.slug}`, disabled: !emp.is_active, hint: emp.is_active ? undefined : needsPublish },
+      { key: 'copy', label: 'Copy link', icon: <Copy size={15} />, onSelect: () => void handleCopyLink(emp.slug), disabled: !emp.is_active, hint: emp.is_active ? undefined : needsPublish },
+      { key: 'signature', label: 'Email signature', icon: <Mail size={15} />, onSelect: () => setSignatureEmployee(emp), disabled: !emp.is_active, hint: emp.is_active ? undefined : needsPublish },
+      { key: 'qr', label: 'Download QR code', icon: <Download size={15} />, onSelect: () => handleDownloadQr(emp), disabled: !emp.is_active, hint: emp.is_active ? undefined : needsPublish },
+      { key: 'delete', label: isEventPass ? 'Delete event pass' : 'Delete card', icon: <Trash2 size={15} />, onSelect: () => void onDeleteEmployee(emp), danger: true, separated: true },
+    ];
+  };
+
+  /** One obvious next step (Share, or Publish when the card is not live yet), Edit, and everything else behind "...". */
+  const renderRowControls = (emp: Employee) => (
+    <div className="inline-flex items-center gap-1.5 whitespace-nowrap align-middle">
+      {emp.is_active ? (
+        <Button
+          variant="primary"
+          onClick={() => setDistributionEmployee(emp)}
+          className="inline-flex shrink-0 items-center gap-1.5 px-3.5 h-9 rounded-lg text-xs font-semibold cursor-pointer"
+          aria-label={`Share ${emp.full_name}'s card`}
+        >
+          <Share2 size={14} /> Share
+        </Button>
+      ) : (
+        <Button
+          variant="primary"
+          onClick={() => onToggleStatus(emp)}
+          className="inline-flex shrink-0 items-center gap-1.5 px-3.5 h-9 rounded-lg text-xs font-semibold cursor-pointer"
+          aria-label={`Publish ${emp.full_name}'s card`}
+          title="Publish this card to start sharing it"
+        >
+          <Power size={14} /> Publish
+        </Button>
+      )}
+      <Button
+        variant="secondary"
+        onClick={() => onEditEmployee(emp)}
+        className="inline-flex shrink-0 items-center gap-1.5 px-3 h-9 rounded-lg text-xs font-medium cursor-pointer"
+        aria-label={`Edit ${emp.full_name}'s ${emp.card_type === 'event_pass' ? 'event pass' : 'card'}`}
+      >
+        <Edit3 size={14} /> Edit
+      </Button>
+      <RowActionsMenu label={`More actions for ${emp.full_name}`} actions={rowActions(emp)} />
+    </div>
+  );
+
+  return (
+    <div className="space-y-6">
+      {/* Top Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-hairline">
+        <div>
+          <h1 className="font-sans text-2xl sm:text-3xl text-ink font-normal">
+            Cards
+          </h1>
+          <p className="text-xs sm:text-sm text-slate mt-1">
+            Create, review, and share the professional identities in your workspace.
+          </p>
+        </div>
+
+        {/* Action Buttons — only the dropdown */}
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          <CreateMenuDropdown
+            onOpenBusinessCard={onAddBusinessCard}
+            onOpenEventPass={onAddEventPass}
+            onOpenWidget={onOpenWidget || (() => {})}
+            onOpenBanner={onOpenBanner || (() => {})}
+            onOpenSignatureBanner={onOpenSignatureBanner || (() => {})}
+          />
+        </div>
+      </div>
+
+      {/* Filter Tabs & Search Bar */}
+      {employees.length > 0 && (
+        <div className="space-y-3">
+          {/* Segmented Type Switcher */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+            <Button
+              variant="ghost"
+              type="button"
+              onClick={() => setSelectedType('all')}
+              className={`px-3 py-1.5 rounded-xl text-xs font-mono transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                selectedType === 'all'
+                  ? 'bg-ink text-white font-medium shadow-xs'
+                  : 'bg-white text-slate hover:text-ink border border-hairline'
+              }`}
+            >
+              All Cards ({employees.length})
+            </Button>
+            <Button
+              variant="ghost"
+              type="button"
+              onClick={() => setSelectedType('business')}
+              className={`px-3 py-1.5 rounded-xl text-xs font-mono transition-all cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 ${
+                selectedType === 'business'
+                  ? 'bg-ink text-white font-medium shadow-xs'
+                  : 'bg-white text-slate hover:text-ink border border-hairline'
+              }`}
+            >
+              <CreditCard size={13} className={selectedType === 'business' ? 'text-white' : 'text-slate'} />
+              <span>Business Cards ({businessCardsCount})</span>
+            </Button>
+            <Button
+              variant="ghost"
+              type="button"
+              onClick={() => setSelectedType('event_pass')}
+              className={`px-3 py-1.5 rounded-xl text-xs font-mono transition-all cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 ${
+                selectedType === 'event_pass'
+                  ? 'bg-ink text-white font-medium shadow-xs'
+                  : 'bg-white text-slate hover:text-ink border border-hairline'
+              }`}
+            >
+              <Ticket size={13} className={selectedType === 'event_pass' ? 'text-white' : 'text-emerald-600'} />
+              <span>Event Passes ({eventPassesCount})</span>
+            </Button>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-3 bg-white p-3.5 rounded-xl border border-hairline shadow-2xs">
+            <div className="relative flex-1">
+              <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-steel" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                aria-label="Search cards"
+                placeholder="Search by name, role, email, identifier..."
+                className="w-full h-11 pl-9 pr-4 py-2 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
+              />
+            </div>
+
+            <div className="sm:w-44">
+              <Input
+                as="select"
+                aria-label="Filter publication status"
+                value={status}
+                onChange={(e) => setStatus(e.target.value)}
+                className="w-full h-11 py-2 px-3 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
+              >
+                <option value="all">All Statuses</option>
+                <option value="published">Published</option>
+                <option value="unpublished">Unpublished</option>
+              </Input>
+            </div>
+            <div className="sm:w-52">
+              <Input
+                as="select"
+                aria-label="Filter cards by department"
+                value={selectedDept}
+                onChange={(e) => setSelectedDept(e.target.value)}
+                className="w-full h-11 py-2 px-3 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
+              >
+                <option value="all">All Departments ({employees.length})</option>
+                {departments.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name}
+                  </option>
+                ))}
+              </Input>
+            </div>
+            <div className="sm:w-44">
+              <Input
+                as="select"
+                aria-label="Sort cards"
+                value={sort}
+                onChange={(e) => setSort(e.target.value as 'default' | 'name' | 'views')}
+                className="w-full h-11 py-2 px-3 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
+              >
+                <option value="default">Sort: Default</option>
+                <option value="name">Sort: Name A–Z</option>
+                <option value="views">Sort: Most views</option>
+              </Input>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {employees.length === 0 ? (
+        <div className="bg-white border border-hairline rounded-3xl p-12 text-center shadow-2xs space-y-5 animate-fade-in">
+          <div className="w-16 h-16 rounded-2xl bg-surface border border-hairline flex items-center justify-center text-brand-blue mx-auto shadow-xs">
+            <CreditCard size={30} />
+          </div>
+          <div className="max-w-md mx-auto space-y-1">
+            <h3 className="font-sans text-lg font-medium text-ink">
+              No digital cards created yet
+            </h3>
+            <p className="text-xs text-slate leading-relaxed">
+              Start by creating a digital business card or conference event pass for your team.
+            </p>
+          </div>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-2">
+            <Button
+              variant="primary"
+              onClick={onAddBusinessCard}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold uppercase tracking-wider transition-all shadow-xs cursor-pointer"
+            >
+              <CreditCard size={15} />
+              <span>Create Business Card</span>
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={onAddEventPass}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-xs font-semibold uppercase tracking-wider transition-all shadow-xs cursor-pointer"
+            >
+              <Ticket size={15} />
+              <span>Create Event Pass</span>
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <>
+          {/* Card list (< 1100px) */}
+          <div className="min-[1100px]:hidden space-y-3">
+            {filteredEmployees.length === 0 ? (
+              <div className="bg-white border border-hairline rounded-2xl p-8 text-center text-slate text-xs">
+                No cards matched your filter.
+              </div>
+            ) : (
+              filteredEmployees.map((emp) => {
+                const views = eventCounts[emp.id] || 0;
+                const isEventPass = emp.card_type === 'event_pass';
+                return (
+                  <div
+                    key={emp.id}
+                    className="bg-white border border-hairline rounded-2xl p-4 shadow-2xs space-y-3"
+                  >
+                    {/* Top Identity Row */}
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-11 h-11 rounded-xl overflow-hidden bg-surface border border-hairline shrink-0 relative flex items-center justify-center font-bold text-ink text-sm">
+                          {emp.profile_photo_url ? (
+                            <img
+                              src={emp.profile_photo_url}
+                              alt={emp.full_name}
+                              className="w-full h-full object-cover"
+                              onError={(e) => {
+                                (e.currentTarget as HTMLElement).style.display = 'none';
+                              }}
+                            />
+                          ) : null}
+                          <span className={emp.profile_photo_url ? 'hidden' : 'block'}>
+                            {(emp.full_name ?? '?').charAt(0).toUpperCase()}
+                          </span>
+                        </div>
+
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <button className="font-semibold text-ink text-sm truncate text-left hover:underline" onClick={() => (onOpenCard ?? onEditEmployee)(emp)}>{emp.full_name}</button>
+                            <span
+                              className={`text-[10px] font-mono uppercase px-1.5 py-0.5 rounded font-bold shrink-0 ${
+                                isEventPass
+                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                  : 'bg-blue-50 text-brand-blue border border-blue-200'
+                              }`}
+                            >
+                              {isEventPass ? 'Pass' : 'Card'}
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate truncate mt-0.5">{emp.job_title || 'No title set'}</p>
+                          {emp.email && <p className="text-[11px] text-steel truncate mt-0.5 font-mono">{emp.email}</p>}
+                        </div>
+                      </div>
+
+                      <StatusToggle compact active={emp.is_active} name={emp.full_name ?? 'Card'} onToggle={() => void onToggleStatus(emp)} />
+                    </div>
+
+                    {/* Metadata strip */}
+                    <div className="flex min-w-0 items-center justify-between gap-2 pt-2.5 border-t border-hairline/60 text-xs">
+                      <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                        <span className="min-w-0 max-w-[42%] truncate font-mono text-[11px] text-slate bg-surface px-1.5 py-0.5 rounded border border-hairline">
+                          {emp.employee_id}
+                        </span>
+                        <span className="min-w-0 truncate text-[11px] text-slate bg-surface px-1.5 py-0.5 rounded border border-hairline">
+                          {emp.department_name || 'General'}
+                        </span>
+                      </div>
+                      <span className="shrink-0 font-mono text-[11px] text-slate font-medium">
+                        {views} {views === 1 ? 'view' : 'views'} · all time
+                      </span>
+                    </div>
+
+                    {/* Actions */}
+                    <div className="pt-2 border-t border-hairline text-right">{renderRowControls(emp)}</div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          {/* Table (>= 1100px) */}
+          <div className="hidden min-[1100px]:block bg-white border border-hairline rounded-xl shadow-2xs overflow-hidden">
+            <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-surface border-b border-hairline text-[11px] font-mono uppercase tracking-wider text-slate">
+                  <th className="py-3 px-4 font-medium">Cardholder / Attendee</th>
+                  <th className="py-3 px-4 font-medium hidden 2xl:table-cell">Role & Purpose</th>
+                  <th className="py-3 px-4 font-medium hidden 2xl:table-cell">Department</th>
+                  <th className="py-3 px-4 font-medium hidden 2xl:table-cell">Card URL</th>
+                  <th className="py-3 px-4 font-medium text-center">Status</th>
+                  <th className="py-3 px-4 font-medium text-right whitespace-nowrap min-w-24 hidden sm:table-cell">Views</th>
+                  <th className="py-3 pl-6 pr-4 font-medium text-right whitespace-nowrap min-w-60">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-hairline text-xs sm:text-sm text-ink">
+                {filteredEmployees.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="py-12 text-center text-slate">
+                      No cards matched your filter.
+                    </td>
+                  </tr>
+                ) : (
+                  filteredEmployees.map((emp) => {
+                    const views = eventCounts[emp.id] || 0;
+                    const isEventPass = emp.card_type === 'event_pass';
+                    return (
+                      <tr key={emp.id} className="hover:bg-surface transition-colors">
+                        {/* Profile + Name */}
+                        <td className="py-3 px-4">
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-lg overflow-hidden bg-surface border border-hairline shrink-0 relative">
+                              {emp.profile_photo_url ? (
+                                <>
+                                  <img
+                                    src={emp.profile_photo_url}
+                                    alt={emp.full_name}
+                                    className="w-full h-full object-cover"
+                                    onError={(e) => {
+                                      e.currentTarget.style.display = 'none';
+                                      const fallback = e.currentTarget.nextElementSibling as HTMLElement;
+                                      if (fallback) fallback.style.display = 'flex';
+                                    }}
+                                  />
+                                  <div className="w-full h-full items-center justify-center font-sans text-sm font-semibold text-ink hidden">
+                                    {(emp.full_name ?? '?').charAt(0)}
+                                  </div>
+                                </>
+                              ) : (
+                                <div className="w-full h-full flex items-center justify-center font-sans text-sm font-semibold text-ink">
+                                  {(emp.full_name ?? '?').charAt(0)}
+                                </div>
+                              )}
+                            </div>
+                            <div>
+                              <div className="font-medium text-ink flex items-center gap-1.5 flex-wrap">
+                                <button className="text-left hover:underline" onClick={() => (onOpenCard ?? onEditEmployee)(emp)}>{emp.full_name}</button>
+                                <span className="text-[10px] font-mono text-slate bg-surface border border-hairline px-1.5 py-0.2 rounded">
+                                  {emp.employee_id}
+                                </span>
+                                <span
+                                  className={`text-[10px] font-mono uppercase px-1.5 py-0.2 rounded font-semibold ${
+                                    isEventPass
+                                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                      : 'bg-blue-50 text-brand-blue border border-blue-200'
+                                  }`}
+                                >
+                                  {isEventPass ? 'Event Pass' : 'Business Card'}
+                                </span>
+                              </div>
+                              <div className="text-xs text-slate 2xl:hidden truncate max-w-[220px]" title={emp.job_title}>{emp.job_title}</div>
+                              <div className="text-[11px] text-slate truncate max-w-[180px]">
+                                {emp.email}
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+
+                        {/* Designation */}
+                        <td className="py-3 px-4 hidden 2xl:table-cell text-ink">
+                          {emp.job_title}
+                        </td>
+
+                        {/* Department */}
+                        <td className="py-3 px-4 hidden 2xl:table-cell text-slate">
+                          <span className="inline-block bg-surface border border-hairline px-2 py-0.5 rounded text-xs">
+                            {emp.department_name || 'General'}
+                          </span>
+                        </td>
+
+                        {/* Card URL */}
+                        <td className="py-3 px-4 hidden 2xl:table-cell">
+                          <div className="flex flex-col items-start gap-1">
+                            <span className="max-w-[170px] truncate font-mono text-xs text-slate" title={`${window.location.origin}/card/${emp.slug}`}>/card/{emp.slug}</span>
+                            <button
+                              type="button"
+                              onClick={() => void handleCopyLink(emp.slug)}
+                              disabled={!emp.is_active}
+                              title={emp.is_active ? 'Copy the full card link' : 'Publish this card to enable sharing'}
+                              className="inline-flex items-center gap-1 text-[11px] font-medium text-ink hover:underline disabled:cursor-not-allowed disabled:text-steel disabled:no-underline cursor-pointer"
+                            >
+                              {copiedSlug === emp.slug ? <Check size={12} className="text-emerald-600" /> : <Copy size={12} />}
+                              <span aria-live="polite">{copiedSlug === emp.slug ? 'Copied' : 'Copy link'}</span>
+                            </button>
+                          </div>
+                        </td>
+
+                        {/* Status */}
+                        <td className="py-3 px-4 text-center">
+                          <StatusToggle active={emp.is_active} name={emp.full_name ?? 'Card'} onToggle={() => void onToggleStatus(emp)} />
+                        </td>
+
+                        {/* Views */}
+                        <td className="py-3 px-4 text-right whitespace-nowrap min-w-24 hidden sm:table-cell">
+                          <div className="font-mono text-sm text-ink">{views}</div>
+                          <div className="text-[10px] text-slate">all time</div>
+                        </td>
+
+                        {/* Actions */}
+                        <td className="py-3 pl-6 pr-4 text-right whitespace-nowrap min-w-60">{renderRowControls(emp)}</td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        </>
+      )}
+
+      {/* Signature Modal */}
+      {signatureEmployee && (
+        <EmailSignatureModal
+          isOpen={Boolean(signatureEmployee)}
+          onClose={() => setSignatureEmployee(null)}
+          employee={signatureEmployee}
+          company={company}
+        />
+      )}
+
+      {/* Template Gallery Modal */}
+      {employees.length > 0 && (
+        <TemplateGalleryModal
+          isOpen={galleryOpen}
+          onClose={() => setGalleryOpen(false)}
+          selectedTemplate={employees[0].card_template || 'minimal'}
+          onSelectTemplate={() => {
+            onAddBusinessCard();
+            setGalleryOpen(false);
+          }}
+          currentEmployee={employees[0]}
+          company={company}
+        />
+      )}
+
+      {previewEmployee && (
+        <CardPreviewModal
+          employee={previewEmployee}
+          company={company}
+          onClose={() => setPreviewEmployee(null)}
+          onEdit={(emp) => { setPreviewEmployee(null); onEditEmployee(emp); }}
+        />
+      )}
+
+      {/* Distribution Modal */}
+      {distributionEmployee && (
+        <CardDistributionModal
+          isOpen={Boolean(distributionEmployee)}
+          onClose={() => setDistributionEmployee(null)}
+          employee={distributionEmployee}
+          company={company}
+          qrDataUrl={distributionQrUrl}
+        />
+      )}
+    </div>
+  );
+};
+
+export default EmployeesView;

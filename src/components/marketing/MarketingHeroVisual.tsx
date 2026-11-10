@@ -15,7 +15,7 @@ interface MarketingHeroVisualProps {
 export const MarketingHeroVisual: React.FC<MarketingHeroVisualProps> = ({ kind, title, items = [], badge, note, icon: TopicIcon = QrCode }) => {
   if (kind === 'product') {
     return (
-      <div className="marketing-hero-visual hero-visual-product-modern" aria-label="Zuntra complete product ecosystem preview">
+      <div className="marketing-hero-visual hero-visual-product-modern" aria-label="HeyHeyy complete product ecosystem preview">
         <div className="relative w-full max-w-[480px] mx-auto py-4">
           {/* Ambient Glow */}
           <div className="absolute inset-0 bg-radial from-blue-500/20 via-lime-400/10 to-transparent blur-3xl pointer-events-none" />
@@ -186,7 +186,7 @@ export const MarketingHeroVisual: React.FC<MarketingHeroVisualProps> = ({ kind, 
 
   if (kind === 'pricing') {
     return (
-      <div className="marketing-hero-visual hero-visual-pricing" aria-label="Compact comparison of Zuntra pricing plans">
+      <div className="marketing-hero-visual hero-visual-pricing" aria-label="Compact comparison of HeyHeyy pricing plans">
         <p>Choose your fit</p>
         <div className="hero-price-row"><span>Free</span><strong>$0</strong><small>2 cards</small></div>
         <div className="hero-price-row is-featured"><span>Pro</span><strong>$4.99</strong><small>Unlimited</small></div>
@@ -198,7 +198,7 @@ export const MarketingHeroVisual: React.FC<MarketingHeroVisualProps> = ({ kind, 
 
   if (kind === 'about') {
     return (
-      <div className="marketing-hero-visual hero-visual-about" aria-label="Zuntra founding principle">
+      <div className="marketing-hero-visual hero-visual-about" aria-label="HeyHeyy founding principle">
         <span className="hero-about-year">2024—now</span>
         <blockquote>“Design for the person receiving the card.”</blockquote>
         <div><span>01</span><p>Open in any browser</p></div>
@@ -221,18 +221,18 @@ export const MarketingHeroVisual: React.FC<MarketingHeroVisualProps> = ({ kind, 
 
   if (kind === 'contact') {
     return (
-      <div className="marketing-hero-visual hero-visual-contact" aria-label="Ways to contact Zuntra">
-        <div><Mail size={18} /><p><small>Sales and partnerships</small><strong>hello@zuntra.cards</strong></p></div>
+      <div className="marketing-hero-visual hero-visual-contact" aria-label="Ways to contact HeyHeyy">
+        <div><Mail size={18} /><p><small>Sales and partnerships</small><strong>hello@heyheyy.com</strong></p></div>
         <div><Clock3 size={18} /><p><small>Typical response</small><strong>Within one business day</strong></p></div>
         <div><ShieldCheck size={18} /><p><small>Enterprise demos</small><strong>Security and rollout planning</strong></p></div>
-        <a href="mailto:hello@zuntra.cards">Start a conversation <ArrowUpRight size={15} /></a>
+        <a href="mailto:hello@heyheyy.com">Start a conversation <ArrowUpRight size={15} /></a>
       </div>
     );
   }
 
   return (
-    <div className="marketing-hero-visual hero-visual-topic" aria-label={`${title ?? 'Zuntra'} capabilities`}>
-      <div className="hero-topic-heading"><span>{badge ?? 'Built into Zuntra'}</span><TopicIcon size={24} /></div>
+    <div className="marketing-hero-visual hero-visual-topic" aria-label={`${title ?? 'HeyHeyy'} capabilities`}>
+      <div className="hero-topic-heading"><span>{badge ?? 'Built into HeyHeyy'}</span><TopicIcon size={24} /></div>
       <strong>{title}</strong>
       <div className="hero-topic-list">
         {items.slice(0, 3).map((item, index) => (

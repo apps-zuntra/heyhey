@@ -1,0 +1,5 @@
+-- ==============================================================================
+-- SUPERSEDED: This file is superseded by 20260926_full_setup_custom_auth.sql
+-- and the additive migration chain.
+-- Retained for audit history. Do not execute directly.
+-- ==============================================================================

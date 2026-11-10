@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from "react";
-import NavigationMenu4 from "@/components/ui/navigation-menu4";
+import React, { useEffect } from "react";
 import { MarketingBreadcrumb } from "@/components/marketing/MarketingBreadcrumb";
 import {
   Accordion,
@@ -16,6 +15,8 @@ import { TopicProductVisual, TopicVisualSpec } from "../components/marketing/Top
 import { getAppUrl } from "@/utils/app-url";
 import { updatePageSEO } from "@/utils/seo";
 import { Check, X, ArrowRight, Layers } from "lucide-react";
+import { SiteFooter } from "@/components/marketing/SiteFooter";
+import { SiteHeader } from "@/components/marketing/SiteHeader";
 
 const A = "/assets";
 
@@ -71,8 +72,9 @@ function getCategoryTone(category: string) {
 
 function getTopicActions(data: TopicPageConfig) {
   if (data.category === "Solutions") {
+    const organisationSolutions = ["teams", "enterprise", "small-business", "sales-teams"];
     return {
-      primaryHref: getAppUrl("/signup"),
+      primaryHref: getAppUrl(`/signup?type=${organisationSolutions.includes(data.slug) ? "organisation" : "individual"}`),
       primaryLabel: `Equip ${data.title.replace(/^For /, "")}`,
       secondaryHref: "/solutions",
       secondaryLabel: "All Solutions",
@@ -98,7 +100,7 @@ function getTopicActions(data: TopicPageConfig) {
 
 function getOfferHeading(data: TopicPageConfig) {
   if (data.category === "Products") return `What you get with ${data.title}`;
-  if (data.category === "Solutions") return `How Zuntra powers ${data.title.toLowerCase()}`;
+  if (data.category === "Solutions") return `How HeyHeyy powers ${data.title.toLowerCase()}`;
   if (data.category === "Resources") return `Explore ${data.title}`;
   return `What ${data.title} delivers`;
 }
@@ -144,10 +146,10 @@ const footerNav = [
     links: [
       { label: "How It Works", href: "/how-it-works" },
       { label: "Pricing Plans", href: "/pricing" },
-      { label: "Card Template Studio", href: getAppUrl("/studio"), isExternal: true },
-      { label: "Workspace Admin", href: getAppUrl("/admin"), isExternal: true },
-      { label: "Sign In to Dashboard", href: getAppUrl("/login"), isExternal: true },
-      { label: "Create Free Account", href: getAppUrl("/signup"), isExternal: true },
+      { label: "HeyHeyy Studio", href: getAppUrl("/studio") },
+      { label: "Workspace Admin", href: getAppUrl("/admin") },
+      { label: "Sign In to Dashboard", href: getAppUrl("/login") },
+      { label: "Create Free Account", href: getAppUrl("/signup") },
     ],
   },
   {
@@ -156,7 +158,7 @@ const footerNav = [
       { label: "Resources Hub", href: "/faq" },
       { label: "Blog & Stories", href: "/blog" },
       { label: "Guides & Tutorials", href: "/how-it-works" },
-      { label: "Help Center", href: "/faq" },
+      { label: "Help Center", href: "/help" },
       { label: "Frequently Asked Questions", href: "/faq" },
       { label: "Contact Support", href: "/contact" },
     ],
@@ -165,7 +167,7 @@ const footerNav = [
     title: "Company",
     links: [
       { label: "Company Overview", href: "/about" },
-      { label: "About Zuntra", href: "/about" },
+      { label: "About HeyHeyy", href: "/about" },
       { label: "Book a Demo", href: "/book-a-demo" },
       { label: "Careers", href: "/careers" },
       { label: "Privacy Policy", href: "/privacy" },
@@ -176,13 +178,12 @@ const footerNav = [
 ];
 
 export const TopicPageLayout: React.FC<TopicPageConfig> = (props) => {
-  const [open, setOpen] = useState(false);
   const actions = getTopicActions(props);
   const tone = getCategoryTone(props.category);
 
   useEffect(() => {
     updatePageSEO({
-      title: `${props.title} — Zuntra`,
+      title: `${props.title} — HeyHeyy`,
       description: props.subheadline,
       canonicalPath: `/${props.slug}`,
     });
@@ -227,28 +228,7 @@ export const TopicPageLayout: React.FC<TopicPageConfig> = (props) => {
 
   return (
     <div className="site">
-      {/* Header */}
-      <header>
-        <a href="/" className="brand" aria-label="Zuntra home">
-          <img src={`${A}/0ae4f.svg`} alt="Zuntra" />
-        </a>
-        <nav className={open ? "open" : ""}>
-          <NavigationMenu4 onNavigate={() => setOpen(false)} />
-        </nav>
-        <div className="header-actions">
-          <a href={getAppUrl("/login")}>Log In</a>
-          <PillButton href={getAppUrl("/signup")}>Create Your Card</PillButton>
-        </div>
-        <button
-          className="menu"
-          onClick={() => setOpen(!open)}
-          aria-label="Toggle navigation"
-          aria-expanded={open}
-        >
-          <span />
-          <span />
-        </button>
-      </header>
+      <SiteHeader />
 
       <MarketingBreadcrumb current={props.title} parent={{ label: props.category }} accent={tone.color} />
 
@@ -479,10 +459,10 @@ export const TopicPageLayout: React.FC<TopicPageConfig> = (props) => {
                 <>
                   Why modern professionals
                   <br />
-                  switch to Zuntra.
+                  switch to HeyHeyy.
                 </>
               }
-              description="Paper gets discarded. Cluttered link aggregators feel casual. Zuntra is built for real client meetings."
+              description="Paper gets discarded. Cluttered link aggregators feel casual. HeyHeyy is built for real client meetings."
             />
             <div
               style={{
@@ -523,7 +503,7 @@ export const TopicPageLayout: React.FC<TopicPageConfig> = (props) => {
                 <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "16px" }}>
                   <Check size={18} color="#1ba673" strokeWidth={3} />
                   <span style={{ fontSize: "12px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "1px", color: "#005bc5" }}>
-                    Zuntra Recipient-First Advantage
+                    HeyHeyy Recipient-First Advantage
                   </span>
                 </div>
                 <p style={{ margin: 0, fontSize: "15px", lineHeight: 1.6, color: "#12141b", fontWeight: 500 }}>
@@ -577,44 +557,7 @@ export const TopicPageLayout: React.FC<TopicPageConfig> = (props) => {
         </section>
       </main>
 
-      {/* Connected 5-Column Footer */}
-      <footer className="footer">
-        <div className="footer-grid">
-          {footerNav.map((column) => (
-            <div key={column.title}>
-              <h3>{column.title}</h3>
-              {column.links.map((link) => (
-                <a
-                  key={link.label}
-                  className={link.highlight ? "footer-link-medium" : undefined}
-                  href={link.href}
-                  target={link.isExternal ? "_blank" : undefined}
-                  rel={link.isExternal ? "noreferrer" : undefined}
-                >
-                  {link.label}
-                </a>
-              ))}
-            </div>
-          ))}
-        </div>
-        <div className="footer-bottom">
-          <img src={`${A}/1c1bb.svg`} alt="Zuntra" />
-          <div>
-            © 2026 Zuntra Cards. All rights reserved. <span>•</span>{" "}
-            <a href="/privacy" className="hover:text-white transition-colors">
-              Privacy
-            </a>{" "}
-            <span>•</span>{" "}
-            <a href="/terms" className="hover:text-white transition-colors">
-              Terms
-            </a>{" "}
-            <span>•</span>{" "}
-            <a href="/security" className="hover:text-white transition-colors">
-              Security
-            </a>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 };

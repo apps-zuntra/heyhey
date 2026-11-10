@@ -1,0 +1,19 @@
+.template-miniature {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 390 / 610;
+  overflow: hidden;
+  border: 1px solid rgb(24 37 47 / 10%);
+  border-radius: 10px;
+  background: #edf0f3;
+  isolation: isolate;
+}
+.template-miniature__render {
+  width: 390px;
+  min-height: 610px;
+  transform-origin: top left;
+  pointer-events: none;
+  user-select: none;
+}
+.template-miniature__render > .public-card-shell { min-height: 610px; }
+.template-miniature__render > .public-card-shell > div { border: 0 !important; border-radius: 0; box-shadow: none; }

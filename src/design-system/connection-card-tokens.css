@@ -1,0 +1,19 @@
+/* Scoped to the new connection layouts; original templates keep their own tokens. */
+.connection-card {
+  --connection-surface: #ffffff;
+  --connection-text: #202124;
+  --connection-muted: #62666d;
+  --connection-soft: #f3f5f7;
+  --connection-border: #dce0e5;
+  --connection-accent: #315dba;
+  --connection-on-accent: #ffffff;
+  --connection-gutter: 24px;
+  --connection-radius: 10px;
+}
+.connection-card.connection-dark {
+  --connection-surface: #20252d;
+  --connection-text: #f7f8fa;
+  --connection-muted: #bac3cf;
+  --connection-soft: #2c3440;
+  --connection-border: #4b5768;
+}

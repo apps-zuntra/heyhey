@@ -19,7 +19,7 @@ export const AnalyticsPage: React.FC = () => {
     subheadline: 'Audit views, QR scans, vCard saves, and link interactions with 7d, 30d, and 90d analytics and department breakdown.',
     visual: {
       src: '/marketing/visuals/analytics-dashboard.webp',
-      alt: 'Zuntra analytics telemetry dashboard displaying total card views, unique scans, vCard saves, and engagement trends',
+      alt: 'HeyHeyy analytics telemetry dashboard displaying total card views, unique scans, vCard saves, and engagement trends',
       width: 1760,
       height: 1120,
       caption: 'Real-time engagement telemetry: views, scans, vCard saves, and conversion rate',

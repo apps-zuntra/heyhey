@@ -50,7 +50,7 @@ const posts: BlogPost[] = [
     excerpt: 'Everything you need to know about NTAG213, NTAG215, and NTAG216 chips, antenna frequency matching, and iOS/Android native tap compatibility.',
     content: [
       'Near Field Communication (NFC) operates at 13.56 MHz and enables two devices within 4cm of proximity to exchange data. Modern smartphones—including iPhone XR and newer, plus nearly all Android devices from the past six years—have background NFC tag reading enabled by default.',
-      'When configuring physical smart cards, choosing between NTAG213 (144 bytes), NTAG215 (504 bytes), and NTAG216 (888 bytes) comes down to payload size. With Zuntra, we use concise cryptographic URL redirects, meaning a cost-effective NTAG213 chip easily fits your permanent card link with rapid read speeds.',
+      'When configuring physical smart cards, choosing between NTAG213 (144 bytes), NTAG215 (504 bytes), and NTAG216 (888 bytes) comes down to payload size. With HeyHeyy, we use concise cryptographic URL redirects, meaning a cost-effective NTAG213 chip easily fits your permanent card link with rapid read speeds.',
       'Our physical cards also feature laser-etched high-contrast dynamic QR codes on the reverse, providing an effortless fallback for users with protective metal phone cases or older legacy hardware.'
     ],
     takeaways: [
@@ -90,7 +90,7 @@ const posts: BlogPost[] = [
     excerpt: 'Why standard email signature generators break on mobile email clients, and how inline CSS table layouts solve layout shifts across 50+ mail clients.',
     content: [
       'Email clients like Microsoft Outlook for Windows still rely on Word-based rendering engines, which strip modern CSS flexbox and grid layouts.',
-      'Zuntra compiles email signatures into strict HTML table structures with inline styles and web-safe font fallbacks. Each signature includes your headshot, title, social links, and an embedded dynamic QR code that recipients can scan right off their computer monitor with their phone.',
+      'HeyHeyy compiles email signatures into strict HTML table structures with inline styles and web-safe font fallbacks. Each signature includes your headshot, title, social links, and an embedded dynamic QR code that recipients can scan right off their computer monitor with their phone.',
       'For team administrators, our workspace console allows one-click company-wide signature deployments that guarantee brand consistency across every outgoing email.'
     ],
     takeaways: [
@@ -130,7 +130,7 @@ const posts: BlogPost[] = [
     excerpt: 'Step-by-step breakdown of how high-contrast lockscreen badges and offline vCard QR codes work without Wi-Fi connectivity.',
     content: [
       'Conferences held in underground convention centers or crowded stadium halls notoriously suffer from cellular network congestion. If your digital card requires an active 5G connection to display your QR code, you will be left stranded.',
-      'By saving your Zuntra high-contrast QR badge to your phone lockscreen wallpaper, your pass is permanently accessible with zero network latency.',
+      'By saving your HeyHeyy high-contrast QR badge to your phone lockscreen wallpaper, your pass is permanently accessible with zero network latency.',
       'A single tap of your phone power button displays your high-contrast QR pass instantly—even in airplane mode. When the recipient scans your code, their phone loads your profile the moment connection returns, or parses the vCard payload directly.'
     ],
     takeaways: [
@@ -150,7 +150,7 @@ export const BlogPage: React.FC = () => {
 
   React.useEffect(() => {
     updatePageSEO({
-      title: 'Blog & Networking Insights | Zuntra Cards',
+      title: 'Blog & Networking Insights | HeyHeyy',
       description: 'Tactical guides, industry research, and modern contact exchange techniques for high-performing professionals.',
       canonicalPath: '/blog',
     });
@@ -182,7 +182,7 @@ export const BlogPage: React.FC = () => {
               Insights for modern<br />professional networking.
             </h1>
             <p className="text-base sm:text-lg text-slate max-w-2xl mx-auto leading-relaxed">
-              In-depth articles, hardware protocols, lead capture strategies, and architectural essays from the creators of Zuntra Cards.
+              In-depth articles, hardware protocols, lead capture strategies, and architectural essays from the creators of HeyHeyy.
             </p>
           </div>
           <MarketingHeroVisual kind="blog" />
@@ -267,7 +267,7 @@ export const BlogPage: React.FC = () => {
                         </div>
                       </div>
                       <span className="text-xs font-bold text-brand-blue group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
-                        Read
+                        Read →
                       </span>
                     </div>
                   </div>
@@ -365,7 +365,7 @@ export const BlogPage: React.FC = () => {
             <p className="text-sm text-slate leading-relaxed max-w-xl mx-auto">
               Join over 24,000 founders, sales directors, and creative professionals receiving our monthly analysis on digital identity protocols.
             </p>
-            <form onSubmit={(e) => { e.preventDefault(); alert('Subscribed to Zuntra Dispatch!'); }} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto pt-2">
+            <form onSubmit={(e) => { e.preventDefault(); alert('Subscribed to HeyHeyy Dispatch!'); }} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto pt-2">
               <input
                 type="email"
                 required

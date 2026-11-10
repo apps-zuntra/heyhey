@@ -85,9 +85,8 @@ const productGroups = [
       {
         icon: Palette,
         title: "Curated Layout Studio",
-        description: "20+ crafted visual layouts that adapt automatically to your brand colors and typography.",
+        description: "Crafted visual layouts that adapt automatically to your brand colors and typography.",
         href: getAppUrl("/studio"),
-        isExternal: true,
         surface: "#f0fdb3",
         accent: "#92b301",
         tag: "Bespoke Styles",
@@ -154,7 +153,7 @@ const steps: StepItem[] = [
 
 const questions: AccordionItem[] = [
   [
-    "How do all the Zuntra products work together?",
+    "How do all the HeyHeyy products work together?",
     "Everything connects through your live digital profile. Your QR codes, NFC hardware cards, email signatures, and virtual backgrounds all route to your always-current card and sync leads back to your central directory.",
   ],
   [
@@ -167,7 +166,7 @@ const questions: AccordionItem[] = [
   ],
   [
     "Can I pair multiple NFC cards with one digital profile?",
-    "Yes. You can write your Zuntra link to multiple physical NFC cards, keyfobs, or badges, allowing you to keep a card in your wallet, one on your phone case, or distribute cards across your team.",
+    "Yes. You can write your HeyHeyy link to multiple physical NFC cards, keyfobs, or badges, allowing you to keep a card in your wallet, one on your phone case, or distribute cards across your team.",
   ],
 ];
 
@@ -205,10 +204,10 @@ const footerNav = [
     links: [
       { label: "How It Works", href: "/how-it-works" },
       { label: "Pricing Plans", href: "/pricing" },
-      { label: "Card Template Studio", href: getAppUrl("/studio"), isExternal: true },
-      { label: "Workspace Admin", href: getAppUrl("/admin"), isExternal: true },
-      { label: "Sign In to Dashboard", href: getAppUrl("/login"), isExternal: true },
-      { label: "Create Free Account", href: getAppUrl("/signup"), isExternal: true },
+      { label: "HeyHeyy Studio", href: getAppUrl("/studio") },
+      { label: "Workspace Admin", href: getAppUrl("/admin") },
+      { label: "Sign In to Dashboard", href: getAppUrl("/login") },
+      { label: "Create Free Account", href: getAppUrl("/signup") },
     ],
   },
   {
@@ -217,7 +216,7 @@ const footerNav = [
       { label: "Resources Hub", href: "/faq" },
       { label: "Blog & Stories", href: "/blog" },
       { label: "Guides & Tutorials", href: "/how-it-works" },
-      { label: "Help Center", href: "/faq" },
+      { label: "Help Center", href: "/help" },
       { label: "Frequently Asked Questions", href: "/faq" },
       { label: "Contact Support", href: "/contact" },
     ],
@@ -226,7 +225,7 @@ const footerNav = [
     title: "Company",
     links: [
       { label: "Company Overview", href: "/about" },
-      { label: "About Zuntra", href: "/about" },
+      { label: "About HeyHeyy", href: "/about" },
       { label: "Book a Demo", href: "/book-a-demo" },
       { label: "Careers", href: "/careers" },
       { label: "Privacy Policy", href: "/privacy" },
@@ -241,9 +240,9 @@ export const ProductPage: React.FC = () => {
 
   useEffect(() => {
     updatePageSEO({
-      title: "Products & Complete Suite — Zuntra",
+      title: "Products & Complete Suite — HeyHeyy",
       description:
-        "Explore Zuntra’s full suite: living digital business cards, dynamic QR codes, NFC tap cards, 2-way lead capture, email signatures, and real-time analytics.",
+        "Explore HeyHeyy’s full suite: living digital business cards, dynamic QR codes, NFC tap cards, 2-way lead capture, email signatures, and real-time analytics.",
       canonicalPath: "/product",
     });
   }, []);
@@ -252,8 +251,8 @@ export const ProductPage: React.FC = () => {
     <div className="site">
       {/* Header */}
       <header>
-        <a href="/" className="brand" aria-label="Zuntra home">
-          <img src={`${A}/0ae4f.svg`} alt="Zuntra" />
+        <a href="/" className="brand" aria-label="HeyHeyy home">
+          <img src={`${A}/0ae4f.svg`} alt="HeyHeyy" />
         </a>
         <nav className={open ? "open" : ""}>
           <NavigationMenu4 onNavigate={() => setOpen(false)} />
@@ -386,8 +385,6 @@ export const ProductPage: React.FC = () => {
                   <a
                     key={item.title}
                     href={item.href}
-                    target={item.isExternal ? "_blank" : undefined}
-                    rel={item.isExternal ? "noreferrer" : undefined}
                     style={{
                       backgroundColor: item.surface,
                       border: "0.8px solid #d3d9e5",
@@ -540,8 +537,6 @@ export const ProductPage: React.FC = () => {
                   key={link.label}
                   className={link.highlight ? "footer-link-medium" : undefined}
                   href={link.href}
-                  target={link.isExternal ? "_blank" : undefined}
-                  rel={link.isExternal ? "noreferrer" : undefined}
                 >
                   {link.label}
                 </a>
@@ -550,9 +545,9 @@ export const ProductPage: React.FC = () => {
           ))}
         </div>
         <div className="footer-bottom">
-          <img src={`${A}/1c1bb.svg`} alt="Zuntra" />
+          <img src={`${A}/1c1bb.svg`} alt="HeyHeyy" />
           <div>
-            © 2026 Zuntra Cards. All rights reserved. <span>•</span>{" "}
+            © 2026 HeyHeyy. All rights reserved. <span>•</span>{" "}
             <a href="/privacy" className="hover:text-white transition-colors">
               Privacy
             </a>{" "}

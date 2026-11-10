@@ -19,7 +19,7 @@ export const ContactManagementPage: React.FC = () => {
     subheadline: 'All leads captured through your card forms land in your workspace directory with tags, timestamps, source card attribution, and 1-click exports.',
     visual: {
       src: '/marketing/visuals/contact-directory.webp',
-      alt: 'Zuntra contact directory interface showing searchable table, tag filters, source attribution, and export actions',
+      alt: 'HeyHeyy contact directory interface showing searchable table, tag filters, source attribution, and export actions',
       width: 1760,
       height: 1120,
       caption: 'Private contact directory with source attribution and CSV export',

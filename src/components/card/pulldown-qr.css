@@ -1,0 +1,18 @@
+.pq-frame{display:flex;flex-direction:column;height:100dvh;min-height:0;overflow:hidden;background:var(--pq-bg)}
+.pq-frame.pq-preview{height:var(--connection-preview-height,700px)}
+@media(min-width:640px){.pq-frame:not(.pq-preview){height:min(840px,calc(100dvh - 64px))}}
+.pq-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:none;display:flex;flex-direction:column}
+.pq-scroll::-webkit-scrollbar{display:none}
+.pq-flow{display:flex;flex-direction:column;flex:1 0 auto}
+.pq-qr{flex:0 0 auto;background:var(--pq-bg);color:var(--pq-ink);display:grid;justify-items:center;gap:12px;padding:30px 0 40px}
+.pq-qr button{border:0;background:#fff;color:#101614;padding:10px;border-radius:20px;display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 30px -10px #0005}
+.pq-qr img{display:block;width:164px;height:164px}
+.pq-qr p{margin:0;font:650 12px Inter,Arial,sans-serif;letter-spacing:1.4px;text-transform:uppercase;opacity:.75}
+.pq-sheet{flex:1 0 auto;position:relative;border-radius:30px 30px 0 0;overflow:hidden;margin-top:-26px;background:#fff;display:flex;flex-direction:column}
+.pq-sheet>*{flex:1 0 auto}
+.pq-float-wrap{position:sticky;top:12px;height:0;z-index:30;display:flex;justify-content:flex-end;padding:0 16px;pointer-events:none;transition:opacity .2s}
+.pq-float-wrap.is-hidden{opacity:0}.pq-float-wrap.is-hidden .pq-float{pointer-events:none}
+.pq-float{pointer-events:auto;margin-top:12px;width:46px;height:46px;border-radius:50%;border:0;background:#fff;color:#101614;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px #0003,0 0 0 1px #0000001a}
+.pq-float:focus-visible,.pq-qr button:focus-visible{outline:3px solid #2563eb;outline-offset:3px}
+/* the pinned button replaces each layout's own QR button */
+.pq-frame .connection-share{display:none}

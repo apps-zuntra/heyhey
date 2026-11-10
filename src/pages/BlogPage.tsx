@@ -13,6 +13,7 @@ import {
 import { getAppUrl } from "@/utils/app-url";
 import { updatePageSEO } from "@/utils/seo";
 import { Clock, User, X, CheckCircle2, Share2, BookOpen, ArrowRight } from "lucide-react";
+import { getPublishedCmsContent } from "@/lib/cms-content";
 
 const A = "/assets";
 
@@ -31,7 +32,7 @@ interface BlogPost {
   accent: string;
 }
 
-const posts: BlogPost[] = [
+const fallbackPosts: BlogPost[] = [
   {
     id: "death-of-paper-cards",
     title: "Why 88% of Paper Business Cards Get Thrown Away Within a Week",
@@ -67,7 +68,7 @@ const posts: BlogPost[] = [
       "Everything you need to know about NTAG213, NTAG215, and NTAG216 chips, antenna frequency matching, and iOS/Android native tap compatibility.",
     content: [
       "Near Field Communication (NFC) operates at 13.56 MHz and enables two devices within 4cm of proximity to exchange data. Modern smartphones—including iPhone XR and newer, plus nearly all Android devices from the past six years—have background NFC tag reading enabled by default.",
-      "When configuring physical smart cards, choosing between NTAG213 (144 bytes), NTAG215 (504 bytes), and NTAG216 (888 bytes) comes down to payload size. With Zuntra, we use concise cryptographic URL redirects, meaning a cost-effective NTAG213 chip easily fits your permanent card link with rapid read speeds.",
+      "When configuring physical smart cards, choosing between NTAG213 (144 bytes), NTAG215 (504 bytes), and NTAG216 (888 bytes) comes down to payload size. With HeyHeyy, we use concise cryptographic URL redirects, meaning a cost-effective NTAG213 chip easily fits your permanent card link with rapid read speeds.",
       "Our physical cards also feature laser-etched high-contrast dynamic QR codes on the reverse, providing an effortless fallback for users with protective metal phone cases or older legacy hardware.",
     ],
     takeaways: [
@@ -90,7 +91,7 @@ const posts: BlogPost[] = [
       "Handing someone your card is a one-way broadcast. Discover how reciprocal exchange turns everyday introductions into verified inbound pipeline.",
     content: [
       "The classic conference failure mode: an executive hands out 200 paper business cards, flies home, and waits for prospects to reach out. The problem is that the buyer is just as busy as you are, and manual outreach rarely happens.",
-      "With Zuntra's two-way exchange, when someone views your digital card, they are presented with a friendly 'Exchange Details' prompt. They can tap to share their name, company, email, and meeting notes back to you in five seconds.",
+      "With HeyHeyy's two-way exchange, when someone views your digital card, they are presented with a friendly 'Exchange Details' prompt. They can tap to share their name, company, email, and meeting notes back to you in five seconds.",
       "Their contact information lands immediately in your private workspace CRM with an exact timestamp, location note, and contact card reference. Your reps can trigger automated follow-up sequences before leaving the convention center floor.",
     ],
     takeaways: [
@@ -113,7 +114,7 @@ const posts: BlogPost[] = [
       "How enterprise marketing directors and CISOs maintain brand consistency, enforce privacy standards, and prevent orphaned cards.",
     content: [
       "As companies scale past 500 team members, brand entropy accelerates. Employees create their own makeshift digital cards with low-resolution logos, personal Gmail addresses, and non-compliant styling.",
-      "Zuntra's workspace administration provides unified brand governance. Administrators lock official color palettes, upload verified SVG vectors, and enforce title taxonomies.",
+      "HeyHeyy's workspace administration provides unified brand governance. Administrators lock official color palettes, upload verified SVG vectors, and enforce title taxonomies.",
       "When an employee departs the organization, deactivating their profile takes one click, neutralizing the live card and preventing former representatives from speaking on behalf of the company.",
     ],
     takeaways: [
@@ -134,12 +135,12 @@ const facts: FactItem[] = [
 
 const questions: AccordionItem[] = [
   [
-    "Can I republish or quote Zuntra research?",
-    "Yes. All of our articles, survey statistics, and technical guides can be cited and quoted with proper attribution and a link back to zuntra.cards.",
+    "Can I republish or quote HeyHeyy research?",
+    "Yes. All of our articles, survey statistics, and technical guides can be cited and quoted with proper attribution and a link back to heyheyy.com.",
   ],
   [
     "How do I submit a guest post or case study?",
-    "If your organization has deployed Zuntra cards and doubled conference pipeline, we'd love to feature your story. Reach out to our team at partners@zuntra.com.",
+    "If your organization has deployed HeyHeyy cards and doubled conference pipeline, we'd love to feature your story. Reach out to our team at partners@heyheyy.com.",
   ],
 ];
 
@@ -177,10 +178,10 @@ const footerNav = [
     links: [
       { label: "How It Works", href: "/how-it-works" },
       { label: "Pricing Plans", href: "/pricing" },
-      { label: "Card Template Studio", href: getAppUrl("/studio"), isExternal: true },
-      { label: "Workspace Admin", href: getAppUrl("/admin"), isExternal: true },
-      { label: "Sign In to Dashboard", href: getAppUrl("/login"), isExternal: true },
-      { label: "Create Free Account", href: getAppUrl("/signup"), isExternal: true },
+      { label: "HeyHeyy Studio", href: getAppUrl("/studio") },
+      { label: "Workspace Admin", href: getAppUrl("/admin") },
+      { label: "Sign In to Dashboard", href: getAppUrl("/login") },
+      { label: "Create Free Account", href: getAppUrl("/signup") },
     ],
   },
   {
@@ -189,7 +190,7 @@ const footerNav = [
       { label: "Resources Hub", href: "/faq" },
       { label: "Blog & Stories", href: "/blog" },
       { label: "Guides & Tutorials", href: "/how-it-works" },
-      { label: "Help Center", href: "/faq" },
+      { label: "Help Center", href: "/help" },
       { label: "Frequently Asked Questions", href: "/faq" },
       { label: "Contact Support", href: "/contact" },
     ],
@@ -198,7 +199,7 @@ const footerNav = [
     title: "Company",
     links: [
       { label: "Company Overview", href: "/about" },
-      { label: "About Zuntra", href: "/about" },
+      { label: "About HeyHeyy", href: "/about" },
       { label: "Book a Demo", href: "/book-a-demo" },
       { label: "Careers", href: "/careers" },
       { label: "Privacy Policy", href: "/privacy" },
@@ -212,17 +213,29 @@ export const BlogPage: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
   const [filter, setFilter] = useState("all");
+  const [posts, setPosts] = useState<BlogPost[]>(fallbackPosts);
 
   useEffect(() => {
     updatePageSEO({
-      title: "Blog & Identity Research — Zuntra",
+      title: "Blog & Identity Research — HeyHeyy",
       description:
         "Tactical playbooks, technical hardware deep-dives on NFC smart cards, and industry research on the transition to living digital business cards.",
       canonicalPath: "/blog",
     });
+    void getPublishedCmsContent('post').then(items => {
+      if (!items.length) return;
+      setPosts(items.map((item,index) => ({
+        id:item.slug,title:item.title,category:String(item.body.category||'Stories'),
+        date:new Intl.DateTimeFormat('en',{month:'short',year:'numeric'}).format(new Date(item.published_at||item.scheduled_at||Date.now())),
+        readTime:String(item.body.read_time||'5 min read'),author:String(item.body.author||'HeyHeyy Editorial'),role:String(item.body.author_role||'Editorial team'),excerpt:item.excerpt,
+        content:String(item.body.text||'').split(/\n\s*\n/).filter(Boolean),
+        takeaways:Array.isArray(item.body.takeaways)?item.body.takeaways.map(String):String(item.body.takeaways||'').split('\n').filter(Boolean),
+        surface:['#eaf6ff','#f0fdb3','#ffedf8','#e9e7ff'][index%4],accent:['#395afa','#92b301','#fd4ec2','#5a57d8'][index%4],
+      })));
+    });
   }, []);
 
-  const categories = ["all", "Industry Research", "Hardware", "Growth & Sales", "Enterprise"];
+  const categories = ["all", ...Array.from(new Set(posts.map(post=>post.category)))];
 
   const filteredPosts =
     filter === "all" ? posts : posts.filter((p) => p.category === filter);
@@ -231,8 +244,8 @@ export const BlogPage: React.FC = () => {
     <div className="site">
       {/* Header */}
       <header>
-        <a href="/" className="brand" aria-label="Zuntra home">
-          <img src={`${A}/0ae4f.svg`} alt="Zuntra" />
+        <a href="/" className="brand" aria-label="HeyHeyy home">
+          <img src={`${A}/0ae4f.svg`} alt="HeyHeyy" />
         </a>
         <nav className={open ? "open" : ""}>
           <NavigationMenu4 onNavigate={() => setOpen(false)} />
@@ -588,8 +601,6 @@ export const BlogPage: React.FC = () => {
                   key={link.label}
                   className={link.highlight ? "footer-link-medium" : undefined}
                   href={link.href}
-                  target={link.isExternal ? "_blank" : undefined}
-                  rel={link.isExternal ? "noreferrer" : undefined}
                 >
                   {link.label}
                 </a>
@@ -598,9 +609,9 @@ export const BlogPage: React.FC = () => {
           ))}
         </div>
         <div className="footer-bottom">
-          <img src={`${A}/1c1bb.svg`} alt="Zuntra" />
+          <img src={`${A}/1c1bb.svg`} alt="HeyHeyy" />
           <div>
-            © 2026 Zuntra Cards. All rights reserved. <span>•</span>{" "}
+            © 2026 HeyHeyy. All rights reserved. <span>•</span>{" "}
             <a href="/privacy" className="hover:text-white transition-colors">
               Privacy
             </a>{" "}

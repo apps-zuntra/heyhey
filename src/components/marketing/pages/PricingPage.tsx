@@ -13,7 +13,7 @@ const plans = [
     monthlyPrice: 0,
     annualPrice: 0,
     cta: 'Get Started Free',
-    ctaStyle: 'border border-ink bg-transparent text-ink hover:bg-ink hover:text-white',
+    ctaStyle: 'border border-ink text-ink hover:bg-surface',
     features: {
       'Digital business cards': '2 cards',
       'QR code sharing': true,
@@ -44,7 +44,7 @@ const plans = [
       'Digital business cards': 'Unlimited',
       'QR code sharing': true,
       'vCard downloads': true,
-      'Curated native layouts': 'All 20+ layouts',
+      'Curated native layouts': 'All layouts',
       'Contact exchange': true,
       'NFC tag support': true,
       'Email signature cards': true,
@@ -70,7 +70,7 @@ const plans = [
       'Digital business cards': 'Unlimited',
       'QR code sharing': true,
       'vCard downloads': true,
-      'Curated native layouts': 'All 20+ layouts',
+      'Curated native layouts': 'All layouts',
       'Contact exchange': true,
       'NFC tag support': true,
       'Email signature cards': true,
@@ -103,7 +103,7 @@ export const PricingPage: React.FC = () => {
 
   useEffect(() => {
     updatePageSEO({
-      title: 'Pricing Plans — Zuntra Digital Cards',
+      title: 'Pricing Plans — HeyHeyy',
       description: 'Simple, honest pricing. Start free forever with 2 active cards. Upgrade to Pro or Teams for unlimited cards, NFC writing, and team management.',
       canonicalPath: '/pricing',
     });

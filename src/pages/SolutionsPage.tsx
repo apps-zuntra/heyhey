@@ -128,7 +128,7 @@ const steps: StepItem[] = [
 const questions: AccordionItem[] = [
   [
     "Can we manage cards across multiple departments?",
-    "Yes. Zuntra lets admins create distinct departments (e.g., Sales, Engineering, Leadership), assign department leads, and enforce specific card styles per group.",
+    "Yes. HeyHeyy lets admins create distinct departments (e.g., Sales, Engineering, Leadership), assign department leads, and enforce specific card styles per group.",
   ],
   [
     "What happens when an employee departs the company?",
@@ -178,10 +178,10 @@ const footerNav = [
     links: [
       { label: "How It Works", href: "/how-it-works" },
       { label: "Pricing Plans", href: "/pricing" },
-      { label: "Card Template Studio", href: getAppUrl("/studio"), isExternal: true },
-      { label: "Workspace Admin", href: getAppUrl("/admin"), isExternal: true },
-      { label: "Sign In to Dashboard", href: getAppUrl("/login"), isExternal: true },
-      { label: "Create Free Account", href: getAppUrl("/signup"), isExternal: true },
+      { label: "HeyHeyy Studio", href: getAppUrl("/studio") },
+      { label: "Workspace Admin", href: getAppUrl("/admin") },
+      { label: "Sign In to Dashboard", href: getAppUrl("/login") },
+      { label: "Create Free Account", href: getAppUrl("/signup") },
     ],
   },
   {
@@ -190,7 +190,7 @@ const footerNav = [
       { label: "Resources Hub", href: "/faq" },
       { label: "Blog & Stories", href: "/blog" },
       { label: "Guides & Tutorials", href: "/how-it-works" },
-      { label: "Help Center", href: "/faq" },
+      { label: "Help Center", href: "/help" },
       { label: "Frequently Asked Questions", href: "/faq" },
       { label: "Contact Support", href: "/contact" },
     ],
@@ -199,7 +199,7 @@ const footerNav = [
     title: "Company",
     links: [
       { label: "Company Overview", href: "/about" },
-      { label: "About Zuntra", href: "/about" },
+      { label: "About HeyHeyy", href: "/about" },
       { label: "Book a Demo", href: "/book-a-demo" },
       { label: "Careers", href: "/careers" },
       { label: "Privacy Policy", href: "/privacy" },
@@ -214,9 +214,9 @@ export const SolutionsPage: React.FC = () => {
 
   useEffect(() => {
     updatePageSEO({
-      title: "Solutions — Zuntra",
+      title: "Solutions — HeyHeyy",
       description:
-        "Explore Zuntra solutions tailored for individuals, freelancers, small businesses, high-growth teams, enterprise rosters, and sales organizations.",
+        "Explore HeyHeyy solutions tailored for individuals, freelancers, small businesses, high-growth teams, enterprise rosters, and sales organizations.",
       canonicalPath: "/solutions",
     });
   }, []);
@@ -225,8 +225,8 @@ export const SolutionsPage: React.FC = () => {
     <div className="site">
       {/* Header */}
       <header>
-        <a href="/" className="brand" aria-label="Zuntra home">
-          <img src={`${A}/0ae4f.svg`} alt="Zuntra" />
+        <a href="/" className="brand" aria-label="HeyHeyy home">
+          <img src={`${A}/0ae4f.svg`} alt="HeyHeyy" />
         </a>
         <nav className={open ? "open" : ""}>
           <NavigationMenu4 onNavigate={() => setOpen(false)} />
@@ -303,7 +303,7 @@ export const SolutionsPage: React.FC = () => {
                 fontWeight: 500,
               }}
             >
-              Whether you are an independent consultant or an enterprise organization outfitting thousands of employees, Zuntra delivers the perfect card and management workflow.
+              Whether you are an independent consultant or an enterprise organization outfitting thousands of employees, HeyHeyy delivers the perfect card and management workflow.
             </p>
 
             <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "16px", flexWrap: "wrap" }}>
@@ -457,7 +457,7 @@ export const SolutionsPage: React.FC = () => {
 
         {/* Quote Block */}
         <blockquote>
-          <span>“Zuntra gives everyone in our organization an approved digital identity while eliminating paper card reprints forever.”</span>
+          <span>“HeyHeyy gives everyone in our organization an approved digital identity while eliminating paper card reprints forever.”</span>
         </blockquote>
 
         {/* FAQ Section */}
@@ -511,8 +511,6 @@ export const SolutionsPage: React.FC = () => {
                   key={link.label}
                   className={link.highlight ? "footer-link-medium" : undefined}
                   href={link.href}
-                  target={link.isExternal ? "_blank" : undefined}
-                  rel={link.isExternal ? "noreferrer" : undefined}
                 >
                   {link.label}
                 </a>
@@ -521,9 +519,9 @@ export const SolutionsPage: React.FC = () => {
           ))}
         </div>
         <div className="footer-bottom">
-          <img src={`${A}/1c1bb.svg`} alt="Zuntra" />
+          <img src={`${A}/1c1bb.svg`} alt="HeyHeyy" />
           <div>
-            © 2026 Zuntra Cards. All rights reserved. <span>•</span>{" "}
+            © 2026 HeyHeyy. All rights reserved. <span>•</span>{" "}
             <a href="/privacy" className="hover:text-white transition-colors">
               Privacy
             </a>{" "}
