@@ -24,6 +24,7 @@ import {
   type StepItem,
 } from "@/design-system";
 import GradualBlur from "@/GradualBlur";
+import HeroPhoneScreen from "@/components/marketing/HeroPhoneScreen";
 import ScrollStack, { ScrollStackItem } from "@/ScrollStack";
 import { getAppUrl } from "@/utils/app-url";
 import { updatePageSEO } from "@/utils/seo";
@@ -429,11 +430,16 @@ export function HomePage() {
       <main>
         {/* Hero Section */}
         <section className="hero">
-          <img
-            className="hero-art"
-            src={`${A}/7d27e.png`}
-            alt="Colorful digital cards surrounding a phone"
-          />
+          <div className="hero-art-frame">
+            <div className="hero-art-stage">
+              <img
+                className="hero-art-stage-img"
+                src={`${A}/7d27e.png`}
+                alt="Colorful digital cards surrounding a phone"
+              />
+              <HeroPhoneScreen />
+            </div>
+          </div>
           <div className="hero-copy">
             <h1>
               Your digital
