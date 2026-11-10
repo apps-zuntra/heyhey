@@ -12,7 +12,8 @@ import {
 } from "@/design-system";
 import { getAppUrl } from "@/utils/app-url";
 import { updatePageSEO } from "@/utils/seo";
-import { Building2, MessageSquare, Mail, Send, Check } from "lucide-react";
+import { dataStore } from "@/lib/store";
+import { Building2, MessageSquare, Mail, Send, Check, AlertCircle } from "lucide-react";
 
 const A = "/assets";
 
@@ -22,7 +23,7 @@ const contactReasons = [
     title: "Enterprise & Sales",
     description: "Custom multi-tenant deployments, bulk NFC hardware orders, SSO provisioning, and SLA agreements.",
     cta: "Book sales demo",
-    href: "mailto:sales@zuntra.com",
+    href: "mailto:sales@heyheyy.com",
     surface: "#eaf6ff",
     accent: "#395afa",
     tag: "Commercial",
@@ -32,7 +33,7 @@ const contactReasons = [
     title: "Customer Support",
     description: "Questions about your active cards, account configuration, vCard downloads, or billing assistance.",
     cta: "Ask customer engineering",
-    href: "mailto:support@zuntra.com",
+    href: "mailto:support@heyheyy.com",
     surface: "#f0fdb3",
     accent: "#92b301",
     tag: "24/7 Help",
@@ -42,7 +43,7 @@ const contactReasons = [
     title: "Partnerships & Press",
     description: "Integration partners, conference badge collaborations, affiliate programs, and media inquiries.",
     cta: "Connect with partnerships",
-    href: "mailto:partners@zuntra.com",
+    href: "mailto:partners@heyheyy.com",
     surface: "#ffb8e7",
     accent: "#fd4ec2",
     tag: "Alliances",
@@ -104,10 +105,10 @@ const footerNav = [
     links: [
       { label: "How It Works", href: "/how-it-works" },
       { label: "Pricing Plans", href: "/pricing" },
-      { label: "Card Template Studio", href: getAppUrl("/studio"), isExternal: true },
-      { label: "Workspace Admin", href: getAppUrl("/admin"), isExternal: true },
-      { label: "Sign In to Dashboard", href: getAppUrl("/login"), isExternal: true },
-      { label: "Create Free Account", href: getAppUrl("/signup"), isExternal: true },
+      { label: "HeyHeyy Studio", href: getAppUrl("/studio") },
+      { label: "Workspace Admin", href: getAppUrl("/admin") },
+      { label: "Sign In to Dashboard", href: getAppUrl("/login") },
+      { label: "Create Free Account", href: getAppUrl("/signup") },
     ],
   },
   {
@@ -116,7 +117,7 @@ const footerNav = [
       { label: "Resources Hub", href: "/faq" },
       { label: "Blog & Stories", href: "/blog" },
       { label: "Guides & Tutorials", href: "/how-it-works" },
-      { label: "Help Center", href: "/faq" },
+      { label: "Help Center", href: "/help" },
       { label: "Frequently Asked Questions", href: "/faq" },
       { label: "Contact Support", href: "/contact" },
     ],
@@ -125,7 +126,7 @@ const footerNav = [
     title: "Company",
     links: [
       { label: "Company Overview", href: "/about" },
-      { label: "About Zuntra", href: "/about" },
+      { label: "About HeyHeyy", href: "/about" },
       { label: "Book a Demo", href: "/book-a-demo" },
       { label: "Careers", href: "/careers" },
       { label: "Privacy Policy", href: "/privacy" },
@@ -138,6 +139,7 @@ const footerNav = [
 export const ContactPage: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [formState, setFormState] = useState<"idle" | "sending" | "sent">("idle");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -148,28 +150,59 @@ export const ContactPage: React.FC = () => {
 
   useEffect(() => {
     updatePageSEO({
-      title: "Contact Us — Zuntra",
+      title: "Contact Us — HeyHeyy",
       description:
-        "Get in touch with the Zuntra team for enterprise inquiries, sales demos, account support, or partnership opportunities.",
+        "Get in touch with the HeyHeyy team for enterprise inquiries, sales demos, account support, or partnership opportunities.",
       canonicalPath: "/contact",
     });
   }, []);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (formState === "sending") return;
+    setErrorMessage(null);
+
+    const name = form.name.trim();
+    const email = form.email.trim();
+    const message = form.message.trim();
+
+    if (!name) {
+      setErrorMessage("Please enter your name.");
+      return;
+    }
+    if (!email || !email.includes("@")) {
+      setErrorMessage("Please enter a valid work email.");
+      return;
+    }
+    if (message.length < 10) {
+      setErrorMessage("Message must be at least 10 characters long.");
+      return;
+    }
+
     setFormState("sending");
-    setTimeout(() => {
+    try {
+      await dataStore.submitContactRequest({
+        name,
+        email,
+        company: form.company.trim(),
+        subject: form.subject,
+        message,
+      });
       setFormState("sent");
       setForm({ name: "", email: "", company: "", subject: "general", message: "" });
-    }, 1200);
+    } catch (err: unknown) {
+      setFormState("idle");
+      const errText = err instanceof Error ? err.message : "Failed to send message. Please try again.";
+      setErrorMessage(errText);
+    }
   };
 
   return (
     <div className="site">
       {/* Header */}
       <header>
-        <a href="/" className="brand" aria-label="Zuntra home">
-          <img src={`${A}/0ae4f.svg`} alt="Zuntra" />
+        <a href="/" className="brand" aria-label="HeyHeyy home">
+          <img src={`${A}/0ae4f.svg`} alt="HeyHeyy" />
         </a>
         <nav className={open ? "open" : ""}>
           <NavigationMenu4 onNavigate={() => setOpen(false)} />
@@ -398,7 +431,10 @@ export const ContactPage: React.FC = () => {
                   </p>
                   <button
                     type="button"
-                    onClick={() => setFormState("idle")}
+                    onClick={() => {
+                      setFormState("idle");
+                      setErrorMessage(null);
+                    }}
                     className="pill"
                     style={{ minHeight: "44px", padding: "10px 24px", fontSize: "14px" }}
                   >
@@ -407,6 +443,25 @@ export const ContactPage: React.FC = () => {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+                  {errorMessage && (
+                    <div
+                      role="alert"
+                      style={{
+                        padding: "12px 16px",
+                        borderRadius: "14px",
+                        background: "#fff1f0",
+                        border: "1px solid #ffa39e",
+                        color: "#cf1322",
+                        fontSize: "14px",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "10px",
+                      }}
+                    >
+                      <AlertCircle size={18} style={{ flexShrink: 0 }} />
+                      <span>{errorMessage}</span>
+                    </div>
+                  )}
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
                     <div>
                       <label style={{ display: "block", fontSize: "13px", fontWeight: 600, color: "#12141b", marginBottom: "6px" }}>
@@ -551,8 +606,6 @@ export const ContactPage: React.FC = () => {
                   key={link.label}
                   className={link.highlight ? "footer-link-medium" : undefined}
                   href={link.href}
-                  target={link.isExternal ? "_blank" : undefined}
-                  rel={link.isExternal ? "noreferrer" : undefined}
                 >
                   {link.label}
                 </a>
@@ -561,9 +614,9 @@ export const ContactPage: React.FC = () => {
           ))}
         </div>
         <div className="footer-bottom">
-          <img src={`${A}/1c1bb.svg`} alt="Zuntra" />
+          <img src={`${A}/1c1bb.svg`} alt="HeyHeyy" />
           <div>
-            © 2026 Zuntra Cards. All rights reserved. <span>•</span>{" "}
+            © 2026 HeyHeyy. All rights reserved. <span>•</span>{" "}
             <a href="/privacy" className="hover:text-white transition-colors">
               Privacy
             </a>{" "}

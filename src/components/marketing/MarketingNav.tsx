@@ -46,7 +46,7 @@ export const MarketingNav: React.FC = () => {
   }, []);
 
   const primaryCtaHref = user ? '/admin' : '/signup';
-  const primaryCtaText = user ? 'Open Workspace' : 'Create Your Card';
+  const primaryCtaText = user ? 'Open Workspace' : 'Create Your Card →';
 
   return (
     <header className="marketing-nav-shell border-b border-hairline bg-white/95 backdrop-blur-md sticky top-0 z-50 transition-colors font-sans" ref={navRef}>
@@ -108,7 +108,7 @@ export const MarketingNav: React.FC = () => {
                           <Sparkles size={18} className="text-brand-blue shrink-0 mt-0.5" />
                           <div>
                             <div className="text-xs font-bold text-ink">Design Studio</div>
-                            <div className="text-[11px] text-slate">20+ native visual templates</div>
+                            <div className="text-[11px] text-slate">Crafted card layouts</div>
                           </div>
                         </a>
                       </li>

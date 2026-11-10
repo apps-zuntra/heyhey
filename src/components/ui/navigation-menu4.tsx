@@ -50,7 +50,7 @@ export default function NavigationMenu4({
       featured: [
         {
           title: "Product Overview",
-          description: "Explore Zuntra’s four connected identity products.",
+          description: "Explore HeyHeyy’s four connected identity products.",
           href: "/product",
           tone: "bg-[#eaf6ff]",
         },
@@ -65,14 +65,13 @@ export default function NavigationMenu4({
           description: "Preview live attendee registration and door scanner.",
           href: getAppUrl("/event/apex-2026"),
           tone: "bg-[#f0fdb3]",
-          isExternal: true,
         },
       ],
       tools: [
-        ["Live B2B Card Demo", "Preview live executive smart card.", getAppUrl("/card/praneeth-sivala"), "b6887.svg", true],
-        ["Showcase Card", "Preview live ultra-luxury architectural listing.", getAppUrl("/card/villa-bellagio"), "eac73.svg", true],
-        ["Creator 3D Card", "Preview live 3D artist spatial portfolio.", getAppUrl("/card/julian-reed"), "b9f6f.svg", true],
-        ["Staff Check-In Scanner", "Test mobile door check-in camera scanner.", getAppUrl("/checkin/apex-2026"), "b6887.svg", true],
+        ["Live B2B Card Demo", "Preview live executive smart card.", getAppUrl("/card/praneeth-sivala"), "b6887.svg", false],
+        ["Showcase Card", "Preview live ultra-luxury architectural listing.", getAppUrl("/card/villa-bellagio"), "eac73.svg", false],
+        ["Creator 3D Card", "Preview live 3D artist spatial portfolio.", getAppUrl("/card/julian-reed"), "b9f6f.svg", false],
+        ["Staff Check-In Scanner", "Test mobile door check-in camera scanner.", getAppUrl("/checkin/apex-2026"), "b6887.svg", false],
         ["QR Business Cards", "Dynamic codes with custom branding and logos.", "/qr-business-cards", "eac73.svg", false],
         ["NFC Smart Cards", "Tap to share with physical cards and keyfobs.", "/nfc-business-cards", "b9f6f.svg", false],
         ["Email & Meeting Assets", "Generate matching virtual backgrounds and signatures.", "/email-signatures", "eac73.svg", false],
@@ -110,7 +109,7 @@ export default function NavigationMenu4({
         ["For Freelancers", "Professional presence for independent specialists.", "/freelancers", "b6887.svg", false],
         ["For Small Business", "Fast setup for local teams and practices.", "/small-business", "eac73.svg", false],
         ["Recruiters & Networking", "Accelerate candidate and partnership connections.", "/recruiters-and-networking", "b9f6f.svg", false],
-        ["Admin Workspace Console", "Centralize user cards, billing, and permissions.", getAppUrl("/admin"), "b6887.svg", true],
+        ["Admin Workspace Console", "Centralize user cards, billing, and permissions.", getAppUrl("/admin"), "b6887.svg", false],
       ],
     },
     {
@@ -139,11 +138,11 @@ export default function NavigationMenu4({
       ],
       tools: [
         ["Blog & Articles", "Read tactical playbooks and product release notes.", "/blog", "eac73.svg", false],
-        ["About Zuntra", "Our company mission, values, and story.", "/about", "b6887.svg", false],
+        ["About HeyHeyy", "Our company mission, values, and story.", "/about", "b6887.svg", false],
         ["Contact Support", "Reach our customer engineering team anytime.", "/contact", "b9f6f.svg", false],
         ["Book a Demo", "Personalized walkthrough with an identity specialist.", "/book-a-demo", "eac73.svg", false],
-        ["Sign In to Dashboard", "Access your active workspaces and cards.", getAppUrl("/login"), "b6887.svg", true],
-        ["Create Free Account", "Start building your digital business card now.", getAppUrl("/signup"), "b9f6f.svg", true],
+        ["Sign In to Dashboard", "Access your active workspaces and cards.", getAppUrl("/login"), "b6887.svg", false],
+        ["Create Free Account", "Start building your digital business card now.", getAppUrl("/signup"), "b9f6f.svg", false],
       ],
     },
   ];
@@ -292,7 +291,7 @@ export default function NavigationMenu4({
         <button type="button" aria-expanded={mobileSection === 'company'} onClick={() => setMobileSection(mobileSection === 'company' ? null : 'company')}>Company</button>
         {mobileSection === 'company' && (
           <div className="mobile-nav-submenu">
-            <a href="/about" onClick={onNavigate}>About Zuntra</a>
+            <a href="/about" onClick={onNavigate}>About HeyHeyy</a>
             <a href="/how-it-works" onClick={onNavigate}>How It Works</a>
             <a href="/careers" onClick={onNavigate}>Careers</a>
             <a href="/security" onClick={onNavigate}>Security</a>

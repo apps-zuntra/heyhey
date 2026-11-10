@@ -16,7 +16,7 @@ export const SecurityPage: React.FC = () => {
     badge: 'DATA PROTECTION',
     title: 'Security Architecture',
     headline: 'Zero-trust architecture built on PostgreSQL RLS.',
-    subheadline: 'Learn how Zuntra safeguards corporate cards and customer contact data with row-level security policies, encrypted sessions, and isolated multi-tenancy.',
+    subheadline: 'Learn how HeyHeyy safeguards corporate cards and customer contact data with row-level security policies, encrypted sessions, and isolated multi-tenancy.',
     keyFeatures: [
       { title: 'Row-Level Security (RLS)', description: 'Database policies guarantee that users can only access cards and leads in their workspace.', icon: Shield },
       { title: 'TLS 1.3 & HTTPS Everywhere', description: 'All card views, QR scans, and API transactions are encrypted in transit.', icon: Lock },

@@ -14,9 +14,9 @@ export const HowItWorksPage: React.FC = () => {
         slug: 'how-it-works',
     category: 'Platform',
     badge: 'THE PROCESS',
-    title: 'How Zuntra Cards Works',
+    title: 'How HeyHeyy Works',
     headline: 'Three simple steps from signup to an unforgettable connection.',
-    subheadline: 'Discover how Zuntra delivers a completely frictionless networking experience for both the sender and the recipient on every smartphone.',
+    subheadline: 'Discover how HeyHeyy delivers a completely frictionless networking experience for both the sender and the recipient on every smartphone.',
     keyFeatures: [
       { title: '1. Create Your Card in 60s', description: 'Choose from curated archetypes. Add your photo, verified channels, and portfolio links.', icon: Layers },
       { title: '2. Share Anywhere', description: 'Display your high-contrast QR code from your lockscreen, tap an NFC card, or send your link.', icon: QrCode },

@@ -10,11 +10,6 @@ export function getAppUrl(path: string): string {
     return `${cleanBase}${cleanPath}`;
   }
 
-  // Local development fallback: if marketing runs on 5180, link to 5181 by default
-  if (typeof window !== 'undefined' && (window.location.port === '5180' || window.location.port === '5182')) {
-    const cleanPath = path.startsWith('/') ? path : `/${path}`;
-    return `http://${window.location.hostname}:5181${cleanPath}`;
-  }
-
-  return path;
+  return path.startsWith('/') ? path : `/${path}`;
 }
+

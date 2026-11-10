@@ -1,0 +1,21 @@
+{
+  "avoid": [
+    "Blinq",
+    "Blinq Technologies",
+    "Popl",
+    "HiHello"
+  ],
+  "app_store": {
+    "name": "Zuntra: Digital Business Cards",
+    "subtitle": "One tap to save contact info",
+    "promotional_text": "Instant contact exchange with zero apps for the recipient to download. Includes custom links, portfolio showcases, and one-tap address book saving.",
+    "description": "Zuntra Cards gives you a professional digital identity that contacts can save in one second.\n\nMost digital card apps force the person you meet to download an app or sign up just to save your phone number. Zuntra is built recipient-first: anyone who scans your QR code or taps your card gets a clean profile and saves your contact details directly into their phone with one tap.\n\nWHY PROFESSIONALS CHOOSE ZUNTRA\n- Recipient-First: The people you meet never have to download an app or create an account to save your contact details.\n- One-Tap vCard Download: Instantly saves your phone, email, socials, and notes to Apple Contacts or Google Contacts.\n- Unlimited Cards: Keep separate identities for your day job, side project, freelance work, and events.\n- Rich Widgets: Add product highlights, portfolio links, calendar booking, and payment links (Stripe, PayPal, Cash App).\n- Accidental Deletion Protection: Recover deleted contacts with a 30-day trash restore feature.\n- Private by Design: No mandatory conversation transcribing, no third-party data tracking, and zero surveillance.\n\nPERFECT FOR\n- Sales representatives and consultants\n- Founders and freelancers\n- Conference and event attendees\n- Small businesses and creative studios\n\nUpgrade to Pro for unlimited card profiles, custom slugs, and portfolio showcases.",
+    "keywords": "lead,identity,networking,contacts,vcard,qr,nfc,exchange,portfolio,profile",
+    "whats_new": "Welcome to Zuntra Cards! Create your digital business card in 60 seconds with instant one-tap contact downloads."
+  },
+  "google_play": {
+    "title": "Zuntra: Digital Business Card",
+    "short_description": "Instant digital business cards contacts can save in one tap. No app required.",
+    "full_description": "Zuntra Cards gives you a modern digital business card that anyone can save in seconds.\n\nWhen you meet someone at a conference, meeting, or event, sharing your information should be effortless. While other digital cards push the recipient to download an application or sign up, Zuntra lets them save your contact information with a single tap directly into their smartphone contacts.\n\nKEY FEATURES\n- Zero App Requirement for Recipients: Anyone can scan your QR code and save your contact card immediately without installing anything.\n- Clean Digital Profile: Showcase your photo, job title, company, social media profiles, and website links in a beautiful, accessible layout.\n- Instant vCard Download: Standardized contact file compatible with all modern smartphones.\n- Flexible Identities: Create tailored cards for different projects, clients, or networking events.\n- Professional Showcase: Highlight your services, recent work, and direct payment options.\n- Contact Protection: Never lose an important conference lead with built-in contact restore.\n- Privacy First: Your contact notes and data remain yours, with zero hidden tracking.\n\nDownload Zuntra Cards today and make every connection count."
+  }
+}

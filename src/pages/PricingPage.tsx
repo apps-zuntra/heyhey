@@ -15,6 +15,7 @@ import {
 import { getAppUrl } from "@/utils/app-url";
 import { updatePageSEO } from "@/utils/seo";
 import { Check, X, ArrowRight, Zap, Shield, Sparkles } from "lucide-react";
+import { getPublishedCmsContent } from "@/lib/cms-content";
 
 const A = "/assets";
 
@@ -70,7 +71,7 @@ const featureComparisonRows = [
   {
     feature: "Curated Layouts & Themes",
     starter: "Core Layouts",
-    pro: "All 20+ Layouts",
+    pro: "All Layouts",
     enterprise: "Custom Bespoke Layouts",
   },
   {
@@ -101,7 +102,7 @@ const featureComparisonRows = [
 
 const questions: AccordionItem[] = [
   [
-    "Can I use Zuntra for free indefinitely?",
+    "Can I use HeyHeyy for free indefinitely?",
     "Yes. The Starter tier is free forever and includes 1 full digital business card, dynamic QR code sharing, and 1-tap vCard export. There is no trial expiration on free cards.",
   ],
   [
@@ -152,10 +153,10 @@ const footerNav = [
     links: [
       { label: "How It Works", href: "/how-it-works" },
       { label: "Pricing Plans", href: "/pricing" },
-      { label: "Card Template Studio", href: getAppUrl("/studio"), isExternal: true },
-      { label: "Workspace Admin", href: getAppUrl("/admin"), isExternal: true },
-      { label: "Sign In to Dashboard", href: getAppUrl("/login"), isExternal: true },
-      { label: "Create Free Account", href: getAppUrl("/signup"), isExternal: true },
+      { label: "HeyHeyy Studio", href: getAppUrl("/studio") },
+      { label: "Workspace Admin", href: getAppUrl("/admin") },
+      { label: "Sign In to Dashboard", href: getAppUrl("/login") },
+      { label: "Create Free Account", href: getAppUrl("/signup") },
     ],
   },
   {
@@ -164,7 +165,7 @@ const footerNav = [
       { label: "Resources Hub", href: "/faq" },
       { label: "Blog & Stories", href: "/blog" },
       { label: "Guides & Tutorials", href: "/how-it-works" },
-      { label: "Help Center", href: "/faq" },
+      { label: "Help Center", href: "/help" },
       { label: "Frequently Asked Questions", href: "/faq" },
       { label: "Contact Support", href: "/contact" },
     ],
@@ -173,7 +174,7 @@ const footerNav = [
     title: "Company",
     links: [
       { label: "Company Overview", href: "/about" },
-      { label: "About Zuntra", href: "/about" },
+      { label: "About HeyHeyy", href: "/about" },
       { label: "Book a Demo", href: "/book-a-demo" },
       { label: "Careers", href: "/careers" },
       { label: "Privacy Policy", href: "/privacy" },
@@ -186,14 +187,16 @@ const footerNav = [
 export const PricingPage: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [annualBilling, setAnnualBilling] = useState(true);
+  const [cmsPricing,setCmsPricing]=useState<any[]>([]);
 
   useEffect(() => {
     updatePageSEO({
-      title: "Pricing Plans & Tiers — Zuntra",
+      title: "Pricing Plans & Tiers — HeyHeyy",
       description:
         "Transparent pricing for individuals, high-growth teams, and enterprise summits. Start free forever or unlock team governance.",
       canonicalPath: "/pricing",
     });
+    void getPublishedCmsContent('pricing').then(setCmsPricing);
   }, []);
 
   const pricingPlans = [
@@ -252,13 +255,17 @@ export const PricingPage: React.FC = () => {
       href: getAppUrl("/signup"),
     },
   ];
+  const displayedPricingPlans = cmsPricing.length ? cmsPricing.map((item:any)=>({
+    name:item.title,badge:String(item.body?.badge||''),price:annualBilling?String(item.body?.price_annual||item.body?.price_monthly||'Custom'):String(item.body?.price_monthly||'Custom'),period:String(item.body?.period||'per month'),description:item.excerpt,
+    features:String(item.body?.text||'').split('\n').filter(Boolean),buttonText:String(item.body?.button_text||'Get started'),buttonVariant:item.featured?'primary' as const:'light' as const,href:String(item.body?.href||getAppUrl('/signup')),highlighted:Boolean(item.featured),
+  })) : pricingPlans;
 
   return (
     <div className="site">
       {/* Header */}
       <header>
-        <a href="/" className="brand" aria-label="Zuntra home">
-          <img src={`${A}/0ae4f.svg`} alt="Zuntra" />
+        <a href="/" className="brand" aria-label="HeyHeyy home">
+          <img src={`${A}/0ae4f.svg`} alt="HeyHeyy" />
         </a>
         <nav className={open ? "open" : ""}>
           <NavigationMenu4 onNavigate={() => setOpen(false)} />
@@ -404,7 +411,7 @@ export const PricingPage: React.FC = () => {
               gap: "28px",
             }}
           >
-            {pricingPlans.map((plan) => (
+            {displayedPricingPlans.map((plan) => (
               <div
                 key={plan.name}
                 style={{
@@ -603,8 +610,6 @@ export const PricingPage: React.FC = () => {
                   key={link.label}
                   className={link.highlight ? "footer-link-medium" : undefined}
                   href={link.href}
-                  target={link.isExternal ? "_blank" : undefined}
-                  rel={link.isExternal ? "noreferrer" : undefined}
                 >
                   {link.label}
                 </a>
@@ -613,9 +618,9 @@ export const PricingPage: React.FC = () => {
           ))}
         </div>
         <div className="footer-bottom">
-          <img src={`${A}/1c1bb.svg`} alt="Zuntra" />
+          <img src={`${A}/1c1bb.svg`} alt="HeyHeyy" />
           <div>
-            © 2026 Zuntra Cards. All rights reserved. <span>•</span>{" "}
+            © 2026 HeyHeyy. All rights reserved. <span>•</span>{" "}
             <a href="/privacy" className="hover:text-white transition-colors">
               Privacy
             </a>{" "}

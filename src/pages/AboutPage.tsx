@@ -57,7 +57,7 @@ const milestones: StepItem[] = [
   {
     icon: "b6887.svg",
     title: "2024 / The Problem",
-    body: "Frustrated by clunky digital card apps that forced recipients to register or download software just to save an email, the Zuntra prototype was created.",
+    body: "Frustrated by clunky digital card apps that forced recipients to register or download software just to save an email, the HeyHeyy prototype was created.",
   },
   {
     icon: "eac73.svg",
@@ -67,7 +67,7 @@ const milestones: StepItem[] = [
   {
     icon: "b9f6f.svg",
     title: "2026 / The Platform",
-    body: "Zuntra launched publicly with dynamic QR codes, NFC hardware smart cards, two-way lead capture, Summit Pass check-in, and team workspaces.",
+    body: "HeyHeyy launched publicly with dynamic QR codes, NFC hardware smart cards, two-way lead capture, Summit Pass check-in, and team workspaces.",
   },
 ];
 
@@ -79,15 +79,15 @@ const facts: FactItem[] = [
 
 const questions: AccordionItem[] = [
   [
-    "Where is Zuntra based?",
-    "Zuntra is built by a globally distributed team of engineers and designers dedicated to elevating professional introductions through elegant software.",
+    "Where is HeyHeyy based?",
+    "HeyHeyy is built by a globally distributed team of engineers and designers dedicated to elevating professional introductions through elegant software.",
   ],
   [
-    "What makes Zuntra different from link aggregators?",
-    "Link aggregators create casual social media link trees. Zuntra creates a living executive identity that downloads your verified vCard directly into the recipient's phone book and provides two-way lead capture.",
+    "What makes HeyHeyy different from link aggregators?",
+    "Link aggregators create casual social media link trees. HeyHeyy creates a living executive identity that downloads your verified vCard directly into the recipient's phone book and provides two-way lead capture.",
   ],
   [
-    "How does Zuntra protect corporate brand standards?",
+    "How does HeyHeyy protect corporate brand standards?",
     "Workspace administrators can lock company color palettes, enforce official logos, standardize job titles, and prevent unauthorized visual edits across all employee cards.",
   ],
 ];
@@ -126,10 +126,10 @@ const footerNav = [
     links: [
       { label: "How It Works", href: "/how-it-works" },
       { label: "Pricing Plans", href: "/pricing" },
-      { label: "Card Template Studio", href: getAppUrl("/studio"), isExternal: true },
-      { label: "Workspace Admin", href: getAppUrl("/admin"), isExternal: true },
-      { label: "Sign In to Dashboard", href: getAppUrl("/login"), isExternal: true },
-      { label: "Create Free Account", href: getAppUrl("/signup"), isExternal: true },
+      { label: "HeyHeyy Studio", href: getAppUrl("/studio") },
+      { label: "Workspace Admin", href: getAppUrl("/admin") },
+      { label: "Sign In to Dashboard", href: getAppUrl("/login") },
+      { label: "Create Free Account", href: getAppUrl("/signup") },
     ],
   },
   {
@@ -138,7 +138,7 @@ const footerNav = [
       { label: "Resources Hub", href: "/faq" },
       { label: "Blog & Stories", href: "/blog" },
       { label: "Guides & Tutorials", href: "/how-it-works" },
-      { label: "Help Center", href: "/faq" },
+      { label: "Help Center", href: "/help" },
       { label: "Frequently Asked Questions", href: "/faq" },
       { label: "Contact Support", href: "/contact" },
     ],
@@ -147,7 +147,7 @@ const footerNav = [
     title: "Company",
     links: [
       { label: "Company Overview", href: "/about" },
-      { label: "About Zuntra", href: "/about" },
+      { label: "About HeyHeyy", href: "/about" },
       { label: "Book a Demo", href: "/book-a-demo" },
       { label: "Careers", href: "/careers" },
       { label: "Privacy Policy", href: "/privacy" },
@@ -162,9 +162,9 @@ export const AboutPage: React.FC = () => {
 
   useEffect(() => {
     updatePageSEO({
-      title: "About Zuntra — Built for Meaningful Connections",
+      title: "About HeyHeyy — Built for Meaningful Connections",
       description:
-        "Zuntra was built on a simple premise: the best business card is the one people actually keep. Recipient-first, browser-first, privacy-by-default.",
+        "HeyHeyy was built on a simple premise: the best business card is the one people actually keep. Recipient-first, browser-first, privacy-by-default.",
       canonicalPath: "/about",
     });
   }, []);
@@ -173,8 +173,8 @@ export const AboutPage: React.FC = () => {
     <div className="site">
       {/* Header */}
       <header>
-        <a href="/" className="brand" aria-label="Zuntra home">
-          <img src={`${A}/0ae4f.svg`} alt="Zuntra" />
+        <a href="/" className="brand" aria-label="HeyHeyy home">
+          <img src={`${A}/0ae4f.svg`} alt="HeyHeyy" />
         </a>
         <nav className={open ? "open" : ""}>
           <NavigationMenu4 onNavigate={() => setOpen(false)} />
@@ -251,7 +251,7 @@ export const AboutPage: React.FC = () => {
                 fontWeight: 500,
               }}
             >
-              Every year, over 10 billion paper business cards are printed worldwide, and nearly 88% are thrown away within a week. We built Zuntra to replace waste with lasting, living professional connections.
+              Every year, over 10 billion paper business cards are printed worldwide, and nearly 88% are thrown away within a week. We built HeyHeyy to replace waste with lasting, living professional connections.
             </p>
 
             <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "16px", flexWrap: "wrap" }}>
@@ -277,7 +277,7 @@ export const AboutPage: React.FC = () => {
           }}
         >
           <SectionHeading
-            title={<>How we build at Zuntra</>}
+            title={<>How we build at HeyHeyy</>}
             description="Our core convictions guide every feature, interaction, and design decision we make."
           />
 
@@ -435,8 +435,6 @@ export const AboutPage: React.FC = () => {
                   key={link.label}
                   className={link.highlight ? "footer-link-medium" : undefined}
                   href={link.href}
-                  target={link.isExternal ? "_blank" : undefined}
-                  rel={link.isExternal ? "noreferrer" : undefined}
                 >
                   {link.label}
                 </a>
@@ -445,9 +443,9 @@ export const AboutPage: React.FC = () => {
           ))}
         </div>
         <div className="footer-bottom">
-          <img src={`${A}/1c1bb.svg`} alt="Zuntra" />
+          <img src={`${A}/1c1bb.svg`} alt="HeyHeyy" />
           <div>
-            © 2026 Zuntra Cards. All rights reserved. <span>•</span>{" "}
+            © 2026 HeyHeyy. All rights reserved. <span>•</span>{" "}
             <a href="/privacy" className="hover:text-white transition-colors">
               Privacy
             </a>{" "}

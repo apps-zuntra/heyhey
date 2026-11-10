@@ -1,0 +1,43 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - link "Back to Home" [ref=e5] [cursor=pointer]:
+      - /url: /
+    - generic [ref=e9]:
+      - generic [ref=e10]: Z
+      - generic [ref=e11]: Zuntra Cards OS
+    - generic [ref=e12]: Database Auth
+  - main [ref=e17]:
+    - generic [ref=e18]:
+      - generic [ref=e19]:
+        - text: Platform Identity
+        - heading "Create your account" [level=1] [ref=e20]
+        - paragraph [ref=e21]: Sign up once to launch unlimited workspaces for team cards, passes, or showcases.
+      - generic [ref=e22]:
+        - button "Sign In" [ref=e23] [cursor=pointer]
+        - button "Create Account" [ref=e24] [cursor=pointer]
+      - generic [ref=e25]:
+        - generic [ref=e26]:
+          - generic [ref=e27]: Full Name *
+          - textbox "e.g. Alex Morgan" [ref=e29]
+        - generic [ref=e33]:
+          - generic [ref=e34]: Email Address *
+          - textbox "name@company.com" [ref=e36]
+        - generic [ref=e40]:
+          - generic [ref=e41]: Password *
+          - generic [ref=e43]:
+            - textbox "Min 6 characters" [ref=e44]
+            - button [ref=e48]
+        - generic [ref=e52]:
+          - generic [ref=e53]: First Workspace Name
+          - textbox "e.g. Acme Studio, Tech Summit 2026, Horizon Realty" [ref=e55]
+        - generic [ref=e59]:
+          - generic [ref=e60]: Workspace Purpose
+          - generic [ref=e61]:
+            - button "B2B Team Cards" [ref=e62] [cursor=pointer]
+            - button "Event Passes" [ref=e63] [cursor=pointer]
+            - button "Showcase / Realty" [ref=e64] [cursor=pointer]
+            - button "Creator & Portfolio" [ref=e65] [cursor=pointer]
+        - button "Create Account & Workspace" [ref=e66] [cursor=pointer]
+  - contentinfo [ref=e70]:
+    - generic [ref=e71]: Zuntra Digital Cards SaaS Platform • Multi-Tenant Architecture
+    - generic [ref=e72]: Encrypted with Supabase Auth

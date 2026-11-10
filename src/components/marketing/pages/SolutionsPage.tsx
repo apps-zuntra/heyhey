@@ -82,8 +82,8 @@ export const SolutionsPage: React.FC = () => {
 
   useEffect(() => {
     updatePageSEO({
-      title: 'Solutions by Role & Team — Zuntra Digital Cards',
-      description: 'Zuntra solutions tailored for individuals, freelancers, growing teams, enterprise rosters, and event networking.',
+      title: 'Solutions by Role & Team — HeyHeyy',
+      description: 'HeyHeyy solutions tailored for individuals, freelancers, growing teams, enterprise rosters, and event networking.',
       canonicalPath: '/solutions',
     });
   }, []);
@@ -105,7 +105,7 @@ export const SolutionsPage: React.FC = () => {
               Built for how<br />your team works.
             </h1>
             <p className="text-base sm:text-lg text-slate max-w-2xl mx-auto leading-relaxed">
-              Whether you network solo or equip five hundred field reps, Zuntra delivers the exact balance of personal identity and administrative governance.
+              Whether you network solo or equip five hundred field reps, HeyHeyy delivers the exact balance of personal identity and administrative governance.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
               <a
@@ -117,7 +117,7 @@ export const SolutionsPage: React.FC = () => {
               </a>
               <a
                 href="/pricing"
-                className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-transparent border border-ink hover:bg-ink hover:text-white text-ink text-sm font-semibold transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-white border border-ink hover:bg-surface text-ink text-sm font-semibold transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>Compare Plans</span>
               </a>
@@ -182,7 +182,7 @@ export const SolutionsPage: React.FC = () => {
                   </div>
 
                   <span className="text-xs font-bold text-brand-blue group-hover:translate-x-1 transition-transform inline-flex items-center gap-1 pt-2">
-                    Explore role details
+                    Explore role details →
                   </span>
                 </a>
               ))}
@@ -221,7 +221,7 @@ export const SolutionsPage: React.FC = () => {
                 </ul>
                 <div className="pt-2">
                   <a href={startUrl} className="inline-flex items-center gap-2 text-xs font-bold text-brand-blue hover:underline">
-                    Create personal card free
+                    Create personal card free →
                   </a>
                 </div>
               </div>
@@ -247,7 +247,7 @@ export const SolutionsPage: React.FC = () => {
                 </ul>
                 <div className="pt-2">
                   <a href="/contact-us" className="inline-flex items-center gap-2 text-xs font-bold text-brand-blue hover:underline">
-                    Book enterprise team demo
+                    Book enterprise team demo →
                   </a>
                 </div>
               </div>

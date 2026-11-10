@@ -1,0 +1,4 @@
+-- ==============================================================================
+-- SUPERSEDED: This file is superseded by 20260926_full_setup_custom_auth.sql.
+-- Retained for audit history. Do not execute directly.
+-- ==============================================================================

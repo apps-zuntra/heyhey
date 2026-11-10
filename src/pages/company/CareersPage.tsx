@@ -14,7 +14,7 @@ export const CareersPage: React.FC = () => {
         slug: 'careers',
     category: 'Company',
     badge: 'JOIN OUR TEAM',
-    title: 'Careers at Zuntra',
+    title: 'Careers at HeyHeyy',
     headline: 'Help us reinvent the way people connect.',
     subheadline: 'We are a small, focused team building beautiful, reliable software with modern web standards. We value clean code, high aesthetic standards, and deep user respect.',
     keyFeatures: [

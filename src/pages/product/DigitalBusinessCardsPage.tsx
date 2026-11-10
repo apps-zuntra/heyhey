@@ -171,15 +171,15 @@ const questions: AccordionItem[] = [
   ],
   [
     "Does the person I meet need to download an app?",
-    "No. Zuntra cards run natively in mobile Safari, Chrome, Samsung Internet, and Edge. Anyone with a smartphone camera or web browser can open your card, save your details, or send their info back without installing an app or registering.",
+    "No. HeyHeyy cards run natively in mobile Safari, Chrome, Samsung Internet, and Edge. Anyone with a smartphone camera or web browser can open your card, save your details, or send their info back without installing an app or registering.",
   ],
   [
     "Can I pair my digital card with a physical NFC card?",
-    "Yes. Zuntra works seamlessly with standard NFC cards, keyfobs, and stickers. A single tap to an iPhone or Android immediately opens your live profile. If your details change, your physical NFC card updates automatically.",
+    "Yes. HeyHeyy works seamlessly with standard NFC cards, keyfobs, and stickers. A single tap to an iPhone or Android immediately opens your live profile. If your details change, your physical NFC card updates automatically.",
   ],
   [
     "What happens when I change my phone number or job title?",
-    "You update it once in your Zuntra workspace. Because your QR code and NFC card point to your dynamic live profile, everyone who opens your card will immediately see your latest information.",
+    "You update it once in your HeyHeyy workspace. Because your QR code and NFC card point to your dynamic live profile, everyone who opens your card will immediately see your latest information.",
   ],
   [
     "Can I maintain separate cards for different roles?",
@@ -225,10 +225,10 @@ const footerNav = [
     links: [
       { label: "How It Works", href: "/how-it-works" },
       { label: "Pricing Plans", href: "/pricing" },
-      { label: "Card Template Studio", href: getAppUrl("/studio"), isExternal: true },
-      { label: "Workspace Admin", href: getAppUrl("/admin"), isExternal: true },
-      { label: "Sign In to Dashboard", href: getAppUrl("/login"), isExternal: true },
-      { label: "Create Free Account", href: getAppUrl("/signup"), isExternal: true },
+      { label: "HeyHeyy Studio", href: getAppUrl("/studio") },
+      { label: "Workspace Admin", href: getAppUrl("/admin") },
+      { label: "Sign In to Dashboard", href: getAppUrl("/login") },
+      { label: "Create Free Account", href: getAppUrl("/signup") },
     ],
   },
   {
@@ -237,7 +237,7 @@ const footerNav = [
       { label: "Resources Hub", href: "/faq" },
       { label: "Blog & Stories", href: "/blog" },
       { label: "Guides & Tutorials", href: "/how-it-works" },
-      { label: "Help Center", href: "/faq" },
+      { label: "Help Center", href: "/help" },
       { label: "Frequently Asked Questions", href: "/faq" },
       { label: "Contact Support", href: "/contact" },
     ],
@@ -246,7 +246,7 @@ const footerNav = [
     title: "Company",
     links: [
       { label: "Company Overview", href: "/about" },
-      { label: "About Zuntra", href: "/about" },
+      { label: "About HeyHeyy", href: "/about" },
       { label: "Book a Demo", href: "/book-a-demo" },
       { label: "Careers", href: "/careers" },
       { label: "Privacy Policy", href: "/privacy" },
@@ -261,7 +261,7 @@ export function DigitalBusinessCardsPage() {
 
   useEffect(() => {
     updatePageSEO({
-      title: "Digital Business Cards — Zuntra",
+      title: "Digital Business Cards — HeyHeyy",
       description:
         "Modern digital business cards your contacts can actually save. Share via dynamic QR, NFC tap, or direct link with instant 1-tap address book vCard save.",
       canonicalPath: "/digital-business-cards",
@@ -272,8 +272,8 @@ export function DigitalBusinessCardsPage() {
     <div className="site">
       {/* Header */}
       <header>
-        <a href="/" className="brand" aria-label="Zuntra home">
-          <img src={`${A}/0ae4f.svg`} alt="Zuntra" />
+        <a href="/" className="brand" aria-label="HeyHeyy home">
+          <img src={`${A}/0ae4f.svg`} alt="HeyHeyy" />
         </a>
         <nav className={open ? "open" : ""}>
           <NavigationMenu4 onNavigate={() => setOpen(false)} />
@@ -442,7 +442,7 @@ export function DigitalBusinessCardsPage() {
                 >
                   <img
                     src="/marketing/visuals/digital-business-card.webp"
-                    alt="Zuntra digital business card interface preview"
+                    alt="HeyHeyy digital business card interface preview"
                     style={{ width: "100%", height: "auto", display: "block" }}
                   />
                 </div>
@@ -640,7 +640,7 @@ export function DigitalBusinessCardsPage() {
                 retire paper business cards.
               </>
             }
-            description="Paper cards get lost. Link-in-bio trees look casual. Zuntra is built for real client meetings."
+            description="Paper cards get lost. Link-in-bio trees look casual. HeyHeyy is built for real client meetings."
           />
           <div
             style={{
@@ -666,7 +666,7 @@ export function DigitalBusinessCardsPage() {
                   <th style={{ padding: "18px 24px", fontWeight: 700, color: "#67675e" }}>Paper Business Card</th>
                   <th style={{ padding: "18px 24px", fontWeight: 700, color: "#67675e" }}>Static Link Hub</th>
                   <th style={{ padding: "18px 24px", fontWeight: 700, color: "#005bc5", background: "#f0f7ff" }}>
-                    Zuntra Living Card
+                    HeyHeyy Living Card
                   </th>
                 </tr>
               </thead>
@@ -773,8 +773,6 @@ export function DigitalBusinessCardsPage() {
                   key={link.label}
                   className={link.highlight ? "footer-link-medium" : undefined}
                   href={link.href}
-                  target={link.isExternal ? "_blank" : undefined}
-                  rel={link.isExternal ? "noreferrer" : undefined}
                 >
                   {link.label}
                 </a>
@@ -783,9 +781,9 @@ export function DigitalBusinessCardsPage() {
           ))}
         </div>
         <div className="footer-bottom">
-          <img src={`${A}/1c1bb.svg`} alt="Zuntra" />
+          <img src={`${A}/1c1bb.svg`} alt="HeyHeyy" />
           <div>
-            © 2026 Zuntra Cards. All rights reserved. <span>•</span>{" "}
+            © 2026 HeyHeyy. All rights reserved. <span>•</span>{" "}
             <a href="/privacy" className="hover:text-white transition-colors">
               Privacy
             </a>{" "}

@@ -175,9 +175,9 @@ export const InteractiveCardShowcase: React.FC<InteractiveCardShowcaseProps> = (
         {activeTab === 'card' && (
           <div role="tabpanel" id="panel-card" aria-labelledby="tab-card" className="grid lg:grid-cols-[auto_minmax(0,1fr)] items-center justify-items-center lg:justify-items-stretch gap-10 lg:gap-16 max-w-4xl mx-auto w-full">
             {/* Phone Mockup Frame */}
-            <div className="demo-phone-frame w-full max-w-[400px] mx-auto rounded-[58px] bg-[#080b12] p-[9px] border border-[#334155] relative">
+            <div className="w-full max-w-[332px] mx-auto rounded-[48px] bg-[#080b12] p-[7px] shadow-[0_30px_70px_rgba(15,23,42,.28)] border border-[#334155] relative">
               {/* Mobile Screen */}
-              <div className="demo-phone-screen w-full rounded-[49px] bg-[#f8fafc] overflow-hidden border border-white/10 text-ink flex flex-col">
+              <div className="w-full rounded-[40px] bg-[#f8fafc] overflow-hidden border border-white/10 text-ink flex flex-col">
                 {/* Realistic Status Bar */}
                 <div className="relative px-6 pt-3 pb-2 flex items-center justify-between bg-[#0f172a] text-white text-[9px] font-bold tracking-tight">
                   <span>9:41</span>
@@ -193,7 +193,7 @@ export const InteractiveCardShowcase: React.FC<InteractiveCardShowcaseProps> = (
                   style={{ backgroundImage: 'radial-gradient(circle at 22% 18%, rgba(214,242,121,.18), transparent 34%), radial-gradient(rgba(255,255,255,.12) .7px, transparent .7px), linear-gradient(135deg,#1E293B,#0F172A 54%,#1E293B)' }}
                 >
                   <div className="relative z-10 flex items-center justify-between text-white">
-                    <span className="text-[11px] font-extrabold tracking-[-.04em]">zuntra<span className="text-[#D6F279]">↗</span></span>
+                    <span className="text-[11px] font-extrabold tracking-[-.04em]">heyheyy<span className="text-[#D6F279]">↗</span></span>
                     <div className="flex items-center gap-2">
                       <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2 py-1 text-[8px] font-semibold text-white/90"><ShieldCheck size={10} className="text-[#D6F279]" /> Verified</span>
                       <button type="button" className="w-7 h-7 rounded-full border border-white/15 bg-white/10 text-white grid place-items-center hover:bg-white/20" aria-label="Show QR code"><QrCode size={13} /></button>
@@ -314,7 +314,7 @@ export const InteractiveCardShowcase: React.FC<InteractiveCardShowcaseProps> = (
                 No apps to install. Exactly where contacts belong.
               </h3>
               <p className="text-sm text-slate leading-relaxed">
-                When you share a Zuntra card, the recipient simply taps <strong>Save Contact</strong>. A standardized vCard file downloads instantly into Apple Contacts or Google Contacts with your photo, phone, job title, and social links intact.
+                When you share a HeyHeyy card, the recipient simply taps <strong>Save Contact</strong>. A standardized vCard file downloads instantly into Apple Contacts or Google Contacts with your photo, phone, job title, and social links intact.
               </p>
               <div className="space-y-3 pt-2">
                 <div className="flex items-start gap-3">
@@ -333,7 +333,7 @@ export const InteractiveCardShowcase: React.FC<InteractiveCardShowcaseProps> = (
                   <div className="w-5 h-5 rounded-full bg-brand-blue/10 text-brand-blue flex items-center justify-center shrink-0 mt-0.5">
                     <Check size={12} />
                   </div>
-                  <p className="text-xs text-ink font-medium">Custom vanity URLs (zuntra.cards/yourname) for bios and resumes</p>
+                  <p className="text-xs text-ink font-medium">Custom vanity URLs (heyheyy.com/yourname) for bios and resumes</p>
                 </div>
               </div>
             </div>
@@ -369,7 +369,7 @@ export const InteractiveCardShowcase: React.FC<InteractiveCardShowcaseProps> = (
                     <div className="bg-ink rounded-sm" />
                     <div className="bg-ink rounded-sm" />
                     <div className="bg-brand-blue rounded-full col-span-2 row-span-2 flex items-center justify-center text-white font-bold text-xs">
-                      Z
+                      H
                     </div>
                     <div className="bg-ink rounded-sm" />
                     <div className="bg-ink rounded-sm" />
@@ -415,7 +415,7 @@ export const InteractiveCardShowcase: React.FC<InteractiveCardShowcaseProps> = (
                 Crisp QR codes engineered for lightning-fast detection.
               </h3>
               <p className="text-sm text-slate leading-relaxed">
-                Standard QR codes struggle on angled phone screens and poor lighting. Zuntra dynamically adjusts contrast ratios and error correction levels to ensure camera lenses lock on immediately.
+                Standard QR codes struggle on angled phone screens and poor lighting. HeyHeyy dynamically adjusts contrast ratios and error correction levels to ensure camera lenses lock on immediately.
               </p>
               <div className="space-y-3 pt-2">
                 <div className="flex items-start gap-3">
@@ -458,7 +458,7 @@ export const InteractiveCardShowcase: React.FC<InteractiveCardShowcaseProps> = (
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-mono font-bold tracking-widest text-slate uppercase">ZUNTRA NFC</span>
+                  <span className="text-xs font-mono font-bold tracking-widest text-slate uppercase">HEYHEYY NFC</span>
                   <Wifi size={20} className={nfcTapped ? 'text-brand-blue animate-ping' : 'text-steel'} />
                 </div>
 
@@ -468,7 +468,7 @@ export const InteractiveCardShowcase: React.FC<InteractiveCardShowcaseProps> = (
                     <p className="text-[9px] font-mono text-steel uppercase">VERTEX LABS</p>
                   </div>
                   <div className="w-6 h-6 rounded-full bg-brand-blue/40 flex items-center justify-center text-[10px] font-bold">
-                    Z
+                    H
                   </div>
                 </div>
 
@@ -507,7 +507,7 @@ export const InteractiveCardShowcase: React.FC<InteractiveCardShowcaseProps> = (
                 Millisecond handoffs with standard NFC chips.
               </h3>
               <p className="text-sm text-slate leading-relaxed">
-                Write your permanent cryptographic Zuntra URL to matte cards, bamboo cards, metal cards, or phone stickers. Works out of the box with standard iOS and Android NFC antennas.
+                Write your permanent cryptographic HeyHeyy URL to matte cards, bamboo cards, metal cards, or phone stickers. Works out of the box with standard iOS and Android NFC antennas.
               </p>
               <div className="space-y-3 pt-2">
                 <div className="flex items-start gap-3">
@@ -681,7 +681,7 @@ export const InteractiveCardShowcase: React.FC<InteractiveCardShowcaseProps> = (
                   </div>
                   <div className="text-left pr-1">
                     <p className="text-[9px] font-bold text-ink leading-tight">Scan to Connect</p>
-                    <p className="text-[8px] text-slate font-mono">zuntra.cards/alex</p>
+                    <p className="text-[8px] text-slate font-mono">heyheyy.com/alex</p>
                   </div>
                 </div>
               </div>

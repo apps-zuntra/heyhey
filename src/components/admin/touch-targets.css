@@ -1,0 +1,23 @@
+/* Phone-sized screens: make admin controls big enough to tap without hitting a neighbour (about 40-44px). Desktop is unchanged. */
+@media (max-width: 640px) {
+  .workspace-content select,
+  .workspace-content input:not([type='checkbox']):not([type='radio']):not([type='color']):not([type='range']):not([type='file']) {
+    min-height: 44px;
+  }
+  .workspace-content button,
+  .workspace-content [role='button'] {
+    min-height: 40px;
+    min-width: 40px;
+  }
+  .workspace-content input[type='checkbox'],
+  .workspace-content input[type='radio'] {
+    width: 24px;
+    height: 24px;
+  }
+  .workspace-content label:has(> input[type='checkbox']),
+  .workspace-content label:has(> input[type='radio']) {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+  }
+}

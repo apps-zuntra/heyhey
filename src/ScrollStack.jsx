@@ -22,7 +22,7 @@ const scrollsInside = (node, stop, delta) => {
   return false;
 };
 
-export const ScrollStackItem = ({ children, itemClassName = "", style }) => (
+export const ScrollStackItem = ({ children, itemClassName = "", style = undefined }) => (
   <div className={`scroll-stack-card ${itemClassName}`.trim()} style={style}>
     {children}
     <span className="scroll-stack-card__shade" aria-hidden="true" />
@@ -45,7 +45,7 @@ const ScrollStack = ({
   smoothScroll = true,
   snap = false,
   useWindowScroll = false,
-  onStackComplete,
+  onStackComplete = undefined,
 }) => {
   const rootRef = useRef(null);
   const innerRef = useRef(null);

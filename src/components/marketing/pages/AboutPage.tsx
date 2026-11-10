@@ -32,7 +32,7 @@ const values = [
 const milestones = [
   { year: '2024', event: 'Idea born — frustrated by clunky digital card apps that force recipients to download software.' },
   { year: '2025', event: 'First prototype — a card that opens in the browser and saves to contacts in one tap.' },
-  { year: '2026', event: 'Public launch — Zuntra Cards ships with QR, NFC, email signatures, event passes, and team workspaces.' },
+  { year: '2026', event: 'Public launch — HeyHeyy ships with QR, NFC, email signatures, event passes, and team workspaces.' },
 ];
 
 const stats = [
@@ -48,8 +48,8 @@ export const AboutPage: React.FC = () => {
 
   useEffect(() => {
     updatePageSEO({
-      title: 'About Zuntra — Built for Meaningful Connections',
-      description: 'Zuntra was built on a simple premise: the best business card is the one people actually keep. Recipient-first, browser-first, privacy-by-default.',
+      title: 'About HeyHeyy — Built for Meaningful Connections',
+      description: 'HeyHeyy was built on a simple premise: the best business card is the one people actually keep. Recipient-first, browser-first, privacy-by-default.',
       canonicalPath: '/about',
     });
   }, []);
@@ -65,13 +65,13 @@ export const AboutPage: React.FC = () => {
           <div className="marketing-hero-copy max-w-4xl mx-auto px-6 space-y-6 text-center">
             <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-hairline text-xs font-medium text-slate shadow-2xs">
               <Zap size={13} className="text-brand-blue" />
-              <span>About Zuntra</span>
+              <span>About HeyHeyy</span>
             </div>
             <h1 className="text-4xl sm:text-6xl lg:text-7xl font-semibold tracking-[-2px] leading-tight">
               The card people<br />actually keep.
             </h1>
             <p className="text-base sm:text-lg text-slate max-w-2xl mx-auto leading-relaxed">
-              Zuntra builds digital business cards designed around the person receiving them. No app downloads, no stale details, no friction.
+              HeyHeyy builds digital business cards designed around the person receiving them. No app downloads, no stale details, no friction.
             </p>
           </div>
           <MarketingHeroVisual kind="about" />
@@ -91,14 +91,14 @@ export const AboutPage: React.FC = () => {
                   Paper cards get lost. Most digital card apps ask the person you just met to download something. That's not a connection — it's a hurdle.
                 </p>
                 <p className="text-sm text-slate leading-relaxed">
-                  Zuntra takes a different approach: your card opens in the browser they already have. One tap saves your details to their phone. That's it. The technology disappears, and the connection stays.
+                  HeyHeyy takes a different approach: your card opens in the browser they already have. One tap saves your details to their phone. That's it. The technology disappears, and the connection stays.
                 </p>
               </div>
               <div className="bg-surface-soft rounded-2xl border border-hairline p-10 flex flex-col items-center justify-center text-center space-y-4">
                 <div className="w-20 h-20 rounded-full bg-ink text-white flex items-center justify-center font-bold text-3xl shadow-lg">
-                  Z
+                  H
                 </div>
-                <p className="text-xl font-semibold tracking-tight">Zuntra Cards</p>
+                <p className="text-xl font-semibold tracking-tight">HeyHeyy</p>
                 <p className="text-xs text-slate">Digital identities made for the moment people meet.</p>
               </div>
             </div>
@@ -174,7 +174,7 @@ export const AboutPage: React.FC = () => {
               A small team with a clear focus.
             </h2>
             <p className="text-sm text-slate leading-relaxed max-w-xl mx-auto">
-              Zuntra is built by a small, product-focused team. We ship fast, listen closely, and believe every feature should earn its place. If you want to help us build the future of professional networking, we'd love to hear from you.
+              HeyHeyy is built by a small, product-focused team. We ship fast, listen closely, and believe every feature should earn its place. If you want to help us build the future of professional networking, we'd love to hear from you.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
               <a
@@ -186,7 +186,7 @@ export const AboutPage: React.FC = () => {
               </a>
               <a
                 href="/contact-us"
-                className="px-7 py-3 rounded-full bg-transparent border border-ink hover:bg-ink hover:text-white text-ink text-sm font-semibold transition-all inline-flex items-center gap-2 cursor-pointer"
+                className="px-7 py-3 rounded-full bg-white border border-ink hover:bg-surface text-ink text-sm font-semibold transition-all inline-flex items-center gap-2 cursor-pointer"
               >
                 <span>Get in Touch</span>
               </a>

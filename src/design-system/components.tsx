@@ -136,7 +136,7 @@ export function ProductCard({ item, index }: { item: ProductCardData; index: num
         <h3>{item.title}</h3>
         <p>{item.description}</p>
         <div style={{ display: "flex", alignItems: "center", gap: "16px", marginTop: "auto", flexWrap: "wrap" }}>
-          <PillButton href={item.ctaUrl || "#create"}>Create with Zuntra</PillButton>
+          <PillButton href={item.ctaUrl || "#create"}>Create with HeyHeyy</PillButton>
           {item.demoUrl && (
             <PillButton href={item.demoUrl} variant="secondary" target="_blank" rel="noreferrer">
               {item.demoLabel || "Preview Live Demo"}

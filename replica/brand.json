@@ -1,0 +1,17 @@
+{
+  "name": "Zuntra Cards",
+  "avoid": [
+    "Blinq",
+    "Blinq Technologies",
+    "me.blinq.app",
+    "com.rabbl.Blink",
+    "com.rabbl.blinq"
+  ],
+  "domains": [
+    "blinq.me"
+  ],
+  "colors": [
+    "#0052FF",
+    "#00C2B2"
+  ]
+}

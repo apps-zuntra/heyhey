@@ -1,0 +1,20 @@
+feature,area,priority,original,clone,notes
+Lead form on the public card (name email phone company note),capture,must,yes,yes,ExchangeDetailsModal; validated and rate limited
+Leads list with search and filters,manage,must,yes,yes,LeadsView: search; status; person; date; trash
+Export leads to CSV,manage,must,yes,yes,Filtered list; selected; per campaign; includes custom answers and hidden fields
+Campaigns: one per event; leads in the window auto-tagged,campaigns,must,yes,yes,Built: zuntra_campaigns; tagging at capture; needs migration 20261105 applied
+Custom lead form (admin adds up to 3 fields),forms,should,yes,yes,Text; long text; pick-one; required flag; admin only
+Custom form per template or campaign with priority and fallback,forms,should,yes,partial,Per campaign with fallback to the default form; no per-template form
+Lead capture mode: gate the card behind the form,forms,should,yes,yes,Per campaign; remembered per device once completed
+Hidden fields (source region topic) set by admin and re-syncable,forms,should,yes,yes,Up to 5; stamped at capture; edits re-sync captured contacts
+Campaign insights (leads captured card views tags used sources),insights,should,yes,yes,Contacts; views; QR scans; per person; per day; stage; tags
+Bulk actions on contacts (select many; export selected),manage,should,yes,yes,Select; export selected; add to or remove from campaign
+Add a contact to a campaign after the fact,campaigns,could,yes,yes,From Contacts; up to 500 at a time
+CRM integration (HubSpot Salesforce Marketo),integrations,should,yes,no,CSV and vCard only; no CRM connection or webhook
+Work offline and sync when back online,mobile,should,yes,partial,Cards cached; leads submitted offline are queued and sent on reconnect; no offline scanning or capture app
+Scan a business card or badge and enrich the lead,capture,should,yes,no,Not built
+Bulk enrichment of a CSV list,manage,could,yes,no,Not built
+Event badges with QR or NFC (packages and pricing),events,could,yes,no,Event Pass card exists but no printable badges
+Cvent badge scanning,integrations,could,yes,skip,Vendor specific; skip until asked for
+Lead pricing and plan gating,billing,could,yes,skip,Decide after features exist
+Pipeline stage assignment follow-up date and activity timeline,manage,could,no,yes,Ours only: status; assignee; follow-up; timeline; archive and restore

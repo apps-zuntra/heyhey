@@ -16,7 +16,7 @@ export const BookDemoPage: React.FC = () => {
     badge: 'TALK TO US',
     title: 'Book a Demo & Enterprise Sales',
     headline: 'Equip your organization with modern digital cards.',
-    subheadline: 'Speak with our enterprise team about deploying Zuntra Cards across your company, custom domain branding, and centralized lead governance.',
+    subheadline: 'Speak with our enterprise team about deploying HeyHeyy across your company, custom domain branding, and centralized lead governance.',
     keyFeatures: [
       { title: 'Custom Subdomain Setup', description: 'Learn how to run cards directly on cards.yourcompany.com with custom SSL.', icon: Globe },
       { title: 'Bulk Employee Onboarding', description: 'Discover automated CSV and API sync workflows for large enterprise rosters.', icon: Users },
