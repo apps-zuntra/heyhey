@@ -100,7 +100,7 @@ export function RowActionsMenu({ label, actions }: Props) {
         aria-label={label}
         title="More actions"
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-hairline bg-white text-slate transition-colors hover:border-ink hover:text-ink cursor-pointer"
+        className="inline-flex h-9 w-9 min-w-9 shrink-0 items-center justify-center rounded-lg border border-hairline bg-white text-slate transition-colors hover:border-ink hover:text-ink cursor-pointer"
       >
         <MoreHorizontal size={16} />
       </button>

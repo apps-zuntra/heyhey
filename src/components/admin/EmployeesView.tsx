@@ -164,7 +164,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
         <Button
           variant="primary"
           onClick={() => setDistributionEmployee(emp)}
-          className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-lg text-xs font-semibold cursor-pointer"
+          className="inline-flex shrink-0 items-center gap-1.5 px-3.5 h-9 rounded-lg text-xs font-semibold cursor-pointer"
           aria-label={`Share ${emp.full_name}'s card`}
         >
           <Share2 size={14} /> Share
@@ -173,7 +173,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
         <Button
           variant="primary"
           onClick={() => onToggleStatus(emp)}
-          className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-lg text-xs font-semibold cursor-pointer"
+          className="inline-flex shrink-0 items-center gap-1.5 px-3.5 h-9 rounded-lg text-xs font-semibold cursor-pointer"
           aria-label={`Publish ${emp.full_name}'s card`}
           title="Publish this card to start sharing it"
         >
@@ -183,7 +183,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
       <Button
         variant="secondary"
         onClick={() => onEditEmployee(emp)}
-        className="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg text-xs font-medium cursor-pointer"
+        className="inline-flex shrink-0 items-center gap-1.5 px-3 h-9 rounded-lg text-xs font-medium cursor-pointer"
         aria-label={`Edit ${emp.full_name}'s ${emp.card_type === 'event_pass' ? 'event pass' : 'card'}`}
       >
         <Edit3 size={14} /> Edit
@@ -440,12 +440,12 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
               <thead>
                 <tr className="bg-surface border-b border-hairline text-[11px] font-mono uppercase tracking-wider text-slate">
                   <th className="py-3 px-4 font-medium">Cardholder / Attendee</th>
-                  <th className="py-3 px-4 font-medium hidden xl:table-cell">Role & Purpose</th>
+                  <th className="py-3 px-4 font-medium hidden 2xl:table-cell">Role & Purpose</th>
                   <th className="py-3 px-4 font-medium hidden 2xl:table-cell">Department</th>
                   <th className="py-3 px-4 font-medium hidden 2xl:table-cell">Card URL</th>
                   <th className="py-3 px-4 font-medium text-center">Status</th>
                   <th className="py-3 px-4 font-medium text-right hidden sm:table-cell">Views</th>
-                  <th className="py-3 px-4 font-medium text-right">Actions</th>
+                  <th className="py-3 px-4 font-medium text-right w-px whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-hairline text-xs sm:text-sm text-ink">
@@ -503,7 +503,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                                   {isEventPass ? 'Event Pass' : 'Business Card'}
                                 </span>
                               </div>
-                              <div className="text-xs text-slate xl:hidden truncate max-w-[220px]" title={emp.job_title}>{emp.job_title}</div>
+                              <div className="text-xs text-slate 2xl:hidden truncate max-w-[220px]" title={emp.job_title}>{emp.job_title}</div>
                               <div className="text-[11px] text-slate truncate max-w-[180px]">
                                 {emp.email}
                               </div>
@@ -512,7 +512,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                         </td>
 
                         {/* Designation */}
-                        <td className="py-3 px-4 hidden xl:table-cell text-ink">
+                        <td className="py-3 px-4 hidden 2xl:table-cell text-ink">
                           {emp.job_title}
                         </td>
 
@@ -552,7 +552,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                         </td>
 
                         {/* Actions */}
-                        <td className="py-3 px-4 text-right whitespace-nowrap">{renderRowControls(emp)}</td>
+                        <td className="py-3 px-4 text-right whitespace-nowrap w-px">{renderRowControls(emp)}</td>
                       </tr>
                     );
                   })
