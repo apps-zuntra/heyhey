@@ -38,11 +38,49 @@ export function contrastRatio(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-/** White or dark text for content on an accent colour: whichever contrasts more (the crossover is luminance 0.179). */
+/** White or dark text for content on an accent colour, with a guaranteed WCAG AA fallback. */
 export function accentInk(hex: string): string {
   const v = normalizeAccent(hex);
   if (!v) return '#ffffff';
-  return contrastRatio('#ffffff', v) >= contrastRatio('#14221b', v) ? '#ffffff' : '#14221b';
+  const preferred = contrastRatio('#ffffff', v) >= contrastRatio('#14221b', v) ? '#ffffff' : '#14221b';
+  return contrastRatio(preferred, v) >= 4.5 ? preferred : '#000000';
+}
+
+/**
+ * Keeps an accent's hue but adjusts its perceptual lightness when it is used as
+ * text, an icon, a border, or a focus ring on a known surface. Accent fills
+ * should continue to use the original colour with accentInk().
+ */
+export function accentOnSurface(hex: string, surface = '#ffffff', minimumContrast = 4.5): string {
+  const accent = normalizeAccent(hex);
+  const background = normalizeAccent(surface);
+  if (!accent || !background) return accent || '#1f2937';
+  if (contrastRatio(accent, background) >= minimumContrast) return accent;
+
+  const [lightness, chroma, hue] = hexToOklch(accent);
+  const direction = relativeLuminance(background) > 0.45 ? -1 : 1;
+  for (let step = 1; step <= 75; step++) {
+    const nextLightness = Math.max(0.16, Math.min(0.94, lightness + direction * step * 0.01));
+    const candidate = oklchToHex(nextLightness, chroma, hue);
+    if (contrastRatio(candidate, background) >= minimumContrast) return candidate;
+    if (nextLightness === 0.16 || nextLightness === 0.94) break;
+  }
+
+  return accentInk(background);
+}
+
+/** A nearby gradient stop that remains readable with the same on-accent ink. */
+export function accentShade(hex: string): string {
+  const accent = normalizeAccent(hex);
+  if (!accent) return '#1f2937';
+  const ink = accentInk(accent);
+  const [lightness, chroma, hue] = hexToOklch(accent);
+  const direction = ink === '#ffffff' ? -1 : 1;
+  for (const delta of [0.1, 0.08, 0.06, 0.04]) {
+    const candidate = oklchToHex(Math.max(0.18, Math.min(0.94, lightness + direction * delta)), chroma, hue);
+    if (contrastRatio(ink, candidate) >= 4.5) return candidate;
+  }
+  return accent;
 }
 
 export function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
