@@ -159,7 +159,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
 
   /** One obvious next step (Share, or Publish when the card is not live yet), Edit, and everything else behind "...". */
   const renderRowControls = (emp: Employee) => (
-    <div className="flex items-center justify-end gap-1.5">
+    <div className="flex items-center justify-end gap-1.5 flex-nowrap">
       {emp.is_active ? (
         <Button
           variant="primary"
@@ -355,8 +355,8 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
         </div>
       ) : (
         <>
-          {/* Mobile Card List (< 768px) */}
-          <div className="md:hidden space-y-3">
+          {/* Card list (< 1024px) */}
+          <div className="lg:hidden space-y-3">
             {filteredEmployees.length === 0 ? (
               <div className="bg-white border border-hairline rounded-2xl p-8 text-center text-slate text-xs">
                 No cards matched your filter.
@@ -433,16 +433,16 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
             )}
           </div>
 
-          {/* Desktop Table (>= 768px) */}
-          <div className="hidden md:block bg-white border border-hairline rounded-xl shadow-2xs overflow-hidden">
+          {/* Table (>= 1024px) */}
+          <div className="hidden lg:block bg-white border border-hairline rounded-xl shadow-2xs overflow-hidden">
             <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-surface border-b border-hairline text-[11px] font-mono uppercase tracking-wider text-slate">
                   <th className="py-3 px-4 font-medium">Cardholder / Attendee</th>
-                  <th className="py-3 px-4 font-medium hidden sm:table-cell">Role & Purpose</th>
-                  <th className="py-3 px-4 font-medium hidden md:table-cell">Department</th>
-                  <th className="py-3 px-4 font-medium hidden lg:table-cell">Card URL</th>
+                  <th className="py-3 px-4 font-medium hidden xl:table-cell">Role & Purpose</th>
+                  <th className="py-3 px-4 font-medium hidden 2xl:table-cell">Department</th>
+                  <th className="py-3 px-4 font-medium hidden 2xl:table-cell">Card URL</th>
                   <th className="py-3 px-4 font-medium text-center">Status</th>
                   <th className="py-3 px-4 font-medium text-right hidden sm:table-cell">Views</th>
                   <th className="py-3 px-4 font-medium text-right">Actions</th>
@@ -503,7 +503,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                                   {isEventPass ? 'Event Pass' : 'Business Card'}
                                 </span>
                               </div>
-                              <div className="text-xs text-slate sm:hidden">{emp.job_title}</div>
+                              <div className="text-xs text-slate xl:hidden truncate max-w-[220px]" title={emp.job_title}>{emp.job_title}</div>
                               <div className="text-[11px] text-slate truncate max-w-[180px]">
                                 {emp.email}
                               </div>
@@ -512,19 +512,19 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                         </td>
 
                         {/* Designation */}
-                        <td className="py-3 px-4 hidden sm:table-cell text-ink">
+                        <td className="py-3 px-4 hidden xl:table-cell text-ink">
                           {emp.job_title}
                         </td>
 
                         {/* Department */}
-                        <td className="py-3 px-4 hidden md:table-cell text-slate">
+                        <td className="py-3 px-4 hidden 2xl:table-cell text-slate">
                           <span className="inline-block bg-surface border border-hairline px-2 py-0.5 rounded text-xs">
                             {emp.department_name || 'General'}
                           </span>
                         </td>
 
                         {/* Card URL */}
-                        <td className="py-3 px-4 hidden lg:table-cell">
+                        <td className="py-3 px-4 hidden 2xl:table-cell">
                           <div className="flex flex-col items-start gap-1">
                             <span className="max-w-[170px] truncate font-mono text-xs text-slate" title={`${window.location.origin}/card/${emp.slug}`}>/card/{emp.slug}</span>
                             <button
@@ -552,7 +552,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                         </td>
 
                         {/* Actions */}
-                        <td className="py-3 px-4 text-right">{renderRowControls(emp)}</td>
+                        <td className="py-3 px-4 text-right whitespace-nowrap">{renderRowControls(emp)}</td>
                       </tr>
                     );
                   })

@@ -55,7 +55,7 @@ await flow('2. They create and publish a card, and it appears in My cards', asyn
   await ownerPage.getByPlaceholder('Email address').fill(user.email);
   await ownerPage.getByLabel('Publish this card').check();
   await ownerPage.getByRole('button', { name: /create & publish/i }).click();
-  await ownerPage.getByText('/card/priya-test').waitFor();
+  await ownerPage.getByRole('button', { name: /^Share Priya Test/ }).first().waitFor(); // a published card offers Share
   assert.equal(mock.state.cards.length, 1); assert.equal(mock.state.cards[0].is_active, true, 'card was published');
 });
 
