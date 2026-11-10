@@ -9,6 +9,7 @@ import { CreatorPortfolioWidget } from '../widgets/CreatorPortfolioWidget';
 import { resolveCardCompanyName } from '../../../utils/presentation';
 import Button from '../../common/Button';
 import { CardBrandLogo } from './CardBrandLogo';
+import { accentOnSurface } from '../../../utils/accent';
 
 const BANNER_GRADIENTS: Record<string, string> = {
   ivory:    'linear-gradient(135deg, #e8d9c8 0%, #d4b896 50%, #c9a882 100%)',
@@ -81,7 +82,7 @@ export const BannerCard: React.FC<BannerCardProps> = ({
           <div className="px-5 relative -mt-12 mb-3 flex items-end justify-between">
             <div
               className="w-24 h-24 rounded-full p-1 bg-white dark:bg-[#181715] shadow-lg border-2 transition-transform"
-              style={{ borderColor: t.accent }}
+              style={{ borderColor: accentOnSurface(t.accent, t.isDark ? '#181715' : '#ffffff', 3) }}
             >
               {employee.profile_photo_url ? (
                 <img
@@ -96,7 +97,7 @@ export const BannerCard: React.FC<BannerCardProps> = ({
               )}
             </div>
 
-            {resolveCardCompanyName(employee, company) && (
+            {(resolveCardCompanyName(employee, company) || company?.logo_url) && (
               <CardBrandLogo company={company} label={resolveCardCompanyName(employee, company)} compact />
             )}
           </div>

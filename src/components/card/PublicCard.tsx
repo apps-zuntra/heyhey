@@ -24,6 +24,7 @@ import { ConnectionCard } from './templates/ConnectionCard';
 import { IdentityCard } from './templates/IdentityCard';
 import { ShowpieceCard } from './templates/ShowpieceCard';
 import { ClassicCard } from './templates/ClassicCard';
+import { CoverStoryCard } from './templates/CoverStoryCard';
 
 interface PublicCardProps {
   slug: string;
@@ -229,6 +230,8 @@ export const PublicCard: React.FC<PublicCardProps> = ({
   }
 
   switch (template) {
+    case 'cover_story':
+      return <>{offlineNotice}<CoverStoryCard {...sharedProps} /></>;
     case 'banner':
       return <>{offlineNotice}<BannerCard {...sharedProps} /></>;
     case 'executive':

@@ -10,6 +10,7 @@ import { downloadVCard } from '../../../utils/vcard';
 import { resolveCardCompanyName, safeWebUrl } from '../../../utils/presentation';
 import Button from '../../common/Button';
 import { CardBrandLogo } from './CardBrandLogo';
+import { accentInk, accentOnSurface } from '../../../utils/accent';
 
 const LinkedinIcon = () => (
   <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -192,7 +193,7 @@ export const MinimalCard: React.FC<MinimalCardProps> = ({
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono border border-black/10 dark:border-white/10 bg-white/70 dark:bg-black/30 backdrop-blur-sm text-[#55534E] dark:text-[#CCC8C0] shadow-2xs hover:bg-white transition-colors"
                 title="NFC Tap Enabled"
               >
-                <Radio size={12} style={{ color: t.accent }} />
+                <Radio size={12} style={{ color: accentOnSurface(t.accent, t.isDark ? '#181715' : '#ffffff') }} />
                 <span>NFC</span>
               </Button>
               <Button variant="ghost"
@@ -263,7 +264,7 @@ export const MinimalCard: React.FC<MinimalCardProps> = ({
               onClick={() => handleSaveContact(showToast)}
               style={{
                 backgroundColor: t.accent || '#141413',
-                color: '#FFFFFF',
+                color: accentInk(t.accent || '#141413'),
               }}
               className="min-h-11 flex items-center justify-center gap-2 py-3 px-3 rounded-xl text-xs font-semibold uppercase tracking-wider shadow-sm active:scale-[0.98] transition-all hover:opacity-90 cursor-pointer"
             >

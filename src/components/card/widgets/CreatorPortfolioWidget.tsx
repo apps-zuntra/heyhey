@@ -3,6 +3,7 @@ import { ExternalLink, Sparkles, FolderGit2, PlaySquare, Globe } from 'lucide-re
 import { CreatorDetails } from '../../../types';
 import { ThemeConfig } from '../../../utils/themes';
 import { safeWebUrl } from '../../../utils/presentation';
+import { accentOnSurface } from '../../../utils/accent';
 
 interface CreatorPortfolioWidgetProps {
   details?: CreatorDetails;
@@ -18,6 +19,7 @@ export const CreatorPortfolioWidget: React.FC<CreatorPortfolioWidgetProps> = ({
   }
 
   const isDark = theme.isDark;
+  const accentForeground = accentOnSurface(theme.accent, isDark ? '#1d1b18' : '#ffffff', 4.8);
 
   return (
     <div
@@ -34,7 +36,7 @@ export const CreatorPortfolioWidget: React.FC<CreatorPortfolioWidgetProps> = ({
             style={{
               backgroundColor: `${theme.accent}15`,
               borderColor: `${theme.accent}30`,
-              color: theme.accent,
+              color: accentForeground,
             }}
           >
             <Sparkles size={11} />

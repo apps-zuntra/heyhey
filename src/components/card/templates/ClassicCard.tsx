@@ -4,7 +4,7 @@ import { Employee, CompanySettings, CardEventType } from '../../../types';
 import { CardShell } from '../CardShell';
 import { dataStore } from '../../../lib/store';
 import { safeWebUrl, safeMailtoUrl, safeTelUrl, safeWhatsappUrl, resolveCardCompanyName } from '../../../utils/presentation';
-import { accentInk, normalizeAccent } from '../../../utils/accent';
+import { accentInk, accentOnSurface, normalizeAccent } from '../../../utils/accent';
 import { cleanCustomLinks } from '../../../utils/custom-links';
 import { CardBrandLogo } from './CardBrandLogo';
 import { PullDownQr } from '../PullDownQr';
@@ -20,6 +20,7 @@ export function ClassicCard({ employee: e, company, theme, qrDataUrl, isPreview 
   const vis = e.channel_visibility || {};
   const brandColor = /^#[0-9a-f]{6}$/i.test(company?.primary_color || '') ? company!.primary_color : '';
   const accent = normalizeAccent(e.accent_color) || brandColor || themeAccents[theme] || themeAccents.ivory;
+  const darkAccent = accentOnSurface(accent, '#111827');
   const brand = resolveCardCompanyName(e, company);
   const initials = (e.full_name ?? '').split(' ').filter(Boolean).slice(0, 2).map(n => n[0]).join('').toUpperCase();
   const log = (type: CardEventType) => { if (!isPreview) void dataStore.logEvent(e.id, type); };
@@ -38,7 +39,13 @@ export function ClassicCard({ employee: e, company, theme, qrDataUrl, isPreview 
   return <CardShell employee={e} company={company} themeName={theme} qrDataUrl={qrDataUrl} isPreview={isPreview} hideActionDock>
     {({ openExchangeModal, openQrModal, saveContact }) => (
       <PullDownQr qrDataUrl={qrDataUrl} name={e.full_name || 'this card'} onOpenQr={openQrModal} isPreview={isPreview} qrBackground={dark ? '#0b1220' : '#f3f4f6'} qrInk={dark ? '#f9fafb' : '#111827'}>
-      <article className={`classic${dark ? ' classic-dark' : ''}`} style={{ '--cl-base': accent, '--cl-on-base': accentInk(accent) } as CSSProperties}>
+      <article className={`classic${dark ? ' classic-dark' : ''}`} style={{
+        '--cl-base': accent,
+        '--cl-on-base': accentInk(accent),
+        '--cl-on-light': accentOnSurface(accent, '#ffffff'),
+        '--cl-dark-accent': darkAccent,
+        '--cl-dark-on-accent': accentInk(darkAccent),
+      } as CSSProperties}>
         <div className="classic-card">
           <header className="classic-banner">
             <button type="button" className="classic-round" aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'} aria-pressed={dark} onClick={() => setDark(!dark)}>{dark ? <Sun size={17} /> : <Moon size={17} />}</button>

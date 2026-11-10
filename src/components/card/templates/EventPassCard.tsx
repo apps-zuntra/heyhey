@@ -7,6 +7,7 @@ import { EventPassBadge } from '../widgets/EventPassBadge';
 import { CreatorPortfolioWidget } from '../widgets/CreatorPortfolioWidget';
 import { ProductShowcaseWidget } from '../widgets/ProductShowcaseWidget';
 import { CardBrandLogo } from './CardBrandLogo';
+import { accentOnSurface } from '../../../utils/accent';
 
 interface EventPassCardProps {
   employee: Employee;
@@ -83,7 +84,7 @@ export const EventPassCard: React.FC<EventPassCardProps> = ({
                 style={{
                   backgroundColor: `${t.accent}15`,
                   borderColor: `${t.accent}30`,
-                  color: t.accent,
+                  color: accentOnSurface(t.accent, t.isDark ? '#1d1b18' : '#ffffff', 4.8),
                 }}
               >
                 <Sparkles size={12} />
@@ -97,7 +98,7 @@ export const EventPassCard: React.FC<EventPassCardProps> = ({
             <div className="relative inline-block mb-3">
               <div
                 className="w-24 h-24 rounded-full p-1 border-2 shadow-md mx-auto"
-                style={{ borderColor: t.accent }}
+                style={{ borderColor: accentOnSurface(t.accent, t.isDark ? '#181715' : '#ffffff', 3) }}
               >
                 {employee.profile_photo_url ? (
                   <img

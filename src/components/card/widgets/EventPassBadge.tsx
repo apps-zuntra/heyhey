@@ -4,6 +4,7 @@ import { EventPassDetails } from '../../../types';
 import { ThemeConfig } from '../../../utils/themes';
 import { safeWebUrl } from '../../../utils/presentation';
 import Button from '../../common/Button';
+import { accentOnSurface } from '../../../utils/accent';
 
 interface EventPassBadgeProps {
   details?: EventPassDetails;
@@ -35,6 +36,7 @@ export const EventPassBadge: React.FC<EventPassBadgeProps> = ({
   };
 
   const isDark = theme.isDark;
+  const accentForeground = accentOnSurface(theme.accent, isDark ? '#1d1b18' : '#ffffff', 4.8);
 
   return (
     <div
@@ -57,7 +59,7 @@ export const EventPassBadge: React.FC<EventPassBadgeProps> = ({
           style={{
             backgroundColor: `${theme.accent}15`,
             borderColor: `${theme.accent}40`,
-            color: theme.accent,
+            color: accentForeground,
           }}
         >
           <Sparkles size={11} />
@@ -119,7 +121,7 @@ export const EventPassBadge: React.FC<EventPassBadgeProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 text-xs font-mono font-medium hover:underline"
-            style={{ color: theme.accent }}
+            style={{ color: accentForeground }}
           >
             <span>View Schedule</span>
             <ExternalLink size={11} />

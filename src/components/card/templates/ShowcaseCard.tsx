@@ -6,6 +6,7 @@ import { dataStore } from '../../../lib/store';
 import { resolveCardCompanyName, safeWebUrl } from '../../../utils/presentation';
 import Button from '../../common/Button';
 import { CardBrandLogo } from './CardBrandLogo';
+import { accentInk, accentOnSurface } from '../../../utils/accent';
 
 interface ShowcaseCardProps {
   employee: Employee;
@@ -81,7 +82,7 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
             <div className="flex items-center gap-3">
               <div
                 className="w-12 h-12 rounded-full p-0.5 border shadow-xs flex-shrink-0"
-                style={{ borderColor: t.accent }}
+                style={{ borderColor: accentOnSurface(t.accent, t.isDark ? '#181715' : '#ffffff', 3) }}
               >
                 {employee.profile_photo_url ? (
                   <img
@@ -100,7 +101,7 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
                   {employee.full_name}
                 </h3>
                 <p className="text-[11px] font-mono text-steel truncate">{employee.job_title}</p>
-                {resolveCardCompanyName(employee, company) && (
+                {(resolveCardCompanyName(employee, company) || company?.logo_url) && (
                   <CardBrandLogo company={company} label={resolveCardCompanyName(employee, company)} compact />
                 )}
               </div>
@@ -162,7 +163,7 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
                     {item.description}
                   </p>
 
-                  <div className="pt-2 flex items-center justify-between text-xs font-mono font-medium" style={{ color: t.accent }}>
+                  <div className="pt-2 flex items-center justify-between text-xs font-mono font-medium" style={{ color: accentOnSurface(t.accent, t.isDark ? '#1d1b18' : '#ffffff', 4.8) }}>
                     <span>View Specifications</span>
                     <ArrowRight size={13} />
                   </div>
@@ -190,7 +191,7 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
                           <span className="text-[10px] font-mono text-steel uppercase">{offering.category}</span>
                           <h3 className="font-sans text-xl font-normal mt-0.5">{offering.title}</h3>
                         </div>
-                        <span className="text-base font-mono font-bold" style={{ color: t.accent }}>{offering.price}</span>
+                        <span className="text-base font-mono font-bold" style={{ color: accentOnSurface(t.accent, t.isDark ? '#181715' : '#ffffff', 4.8) }}>{offering.price}</span>
                       </div>
                       <p className="text-xs text-steel leading-relaxed">{offering.description}</p>
 
@@ -212,7 +213,7 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
                             openExchangeModal();
                           }}
                           className="py-2.5 px-3 rounded-xl text-xs font-semibold uppercase tracking-wider text-white shadow-md text-center"
-                          style={{ backgroundColor: t.accent }}
+                          style={{ backgroundColor: t.accent, color: accentInk(t.accent) }}
                         >
                           Enquire About This
                         </Button>

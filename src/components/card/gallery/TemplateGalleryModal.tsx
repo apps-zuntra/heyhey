@@ -1,4 +1,4 @@
-import { CONNECTION_CARD_TEMPLATES, TEMPLATES_CATALOG, type CardTemplateDefinition } from '../../../utils/card-templates';
+import { CONNECTION_CARD_TEMPLATES, OFFERED_CARD_TEMPLATE_IDS, TEMPLATES_CATALOG, type CardTemplateDefinition } from '../../../utils/card-templates';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useDialogFocus } from '../../../hooks/useDialogFocus';
 import {
@@ -86,9 +86,9 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
     : TEMPLATES_CATALOG;
   const filteredTemplates = availableTemplates.filter((t) => {
     if (filter === 'all') return true;
-    const isConnectionCard = CONNECTION_CARD_TEMPLATES.some(item => item.id === t.id);
-    if (filter === 'new') return isConnectionCard;
-    if (filter === 'original') return !isConnectionCard;
+    const isOfferedCard = OFFERED_CARD_TEMPLATE_IDS.some(id => id === t.id);
+    if (filter === 'new') return isOfferedCard;
+    if (filter === 'original') return !isOfferedCard;
     return t.category === filter;
   });
 
@@ -222,7 +222,7 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
 
                       <h3 className="font-sans text-lg font-medium text-ink dark:text-surface">
                         {tpl.name}
-                        {CONNECTION_CARD_TEMPLATES.some(item => item.id === tpl.id) && <span className="ml-2 text-[10px] font-medium text-brand-blue">New</span>}
+                        {OFFERED_CARD_TEMPLATE_IDS.some(id => id === tpl.id) && <span className="ml-2 text-[10px] font-medium text-brand-blue">New</span>}
                       </h3>
                       <p className="text-xs text-steel mt-1 leading-relaxed">
                         {tpl.tagline}

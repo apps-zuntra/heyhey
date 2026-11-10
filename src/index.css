@@ -346,6 +346,11 @@
 .public-card-shell .card-brand-logo img { display: block; width: auto; max-width: 100%; height: auto; max-height: 100%; object-fit: contain; }
 .public-card-shell .card-brand-logo-name { max-width: 100%; overflow: hidden; color: #1c1c1e; font: 600 11px/1.2 var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
 .public-card-shell .card-brand-logo--compact { max-width: min(116px, 40vw); height: 28px; padding: 2px 5px; }
+.card-brand-logo--badge { display: inline-flex; align-items: center; justify-content: center; }
+.card-brand-badge-body { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; }
+.card-brand-badge-text { display: flex; flex-direction: column; justify-content: center; text-align: left; line-height: 1.05; min-width: 0; }
+.card-brand-badge-title { font-weight: 800; font-size: 11px; letter-spacing: 0.05em; color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-brand-badge-sub { font-weight: 600; font-size: 8px; letter-spacing: 0.14em; opacity: 0.75; color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; }
 .skip-link { position: fixed; left: 16px; top: -100px; z-index: 100; background: white; padding: 12px 20px; border: 2px solid var(--color-brand-blue); border-radius: 8px; }
 .skip-link:focus { top: 12px; }
 .workspace { background: var(--color-surface-soft); }

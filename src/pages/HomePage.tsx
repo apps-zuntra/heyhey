@@ -391,6 +391,27 @@ export function HomePage() {
       description:
         "Create modern digital business cards, event passes, and portfolios that recipients can open, save, and exchange instantly—no app required.",
       canonicalPath: "/",
+      keywords: [
+        "digital business card",
+        "qr business card",
+        "nfc business card",
+        "smart card",
+        "contactless business card",
+        "digital wallet card",
+        "email signatures",
+        "lead capture",
+      ],
+      structuredData: {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "HeyHeyy",
+        "url": "https://www.heyheyy.me",
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://www.heyheyy.me/card/{search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      },
     });
   }, []);
 

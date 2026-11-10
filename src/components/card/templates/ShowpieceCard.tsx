@@ -4,7 +4,7 @@ import { Employee, CompanySettings, CardEventType } from '../../../types';
 import { CardShell } from '../CardShell';
 import { dataStore } from '../../../lib/store';
 import { safeWebUrl, safeMailtoUrl, safeTelUrl, safeWhatsappUrl, resolveCardCompanyName } from '../../../utils/presentation';
-import { accentInk, normalizeAccent } from '../../../utils/accent';
+import { accentInk, accentOnSurface, accentShade, normalizeAccent } from '../../../utils/accent';
 import { cleanCustomLinks } from '../../../utils/custom-links';
 import { CardBrandLogo } from './CardBrandLogo';
 import './showpiece-card.css';
@@ -198,7 +198,13 @@ export function ShowpieceCard({ employee: e, company, theme, qrDataUrl, isPrevie
           </div>
         </>;
       }
-      return <ShowpieceFrame className={`showpiece sc-${variant}${isPreview ? ' sc-preview' : ''}`} style={{ '--sc-accent': accent, '--sc-on-accent': onAccent } as CSSProperties} qrDataUrl={qrDataUrl} name={e.full_name || 'this card'} onOpenQr={openQrModal}>{body}</ShowpieceFrame>;
+      return <ShowpieceFrame className={`showpiece sc-${variant}${isPreview ? ' sc-preview' : ''}`} style={{
+        '--sc-accent': accent,
+        '--sc-on-accent': onAccent,
+        '--sc-accent-on-light': accentOnSurface(accent, '#fffefb'),
+        '--sc-accent-on-dark': accentOnSurface(accent, '#0c0e12'),
+        '--sc-safe-shade': accentShade(accent),
+      } as CSSProperties} qrDataUrl={qrDataUrl} name={e.full_name || 'this card'} onOpenQr={openQrModal}>{body}</ShowpieceFrame>;
     }}
   </CardShell>;
 }

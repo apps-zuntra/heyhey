@@ -166,6 +166,13 @@ export const AboutPage: React.FC = () => {
       description:
         "HeyHeyy was built on a simple premise: the best business card is the one people actually keep. Recipient-first, browser-first, privacy-by-default.",
       canonicalPath: "/about",
+      structuredData: {
+        "@context": "https://schema.org",
+        "@type": "AboutPage",
+        "name": "About HeyHeyy",
+        "url": "https://www.heyheyy.me/about",
+        "description": "HeyHeyy was built on a simple premise: the best business card is the one people actually keep. Recipient-first, browser-first, privacy-by-default."
+      },
     });
   }, []);
 
