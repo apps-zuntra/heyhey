@@ -8,8 +8,6 @@ import {
   Trash2,
   Check,
   Power,
-  UserCheck,
-  UserX,
   Mail,
   CreditCard,
   Share2,
@@ -25,6 +23,7 @@ import { CardPreviewModal } from '../card/modals/CardPreviewModal';
 import { CreateMenuDropdown } from './creation/CreateMenuDropdown';
 import Button from '../common/Button';
 import Input from '../common/Input';
+import { RowActionsMenu, type RowAction } from './RowActionsMenu';
 
 interface EmployeesViewProps {
   employees: Employee[];
@@ -42,6 +41,24 @@ interface EmployeesViewProps {
   onToggleStatus: (emp: Employee) => Promise<void> | void;
   onDeleteEmployee: (emp: Employee) => Promise<void> | void;
 }
+
+/** The publish state IS the control: a labelled switch, so people do not have to guess what a power icon does. */
+const StatusToggle: React.FC<{ active: boolean; name: string; onToggle: () => void; compact?: boolean }> = ({ active, name, onToggle, compact }) => (
+  <button
+    type="button"
+    aria-label={`${name}'s card is ${active ? 'published' : 'unpublished'}. ${active ? 'Unpublish it' : 'Publish it'}`}
+    title={active ? 'Published. Click to unpublish' : 'Unpublished. Click to publish'}
+    onClick={onToggle}
+    className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full border ${compact ? 'pl-1 pr-2.5 py-0.5 text-[11px]' : 'pl-1.5 pr-3 py-1 text-xs'} font-medium transition-colors cursor-pointer ${
+      active ? 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100' : 'border-hairline bg-surface text-slate hover:border-ink hover:text-ink'
+    }`}
+  >
+    <span aria-hidden="true" className={`relative inline-block h-4 w-7 shrink-0 rounded-full transition-colors ${active ? 'bg-emerald-500' : 'bg-steel/60'}`}>
+      <span className={`absolute top-0.5 h-3 w-3 rounded-full bg-white shadow transition-all ${active ? 'left-3.5' : 'left-0.5'}`} />
+    </span>
+    <span>{active ? 'Published' : 'Unpublished'}</span>
+  </button>
+);
 
 export const EmployeesView: React.FC<EmployeesViewProps> = ({
   employees,
@@ -62,6 +79,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
   const [status, setStatus] = useState('all');
   const [selectedDept, setSelectedDept] = useState<string>('all');
   const [selectedType, setSelectedType] = useState<string>('all');
+  const [sort, setSort] = useState<'default' | 'name' | 'views'>('default');
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
   const [signatureEmployee, setSignatureEmployee] = useState<Employee | null>(null);
   const [distributionEmployee, setDistributionEmployee] = useState<Employee | null>(null);
@@ -92,6 +110,10 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
     const matchesType = selectedType === 'all' || (emp.card_type || 'business') === selectedType;
 
     return matchesSearch && matchesDept && matchesType;
+  }).sort((a, b) => {
+    if (sort === 'name') return (a.full_name ?? '').localeCompare(b.full_name ?? '');
+    if (sort === 'views') return (eventCounts[b.id] || 0) - (eventCounts[a.id] || 0);
+    return 0;
   });
 
   const handleCopyLink = async (slug: string) => {
@@ -121,6 +143,54 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
     const url = `${window.location.origin}/card/${emp.slug}`;
     downloadQrCode(url, `${emp.slug}-qr.png`);
   };
+
+  const rowActions = (emp: Employee): RowAction[] => {
+    const isEventPass = emp.card_type === 'event_pass';
+    const needsPublish = 'Publish this card first';
+    return [
+      { key: 'preview', label: 'Preview card', icon: <Eye size={15} />, onSelect: () => setPreviewEmployee(emp) },
+      { key: 'open', label: 'Open public card', icon: <ExternalLink size={15} />, href: `/card/${emp.slug}`, disabled: !emp.is_active, hint: emp.is_active ? undefined : needsPublish },
+      { key: 'copy', label: 'Copy link', icon: <Copy size={15} />, onSelect: () => void handleCopyLink(emp.slug), disabled: !emp.is_active, hint: emp.is_active ? undefined : needsPublish },
+      { key: 'signature', label: 'Email signature', icon: <Mail size={15} />, onSelect: () => setSignatureEmployee(emp), disabled: !emp.is_active, hint: emp.is_active ? undefined : needsPublish },
+      { key: 'qr', label: 'Download QR code', icon: <Download size={15} />, onSelect: () => handleDownloadQr(emp), disabled: !emp.is_active, hint: emp.is_active ? undefined : needsPublish },
+      { key: 'delete', label: isEventPass ? 'Delete event pass' : 'Delete card', icon: <Trash2 size={15} />, onSelect: () => void onDeleteEmployee(emp), danger: true, separated: true },
+    ];
+  };
+
+  /** One obvious next step (Share, or Publish when the card is not live yet), Edit, and everything else behind "...". */
+  const renderRowControls = (emp: Employee) => (
+    <div className="flex items-center justify-end gap-1.5">
+      {emp.is_active ? (
+        <Button
+          variant="primary"
+          onClick={() => setDistributionEmployee(emp)}
+          className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-lg text-xs font-semibold cursor-pointer"
+          aria-label={`Share ${emp.full_name}'s card`}
+        >
+          <Share2 size={14} /> Share
+        </Button>
+      ) : (
+        <Button
+          variant="primary"
+          onClick={() => onToggleStatus(emp)}
+          className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-lg text-xs font-semibold cursor-pointer"
+          aria-label={`Publish ${emp.full_name}'s card`}
+          title="Publish this card to start sharing it"
+        >
+          <Power size={14} /> Publish
+        </Button>
+      )}
+      <Button
+        variant="secondary"
+        onClick={() => onEditEmployee(emp)}
+        className="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg text-xs font-medium cursor-pointer"
+        aria-label={`Edit ${emp.full_name}'s ${emp.card_type === 'event_pass' ? 'event pass' : 'card'}`}
+      >
+        <Edit3 size={14} /> Edit
+      </Button>
+      <RowActionsMenu label={`More actions for ${emp.full_name}`} actions={rowActions(emp)} />
+    </div>
+  );
 
   return (
     <div className="space-y-6">
@@ -234,6 +304,19 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                 ))}
               </Input>
             </div>
+            <div className="sm:w-44">
+              <Input
+                as="select"
+                aria-label="Sort cards"
+                value={sort}
+                onChange={(e) => setSort(e.target.value as 'default' | 'name' | 'views')}
+                className="w-full h-11 py-2 px-3 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
+              >
+                <option value="default">Sort: Default</option>
+                <option value="name">Sort: Name A–Z</option>
+                <option value="views">Sort: Most views</option>
+              </Input>
+            </div>
           </div>
         </div>
       )}
@@ -324,16 +407,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                         </div>
                       </div>
 
-                      <span
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium shrink-0 ${
-                          emp.is_active
-                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                            : 'bg-surface text-slate border border-hairline'
-                        }`}
-                      >
-                        {emp.is_active ? <UserCheck size={10} /> : <UserX size={10} />}
-                        <span>{emp.is_active ? 'Published' : 'Unpublished'}</span>
-                      </span>
+                      <StatusToggle compact active={emp.is_active} name={emp.full_name ?? 'Card'} onToggle={() => void onToggleStatus(emp)} />
                     </div>
 
                     {/* Metadata strip */}
@@ -347,112 +421,12 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                         </span>
                       </div>
                       <span className="shrink-0 font-mono text-[11px] text-slate font-medium">
-                        {views} {views === 1 ? 'view' : 'views'}
+                        {views} {views === 1 ? 'view' : 'views'} · all time
                       </span>
                     </div>
 
-                    {/* Action Bar */}
-                    <div className="flex flex-wrap items-center justify-between gap-1 pt-2 border-t border-hairline">
-                      <div className="flex flex-wrap items-center gap-0.5">
-                        <Button
-                          variant="ghost"
-                          onClick={() => setPreviewEmployee(emp)}
-                          className="p-2 rounded-lg text-slate hover:text-ink hover:bg-surface transition-colors"
-                          title="Preview card"
-                          aria-label={`Preview ${emp.full_name}'s card`}
-                        >
-                          <Eye size={16} />
-                        </Button>
-                        <a
-                          href={`/card/${emp.slug}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center justify-center min-h-10 min-w-10 sm:min-h-0 sm:min-w-0 p-2 rounded-lg text-slate hover:text-ink hover:bg-surface transition-colors"
-                          title="View Public Card"
-                          aria-label="View Public Card"
-                        >
-                          <ExternalLink size={16} />
-                        </a>
-                        <Button
-                          variant="ghost"
-                          onClick={() => handleCopyLink(emp.slug)}
-                          disabled={!emp.is_active}
-                          className="p-2 rounded-lg text-slate hover:text-ink hover:bg-surface transition-colors"
-                          title={emp.is_active ? "Copy Link" : "Publish this card to enable sharing"}
-                          aria-label="Copy Link"
-                        >
-                          {copiedSlug === emp.slug ? (
-                            <Check size={16} className="text-brand-blue" />
-                          ) : (
-                            <Copy size={16} />
-                          )}
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          onClick={() => onEditEmployee(emp)}
-                          className="p-2 rounded-lg text-slate hover:text-ink hover:bg-surface transition-colors"
-                          title="Edit Card"
-                          aria-label="Edit Card"
-                        >
-                          <Edit3 size={16} />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          onClick={() => setDistributionEmployee(emp)}
-                          disabled={!emp.is_active}
-                          className="p-2 rounded-lg text-brand-blue hover:text-ink hover:bg-blue-50/50 transition-colors"
-                          title={emp.is_active ? "Distribute QR/Wallet" : "Publish this card to enable sharing"}
-                          aria-label="Distribute Card"
-                        >
-                          <Share2 size={16} />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          onClick={() => setSignatureEmployee(emp)}
-                          disabled={!emp.is_active}
-                          className="p-2 rounded-lg text-slate hover:text-ink hover:bg-surface transition-colors"
-                          title={emp.is_active ? "Email Signature" : "Publish this card to enable sharing"}
-                          aria-label="Email Signature"
-                        >
-                          <Mail size={16} />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          onClick={() => handleDownloadQr(emp)}
-                          disabled={!emp.is_active}
-                          className="p-2 rounded-lg text-slate hover:text-ink hover:bg-surface transition-colors"
-                          title={emp.is_active ? "Download QR code" : "Publish this card to enable sharing"}
-                          aria-label="Download QR code"
-                        >
-                          <Download size={16} />
-                        </Button>
-                      </div>
-
-                      <div className="flex items-center gap-0.5">
-                        <Button
-                          variant="ghost"
-                          onClick={() => onToggleStatus(emp)}
-                          className={`p-2 rounded-lg transition-colors ${
-                            emp.is_active
-                              ? 'text-slate hover:text-rose-600 hover:bg-rose-50'
-                              : 'text-slate hover:text-emerald-600 hover:bg-emerald-50'
-                          }`}
-                          title={emp.is_active ? 'Unpublish' : 'Publish'}
-                          aria-label={emp.is_active ? 'Unpublish' : 'Publish'}
-                        >
-                          <Power size={16} />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          onClick={() => onDeleteEmployee(emp)}
-                          className="p-2 rounded-lg text-slate hover:text-rose-600 hover:bg-rose-50 transition-colors"
-                          title="Delete Card"
-                          aria-label="Delete Card"
-                        >
-                          <Trash2 size={16} />
-                        </Button>
-                      </div>
-                    </div>
+                    {/* Actions */}
+                    <div className="pt-2 border-t border-hairline">{renderRowControls(emp)}</div>
                   </div>
                 );
               })
@@ -551,142 +525,34 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
 
                         {/* Card URL */}
                         <td className="py-3 px-4 hidden lg:table-cell">
-                          <div className="flex items-center gap-1.5 font-mono text-xs text-slate">
-                            <span className="truncate max-w-[150px]">/card/{emp.slug}</span>
-                            <Button
-                              variant="ghost"
-                              onClick={() => handleCopyLink(emp.slug)}
+                          <div className="flex flex-col items-start gap-1">
+                            <span className="max-w-[170px] truncate font-mono text-xs text-slate" title={`${window.location.origin}/card/${emp.slug}`}>/card/{emp.slug}</span>
+                            <button
+                              type="button"
+                              onClick={() => void handleCopyLink(emp.slug)}
                               disabled={!emp.is_active}
-                              className="p-1 rounded hover:bg-surface text-slate hover:text-ink transition-colors"
-                              title={emp.is_active ? "Copy link" : "Publish this card to enable sharing"}
+                              title={emp.is_active ? 'Copy the full card link' : 'Publish this card to enable sharing'}
+                              className="inline-flex items-center gap-1 text-[11px] font-medium text-ink hover:underline disabled:cursor-not-allowed disabled:text-steel disabled:no-underline cursor-pointer"
                             >
-                              {copiedSlug === emp.slug ? (
-                                <Check size={12} className="text-brand-blue" />
-                              ) : (
-                                <Copy size={12} />
-                              )}
-                            </Button>
+                              {copiedSlug === emp.slug ? <Check size={12} className="text-emerald-600" /> : <Copy size={12} />}
+                              <span aria-live="polite">{copiedSlug === emp.slug ? 'Copied' : 'Copy link'}</span>
+                            </button>
                           </div>
                         </td>
 
                         {/* Status */}
                         <td className="py-3 px-4 text-center">
-                          <span
-                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
-                              emp.is_active
-                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                : 'bg-surface text-slate border border-hairline'
-                            }`}
-                          >
-                            {emp.is_active ? <UserCheck size={11} /> : <UserX size={11} />}
-                            <span>{emp.is_active ? 'Published' : 'Unpublished'}</span>
-                          </span>
+                          <StatusToggle active={emp.is_active} name={emp.full_name ?? 'Card'} onToggle={() => void onToggleStatus(emp)} />
                         </td>
 
                         {/* Views */}
-                        <td className="py-3 px-4 text-right hidden sm:table-cell font-mono text-xs text-ink">
-                          {views}
+                        <td className="py-3 px-4 text-right hidden sm:table-cell">
+                          <div className="font-mono text-sm text-ink">{views}</div>
+                          <div className="text-[10px] text-slate">all time</div>
                         </td>
 
                         {/* Actions */}
-                        <td className="py-3 px-4 text-right">
-                          <div className="flex items-center justify-end gap-1">
-                            {/* View Card */}
-                            <Button
-                              variant="ghost"
-                              onClick={() => setPreviewEmployee(emp)}
-                              className="p-1.5 rounded-lg text-slate hover:text-ink hover:bg-surface transition-colors cursor-pointer"
-                              title="Preview card"
-                              aria-label={`Preview ${emp.full_name}'s card`}
-                            >
-                              <Eye size={15} />
-                            </Button>
-                            <a
-                              href={`/card/${emp.slug}`}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center justify-center min-h-10 min-w-10 sm:min-h-0 sm:min-w-0 p-1.5 rounded-lg text-slate hover:text-ink hover:bg-surface transition-colors"
-                              title="View Public Card"
-                              aria-label={`Open ${emp.full_name}'s public card`}
-                            >
-                              <ExternalLink size={15} />
-                            </a>
-
-                            {/* Edit */}
-                            <Button
-                              variant="ghost"
-                              onClick={() => onEditEmployee(emp)}
-                              className="p-1.5 rounded-lg text-slate hover:text-ink hover:bg-surface transition-colors cursor-pointer"
-                              title={isEventPass ? 'Edit Event Pass' : 'Edit Business Card'}
-                              aria-label={`Edit ${emp.full_name}'s ${isEventPass ? 'event pass' : 'card'}`}
-                            >
-                              <Edit3 size={15} />
-                            </Button>
-
-                            {/* Distribute Hub (QR, Wallet, NFC, Widget) */}
-                            <Button
-                              variant="ghost"
-                              onClick={() => setDistributionEmployee(emp)}
-                              disabled={!emp.is_active}
-                              className="p-1.5 rounded-lg text-brand-blue hover:text-ink hover:bg-blue-50/50 transition-colors cursor-pointer"
-                              title={emp.is_active ? "Distribute Card (QR, Apple/Google Wallet, NFC)" : "Publish this card to enable sharing"}
-                              aria-label={`Share ${emp.full_name}'s card`}
-                            >
-                              <Share2 size={15} />
-                            </Button>
-
-                            {/* Email Signature Shortcut */}
-                            <Button
-                              variant="ghost"
-                              onClick={() => setSignatureEmployee(emp)}
-                              disabled={!emp.is_active}
-                              className="p-1.5 rounded-lg text-slate hover:text-ink hover:bg-surface transition-colors cursor-pointer"
-                              title={emp.is_active ? "Email Signature" : "Publish this card to enable sharing"}
-                              aria-label={`Email signature for ${emp.full_name}`}
-                            >
-                              <Mail size={15} />
-                            </Button>
-
-                            {/* Download QR */}
-                            <Button
-                              variant="ghost"
-                              onClick={() => handleDownloadQr(emp)}
-                              disabled={!emp.is_active}
-                              className="p-1.5 rounded-lg text-slate hover:text-ink hover:bg-surface transition-colors cursor-pointer"
-                              title={emp.is_active ? "Download QR code" : "Publish this card to enable sharing"}
-                              aria-label={`Download QR code for ${emp.full_name}`}
-                            >
-                              <Download size={15} />
-                            </Button>
-
-                            {/* Toggle active status */}
-                            <Button
-                              variant="ghost"
-                              onClick={() => onToggleStatus(emp)}
-                              className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                                emp.is_active
-                                  ? 'text-slate hover:text-rose-600 hover:bg-rose-50'
-                                  : 'text-slate hover:text-emerald-600 hover:bg-emerald-50'
-                              }`}
-                              title={emp.is_active ? 'Unpublish' : 'Publish'}
-                              aria-label={`${emp.is_active ? 'Unpublish' : 'Publish'} ${emp.full_name}'s card`}
-                            >
-                              <Power size={15} />
-                            </Button>
-
-                            {/* Delete, set apart so it is not hit by accident */}
-                            <span aria-hidden="true" className="mx-1.5 h-4 w-px bg-hairline" />
-                            <Button
-                              variant="ghost"
-                              onClick={() => onDeleteEmployee(emp)}
-                              className="p-1.5 rounded-lg text-slate hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
-                              title="Delete Card"
-                              aria-label={`Delete ${emp.full_name}'s card`}
-                            >
-                              <Trash2 size={15} />
-                            </Button>
-                          </div>
-                        </td>
+                        <td className="py-3 px-4 text-right">{renderRowControls(emp)}</td>
                       </tr>
                     );
                   })

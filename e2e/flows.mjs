@@ -140,7 +140,32 @@ await flow('9. An empty Contacts page can be filled with clearly marked samples,
   assert.equal(mock.state.leads.length, 0, 'the samples are gone');
 });
 
-await flow('10. Opening a private page while signed out asks for login, then returns to that page', async (errors) => {
+await flow('10. The cards list has one clear next step, a tidy menu, and a labelled publish switch', async (errors) => {
+  watch(ownerPage, errors);
+  await ownerPage.getByRole('link', { name: /^my cards/i }).first().click();
+  await ownerPage.getByRole('button', { name: /Priya Test's card is published/i }).first().waitFor();
+  assert.ok(await ownerPage.getByRole('button', { name: /^Share Priya Test/ }).first().isVisible(), 'a published card offers Share as the main action');
+  assert.ok(await ownerPage.getByRole('button', { name: /^Edit Priya Test/ }).first().isVisible(), 'Edit is next to it');
+  assert.ok(await ownerPage.getByRole('button', { name: /Priya Test's card is published. Unpublish it/i }).first().isVisible(), 'the status says what it is and what clicking does');
+  assert.ok(await ownerPage.getByText('Published', { exact: true }).first().isVisible(), 'the state is shown in words');
+  assert.equal(await ownerPage.getByRole('button', { name: /^Delete Priya Test/ }).count(), 0, 'delete is not sitting in the row');
+  await ownerPage.getByRole('button', { name: /More actions for Priya Test/ }).first().click();
+  for (const item of ['Preview card', 'Open public card', 'Copy link', 'Email signature', 'Download QR code', 'Delete card']) {
+    assert.ok(await ownerPage.getByRole('menuitem', { name: new RegExp(item, 'i') }).isVisible(), `menu has "${item}"`);
+  }
+  await shot(ownerPage, '11-card-menu');
+  await ownerPage.keyboard.press('Escape');
+  assert.equal(await ownerPage.getByRole('menu').count(), 0, 'Escape closes the menu');
+  await ownerPage.getByRole('button', { name: /More actions for Priya Test/ }).first().click();
+  await ownerPage.getByRole('menuitem', { name: /Delete card/i }).click();
+  await ownerPage.getByText('Delete card permanently?').waitFor();
+  assert.ok(await ownerPage.getByText(/will stop working/).isVisible(), 'the warning says what happens to the link');
+  await ownerPage.getByText('Cancel', { exact: true }).click();
+  assert.equal(mock.state.cards.length, 1, 'cancelling keeps the card');
+  assert.ok(await ownerPage.getByLabel('Sort cards').isVisible(), 'cards can be sorted');
+});
+
+await flow('11. Opening a private page while signed out asks for login, then returns to that page', async (errors) => {
   const c = await newContext(); const page = await c.newPage(); watch(page, errors);
   await page.goto(`${BASE}/app/${mock.state.orgs[0].id}/leads`);
   await page.getByRole('heading', { name: 'Sign in to workspace' }).waitFor({ timeout: 8000 });

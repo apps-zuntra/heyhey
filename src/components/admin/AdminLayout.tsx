@@ -355,7 +355,7 @@ export const AdminLayout: React.FC = () => {
   const handleDeleteEmployee = (emp: Employee) => {
     setConfirmDialog({
       title: 'Delete card permanently?',
-      message: `"${emp.full_name ?? 'This card'}" will be permanently deleted. This cannot be undone.`,
+      message: `"${emp.full_name ?? 'This card'}" will be permanently deleted, and its link (/card/${emp.slug}) will stop working for anyone who has it, including printed QR codes and email signatures. This cannot be undone. To take it offline for now without losing it, unpublish it instead.`,
       confirmLabel: 'Delete',
       onConfirm: async () => {
         setConfirmDialog(null);
