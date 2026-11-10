@@ -20,8 +20,8 @@ export const SmallBusinessPage: React.FC = () => {
     visual: {
       src: '/marketing/visuals/small-business-workspace.webp',
       alt: 'Small business cards dashboard with unified corporate palette, 5 employee cards, and brand consistency',
-      width: 1760,
-      height: 1120,
+      width: 640,
+      height: 440,
       caption: 'Unified brand identity across your entire small team without enterprise bloat',
       treatment: 'dashboard',
     },

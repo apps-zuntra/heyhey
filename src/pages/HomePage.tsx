@@ -61,11 +61,12 @@ const cards: ProductCardData[] = [
     ctaUrl: getAppUrl("/signup"),
     demoUrl: getAppUrl("/card/demo-executive"),
     demoLabel: "Preview Live B2B Card",
+    image: { src: "/marketing/visuals/digital-business-card.webp", alt: "A sample digital business card with contact buttons", width: 1000, height: 1540 },
   },
   {
     label: "Dynamic QR",
     surface: "#f0fdb3",
-    accent: "#92b301",
+    accent: "#5f7500",
     accentSoft: "#dcf214",
     title: "A dynamic QR code that stays current",
     description:
@@ -73,6 +74,7 @@ const cards: ProductCardData[] = [
     ctaUrl: getAppUrl("/signup"),
     demoUrl: "/qr-business-cards",
     demoLabel: "Explore Dynamic QR",
+    image: { src: "/marketing/visuals/qr-business-card.webp", alt: "A scannable QR code with the card owner's name and link", width: 640, height: 440 },
   },
   {
     label: "NFC Tap",
@@ -85,6 +87,7 @@ const cards: ProductCardData[] = [
     ctaUrl: getAppUrl("/signup"),
     demoUrl: "/nfc-business-cards",
     demoLabel: "Explore NFC Tap",
+    image: { src: "/marketing/visuals/nfc-tap.webp", alt: "An NFC card tapping a phone to open a digital card", width: 1680, height: 1120 },
   },
   {
     label: "2-Way Lead Form",
@@ -97,6 +100,7 @@ const cards: ProductCardData[] = [
     ctaUrl: getAppUrl("/signup"),
     demoUrl: "/lead-capture",
     demoLabel: "Explore Lead Capture",
+    image: { src: "/marketing/visuals/lead-capture-flow.webp", alt: "A visitor shares their details and they appear as a new lead", width: 640, height: 440 },
   },
 ];
 
@@ -611,7 +615,7 @@ export function HomePage() {
 
         {/* Quote */}
         <blockquote>
-          <span>“The best digital identity turns every introduction into a next step.”</span>
+          <span>The best digital identity turns every introduction into a next step.</span>
         </blockquote>
 
         {/* FAQ Section */}

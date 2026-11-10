@@ -45,7 +45,7 @@ const audiences = [
     description: "Stand out at every client meeting. Capture qualified leads and follow up with the people who matter most.",
     href: "/freelancers",
     surface: "#f0fdb3",
-    accent: "#92b301",
+    accent: "#5f7500",
     tag: "Creative Talent",
     features: ["Custom branding & links", "Two-way lead capture forms", "Email signature generator", "Direct portfolio showcases"],
   },
@@ -85,7 +85,7 @@ const audiences = [
     description: "Never lose a warm introduction again. Turn real-world conferences and meetings into organized inbound CRM pipeline leads.",
     href: "/sales-teams",
     surface: "#f0fdb3",
-    accent: "#92b301",
+    accent: "#5f7500",
     tag: "Revenue Teams",
     features: ["Instant reciprocal lead capture", "Rep lead attribution", "CSV pipeline export", "Virtual background cards"],
   },
@@ -246,7 +246,7 @@ export const SolutionsPage: React.FC = () => {
         </button>
       </header>
 
-      <MarketingBreadcrumb current="Solutions" accent="#92b301" />
+      <MarketingBreadcrumb current="Solutions" accent="#5f7500" />
 
       <main>
         {/* Solutions Hero */}
@@ -270,7 +270,7 @@ export const SolutionsPage: React.FC = () => {
             }}
           >
             <div>
-              <StackedBadge color="#92b301" layerColor="#dcf214" className="mb-4">
+              <StackedBadge color="#5f7500" layerColor="#dcf214" className="mb-4">
                 Tailored Workflows
               </StackedBadge>
             </div>

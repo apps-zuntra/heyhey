@@ -77,7 +77,7 @@ const fallbackPosts: BlogPost[] = [
       "Laser-etched QR code backup ensures 100% universal compatibility",
     ],
     surface: "#f0fdb3",
-    accent: "#92b301",
+    accent: "#5f7500",
   },
   {
     id: "reciprocal-lead-capture",
@@ -257,7 +257,7 @@ export const BlogPage: React.FC = () => {
         readTime:String(item.body.read_time||'5 min read'),author:String(item.body.author||'HeyHeyy Editorial'),role:String(item.body.author_role||'Editorial team'),excerpt:item.excerpt,
         content:String(item.body.text||'').split(/\n\s*\n/).filter(Boolean),
         takeaways:Array.isArray(item.body.takeaways)?item.body.takeaways.map(String):String(item.body.takeaways||'').split('\n').filter(Boolean),
-        surface:['#eaf6ff','#f0fdb3','#ffedf8','#e9e7ff'][index%4],accent:['#395afa','#92b301','#fd4ec2','#5a57d8'][index%4],
+        surface:['#eaf6ff','#f0fdb3','#ffedf8','#e9e7ff'][index%4],accent:['#395afa','#5f7500','#fd4ec2','#5a57d8'][index%4],
       })));
     });
   }, []);

@@ -211,10 +211,10 @@ export const InteractiveCardShowcase: React.FC<InteractiveCardShowcaseProps> = (
 
                   {/* Name and Bio */}
                   <div className="space-y-1">
-                    <h4 className="text-[20px] font-extrabold text-[#0f172a] leading-none tracking-[-.04em]">Alex Morgan</h4>
-                    <p className="text-[13px] text-[#4262ff] font-semibold">VP of Product Strategy</p>
-                    <p className="text-[11px] text-[#64748b] flex items-start gap-1.5 leading-snug"><MapPin size={12} className="mt-px shrink-0" /><span><strong className="text-[#334155] font-semibold">Vertex Labs</strong> · San Francisco &amp; London</span></p>
-                    <p className="text-[11px] text-[#64748b] pt-1 leading-[1.55]">Building useful identity systems for modern teams and making every introduction easier to keep.</p>
+                    <h4 className="text-[20px] font-extrabold text-[#0f172a] leading-none tracking-[-.04em]">Arjun Mehta</h4>
+                    <p className="text-[13px] text-[#4262ff] font-semibold">Product Designer</p>
+                    <p className="text-[11px] text-[#64748b] flex items-start gap-1.5 leading-snug"><MapPin size={12} className="mt-px shrink-0" /><span><strong className="text-[#334155] font-semibold">FORM &amp; FIELD</strong> · Bengaluru, India</span></p>
+                    <p className="text-[11px] text-[#64748b] pt-1 leading-[1.55]">I design thoughtful digital products that make complex ideas feel simple, useful, and human.</p>
                   </div>
 
                   {/* Primary 1-Tap Action Button */}
@@ -263,7 +263,7 @@ export const InteractiveCardShowcase: React.FC<InteractiveCardShowcaseProps> = (
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleSimulatedAction('Email', 'alex@vertexlabs.io')}
+                      onClick={() => handleSimulatedAction('Email', 'arjun@heyheyy.co')}
                       className="p-2.5 rounded-xl bg-white border border-[#e2e8f0] hover:border-[#94a3b8] hover:-translate-y-0.5 hover:shadow-sm text-[#0f172a] flex flex-col items-center gap-1 transition-all cursor-pointer"
                       title="Simulated: Email"
                     >
@@ -272,7 +272,7 @@ export const InteractiveCardShowcase: React.FC<InteractiveCardShowcaseProps> = (
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleSimulatedAction('Profile link', 'linkedin.com/in/alexmorgan')}
+                      onClick={() => handleSimulatedAction('Profile link', 'linkedin.com/in/arjunmehta')}
                       className="p-2.5 rounded-xl bg-white border border-[#e2e8f0] hover:border-[#94a3b8] hover:-translate-y-0.5 hover:shadow-sm text-[#0f172a] flex flex-col items-center gap-1 transition-all cursor-pointer"
                       title="Simulated: Connect"
                     >
@@ -294,7 +294,7 @@ export const InteractiveCardShowcase: React.FC<InteractiveCardShowcaseProps> = (
                   <div className="p-3 rounded-xl bg-white border border-[#e2e8f0] space-y-2 text-xs shadow-[0_1px_2px_rgba(15,23,42,.03)]">
                     <div className="flex items-center justify-between text-[11px]">
                       <span className="text-steel flex items-center gap-1.5"><Globe size={12} /> Website</span>
-                      <span className="font-semibold text-ink">vertexlabs.io</span>
+                      <span className="font-semibold text-ink">arjunmehta.design</span>
                     </div>
                     <div className="flex items-center justify-between text-[11px] border-t border-hairline pt-2">
                       <span className="text-steel flex items-center gap-1.5"><ShieldCheck size={12} /> Security</span>
@@ -333,7 +333,7 @@ export const InteractiveCardShowcase: React.FC<InteractiveCardShowcaseProps> = (
                   <div className="w-5 h-5 rounded-full bg-brand-blue/10 text-brand-blue flex items-center justify-center shrink-0 mt-0.5">
                     <Check size={12} />
                   </div>
-                  <p className="text-xs text-ink font-medium">Custom vanity URLs (heyheyy.com/yourname) for bios and resumes</p>
+                  <p className="text-xs text-ink font-medium">Custom vanity URLs (heyheyy.me/yourname) for bios and resumes</p>
                 </div>
               </div>
             </div>
@@ -540,7 +540,7 @@ export const InteractiveCardShowcase: React.FC<InteractiveCardShowcaseProps> = (
               <div className="space-y-1">
                 <span className="text-[10px] font-mono uppercase tracking-wider text-brand-blue font-bold">Two-Way Exchange</span>
                 <h4 className="text-base font-bold text-ink">Share your info back</h4>
-                <p className="text-xs text-slate">Send your contact details directly to Alex's workspace.</p>
+                <p className="text-xs text-slate">Send your contact details directly to Arjun's workspace.</p>
               </div>
 
               {leadSubmitted ? (
@@ -551,7 +551,7 @@ export const InteractiveCardShowcase: React.FC<InteractiveCardShowcaseProps> = (
                 >
                   <Check size={28} className="text-emerald-600 mx-auto" />
                   <p className="text-sm font-bold text-emerald-900">Exchange Complete!</p>
-                  <p className="text-xs text-emerald-700">Lead synced to Alex's contacts directory with timestamp.</p>
+                  <p className="text-xs text-emerald-700">Lead synced to Arjun's contacts directory with timestamp.</p>
                 </div>
               ) : (
                 <form onSubmit={handleLeadSubmit} className="space-y-3">
@@ -669,7 +669,7 @@ export const InteractiveCardShowcase: React.FC<InteractiveCardShowcaseProps> = (
                   <div className="w-14 h-14 rounded-full bg-white/20 border-2 border-white/40 mx-auto flex items-center justify-center text-white font-bold">
                     AM
                   </div>
-                  <p className="text-white text-xs font-semibold">Alex Morgan</p>
+                  <p className="text-white text-xs font-semibold">Arjun Mehta</p>
                 </div>
 
                 {/* Embedded QR Code Badge on Virtual Background */}
@@ -681,7 +681,7 @@ export const InteractiveCardShowcase: React.FC<InteractiveCardShowcaseProps> = (
                   </div>
                   <div className="text-left pr-1">
                     <p className="text-[9px] font-bold text-ink leading-tight">Scan to Connect</p>
-                    <p className="text-[8px] text-slate font-mono">heyheyy.com/alex</p>
+                    <p className="text-[8px] text-slate font-mono">heyheyy.me/arjun</p>
                   </div>
                 </div>
               </div>

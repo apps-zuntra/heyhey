@@ -54,11 +54,11 @@ export interface TopicPageConfig {
 
 const pastelTones = [
   { surface: "#eaf6ff", accent: "#395afa", accentSoft: "#bedffe", tag: "Essential" },
-  { surface: "#f0fdb3", accent: "#92b301", accentSoft: "#dcf214", tag: "Seamless" },
+  { surface: "#f0fdb3", accent: "#5f7500", accentSoft: "#dcf214", tag: "Seamless" },
   { surface: "#ffb8e7", accent: "#fd4ec2", accentSoft: "#ffbee8", tag: "Smart" },
   { surface: "#ffe8dd", accent: "#da4d09", accentSoft: "#f3a985", tag: "Connected" },
   { surface: "#eaf6ff", accent: "#395afa", accentSoft: "#bedffe", tag: "Always Live" },
-  { surface: "#f0fdb3", accent: "#92b301", accentSoft: "#dcf214", tag: "Verified" },
+  { surface: "#f0fdb3", accent: "#5f7500", accentSoft: "#dcf214", tag: "Verified" },
 ];
 
 function getCategoryTone(category: string) {
@@ -66,7 +66,7 @@ function getCategoryTone(category: string) {
     case "Products":
       return { color: "#395afa", layer: "#bedffe" };
     case "Solutions":
-      return { color: "#92b301", layer: "#dcf214" };
+      return { color: "#5f7500", layer: "#dcf214" };
     default:
       return { color: "#fd4ec2", layer: "#ffbee8" };
   }
@@ -103,7 +103,7 @@ function getTopicActions(data: TopicPageConfig) {
 
 function getOfferHeading(data: TopicPageConfig) {
   if (data.category === "Products") return `What you get with ${data.title}`;
-  if (data.category === "Solutions") return `How HeyHeyy powers ${data.title.toLowerCase()}`;
+  if (data.category === "Solutions") return `How HeyHeyy powers ${data.title.replace(/^For /, "").toLowerCase()}`;
   if (data.category === "Resources") return `Explore ${data.title}`;
   return `What ${data.title} delivers`;
 }
@@ -228,17 +228,19 @@ export const TopicPageLayout: React.FC<TopicPageConfig> = (props) => {
     body: s.description,
   }));
 
+  // "your card" reads naturally on every page; interpolating the page title produced "view or save For Teams & Departments".
+  const faqSubject = props.category === "Products" ? props.title.toLowerCase() : "your HeyHeyy card";
   const faqItems: AccordionItem[] = (props.faqs ?? [
     {
-      q: `Do recipients need an app to view or save ${props.title}?`,
+      q: `Do recipients need an app to view or save ${faqSubject}?`,
       a: "No. Everything opens natively in standard mobile web browsers. Recipients can view your profile, save your contact vCard in 1 tap, or exchange their details without creating an account.",
     },
     {
-      q: `How do I share ${props.title} in real-world meetings?`,
+      q: `How do I share ${faqSubject} in real-world meetings?`,
       a: "You can present your dynamic QR code, tap with a physical NFC smart card, add a badge to your phone wallet, or share your custom short link by text or email.",
     },
     {
-      q: `Can I update ${props.title} after distributing it?`,
+      q: `Can I update ${faqSubject} after distributing it?`,
       a: "Yes. Edit your contact details, portfolio links, or roles once in the dashboard. The same QR code, NFC card, and links automatically load your latest information.",
     },
   ]).map((f) => [f.q, f.a]);
@@ -330,11 +332,13 @@ export const TopicPageLayout: React.FC<TopicPageConfig> = (props) => {
                 <div
                   style={{
                     width: "100%",
-                    maxWidth: "480px",
+                    // Phone visuals keep a narrow column; wide dashboards/scenes get more room and a thinner mat
+                    // so the text inside stays readable (the old 480px frame shrank them to about half size).
+                    maxWidth: props.visual.treatment === "phone" ? "480px" : "640px",
                     background: "#ffffff",
                     border: "1px solid #d3d9e5",
                     borderRadius: "36px",
-                    padding: "24px",
+                    padding: props.visual.treatment === "phone" ? "24px" : "14px",
                     boxShadow: "0 20px 48px -12px rgba(18, 20, 27, 0.12)",
                   }}
                 >
@@ -369,7 +373,8 @@ export const TopicPageLayout: React.FC<TopicPageConfig> = (props) => {
               maxWidth: "1200px",
               margin: "54px auto 0",
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+              // Four cards sit as 2x2; the old 3-column fit left a lone fourth card.
+              gridTemplateColumns: `repeat(auto-fit, minmax(${props.keyFeatures.length === 4 ? 420 : 320}px, 1fr))`,
               gap: "28px",
             }}
           >
@@ -533,7 +538,7 @@ export const TopicPageLayout: React.FC<TopicPageConfig> = (props) => {
 
         {/* Editorial Quote */}
         <blockquote>
-          <span>“The best digital identity is the one that turns an introduction into an immediate next step.”</span>
+          <span>The best digital identity is the one that turns an introduction into an immediate next step.</span>
         </blockquote>
 
         {/* FAQ Section */}

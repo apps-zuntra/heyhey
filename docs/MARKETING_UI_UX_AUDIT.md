@@ -104,3 +104,28 @@ Non-image fixes (2.2 through 2.13) are mostly small copy and layout edits. Fix t
 - Which price is correct: $15 or $19 for Team & Pro, and does a $12.99 Small Business plan exist?
 - Are the unattributed quotes real? If so, who said them?
 - Which sample persona set do you want as the standard?
+
+---
+
+## 5. Status after the fixes (2026-11-10)
+
+Fixed and checked in screenshots (desktop and 500px wide for the home page):
+- 1.1 Home product cards now show a product visual each (phone card, QR, NFC tap, lead exchange). Stacked below the copy on phones.
+- 1.2 Eight dashboards rebuilt for display size: 640×440 canvas, one headline idea, text 14px or larger, no fake window chrome (`src/dev/MarketingDashboards.tsx`).
+- 1.3 / 1.4 Hero visual column widened to 640px for dashboards and scenes, with a thinner mat.
+- 1.6 Click-to-enlarge on dashboard and scene visuals (Esc or click to close).
+- 1.7 One persona (Arjun Mehta, FORM & FIELD) across the interactive demo, the card demo, QR and NFC visuals. Elena Rostova remains only in the hero artwork.
+- QR visuals now use the product's real QR generator; the old "Z" logo and "zuntra.cards" text are gone; public link examples use heyheyy.me.
+- 2.3 Pricing quote replaced with a plain statement, and the other quote blocks no longer use quotation marks, so none read as unattributed testimonials.
+- 2.4 Template copy on Solutions pages ("powers for teams", "view or save For Teams…").
+- 2.5 Fact strip wraps instead of running off the edge. 2.6 Distinct Product page sub-headings. 2.7 Step titles aligned (desktop). 2.8 Four feature cards sit as 2×2. 2.9 Internal links no longer open a new tab.
+- 2.12 Lime badge colour darkened (#92b301 → #5f7500) for contrast; white on the old colour was about 2.4:1.
+- 2.2 (part) The pricing table header now follows the monthly/annual toggle.
+
+Not fixed, needs a decision:
+- **Prices.** The product itself (Plan & usage screen and the Stripe webhook) says Solo Pro $4.99/mo and Team & Studio $12.99/mo for up to 10 cards. The public pricing page says Starter $0, Team & Pro $15–19 for up to 25 cards, Enterprise $79–99. One of them is wrong. I did not change the pricing page numbers.
+- **Email domain.** Contact pages use @heyheyy.com addresses while the site is heyheyy.me. Confirm which is real.
+- **Breadcrumb "•••"** turned out to be a navigation menu, not a bug.
+
+Still placeholder: villa and creator illustrations, the stock office cover photo.
+Not re-checked after the changes: contrast of the other badge colours, hover and keyboard use, pages that were never reviewed.

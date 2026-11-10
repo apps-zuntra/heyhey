@@ -27,7 +27,7 @@ export const IndividualsPage: React.FC = () => {
     },
     keyFeatures: [
       { title: 'Free Forever Tier', description: '2 active cards at $0 with dynamic QR codes and full vCard saving.', icon: Check },
-      { title: 'Vanity URL Slug', description: 'Claim a clean link (heyheyy.com/yourname) for social bios and resumes.', icon: Zap },
+      { title: 'Vanity URL Slug', description: 'Claim a clean link (heyheyy.me/yourname) for social bios and resumes.', icon: Zap },
       { title: 'Custom Payment Badges', description: 'Direct links for Stripe, PayPal, Cash App, or UPI right on your profile.', icon: Wallet },
       { title: '1-Click Cancellation', description: 'Upgrade to Solo Pro ($4.99/mo) and cancel anytime with one click in settings.', icon: Shield },
     ],
