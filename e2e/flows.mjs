@@ -147,7 +147,7 @@ await flow('10. The cards list has one clear next step, a tidy menu, and a label
   assert.ok(await ownerPage.getByRole('button', { name: /^Share Priya Test/ }).first().isVisible(), 'a published card offers Share as the main action');
   assert.ok(await ownerPage.getByRole('button', { name: /^Edit Priya Test/ }).first().isVisible(), 'Edit is next to it');
   assert.ok(await ownerPage.getByRole('button', { name: /Priya Test's card is published. Unpublish it/i }).first().isVisible(), 'the status says what it is and what clicking does');
-  assert.ok(await ownerPage.getByText('Published', { exact: true }).first().isVisible(), 'the state is shown in words');
+  assert.ok(await ownerPage.getByRole('button', { name: /Priya Test's card is published/i }).first().getByText('Published', { exact: true }).isVisible(), 'the state is shown in words');
   assert.equal(await ownerPage.getByRole('button', { name: /^Delete Priya Test/ }).count(), 0, 'delete is not sitting in the row');
   await ownerPage.getByRole('button', { name: /More actions for Priya Test/ }).first().click();
   for (const item of ['Preview card', 'Open public card', 'Copy link', 'Email signature', 'Download QR code', 'Delete card']) {
