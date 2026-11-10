@@ -159,7 +159,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
 
   /** One obvious next step (Share, or Publish when the card is not live yet), Edit, and everything else behind "...". */
   const renderRowControls = (emp: Employee) => (
-    <div className="flex items-center justify-end gap-1.5 flex-nowrap">
+    <div className="inline-flex items-center gap-1.5 whitespace-nowrap align-middle">
       {emp.is_active ? (
         <Button
           variant="primary"
@@ -355,8 +355,8 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
         </div>
       ) : (
         <>
-          {/* Card list (< 1024px) */}
-          <div className="lg:hidden space-y-3">
+          {/* Card list (< 1100px) */}
+          <div className="min-[1100px]:hidden space-y-3">
             {filteredEmployees.length === 0 ? (
               <div className="bg-white border border-hairline rounded-2xl p-8 text-center text-slate text-xs">
                 No cards matched your filter.
@@ -426,15 +426,15 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                     </div>
 
                     {/* Actions */}
-                    <div className="pt-2 border-t border-hairline">{renderRowControls(emp)}</div>
+                    <div className="pt-2 border-t border-hairline text-right">{renderRowControls(emp)}</div>
                   </div>
                 );
               })
             )}
           </div>
 
-          {/* Table (>= 1024px) */}
-          <div className="hidden lg:block bg-white border border-hairline rounded-xl shadow-2xs overflow-hidden">
+          {/* Table (>= 1100px) */}
+          <div className="hidden min-[1100px]:block bg-white border border-hairline rounded-xl shadow-2xs overflow-hidden">
             <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
@@ -444,8 +444,8 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                   <th className="py-3 px-4 font-medium hidden 2xl:table-cell">Department</th>
                   <th className="py-3 px-4 font-medium hidden 2xl:table-cell">Card URL</th>
                   <th className="py-3 px-4 font-medium text-center">Status</th>
-                  <th className="py-3 px-4 font-medium text-right hidden sm:table-cell">Views</th>
-                  <th className="py-3 px-4 font-medium text-right w-px whitespace-nowrap">Actions</th>
+                  <th className="py-3 px-4 font-medium text-right whitespace-nowrap min-w-24 hidden sm:table-cell">Views</th>
+                  <th className="py-3 pl-6 pr-4 font-medium text-right whitespace-nowrap min-w-60">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-hairline text-xs sm:text-sm text-ink">
@@ -546,13 +546,13 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                         </td>
 
                         {/* Views */}
-                        <td className="py-3 px-4 text-right hidden sm:table-cell">
+                        <td className="py-3 px-4 text-right whitespace-nowrap min-w-24 hidden sm:table-cell">
                           <div className="font-mono text-sm text-ink">{views}</div>
                           <div className="text-[10px] text-slate">all time</div>
                         </td>
 
                         {/* Actions */}
-                        <td className="py-3 px-4 text-right whitespace-nowrap w-px">{renderRowControls(emp)}</td>
+                        <td className="py-3 pl-6 pr-4 text-right whitespace-nowrap min-w-60">{renderRowControls(emp)}</td>
                       </tr>
                     );
                   })
