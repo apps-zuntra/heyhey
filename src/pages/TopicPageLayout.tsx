@@ -30,6 +30,8 @@ export interface TopicPageConfig {
   headline: React.ReactNode;
   subheadline: string;
   visual?: TopicVisualSpec;
+  /** Overrides the default hero buttons, e.g. to point at a live demo. */
+  actions?: { primaryLabel: string; primaryHref: string; secondaryLabel: string; secondaryHref: string };
   keyFeatures: {
     title: string;
     description: string;
@@ -71,6 +73,7 @@ function getCategoryTone(category: string) {
 }
 
 function getTopicActions(data: TopicPageConfig) {
+  if (data.actions) return data.actions;
   if (data.category === "Solutions") {
     const organisationSolutions = ["teams", "enterprise", "small-business", "sales-teams"];
     return {

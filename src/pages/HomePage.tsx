@@ -59,7 +59,7 @@ const cards: ProductCardData[] = [
     description:
       "Create an always-current professional profile and share it in seconds by QR code, NFC tap, link, or wallet. Recipients can save your vCard instantly and exchange their details without downloading an app.",
     ctaUrl: getAppUrl("/signup"),
-    demoUrl: getAppUrl("/card/praneeth-sivala"),
+    demoUrl: getAppUrl("/card/demo-executive"),
     demoLabel: "Preview Live B2B Card",
   },
   {

@@ -8,8 +8,21 @@ import {
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu";
 import { getAppUrl } from "@/utils/app-url";
+import {
+  BookOpen, Briefcase, Building2, CalendarCheck, ChartColumn, Contact, Handshake, Info, LifeBuoy, LogIn,
+  Mail, Nfc, Palette, QrCode, Settings, Store, User, UserPlus, Users, type LucideIcon,
+} from "lucide-react";
 
-const assetPathPrefix = "/assets";
+// One icon per item, chosen by what the item is (the old cycling SVGs made NFC look like a download).
+const TOOL_ICONS: Record<string, LucideIcon> = {
+  "Live B2B Card Demo": Contact, "Showcase Card": Store, "Creator Card": Palette,
+  "QR Business Cards": QrCode, "NFC Smart Cards": Nfc, "Email & Meeting Assets": Mail,
+  "Two-Way Lead CRM": Users, "Scan & View Telemetry": ChartColumn,
+  "For Enterprise": Building2, "For Sales Teams": Briefcase, "For Freelancers": User, "For Small Business": Store,
+  "Recruiters & Networking": Handshake, "Admin Workspace Console": Settings,
+  "Blog & Articles": BookOpen, "About HeyHeyy": Info, "Contact Support": LifeBuoy, "Book a Demo": CalendarCheck,
+  "Sign In to Dashboard": LogIn, "Create Free Account": UserPlus,
+};
 
 type FeaturedItem = {
   title: string;
@@ -45,7 +58,7 @@ export default function NavigationMenu4({
   const menus: readonly MenuDefinition[] = [
     {
       label: "Product",
-      featuredLabel: "Featured Models",
+      featuredLabel: "Start here",
       toolsLabel: "Products & Tools",
       featured: [
         {
@@ -62,16 +75,15 @@ export default function NavigationMenu4({
         },
         {
           title: "Summit Pass & Check-In",
-          description: "Preview live attendee registration and door scanner.",
+          description: "Try the attendee registration flow and QR admission pass.",
           href: getAppUrl("/event/apex-2026"),
           tone: "bg-[#f0fdb3]",
         },
       ],
       tools: [
-        ["Live B2B Card Demo", "Preview live executive smart card.", getAppUrl("/card/praneeth-sivala"), "b6887.svg", false],
-        ["Showcase Card", "Preview live ultra-luxury architectural listing.", getAppUrl("/card/villa-bellagio"), "eac73.svg", false],
-        ["Creator 3D Card", "Preview live 3D artist spatial portfolio.", getAppUrl("/card/julian-reed"), "b9f6f.svg", false],
-        ["Staff Check-In Scanner", "Test mobile door check-in camera scanner.", getAppUrl("/checkin/apex-2026"), "b6887.svg", false],
+        ["Live B2B Card Demo", "See a sample executive card and try it live.", "/executive-card-demo", "b6887.svg", false],
+        ["Showcase Card", "Listings and products with price, highlights and booking.", "/showcase-card", "eac73.svg", false],
+        ["Creator Card", "A portfolio card with your best project and links.", "/creator-card", "b9f6f.svg", false],
         ["QR Business Cards", "Dynamic codes with custom branding and logos.", "/qr-business-cards", "eac73.svg", false],
         ["NFC Smart Cards", "Tap to share with physical cards and keyfobs.", "/nfc-business-cards", "b9f6f.svg", false],
         ["Email & Meeting Assets", "Generate matching virtual backgrounds and signatures.", "/email-signatures", "eac73.svg", false],
@@ -200,11 +212,7 @@ export default function NavigationMenu4({
                         onClick={onNavigate}
                         className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-[#f7f8fa] transition-colors group"
                       >
-                        <img
-                          src={`${assetPathPrefix}/${icon}`}
-                          alt=""
-                          className="w-5 h-5 shrink-0 mt-0.5 opacity-80 group-hover:opacity-100 transition-opacity"
-                        />
+                        {(() => { const Icon = TOOL_ICONS[title] ?? Contact; return <Icon aria-hidden="true" className="w-5 h-5 shrink-0 mt-0.5 text-[#4262ff] opacity-80 group-hover:opacity-100 transition-opacity" strokeWidth={1.75} />; })()}
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-1.5">
                             <span className="text-xs font-semibold text-[#12141b] group-hover:text-[#005bc5] transition-colors">

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Illustration of a modern lakeside villa with a pool">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe8ff"/><stop offset="1" stop-color="#fff6e0"/></linearGradient>
+    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd0e6"/><stop offset="1" stop-color="#4fb3d9"/></linearGradient>
+    <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9e27a"/><stop offset="1" stop-color="#6cc04a"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bfe3ff"/><stop offset="1" stop-color="#6aa8f5"/></linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#sky)"/>
+  <circle cx="930" cy="170" r="78" fill="#ffd02f"/>
+  <path d="M0 470 L180 300 L330 430 L470 270 L650 450 L790 330 L1000 470 L1200 360 V560 H0Z" fill="#c9d4ff"/>
+  <path d="M0 520 L220 390 L420 500 L640 380 L860 510 L1200 400 V600 H0Z" fill="#bee7d3"/>
+  <rect y="540" width="1200" height="260" fill="url(#lake)"/>
+  <g stroke="#ffffff" stroke-opacity=".45" stroke-width="5" stroke-linecap="round"><path d="M80 600h160M330 640h220M700 610h180M980 660h150M120 710h200M520 730h240"/></g>
+  <path d="M0 640 C220 560 420 590 600 610 C820 635 1000 570 1200 600 V800 H0Z" fill="url(#hill)"/>
+  <!-- villa -->
+  <g>
+    <rect x="300" y="395" width="440" height="190" rx="8" fill="#ffffff"/>
+    <rect x="430" y="320" width="300" height="100" rx="8" fill="#f4efe6"/>
+    <rect x="285" y="380" width="480" height="24" rx="6" fill="#ff8a5c"/>
+    <rect x="415" y="308" width="330" height="22" rx="6" fill="#17170f"/>
+    <rect x="330" y="430" width="160" height="125" rx="6" fill="url(#glass)"/>
+    <rect x="515" y="430" width="190" height="125" rx="6" fill="url(#glass)"/>
+    <rect x="460" y="338" width="240" height="64" rx="6" fill="url(#glass)"/>
+    <path d="M410 430v125M410 490h80" stroke="#fff" stroke-width="6"/>
+    <path d="M610 430v125" stroke="#fff" stroke-width="6"/>
+    <rect x="280" y="585" width="500" height="18" rx="6" fill="#17170f" opacity=".12"/>
+  </g>
+  <!-- pool -->
+  <rect x="800" y="560" width="240" height="84" rx="22" fill="#fff"/>
+  <rect x="812" y="570" width="216" height="64" rx="16" fill="#4fd1e8"/>
+  <path d="M840 590q20-10 40 0t40 0t40 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>
+  <!-- trees -->
+  <g><rect x="196" y="490" width="12" height="90" fill="#8a5a3a"/><circle cx="202" cy="470" r="52" fill="#3fae5a"/><circle cx="170" cy="500" r="34" fill="#58c274"/>
+  <rect x="1082" y="500" width="12" height="80" fill="#8a5a3a"/><circle cx="1088" cy="480" r="46" fill="#3fae5a"/><circle cx="1112" cy="506" r="30" fill="#58c274"/></g>
+  <!-- boat -->
+  <path d="M120 690h120l-18 26H138z" fill="#ff5fb2"/><path d="M180 640v50l44-8z" fill="#fff"/>
+</svg>
