@@ -156,7 +156,7 @@ const pricingTiers = [
     desc: 'For active consultants, founders, and professionals who network regularly.',
     features: [
       'Unlimited digital business cards',
-      'Custom vanity URL (heyheyy.com/you)',
+      'Custom vanity URL (heyheyy.me/you)',
       'NFC smart card tap writing scripts',
       'Branded email signature generator',
       'Zoom & Teams virtual backgrounds',

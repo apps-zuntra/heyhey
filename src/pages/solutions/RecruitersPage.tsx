@@ -20,8 +20,8 @@ export const RecruitersPage: React.FC = () => {
     visual: {
       src: '/marketing/visuals/recruiter-candidate-view.webp',
       alt: 'Recruiter candidate capture dashboard with resume links, job requisition tags, and private interview notes',
-      width: 1760,
-      height: 1120,
+      width: 640,
+      height: 440,
       caption: 'Candidate networking: instant resume links, job requisitions, and private interview notes',
       treatment: 'dashboard',
     },

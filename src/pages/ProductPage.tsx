@@ -52,7 +52,7 @@ const productGroups = [
         description: "High-contrast dynamic QR codes that update when your details do. Print anywhere.",
         href: "/qr-business-cards",
         surface: "#f0fdb3",
-        accent: "#92b301",
+        accent: "#5f7500",
         tag: "Scan Target",
       },
       {
@@ -88,7 +88,7 @@ const productGroups = [
         description: "Crafted visual layouts that adapt automatically to your brand colors and typography.",
         href: getAppUrl("/studio"),
         surface: "#f0fdb3",
-        accent: "#92b301",
+        accent: "#5f7500",
         tag: "Bespoke Styles",
       },
     ],
@@ -368,7 +368,7 @@ export const ProductPage: React.FC = () => {
           >
             <SectionHeading
               title={<>{group.category}</>}
-              description="Engineered for high performance, intuitive networking, and brand consistency."
+              description={group.category === "Create & Share" ? "Build your card, then send it everywhere people already are." : "Capture contacts, keep them organised, and see what is working."}
             />
             <div
               style={{
@@ -481,7 +481,7 @@ export const ProductPage: React.FC = () => {
 
         {/* Quote Block */}
         <blockquote>
-          <span>“The best digital identity turns every introduction into a lasting connection.”</span>
+          <span>The best digital identity turns every introduction into a lasting connection.</span>
         </blockquote>
 
         {/* FAQ Section */}

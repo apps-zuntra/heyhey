@@ -20,8 +20,8 @@ export const TeamsPage: React.FC = () => {
     visual: {
       src: '/marketing/visuals/teams-card-grid.webp',
       alt: 'Team workspace console showing card deployment grid, department filters, and employee directory',
-      width: 1760,
-      height: 1120,
+      width: 640,
+      height: 440,
       caption: 'Centralized team management with locked templates and department organization',
       treatment: 'dashboard',
     },

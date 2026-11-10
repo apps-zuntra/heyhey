@@ -35,7 +35,7 @@ const contactReasons = [
     cta: "Ask customer engineering",
     href: "mailto:support@heyheyy.com",
     surface: "#f0fdb3",
-    accent: "#92b301",
+    accent: "#5f7500",
     tag: "24/7 Help",
   },
   {

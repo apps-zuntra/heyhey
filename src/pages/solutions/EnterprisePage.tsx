@@ -20,8 +20,8 @@ export const EnterprisePage: React.FC = () => {
     visual: {
       src: '/marketing/visuals/enterprise-admin-console.webp',
       alt: 'Enterprise governance console with role-based permissions, custom subdomain routing, and audit logs',
-      width: 1760,
-      height: 1120,
+      width: 640,
+      height: 440,
       caption: 'Enterprise security console: role-based access, custom domain, and workspace isolation',
       treatment: 'dashboard',
     },

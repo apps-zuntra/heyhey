@@ -20,8 +20,8 @@ export const ContactManagementPage: React.FC = () => {
     visual: {
       src: '/marketing/visuals/contact-directory.webp',
       alt: 'HeyHeyy contact directory interface showing searchable table, tag filters, source attribution, and export actions',
-      width: 1760,
-      height: 1120,
+      width: 640,
+      height: 440,
       caption: 'Private contact directory with source attribution and CSV export',
       treatment: 'dashboard',
     },

@@ -20,8 +20,8 @@ export const AnalyticsPage: React.FC = () => {
     visual: {
       src: '/marketing/visuals/analytics-dashboard.webp',
       alt: 'HeyHeyy analytics telemetry dashboard displaying total card views, unique scans, vCard saves, and engagement trends',
-      width: 1760,
-      height: 1120,
+      width: 640,
+      height: 440,
       caption: 'Real-time engagement telemetry: views, scans, vCard saves, and conversion rate',
       treatment: 'dashboard',
     },

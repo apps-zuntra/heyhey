@@ -1,4 +1,6 @@
+import { DashSmallBusiness, DashTeams, DashEnterprise, DashSalesTeams, DashRecruiters, DashAnalytics, DashContacts, DashLeadCapture, DashQr } from './MarketingDashboards';
 import React from 'react';
+import QRCode from 'qrcode';
 import {
   QrCode,
   Wifi,
@@ -37,65 +39,24 @@ export const VISUAL_ITEMS = [
   { id: 'recruiters-and-networking', filename: 'recruiter-candidate-view.webp', title: 'Recruiter Candidate Capture & Notes', width: 880, height: 560 },
 ];
 
+/** A real, scannable QR code from the same library the product uses (no fake pattern, no old logo). */
 export const PrecisionQrGraphic: React.FC<{ size?: number; className?: string; dark?: boolean }> = ({
   size = 160,
   className = '',
   dark = false
-}) => (
-  <svg width={size} height={size} viewBox="0 0 100 100" fill="none" className={className}>
-    <rect width="100" height="100" fill={dark ? '#0A0F1D' : '#FFFFFF'} rx="12" />
-    
-    {/* Top-Left Finder */}
-    <rect x="8" y="8" width="24" height="24" rx="6" fill={dark ? '#FFFFFF' : '#0F172A'} />
-    <rect x="12" y="12" width="16" height="16" rx="3" fill={dark ? '#0A0F1D' : '#FFFFFF'} />
-    <rect x="16" y="16" width="8" height="8" rx="2" fill={dark ? '#FFFFFF' : '#0F172A'} />
-
-    {/* Top-Right Finder */}
-    <rect x="68" y="8" width="24" height="24" rx="6" fill={dark ? '#FFFFFF' : '#0F172A'} />
-    <rect x="72" y="12" width="16" height="16" rx="3" fill={dark ? '#0A0F1D' : '#FFFFFF'} />
-    <rect x="76" y="16" width="8" height="8" rx="2" fill={dark ? '#FFFFFF' : '#0F172A'} />
-
-    {/* Bottom-Left Finder */}
-    <rect x="8" y="68" width="24" height="24" rx="6" fill={dark ? '#FFFFFF' : '#0F172A'} />
-    <rect x="12" y="72" width="16" height="16" rx="3" fill={dark ? '#0A0F1D' : '#FFFFFF'} />
-    <rect x="16" y="76" width="8" height="8" rx="2" fill={dark ? '#FFFFFF' : '#0F172A'} />
-
-    {/* Precision Data Modules */}
-    <g fill={dark ? '#E2E8F0' : '#0F172A'}>
-      <circle cx="39" cy="15" r="3" />
-      <circle cx="49" cy="15" r="3" />
-      <circle cx="59" cy="15" r="3" />
-      <circle cx="15" cy="39" r="3" />
-      <circle cx="15" cy="49" r="3" />
-      <circle cx="15" cy="59" r="3" />
-
-      <circle cx="39" cy="39" r="3.5" />
-      <circle cx="49" cy="39" r="3.5" />
-      <circle cx="59" cy="39" r="3.5" />
-      <circle cx="39" cy="49" r="3.5" />
-      <circle cx="59" cy="49" r="3.5" />
-      <circle cx="39" cy="59" r="3.5" />
-      <circle cx="49" cy="59" r="3.5" />
-      <circle cx="59" cy="59" r="3.5" />
-
-      <circle cx="75" cy="39" r="3" />
-      <circle cx="85" cy="49" r="3" />
-      <circle cx="75" cy="59" r="3" />
-      <circle cx="39" cy="75" r="3" />
-      <circle cx="49" cy="85" r="3" />
-      <circle cx="59" cy="75" r="3" />
-
-      <circle cx="74" cy="74" r="3.5" />
-      <circle cx="84" cy="74" r="3.5" />
-      <circle cx="74" cy="84" r="3.5" />
-      <circle cx="84" cy="84" r="3.5" />
-    </g>
-
-    {/* Center Brand Emblem */}
-    <rect x="42" y="42" width="16" height="16" rx="4" fill="#2563EB" />
-    <path d="M47 47H53V49L49 53H53V54H47V52L51 48H47V47Z" fill="#FFFFFF" />
-  </svg>
-);
+}) => {
+  const qr = QRCode.create('https://heyheyy.me/arjun', { errorCorrectionLevel: 'M' });
+  const n = qr.modules.size;
+  const ink = dark ? '#FFFFFF' : '#12141B';
+  const cells: React.ReactNode[] = [];
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (qr.modules.get(x, y)) cells.push(<rect key={`${x}-${y}`} x={x} y={y} width="1.02" height="1.02" fill={ink} />);
+  return (
+    <svg width={size} height={size} viewBox={`-2 -2 ${n + 4} ${n + 4}`} shapeRendering="crispEdges" className={className} aria-label="QR code">
+      <rect x="-2" y="-2" width={n + 4} height={n + 4} fill={dark ? '#0A0F1D' : '#FFFFFF'} />
+      {cells}
+    </svg>
+  );
+};
 
 // 1. Digital Business Cards
 function VisualDigitalBusinessCards() {
@@ -132,7 +93,7 @@ function VisualDigitalBusinessCards() {
                 <span className="text-[10px] font-bold tracking-widest uppercase">HeyHeyy Verified</span>
               </div>
               <div className="relative z-10 text-[10px] font-mono text-slate-300 bg-black/40 px-2.5 py-1 rounded-md">
-                heyheyy.com/elena
+                heyheyy.me/elena
               </div>
             </div>
 
@@ -252,7 +213,7 @@ function VisualQrBusinessCards() {
         </div>
         <div className="pt-2 flex items-center gap-3">
           <span className="px-4 py-2 rounded-xl bg-[#F8FAFC] text-xs font-mono font-bold text-[#0F172A] border border-[#CBD5E1] shadow-2xs">
-            heyheyy.com/marcus
+            heyheyy.me/marcus
           </span>
           <span className="text-xs font-semibold text-[#059669] flex items-center gap-1.5 bg-[#ECFDF5] px-3 py-1.5 rounded-full">
             <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" /> Always Live
@@ -311,8 +272,8 @@ function VisualNfcBusinessCards() {
         </div>
         <div className="space-y-1 relative z-10">
           <p className="text-[11px] font-mono uppercase tracking-widest text-slate-400 font-bold">Contactless Smart Card</p>
-          <p className="text-2xl font-black text-white tracking-tight">Alex Morgan</p>
-          <p className="text-xs text-slate-300">Design Director · NTAG216 Protocol Verified</p>
+          <p className="text-2xl font-black text-white tracking-tight">Arjun Mehta</p>
+          <p className="text-xs text-slate-300">Product Designer · NTAG216 chip</p>
         </div>
       </div>
 
@@ -333,7 +294,7 @@ function VisualNfcBusinessCards() {
             <span className="text-[10px] text-[#D6F279] font-mono bg-white/10 px-2 py-0.5 rounded font-bold">Instant</span>
           </div>
           <p className="text-xs text-slate-200 font-medium">
-            Open Alex Morgan's digital card in Safari
+            Open Arjun Mehta's digital card in Safari
           </p>
           <div className="w-full py-3 rounded-xl bg-[#2563EB] text-center text-xs font-bold text-white shadow-md flex items-center justify-center gap-2">
             <span>View Profile & Save Contact</span>
@@ -389,9 +350,9 @@ function VisualEmailSignatures() {
               <CheckCircle2 size={16} className="text-[#2563EB]" />
             </div>
             <p className="text-xs font-bold text-[#2563EB]">Lead Integration Engineer · HeyHeyy</p>
-            <p className="text-xs text-[#64748B]">+1 (415) 890-2341 · james@heyheyy.com</p>
+            <p className="text-xs text-[#64748B]">+1 (415) 890-2341 · james@heyheyy.me</p>
             <div className="flex items-center gap-3 pt-1 text-xs font-bold">
-              <span className="text-[#2563EB] underline">heyheyy.com/james</span>
+              <span className="text-[#2563EB] underline">heyheyy.me/james</span>
               <span className="text-[#0F172A] bg-[#EFF6FF] px-2.5 py-1 rounded-md">Book 15-min Call</span>
             </div>
           </div>
@@ -446,7 +407,7 @@ function VisualVirtualBackgrounds() {
           </span>
           <p className="text-base font-bold text-white">Elena Brooks</p>
           <p className="text-xs text-slate-300">Managing Director · Meridian Group</p>
-          <p className="text-xs text-[#D6F279] font-mono">heyheyy.com/elena</p>
+          <p className="text-xs text-[#D6F279] font-mono">heyheyy.me/elena</p>
         </div>
       </div>
 
@@ -735,7 +696,7 @@ function VisualIndividuals() {
             <CheckCircle2 size={12} className="text-[#2563EB]" />
             <span>HEYHEYY VERIFIED · SOLO PRO</span>
           </div>
-          <span className="text-[11px] font-mono text-[#64748B] font-bold">heyheyy.com/sophie</span>
+          <span className="text-[11px] font-mono text-[#64748B] font-bold">heyheyy.me/sophie</span>
         </div>
 
         {/* Profile & Avatar */}
@@ -847,7 +808,7 @@ function VisualFreelancers() {
             <span className="w-2.5 h-2.5 rounded-full bg-[#10B981] animate-ping" />
             <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#059669]">Available For Q4 Projects</span>
           </div>
-          <span className="text-xs font-mono text-[#64748B] font-bold">heyheyy.com/marcus</span>
+          <span className="text-xs font-mono text-[#64748B] font-bold">heyheyy.me/marcus</span>
         </div>
 
         {/* Identity */}
@@ -1505,22 +1466,32 @@ export default function MarketingVisualCapture() {
   if (isCapture && selected) {
     return (
       <div className="m-0 p-0 overflow-hidden bg-transparent select-none">
+        {/* Legibility: these mockups display at roughly half their design width, so small type is bumped up. */}
+        <style>{`
+          [id^="visual-"] .text-\\[9px\\], [id^="visual-"] .text-\\[10px\\] { font-size: 12px !important; line-height: 1.25 !important; }
+          [id^="visual-"] .text-\\[11px\\], [id^="visual-"] .text-xs { font-size: 13px !important; line-height: 1.3 !important; }
+          [id^="visual-"] .text-sm { font-size: 15px !important; }
+          [id^="visual-"] .text-xl { font-size: 20px !important; }
+          [id^="visual-"] .text-2xl { font-size: 28px !important; }
+          [id^="visual-"] button { white-space: nowrap; flex-shrink: 0; }
+          [id^="visual-"] h3 { font-size: 14px; }
+        `}</style>
         {selected === 'digital-business-cards' && <VisualDigitalBusinessCards />}
-        {selected === 'qr-business-cards' && <VisualQrBusinessCards />}
+        {selected === 'qr-business-cards' && <DashQr />}
         {selected === 'nfc-business-cards' && <VisualNfcBusinessCards />}
         {selected === 'email-signatures' && <VisualEmailSignatures />}
         {selected === 'virtual-backgrounds' && <VisualVirtualBackgrounds />}
         {selected === 'digital-wallet' && <VisualDigitalWallet />}
-        {selected === 'contact-management' && <VisualContactManagement />}
-        {selected === 'lead-capture' && <VisualLeadCapture />}
-        {selected === 'analytics' && <VisualAnalytics />}
+        {selected === 'contact-management' && <DashContacts />}
+        {selected === 'lead-capture' && <DashLeadCapture />}
+        {selected === 'analytics' && <DashAnalytics />}
         {selected === 'individuals' && <VisualIndividuals />}
         {selected === 'freelancers' && <VisualFreelancers />}
-        {selected === 'small-business' && <VisualSmallBusiness />}
-        {selected === 'teams' && <VisualTeams />}
-        {selected === 'enterprise' && <VisualEnterprise />}
-        {selected === 'sales-teams' && <VisualSalesTeams />}
-        {selected === 'recruiters-and-networking' && <VisualRecruiters />}
+        {selected === 'small-business' && <DashSmallBusiness />}
+        {selected === 'teams' && <DashTeams />}
+        {selected === 'enterprise' && <DashEnterprise />}
+        {selected === 'sales-teams' && <DashSalesTeams />}
+        {selected === 'recruiters-and-networking' && <DashRecruiters />}
       </div>
     );
   }

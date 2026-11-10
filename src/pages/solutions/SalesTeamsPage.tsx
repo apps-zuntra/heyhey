@@ -20,8 +20,8 @@ export const SalesTeamsPage: React.FC = () => {
     visual: {
       src: '/marketing/visuals/sales-pipeline-leads.webp',
       alt: 'Sales team prospect pipeline showing conference lead capture, rep attribution, and CRM export status',
-      width: 1760,
-      height: 1120,
+      width: 640,
+      height: 440,
       caption: 'Sales lead capture with rep attribution and one-click CRM CSV export',
       treatment: 'dashboard',
     },

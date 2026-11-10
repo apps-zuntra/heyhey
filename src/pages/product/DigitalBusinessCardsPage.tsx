@@ -82,7 +82,7 @@ const capabilities = [
   {
     tag: "CRM Inbound",
     surface: "#f0fdb3",
-    accent: "#92b301",
+    accent: "#5f7500",
     accentSoft: "#dcf214",
     title: "Two-Way Reciprocal Lead Capture",
     description:
@@ -122,7 +122,7 @@ const capabilities = [
   {
     tag: "Security",
     surface: "#f0fdb3",
-    accent: "#92b301",
+    accent: "#5f7500",
     accentSoft: "#dcf214",
     title: "Privacy & Channel Controls",
     description:
@@ -362,7 +362,7 @@ export function DigitalBusinessCardsPage() {
                   Create Your Card Free
                 </PillButton>
                 <PillButton
-                  href={getAppUrl("/card/praneeth-sivala")}
+                  href={getAppUrl("/card/demo-executive")}
                   variant="secondary"
                   target="_blank"
                   rel="noreferrer"
@@ -405,14 +405,14 @@ export function DigitalBusinessCardsPage() {
                         fontSize: "18px",
                       }}
                     >
-                      PS
+                      AM
                     </div>
                     <div>
                       <strong style={{ display: "block", fontSize: "16px", color: "#12141b", lineHeight: 1.2 }}>
-                        Praneeth Sivala
+                        Arjun Mehta
                       </strong>
                       <span style={{ fontSize: "12px", color: "#67675e" }}>
-                        Chief Executive Officer & Co-founder
+                        Product Designer · FORM & FIELD
                       </span>
                     </div>
                   </div>
@@ -460,10 +460,10 @@ export function DigitalBusinessCardsPage() {
                       justifyContent: "center",
                     }}
                   >
-                    <Download size={14} /> Save Contact
+                    <Download size={14} /> Create Your Card
                   </a>
                   <a
-                    href={getAppUrl("/card/praneeth-sivala")}
+                    href={getAppUrl("/card/demo-executive")}
                     target="_blank"
                     rel="noreferrer"
                     style={{
@@ -482,7 +482,7 @@ export function DigitalBusinessCardsPage() {
                       textDecoration: "none",
                     }}
                   >
-                    <Share2 size={14} /> Share Card
+                    <Share2 size={14} /> Try the Live Card
                   </a>
                 </div>
               </div>

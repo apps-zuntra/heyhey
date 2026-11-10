@@ -11,22 +11,24 @@ const outputDir = resolve('public/marketing/visuals');
 const temporaryDir = mkdtempSync(join(tmpdir(), 'zuntra-marketing-visuals-'));
 
 const visuals = [
-  { id: 'digital-business-cards', file: 'digital-business-card.webp', width: 480, height: 740 },
-  { id: 'qr-business-cards', file: 'qr-business-card.webp', width: 840, height: 560 },
+  { id: 'digital-business-cards', file: 'digital-business-card.webp', width: 500, height: 770, path: '/card/demo-executive' },
+  { id: 'qr-business-cards', file: 'qr-business-card.webp', width: 640, height: 440 },
   { id: 'nfc-business-cards', file: 'nfc-tap.webp', width: 840, height: 560 },
   { id: 'email-signatures', file: 'email-signature.webp', width: 860, height: 560 },
   { id: 'virtual-backgrounds', file: 'virtual-background.webp', width: 880, height: 520 },
   { id: 'digital-wallet', file: 'digital-wallet-badge.webp', width: 480, height: 740 },
-  { id: 'contact-management', file: 'contact-directory.webp', width: 880, height: 560 },
-  { id: 'lead-capture', file: 'lead-capture-flow.webp', width: 880, height: 560 },
-  { id: 'analytics', file: 'analytics-dashboard.webp', width: 880, height: 560 },
+  { id: 'contact-management', file: 'contact-directory.webp', width: 640, height: 440 },
+  { id: 'lead-capture', file: 'lead-capture-flow.webp', width: 640, height: 440 },
+  { id: 'analytics', file: 'analytics-dashboard.webp', width: 640, height: 440 },
   { id: 'individuals', file: 'individual-card-share.webp', width: 480, height: 740 },
   { id: 'freelancers', file: 'freelancer-portfolio-card.webp', width: 480, height: 740 },
-  { id: 'small-business', file: 'small-business-workspace.webp', width: 880, height: 560 },
-  { id: 'teams', file: 'teams-card-grid.webp', width: 880, height: 560 },
-  { id: 'enterprise', file: 'enterprise-admin-console.webp', width: 880, height: 560 },
-  { id: 'sales-teams', file: 'sales-pipeline-leads.webp', width: 880, height: 560 },
-  { id: 'recruiters-and-networking', file: 'recruiter-candidate-view.webp', width: 880, height: 560 },
+  { id: 'small-business', file: 'small-business-workspace.webp', width: 640, height: 440 },
+  { id: 'teams', file: 'teams-card-grid.webp', width: 640, height: 440 },
+  { id: 'enterprise', file: 'enterprise-admin-console.webp', width: 640, height: 440 },
+  { id: 'sales-teams', file: 'sales-pipeline-leads.webp', width: 640, height: 440 },
+  { id: 'recruiters-and-networking', file: 'recruiter-candidate-view.webp', width: 640, height: 440 },
+  { id: 'showcase-card', file: 'showcase-card.webp', width: 500, height: 770, path: '/card/demo-showcase' },
+  { id: 'creator-card', file: 'creator-card.webp', width: 500, height: 770, path: '/card/demo-creator' },
 ];
 
 const server = spawn(
@@ -51,10 +53,11 @@ async function waitForServer() {
   throw new Error('Timed out waiting for the visual capture server.');
 }
 
-async function captureVisual({ id, file, width, height }) {
+async function captureVisual({ id, file, width, height, path }) {
   const pngPath = join(temporaryDir, file.replace(/\.webp$/, '@2x.png'));
   const profileDir = join(temporaryDir, `chrome-${id}`);
-  const url = `${origin}/__visual-capture?target=${encodeURIComponent(id)}&capture=1`;
+  // Cards with a `path` are screenshots of the real app page, so marketing shows exactly what ships.
+  const url = path ? `${origin}${path}` : `${origin}/__visual-capture?target=${encodeURIComponent(id)}&capture=1`;
 
   execFileSync(chrome, [
     '--headless=new',
@@ -63,7 +66,7 @@ async function captureVisual({ id, file, width, height }) {
     '--disable-default-apps',
     '--disable-extensions',
     '--run-all-compositor-stages-before-draw',
-    '--virtual-time-budget=3500',
+    '--virtual-time-budget=45000',
     '--force-device-scale-factor=2',
     `--window-size=${width},${height}`,
     `--user-data-dir=${profileDir}`,
@@ -90,7 +93,8 @@ async function captureVisual({ id, file, width, height }) {
 
 try {
   await waitForServer();
-  for (const visual of visuals) await captureVisual(visual);
+  const only = process.env.ONLY?.split(',');
+  for (const visual of visuals) if (!only || only.includes(visual.id)) await captureVisual(visual);
 } finally {
   server.kill('SIGTERM');
   rmSync(temporaryDir, { recursive: true, force: true });
