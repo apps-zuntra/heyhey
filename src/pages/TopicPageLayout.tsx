@@ -182,12 +182,26 @@ export const TopicPageLayout: React.FC<TopicPageConfig> = (props) => {
   const tone = getCategoryTone(props.category);
 
   useEffect(() => {
+    const faqSchema = props.faqs && props.faqs.length > 0 ? {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": props.faqs.map(faq => ({
+        "@type": "Question",
+        "name": faq.q,
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": faq.a,
+        },
+      })),
+    } : undefined;
+
     updatePageSEO({
       title: `${props.title} — HeyHeyy`,
       description: props.subheadline,
       canonicalPath: `/${props.slug}`,
+      structuredData: faqSchema,
     });
-  }, [props.slug, props.title, props.subheadline]);
+  }, [props.slug, props.title, props.subheadline, props.faqs]);
 
   const facts: FactItem[] = [
     {

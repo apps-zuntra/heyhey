@@ -31,6 +31,15 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 export interface CardTemplateDefinition {id:CardTemplateId;name:string;category:'professional'|'sales'|'creative'|'events'|'local';tagline:string;defaultTheme:CardTheme;features:string[];icon:LucideIcon}
+export const COVER_STORY_CARD_TEMPLATE: CardTemplateDefinition = {
+  id: 'cover_story',
+  name: 'Cover Story',
+  category: 'professional',
+  tagline: 'An image-led profile with an overlapping portrait, brand plate, open contact list and one clear share action.',
+  defaultTheme: 'ivory',
+  features: ['Large cover photo', 'Portrait + logo plate', 'Open contact rows', 'Full-width share action'],
+  icon: PanelTop,
+};
 export const NEW_CARD_TEMPLATES: CardTemplateDefinition[] = [
  {id:'portrait',name:'Portrait',category:'professional',tagline:'A generous portrait, centered introduction and balanced contact buttons.',defaultTheme:'ivory',features:['Large portrait','Centered identity','Two-column contact links'],icon:UserRound},
  {id:'linen',name:'Linen',category:'professional',tagline:'A warm, understated calling card with serif type and a fine frame.',defaultTheme:'ivory',features:['Paper palette','Serif heading','Fine border details'],icon:FileText},
@@ -69,6 +78,7 @@ export const SHOWPIECE_CARD_TEMPLATES: CardTemplateDefinition[] = [
 ];
 
 export const TEMPLATES_CATALOG: CardTemplateDefinition[] = [
+  COVER_STORY_CARD_TEMPLATE,
   ...SHOWPIECE_CARD_TEMPLATES,
   ...CONNECTION_CARD_TEMPLATES,
   ...NEW_CARD_TEMPLATES,
@@ -156,7 +166,7 @@ export const TEMPLATES_CATALOG: CardTemplateDefinition[] = [
 ];
 
 /** The only layouts offered for new business cards. */
-export const OFFERED_CARD_TEMPLATE_IDS: CardTemplateId[] = ['connect', 'scan_share', 'poster', 'classic'];
+export const OFFERED_CARD_TEMPLATE_IDS: CardTemplateId[] = ['cover_story', 'connect', 'scan_share', 'poster', 'classic'];
 
 /** Layouts no longer offered for new cards. Existing cards that use them keep rendering unchanged. */
 export const RETIRED_CARD_TEMPLATE_IDS: CardTemplateId[] = [

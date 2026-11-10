@@ -33,7 +33,7 @@ const NAV_ITEMS = [
 ] as const;
 const THEMES: string[] = ACCENT_SWATCHES.filter(swatch => swatch.name !== 'Lime').map(swatch => swatch.value);
 /** Email clients fetch the icons from this address, so copied signatures always point at the live site. */
-const SITE_ORIGIN = safeWebUrl(import.meta.env?.VITE_PUBLIC_SITE_URL || '') || 'https://heyheyy.com';
+const SITE_ORIGIN = safeWebUrl(import.meta.env?.VITE_PUBLIC_SITE_URL || '') || 'https://www.heyheyy.me';
 const FIELD_OPTIONS: { id: SignatureField; label: string; icon: React.ComponentType<{ size?: number }> }[] = [
   { id: 'phone', label: 'Phone', icon: Phone },
   { id: 'email', label: 'Email', icon: Mail },

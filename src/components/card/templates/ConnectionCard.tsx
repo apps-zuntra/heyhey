@@ -1,5 +1,5 @@
 import { CSSProperties, useLayoutEffect, useRef, useState } from 'react';
-import { normalizeAccent } from '../../../utils/accent';
+import { accentInk, accentOnSurface, normalizeAccent } from '../../../utils/accent';
 import { ArrowUpRight, QrCode, CalendarDays, ArrowDownToLine, Mail, Phone, Globe, Link, MessageCircle, MapPin, Send } from 'lucide-react';
 import { Employee, CompanySettings, CardEventType } from '../../../types';
 import { CardShell } from '../CardShell';
@@ -55,12 +55,13 @@ export function ConnectionCardDesign({ employee: e, company, theme, qrDataUrl, i
   const accents: Record<string, string> = { ivory: '#315dba', frost: '#3b6487', emerald: '#286552', indigo: '#5851a1', sunset: '#9b4f38', obsidian: '#4d6078', dark: '#4d6078' };
   const customAccent = normalizeAccent(e.accent_color);
   const accent = customAccent || (/^#[0-9a-f]{6}$/i.test(company?.primary_color || '') ? company!.primary_color : accents[theme] || accents.ivory);
-  const linear = accent.slice(1).match(/.{2}/g)!.map(value => {
-    const channel = parseInt(value, 16) / 255;
-    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-  });
-  const luminance = linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
-  const style = { '--connection-accent': accent, '--connection-on-accent': luminance > 0.179 ? '#000000' : '#ffffff', '--connection-qr-reveal': qrReveal } as CSSProperties;
+  const style = {
+    '--connection-accent': accent,
+    '--connection-on-accent': accentInk(accent),
+    '--connection-accent-on-light': accentOnSurface(accent, '#fffaf0', 4.8),
+    '--connection-accent-on-dark': accentOnSurface(accent, '#20252d'),
+    '--connection-qr-reveal': qrReveal,
+  } as CSSProperties;
   const vis = e.channel_visibility || {};
   const customChannels = cleanCustomLinks(e.custom_links).map(link => ({ label: link.label, sub: 'Link', value: link.label, href: link.url, icon: Link, type: 'website_click' }));
   const channels = [

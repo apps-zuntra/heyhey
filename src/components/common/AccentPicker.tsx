@@ -24,10 +24,13 @@ export const AccentPicker: React.FC<AccentPickerProps> = ({ value, brandColor, o
   const current = normalizeAccent(value);
   const brand = normalizeAccent(brandColor);
   const isCustom = Boolean(current) && !ACCENT_SWATCHES.some(swatch => swatch.value === current);
+  const selectedName = current
+    ? ACCENT_SWATCHES.find(swatch => swatch.value === current)?.name || 'Custom'
+    : brand ? 'Brand' : 'Default';
   return (
     <div>
       <label className="form-label mb-0.5">Accent colour</label>
-      <p className="mb-2 text-[11px] text-slate">One colour for buttons, icons and highlights on this card.</p>
+      <p className="mb-2 text-[11px] text-slate">Choose one colour; the card tunes it automatically for buttons, text, icons and dark surfaces.</p>
       <div role="radiogroup" aria-label="Accent colour" className="flex flex-wrap items-center gap-2">
         {brand && (
           <button
@@ -61,6 +64,7 @@ export const AccentPicker: React.FC<AccentPickerProps> = ({ value, brandColor, o
           <input type="color" value={current || brand || '#2563eb'} onChange={event => onChange(event.target.value)} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" aria-label="Custom colour" />
         </label>
       </div>
+      <p aria-live="polite" className="mt-2 text-[11px] font-medium text-slate">Selected: {selectedName}</p>
       {matchError && <p role="alert" className="mt-2 text-[11px] text-red-600">{matchError}</p>}
     </div>
   );

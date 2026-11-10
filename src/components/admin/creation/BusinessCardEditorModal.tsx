@@ -59,6 +59,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
   // Form states
   const [fullName, setFullName] = useState('');
   const [companyName, setCompanyName] = useState(employee?.company_name || (company.company_name && !/['’]s\s+workspace$/i.test(company.company_name) ? company.company_name : ''));
+  const [companyLogoUrl, setCompanyLogoUrl] = useState(company.logo_url || '');
   const [employeeId, setEmployeeId] = useState('');
   const [slug, setSlug] = useState('');
   const [profilePhotoUrl, setProfilePhotoUrl] = useState('');
@@ -101,6 +102,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
   const buildSnapshot = (data: {
     fullName?: string;
     companyName?: string;
+    companyLogoUrl?: string;
     jobTitle?: string;
     departmentId?: string;
     bio?: string;
@@ -120,6 +122,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
   }) => JSON.stringify({
     fullName: (data.fullName ?? '').trim(),
     companyName: (data.companyName ?? '').trim(),
+    companyLogoUrl: (data.companyLogoUrl ?? '').trim(),
     jobTitle: (data.jobTitle ?? '').trim(),
     departmentId: (data.departmentId ?? '').trim(),
     bio: (data.bio ?? '').trim(),
@@ -143,6 +146,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
     const current = buildSnapshot({
       fullName,
       companyName,
+      companyLogoUrl,
       jobTitle,
       departmentId,
       bio,
@@ -181,6 +185,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
     if (employee) {
       setFullName(employee.full_name || '');
       setCompanyName(employee.company_name || (company.company_name && !/['’]s\s+workspace$/i.test(company.company_name) ? company.company_name : ''));
+      setCompanyLogoUrl(company.logo_url || '');
       setEmployeeId(employee.employee_id || '');
       setSlug(employee.slug || '');
       setProfilePhotoUrl(employee.profile_photo_url || '');
@@ -218,6 +223,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
       initialSnapshotRef.current = buildSnapshot({
         fullName: employee.full_name || '',
         companyName: employee.company_name || (company.company_name && !/['’]s\s+workspace$/i.test(company.company_name) ? company.company_name : ''),
+        companyLogoUrl: company.logo_url || '',
         jobTitle: employee.job_title || '',
         departmentId: employee.department_id || '',
         bio: employee.bio || '',
@@ -238,6 +244,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
     } else {
       setFullName('');
       setCompanyName(company.company_name && !/['’]s\s+workspace$/i.test(company.company_name) ? company.company_name : '');
+      setCompanyLogoUrl(company.logo_url || '');
       setEmployeeId(`BC-${crypto.randomUUID().slice(0, 8).toUpperCase()}`);
       setSlug('');
       setProfilePhotoUrl('');
@@ -274,6 +281,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
       initialSnapshotRef.current = buildSnapshot({
         fullName: '',
         companyName: company.company_name && !/['’]s\s+workspace$/i.test(company.company_name) ? company.company_name : '',
+        companyLogoUrl: company.logo_url || '',
         jobTitle: '',
         departmentId: '',
         bio: company.default_bio || '',
@@ -377,9 +385,14 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
         is_active: isActive,
       };
 
-      if (companyName.trim() && (!company.company_name || /['’]s\s+workspace$/i.test(company.company_name))) {
+      const logoChanged = companyLogoUrl.trim() !== (company.logo_url || '').trim();
+      const shouldUpdateCompanyName = companyName.trim() && (!company.company_name || /['’]s\s+workspace$/i.test(company.company_name));
+      if (logoChanged || shouldUpdateCompanyName) {
         try {
-          await dataStore.updateCompanySettings({ company_name: companyName.trim() });
+          await dataStore.updateCompanySettings({
+            ...(logoChanged ? { logo_url: companyLogoUrl.trim() } : {}),
+            ...(shouldUpdateCompanyName ? { company_name: companyName.trim() } : {}),
+          });
         } catch { /* ignore */ }
       }
 
@@ -392,6 +405,13 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
       setSaving(false);
     }
   };
+
+  // Hooks must run on every render, so this sits above the early return below (the modal is mounted while closed).
+  const previewCompany = React.useMemo<CompanySettings>(() => ({
+    ...company,
+    company_name: companyName.trim() || company.company_name,
+    logo_url: companyLogoUrl.trim(),
+  }), [company, companyName, companyLogoUrl]);
 
   if (!isOpen) return null;
 
@@ -603,6 +623,27 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
                 shape="wide"
                 placeholderText="Upload a cover image"
               />
+
+              <div className="space-y-1.5">
+                <ImageUpload
+                  label="Company logo"
+                  description="Optional. Brand or organization logo (PNG, SVG, or JPG). Shows on cards, brand plates, and exports."
+                  value={companyLogoUrl}
+                  onChange={(url: string) => setCompanyLogoUrl(url)}
+                  isLogo={true}
+                  placeholderText="Upload company logo"
+                  shape="square"
+                />
+                {!companyLogoUrl && (
+                  <button
+                    type="button"
+                    onClick={() => setCompanyLogoUrl('/logo.svg')}
+                    className="text-xs text-brand-blue hover:underline inline-flex items-center gap-1 font-medium cursor-pointer"
+                  >
+                    Use official Zuntra logo
+                  </button>
+                )}
+              </div>
 
               <Input
                 as="textarea"
@@ -915,7 +956,7 @@ export const BusinessCardEditorModal: React.FC<BusinessCardEditorModalProps> = (
                   slug={previewData.slug}
                   isPreview={true}
                   previewEmployee={previewData}
-                  previewCompany={company}
+                  previewCompany={previewCompany}
                 />
               </div>
             </div>

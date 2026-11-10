@@ -103,7 +103,7 @@
 }
 
 .connection-custom-accent .connection-save { background: var(--connection-accent); color: var(--connection-on-accent); border-color: var(--connection-accent); }
-.connection-custom-accent .connection-exchange { border-color: var(--connection-accent); }
+.connection-custom-accent .connection-exchange { border-color: var(--connection-accent-fg); }
 
 /* Save and Exchange sit directly under the name so they are visible without scrolling */
 .connection-connect .connection-content,.connection-photo .connection-content,.connection-company_card .connection-content{display:flex;flex-direction:column}
@@ -144,7 +144,7 @@
 .connection-profile .connection-role, .connection-profile .connection-company { font-size: 15px; line-height: 1.45; font-weight: 500; }
 .connection-profile .connection-channels { gap: 6px; }
 .connection-profile .connection-channels > a { min-height: 46px; gap: 14px; font-size: 14px; font-weight: 500; align-items: center; }
-.connection-profile .connection-channel-icon { width: 38px; height: 38px; flex-basis: 38px; background: color-mix(in srgb, var(--connection-accent) 55%, #fff); color: #fff; }
+.connection-profile .connection-channel-icon { width: 38px; height: 38px; flex-basis: 38px; background: var(--connection-accent); color: var(--connection-on-accent); }
 .connection-profile .connection-channel-icon svg { width: 18px; height: 18px; }
 .connection-channel-sub { display: block; font-size: 12px; font-weight: 400; color: var(--connection-muted); margin-top: 1px; }
 .connection-profile .connection-scan-footer button { min-height: 52px; font-size: 15px; }
@@ -165,7 +165,7 @@
 .connection-logo { border: 2px solid color-mix(in srgb, var(--connection-accent) 30%, #fff); border-radius: 12px; box-shadow: 0 10px 22px -12px color-mix(in srgb, var(--connection-accent) 70%, #000); background: #fff; }
 .connection-identity h1 { font-size: 30px; font-weight: 750; letter-spacing: -.9px; }
 .connection-scan_share .connection-identity h1 { font-size: 28px; }
-.connection-role { color: color-mix(in srgb, var(--connection-accent) 55%, var(--connection-text)); font-weight: 500; font-size: 15px; }
+.connection-role { color: var(--connection-accent-fg); font-weight: 500; font-size: 15px; }
 .connection-company { font-size: 13px; letter-spacing: .2px; }
 .connection-actions { grid-template-columns: 1fr 1fr; gap: 10px; }
 .connection-actions button { min-height: 50px; border-radius: 15px; font-weight: 650; }
@@ -176,7 +176,7 @@
 .connection-channels { gap: 8px; }
 .connection-channels > a, .connection-scan_share .connection-channels > a { min-height: 56px; padding: 8px 14px 8px 8px; gap: 14px; border-radius: 18px; background: var(--connection-card, #fff); border: 1px solid var(--connection-border); font-weight: 500; transition: transform .15s, box-shadow .15s; }
 .connection-channels > a:hover { background: var(--connection-card, #fff); transform: translateY(-1px); box-shadow: 0 10px 20px -14px var(--connection-accent); }
-.connection-channels > a:after { content: '↗'; margin-left: auto; color: color-mix(in srgb, var(--connection-accent) 70%, #888); font-size: 15px; }
+.connection-channels > a:after { content: '↗'; margin-left: auto; color: var(--connection-accent-fg); font-size: 15px; }
 .connection-channel-icon, .connection-scan_share .connection-channel-icon { width: 40px; height: 40px; flex-basis: 40px; border-radius: 14px; }
 .connection-scan_share .connection-channel-icon svg { width: 19px; height: 19px; }
 .connection-bio { font-size: 14px; line-height: 1.7; }
