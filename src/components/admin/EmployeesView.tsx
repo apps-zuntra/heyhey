@@ -201,18 +201,30 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                 onChange={(e) => setSearch(e.target.value)}
                 aria-label="Search cards"
                 placeholder="Search by name, role, email, identifier..."
-                className="w-full pl-9 pr-4 py-2 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
+                className="w-full h-11 pl-9 pr-4 py-2 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
               />
             </div>
 
-            <select aria-label="Filter publication status" value={status} onChange={e => setStatus(e.target.value)} className="text-sm"><option value="all">All statuses</option><option value="published">Published</option><option value="unpublished">Unpublished</option></select>
+            <div className="sm:w-44">
+              <Input
+                as="select"
+                aria-label="Filter publication status"
+                value={status}
+                onChange={(e) => setStatus(e.target.value)}
+                className="w-full h-11 py-2 px-3 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
+              >
+                <option value="all">All Statuses</option>
+                <option value="published">Published</option>
+                <option value="unpublished">Unpublished</option>
+              </Input>
+            </div>
             <div className="sm:w-52">
               <Input
                 as="select"
                 aria-label="Filter cards by department"
                 value={selectedDept}
                 onChange={(e) => setSelectedDept(e.target.value)}
-                className="w-full py-2 px-3 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
+                className="w-full h-11 py-2 px-3 text-xs sm:text-sm bg-surface border border-hairline rounded-lg focus:outline-hidden focus:border-brand-blue text-ink"
               >
                 <option value="all">All Departments ({employees.length})</option>
                 {departments.map((d) => (
@@ -595,6 +607,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                               rel="noreferrer"
                               className="inline-flex items-center justify-center min-h-10 min-w-10 sm:min-h-0 sm:min-w-0 p-1.5 rounded-lg text-slate hover:text-ink hover:bg-surface transition-colors"
                               title="View Public Card"
+                              aria-label={`Open ${emp.full_name}'s public card`}
                             >
                               <ExternalLink size={15} />
                             </a>
@@ -605,6 +618,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                               onClick={() => onEditEmployee(emp)}
                               className="p-1.5 rounded-lg text-slate hover:text-ink hover:bg-surface transition-colors cursor-pointer"
                               title={isEventPass ? 'Edit Event Pass' : 'Edit Business Card'}
+                              aria-label={`Edit ${emp.full_name}'s ${isEventPass ? 'event pass' : 'card'}`}
                             >
                               <Edit3 size={15} />
                             </Button>
@@ -616,6 +630,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                               disabled={!emp.is_active}
                               className="p-1.5 rounded-lg text-brand-blue hover:text-ink hover:bg-blue-50/50 transition-colors cursor-pointer"
                               title={emp.is_active ? "Distribute Card (QR, Apple/Google Wallet, NFC)" : "Publish this card to enable sharing"}
+                              aria-label={`Share ${emp.full_name}'s card`}
                             >
                               <Share2 size={15} />
                             </Button>
@@ -627,6 +642,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                               disabled={!emp.is_active}
                               className="p-1.5 rounded-lg text-slate hover:text-ink hover:bg-surface transition-colors cursor-pointer"
                               title={emp.is_active ? "Email Signature" : "Publish this card to enable sharing"}
+                              aria-label={`Email signature for ${emp.full_name}`}
                             >
                               <Mail size={15} />
                             </Button>
@@ -638,6 +654,7 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                               disabled={!emp.is_active}
                               className="p-1.5 rounded-lg text-slate hover:text-ink hover:bg-surface transition-colors cursor-pointer"
                               title={emp.is_active ? "Download QR code" : "Publish this card to enable sharing"}
+                              aria-label={`Download QR code for ${emp.full_name}`}
                             >
                               <Download size={15} />
                             </Button>
@@ -652,16 +669,19 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
                                   : 'text-slate hover:text-emerald-600 hover:bg-emerald-50'
                               }`}
                               title={emp.is_active ? 'Unpublish' : 'Publish'}
+                              aria-label={`${emp.is_active ? 'Unpublish' : 'Publish'} ${emp.full_name}'s card`}
                             >
                               <Power size={15} />
                             </Button>
 
-                            {/* Delete */}
+                            {/* Delete, set apart so it is not hit by accident */}
+                            <span aria-hidden="true" className="mx-1.5 h-4 w-px bg-hairline" />
                             <Button
                               variant="ghost"
                               onClick={() => onDeleteEmployee(emp)}
                               className="p-1.5 rounded-lg text-slate hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
                               title="Delete Card"
+                              aria-label={`Delete ${emp.full_name}'s card`}
                             >
                               <Trash2 size={15} />
                             </Button>
