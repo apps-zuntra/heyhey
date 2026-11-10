@@ -533,9 +533,9 @@ export const PricingPage: React.FC = () => {
                   <th style={{ padding: "18px 24px", fontWeight: 700, color: "#12141b" }}>Feature</th>
                   <th style={{ padding: "18px 24px", fontWeight: 700, color: "#67675e" }}>Starter ($0)</th>
                   <th style={{ padding: "18px 24px", fontWeight: 700, color: "#005bc5", background: "#f0f7ff" }}>
-                    Team & Pro ($19)
+                    Team & Pro ({annualBilling ? "$15" : "$19"}/mo)
                   </th>
-                  <th style={{ padding: "18px 24px", fontWeight: 700, color: "#12141b" }}>Enterprise ($99)</th>
+                  <th style={{ padding: "18px 24px", fontWeight: 700, color: "#12141b" }}>Enterprise ({annualBilling ? "$79" : "$99"}/mo)</th>
                 </tr>
               </thead>
               <tbody>
@@ -568,7 +568,7 @@ export const PricingPage: React.FC = () => {
 
         {/* Quote Block */}
         <blockquote>
-          <span>“The easiest software decision our team made. We started free and scaled to the whole team in 10 minutes.”</span>
+          <span>Start free. Upgrade only when your team needs more.</span>
         </blockquote>
 
         {/* FAQ Section */}

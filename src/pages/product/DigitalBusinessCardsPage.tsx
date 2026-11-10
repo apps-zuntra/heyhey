@@ -82,7 +82,7 @@ const capabilities = [
   {
     tag: "CRM Inbound",
     surface: "#f0fdb3",
-    accent: "#92b301",
+    accent: "#5f7500",
     accentSoft: "#dcf214",
     title: "Two-Way Reciprocal Lead Capture",
     description:
@@ -122,7 +122,7 @@ const capabilities = [
   {
     tag: "Security",
     surface: "#f0fdb3",
-    accent: "#92b301",
+    accent: "#5f7500",
     accentSoft: "#dcf214",
     title: "Privacy & Channel Controls",
     description:

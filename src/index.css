@@ -1874,8 +1874,8 @@
 
 .facts span {
   color: #555548;
-  font: 600 12px/16.5px "DM Sans", sans-serif;
-  white-space: nowrap;
+  font: 600 13px/18px "DM Sans", sans-serif;
+  white-space: normal; /* nowrap ran off the right edge at desktop widths */
 }
 
 /* Sections & Typography */
@@ -1930,6 +1930,8 @@
   width: 46px;
   height: 46px;
 }
+
+@media (min-width: 901px) { .steps article > div { min-height: 150px; } } /* titles line up across cards whatever the body length */
 
 .steps h3 {
   margin: 0 0 9px;
@@ -3358,4 +3360,21 @@ fieldset,
     border-top: 1px solid var(--mk-line);
     border-left: 0;
   }
+}
+
+/* Click-to-enlarge for wide marketing mockups */
+.topic-visual-zoom { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.topic-visual-zoom-hint { position: absolute; right: 12px; bottom: 12px; padding: 6px 12px; border-radius: 999px; background: rgba(18, 20, 27, .86); color: #fff; font-size: 12px; font-weight: 600; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.topic-visual-zoom:hover .topic-visual-zoom-hint, .topic-visual-zoom:focus-visible .topic-visual-zoom-hint { opacity: 1; }
+.topic-visual-lightbox { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(18, 20, 27, .82); cursor: zoom-out; }
+.topic-visual-lightbox img { max-width: min(1100px, 100%); max-height: 100%; border-radius: 20px; background: #fff; box-shadow: 0 30px 80px rgba(0, 0, 0, .4); }
+.topic-visual-lightbox-close { position: absolute; top: 18px; right: 18px; padding: 8px 16px; border: 0; border-radius: 999px; background: #fff; color: #12141b; font-weight: 600; cursor: pointer; }
+
+/* Home product cards: copy on the left, product visual on the right */
+.product-visual { position: absolute; top: 36px; right: 36px; bottom: 36px; width: 46%; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.product-visual img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 28px; box-shadow: 0 24px 56px -18px rgba(18, 20, 27, .28); background: #fff; }
+@media (max-width: 760px) {
+  .product-card { flex-direction: column; }
+  .product-visual { position: static; width: 100%; margin-top: 24px; max-height: 360px; }
+  .product-visual img { max-height: 360px; }
 }

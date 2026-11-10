@@ -120,6 +120,8 @@ export type ProductCardData = {
   ctaUrl?: string;
   demoUrl?: string;
   demoLabel?: string;
+  /** Product visual shown on the right of the card (below the copy on phones). */
+  image?: { src: string; alt: string; width: number; height: number };
 };
 
 export function ProductCard({ item, index }: { item: ProductCardData; index: number }) {
@@ -138,12 +140,17 @@ export function ProductCard({ item, index }: { item: ProductCardData; index: num
         <div style={{ display: "flex", alignItems: "center", gap: "16px", marginTop: "auto", flexWrap: "wrap" }}>
           <PillButton href={item.ctaUrl || "#create"}>Create with HeyHeyy</PillButton>
           {item.demoUrl && (
-            <PillButton href={item.demoUrl} variant="secondary" target="_blank" rel="noreferrer">
+            <PillButton href={item.demoUrl} variant="secondary" target={/^https?:\/\//.test(item.demoUrl) ? "_blank" : undefined} rel={/^https?:\/\//.test(item.demoUrl) ? "noreferrer" : undefined}>
               {item.demoLabel || "Preview Live Demo"}
             </PillButton>
           )}
         </div>
       </div>
+      {item.image && (
+        <div className="product-visual">
+          <img src={item.image.src} alt={item.image.alt} width={item.image.width} height={item.image.height} loading="lazy" decoding="async" />
+        </div>
+      )}
     </article>
   );
 }

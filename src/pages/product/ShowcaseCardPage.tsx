@@ -8,7 +8,7 @@ export const ShowcaseCardPage: React.FC = () => (
     slug="showcase-card"
     category="Products"
     badge="Showcase Card"
-    badgeColor="#92b301"
+    badgeColor="#5f7500"
     badgeLayerColor="#dcf214"
     title="Showcase Card for Listings and Products"
     headline="Turn a listing, a product or a venue into a card people can open on the spot."

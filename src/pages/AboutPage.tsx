@@ -32,7 +32,7 @@ const values = [
     title: "Privacy by Default",
     description: "You choose what to share. Recipients choose whether to engage. No tracking pixels, no spam, no predatory telemetry.",
     surface: "#f0fdb3",
-    accent: "#92b301",
+    accent: "#5f7500",
     tag: "Integrity",
   },
   {

@@ -22,8 +22,8 @@ export const LeadCapturePage: React.FC = () => {
     visual: {
       src: '/marketing/visuals/lead-capture-flow.webp',
       alt: 'Two-way contact exchange: recipient submit form on mobile card connecting to live workspace lead inbox',
-      width: 1760,
-      height: 1120,
+      width: 640,
+      height: 440,
       caption: 'Reciprocal exchange: recipient shares details directly into your workspace',
       treatment: 'scene',
     },
