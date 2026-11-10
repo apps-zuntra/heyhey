@@ -1505,6 +1505,16 @@ export default function MarketingVisualCapture() {
   if (isCapture && selected) {
     return (
       <div className="m-0 p-0 overflow-hidden bg-transparent select-none">
+        {/* Legibility: these mockups display at roughly half their design width, so small type is bumped up. */}
+        <style>{`
+          [id^="visual-"] .text-\\[9px\\], [id^="visual-"] .text-\\[10px\\] { font-size: 12px !important; line-height: 1.25 !important; }
+          [id^="visual-"] .text-\\[11px\\], [id^="visual-"] .text-xs { font-size: 13px !important; line-height: 1.3 !important; }
+          [id^="visual-"] .text-sm { font-size: 15px !important; }
+          [id^="visual-"] .text-xl { font-size: 20px !important; }
+          [id^="visual-"] .text-2xl { font-size: 28px !important; }
+          [id^="visual-"] button { white-space: nowrap; flex-shrink: 0; }
+          [id^="visual-"] h3 { font-size: 14px; }
+        `}</style>
         {selected === 'digital-business-cards' && <VisualDigitalBusinessCards />}
         {selected === 'qr-business-cards' && <VisualQrBusinessCards />}
         {selected === 'nfc-business-cards' && <VisualNfcBusinessCards />}
