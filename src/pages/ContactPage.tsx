@@ -11,7 +11,7 @@ import {
   type AccordionItem,
 } from "@/design-system";
 import { getAppUrl } from "@/utils/app-url";
-import { updatePageSEO } from "@/utils/seo";
+import { routeMeta, updatePageSEO } from "@/utils/seo";
 import { dataStore } from "@/lib/store";
 import { Building2, MessageSquare, Mail, Send, Check, AlertCircle } from "lucide-react";
 
@@ -150,9 +150,7 @@ export const ContactPage: React.FC = () => {
 
   useEffect(() => {
     updatePageSEO({
-      title: "Contact Us — HeyHeyy",
-      description:
-        "Get in touch with the HeyHeyy team for enterprise inquiries, sales demos, account support, or partnership opportunities.",
+      ...routeMeta("/contact"),
       canonicalPath: "/contact",
       structuredData: {
         "@context": "https://schema.org",

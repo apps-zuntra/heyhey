@@ -11,7 +11,7 @@ import {
   type AccordionItem,
 } from "@/design-system";
 import { getAppUrl } from "@/utils/app-url";
-import { updatePageSEO } from "@/utils/seo";
+import { routeMeta, updatePageSEO } from "@/utils/seo";
 import { Clock, User, X, CheckCircle2, Share2, BookOpen, ArrowRight } from "lucide-react";
 import { getPublishedCmsContent } from "@/lib/cms-content";
 
@@ -220,7 +220,7 @@ export const BlogPage: React.FC = () => {
       updatePageSEO({
         title: `${selectedPost.title} — HeyHeyy Blog`,
         description: selectedPost.excerpt,
-        canonicalPath: `/blog#${selectedPost.id}`,
+        canonicalPath: "/blog",
         ogType: "article",
         structuredData: {
           "@context": "https://schema.org",
@@ -240,9 +240,7 @@ export const BlogPage: React.FC = () => {
       });
     } else {
       updatePageSEO({
-        title: "Blog & Identity Research — HeyHeyy",
-        description:
-          "Tactical playbooks, technical hardware deep-dives on NFC smart cards, and industry research on the transition to living digital business cards.",
+        ...routeMeta("/blog"),
         canonicalPath: "/blog",
       });
     }

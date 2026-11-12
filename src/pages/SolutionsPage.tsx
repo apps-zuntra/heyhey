@@ -13,7 +13,7 @@ import {
   type AccordionItem,
 } from "@/design-system";
 import { getAppUrl } from "@/utils/app-url";
-import { updatePageSEO } from "@/utils/seo";
+import { routeMeta, updatePageSEO } from "@/utils/seo";
 import {
   Users,
   Briefcase,
@@ -214,9 +214,7 @@ export const SolutionsPage: React.FC = () => {
 
   useEffect(() => {
     updatePageSEO({
-      title: "Solutions — HeyHeyy",
-      description:
-        "Explore HeyHeyy solutions tailored for individuals, freelancers, small businesses, high-growth teams, enterprise rosters, and sales organizations.",
+      ...routeMeta("/solutions"),
       canonicalPath: "/solutions",
     });
   }, []);

@@ -11,7 +11,7 @@ export const BookDemoPage: React.FC = () => {
   return (
     <TopicPageLayout
       {...{
-        slug: 'contact-us',
+        slug: 'book-a-demo',
     category: 'Company',
     badge: 'TALK TO US',
     title: 'Book a Demo & Enterprise Sales',

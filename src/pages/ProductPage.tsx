@@ -14,7 +14,7 @@ import {
 } from "@/design-system";
 import { InteractiveCardShowcase } from "@/components/marketing/InteractiveCardShowcase";
 import { getAppUrl } from "@/utils/app-url";
-import { updatePageSEO } from "@/utils/seo";
+import { routeMeta, updatePageSEO } from "@/utils/seo";
 import {
   CreditCard,
   QrCode,
@@ -240,9 +240,7 @@ export const ProductPage: React.FC = () => {
 
   useEffect(() => {
     updatePageSEO({
-      title: "Products & Complete Suite — HeyHeyy",
-      description:
-        "Explore HeyHeyy’s full suite: living digital business cards, dynamic QR codes, NFC tap cards, 2-way lead capture, email signatures, and real-time analytics.",
+      ...routeMeta("/product"),
       canonicalPath: "/product",
     });
   }, []);

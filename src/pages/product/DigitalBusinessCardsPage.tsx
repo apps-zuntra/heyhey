@@ -14,7 +14,7 @@ import {
 } from "@/design-system";
 import { InteractiveCardShowcase } from "@/components/marketing/InteractiveCardShowcase";
 import { getAppUrl } from "@/utils/app-url";
-import { updatePageSEO } from "@/utils/seo";
+import { routeMeta, updatePageSEO } from "@/utils/seo";
 import {
   Check,
   X,
@@ -261,9 +261,7 @@ export function DigitalBusinessCardsPage() {
 
   useEffect(() => {
     updatePageSEO({
-      title: "Digital Business Cards — HeyHeyy",
-      description:
-        "Modern digital business cards your contacts can actually save. Share via dynamic QR, NFC tap, or direct link with instant 1-tap address book vCard save.",
+      ...routeMeta("/digital-business-cards"),
       canonicalPath: "/digital-business-cards",
     });
   }, []);
