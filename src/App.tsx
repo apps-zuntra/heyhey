@@ -53,6 +53,7 @@ const TermsOfServicePage = lazy(() => import('./pages/company/TermsOfServicePage
 const SecurityPage = lazy(() => import('./pages/company/SecurityPage'));
 const BookDemoPage = lazy(() => import('./pages/company/BookDemoPage'));
 import { AuthProvider, useAuth } from './lib/auth';
+import { updatePageSEO } from './utils/seo';
 import { Loader2 } from 'lucide-react';
 
 const UiAudit = import.meta.env.DEV ? lazy(() => import('./dev/UiAudit')) : null;
@@ -72,13 +73,12 @@ const scrollToHash = (hash: string, attempts = 12) => {
 
 const NotFound: React.FC = () => {
   useEffect(() => {
-    const previousTitle = document.title;
-    document.title = 'Page not found | HeyHeyy';
-    const robots = document.createElement('meta');
-    robots.name = 'robots';
-    robots.content = 'noindex';
-    document.head.appendChild(robots);
-    return () => { document.title = previousTitle; robots.remove(); };
+    updatePageSEO({
+      title: 'Page Not Found — HeyHeyy',
+      description: 'The HeyHeyy page you requested could not be found. Check the address or return to the homepage.',
+      canonicalPath: window.location.pathname,
+      noIndex: true,
+    });
   }, []);
   return (
     <main className="min-h-screen flex items-center justify-center p-6 bg-surface font-sans">
@@ -91,6 +91,18 @@ const NotFound: React.FC = () => {
       </section>
     </main>
   );
+};
+
+const RouteSEO: React.FC<{
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  noIndex?: boolean;
+}> = ({ title, description, canonicalPath, noIndex = true }) => {
+  useEffect(() => {
+    updatePageSEO({ title, description, canonicalPath, noIndex });
+  }, [title, description, canonicalPath, noIndex]);
+  return null;
 };
 
 const Redirect: React.FC<{ to: string }> = ({ to }) => {
@@ -140,11 +152,12 @@ const MainRouter: React.FC = () => {
   if (import.meta.env.DEV && currentPath === '/__demo-capture' && DemoCapture) return <Suspense fallback={<p>Loading…</p>}><DemoCapture /></Suspense>;
   if (import.meta.env.DEV && currentPath === '/__visual-capture' && VisualCapture) return <Suspense fallback={<p>Loading visual capture harness…</p>}><VisualCapture /></Suspense>;
   if (currentPath === '/design-studio' || currentPath === '/studio') return <DesignStudio />;
-  if (currentPath === '/recover-data') return <main className="max-w-3xl mx-auto p-8 space-y-6"><h1 className="text-3xl">Recover your browser data</h1><LegacyRecovery /><a className="text-brand-blue" href="/login">Sign in to import into a cloud workspace</a></main>;
-  if (user && pendingRecoveryCode) return <RecoveryCodeGate />;
+  if (currentPath === '/recover-data') return <><RouteSEO title="Recover Browser Data — HeyHeyy" description="Recover eligible HeyHeyy card and contact data stored in this browser and import it into your secure workspace." canonicalPath="/recover-data" /><main className="max-w-3xl mx-auto p-8 space-y-6"><h1 className="text-3xl">Recover your browser data</h1><LegacyRecovery /><a className="text-brand-blue" href="/login">Sign in to import into a cloud workspace</a></main></>;
+  if (user && pendingRecoveryCode) return <><RouteSEO title="Save Your Recovery Code — HeyHeyy" description="Save the private recovery code for your HeyHeyy account before continuing to your workspace." canonicalPath="/admin" /><RecoveryCodeGate /></>;
   if (currentPath.startsWith('/claim/')) {
-    if (loading) return <div className="min-h-screen bg-white flex items-center justify-center"><Loader2 size={18} className="animate-spin text-brand-blue" /></div>;
-    return <ClaimPage key={currentPath} token={decodeURIComponent(currentPath.split('/')[2] || '')} />;
+    const seo = <RouteSEO title="Claim Your Digital Card — HeyHeyy" description="Securely claim the HeyHeyy digital card your organization prepared for you and finish setting up your account." canonicalPath={currentPath} />;
+    if (loading) return <>{seo}<div className="min-h-screen bg-white flex items-center justify-center"><Loader2 size={18} className="animate-spin text-brand-blue" /></div></>;
+    return <>{seo}<ClaimPage key={currentPath} token={decodeURIComponent(currentPath.split('/')[2] || '')} /></>;
   }
   if (currentPath === '/reset-password' || currentPath === '/account/security') {
     if (loading) return <div className="min-h-screen bg-white flex items-center justify-center"><Loader2 size={18} className="animate-spin text-brand-blue" /></div>;
@@ -153,7 +166,7 @@ const MainRouter: React.FC = () => {
 
   // Malformed percent-encoding must not crash the entire application.
   try { decodeURIComponent(currentPath); } catch {
-    return <main className="max-w-lg mx-auto p-8 space-y-4"><h1 className="text-2xl">Invalid link</h1><p>This link contains invalid characters. Please request a new link from its owner.</p><a href="/">Return home</a></main>;
+    return <><RouteSEO title="Invalid Link — HeyHeyy" description="This HeyHeyy link contains invalid characters and cannot be opened. Request a new link from its owner." canonicalPath={currentPath} /><main className="max-w-lg mx-auto p-8 space-y-4"><h1 className="text-2xl">Invalid link</h1><p>This link contains invalid characters. Please request a new link from its owner.</p><a href="/">Return home</a></main></>;
   }
 
   // Public Card Route: /card/:slug or /p/:slug (PRD §5.1, §6.2 & UX Flow §2, §5, §19)
@@ -161,21 +174,22 @@ const MainRouter: React.FC = () => {
     const slug = currentPath.startsWith('/card/')
       ? currentPath.replace('/card/', '').split('/')[0]
       : currentPath.replace('/p/', '').split('/')[0];
-    return <PublicCard key={slug} slug={decodeURIComponent(slug)} />;
+    return <><RouteSEO title="Digital Business Card — HeyHeyy" description="Open this HeyHeyy digital business card to view current contact details and save them directly to your device." canonicalPath={currentPath} /><PublicCard key={slug} slug={decodeURIComponent(slug)} /></>;
   }
 
-  if (currentPath.startsWith('/event/')) return <PublicEventPage slug={decodeURIComponent(currentPath.split('/')[2] || '')} />;
+  if (currentPath.startsWith('/event/')) return <><RouteSEO title="Event Registration — HeyHeyy" description="View event details, select a ticket type and register for this event through HeyHeyy." canonicalPath={currentPath} noIndex={false} /><PublicEventPage slug={decodeURIComponent(currentPath.split('/')[2] || '')} /></>;
 
   if (currentPath.startsWith('/checkin/')) {
+    const seo = <RouteSEO title="Event Check-In — HeyHeyy" description="Private event check-in workspace for authorized HeyHeyy event staff." canonicalPath={currentPath} />;
     if (loading) {
       return (
-        <div className="min-h-screen bg-white text-ink flex items-center justify-center font-sans">
+        <>{seo}<div className="min-h-screen bg-white text-ink flex items-center justify-center font-sans">
           <Loader2 size={18} className="animate-spin text-brand-blue" />
-        </div>
+        </div></>
       );
     }
     if (!user) return <LoginPage onSuccess={() => { window.dispatchEvent(new PopStateEvent('popstate')); }} />;
-    return <StaffEventPage eventId={decodeURIComponent(currentPath.split('/')[2] || '')} onBack={() => { window.history.pushState({}, '', '/admin'); setCurrentPath('/admin'); }} />;
+    return <>{seo}<StaffEventPage eventId={decodeURIComponent(currentPath.split('/')[2] || '')} onBack={() => { window.history.pushState({}, '', '/admin'); setCurrentPath('/admin'); }} /></>;
   }
 
   // Account Authentication Route: /login or /signup
@@ -202,9 +216,10 @@ const MainRouter: React.FC = () => {
 
   // Protected Admin Portal Route: /admin (Guarded)
   if (currentPath === '/admin' || currentPath.startsWith('/admin/') || currentPath === '/app' || currentPath.startsWith('/app/')) {
+    const seo = <RouteSEO title="Workspace Dashboard — HeyHeyy" description="Manage your HeyHeyy cards, contacts, leads, events, analytics and team settings from your private workspace." canonicalPath={currentPath.startsWith('/app') ? '/app' : '/admin'} />;
     if (loading) {
       return (
-        <div className="min-h-screen bg-white text-ink flex flex-col items-center justify-center space-y-4 font-sans">
+        <>{seo}<div className="min-h-screen bg-white text-ink flex flex-col items-center justify-center space-y-4 font-sans">
           <div className="w-12 h-12 rounded-full bg-ink text-white flex items-center justify-center font-bold text-xl shadow-md animate-pulse">
             H
           </div>
@@ -212,7 +227,7 @@ const MainRouter: React.FC = () => {
             <Loader2 size={14} className="animate-spin text-brand-blue" />
             <span>Opening workspace…</span>
           </div>
-        </div>
+        </div></>
       );
     }
     if (!user) {
@@ -225,7 +240,7 @@ const MainRouter: React.FC = () => {
         />
       );
     }
-    return <AdminLayout />;
+    return <>{seo}<AdminLayout /></>;
   }
 
   if (currentPath === '/') return <HomePage />;

@@ -4,6 +4,20 @@
 
 ---
 
+## HeyHeyy implementation in this repository
+
+The production implementation follows this guide through one checked source of truth:
+
+- `src/seo/route-meta.json` defines 42 fixed routes, including 36 indexable pages, 6 private `noindex` pages and 18 aliases with canonical targets.
+- `src/utils/seo.ts` applies the same title, description, canonical, robots, Open Graph, Twitter and JSON-LD metadata during SPA navigation. Public cards and events derive their metadata from live records.
+- `scripts/generate-static-seo.mjs` writes crawler-readable HTML for every fixed route and alias after Vite builds, and generates `public/sitemap.xml` from the same catalog.
+- `tests/seo.test.ts` prevents missing routes, duplicate descriptions, broken canonical aliases, private URLs in the sitemap and incomplete fallback tags.
+- `public/robots.txt` allows marketing content and protects dashboard, account recovery, claim-token and staff check-in routes.
+
+Use `npm run seo:generate` after editing the catalog, `npm run test:seo` for the focused audit, and `npm run build` to generate the complete static route output.
+
+---
+
 ## Table of Contents
 1. [How Search Engines Work](#1-how-search-engines-work)
 2. [Document Head & Fundamental Meta Tags](#2-document-head--fundamental-meta-tags)
@@ -702,4 +716,3 @@ Whenever you create or modify a page/route component:
 | **Fix Broken Social Previews** | *"Social previews on LinkedIn show the homepage title instead of the blog title when sharing `/blog/xyz`. Check our `<head>` update logic and fix the bug."* |
 | **Schema Validation** | *"Review this JSON-LD schema against the Schema.org specification for `SoftwareApplication`. Point out any missing recommended fields and fix them."* |
 | **Performance Audit** | *"Run a Lighthouse audit via CLI on `/` and `/pricing`. Fix the top 2 issues causing Largest Contentful Paint (LCP) delays."* |
-

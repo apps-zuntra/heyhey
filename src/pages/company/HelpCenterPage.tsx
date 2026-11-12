@@ -1,3 +1,4 @@
+import { routeMeta, updatePageSEO } from '../../utils/seo';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
@@ -149,8 +150,7 @@ export const HelpCenterPage: React.FC = () => {
     : [];
 
   useEffect(() => {
-    const previousTitle = document.title;
-    document.title = 'HeyHeyy Help Center | Guides and Support';
+    updatePageSEO({ ...routeMeta('/help'), canonicalPath: '/help' });
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
@@ -159,7 +159,7 @@ export const HelpCenterPage: React.FC = () => {
       if (event.key === 'Escape' && selectedArticle) setSelectedArticle(null);
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => { document.title = previousTitle; window.removeEventListener('keydown', onKeyDown); };
+    return () => { window.removeEventListener('keydown', onKeyDown); };
   }, [selectedArticle]);
 
   const openArticle = (article: Article) => {

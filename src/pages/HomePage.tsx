@@ -27,7 +27,7 @@ import GradualBlur from "@/GradualBlur";
 import HeroPhoneScreen from "@/components/marketing/HeroPhoneScreen";
 import ScrollStack, { ScrollStackItem } from "@/ScrollStack";
 import { getAppUrl } from "@/utils/app-url";
-import { updatePageSEO } from "@/utils/seo";
+import { routeMeta, updatePageSEO } from "@/utils/seo";
 
 const A = "/assets";
 
@@ -391,9 +391,7 @@ function FAQ() {
 export function HomePage() {
   useEffect(() => {
     updatePageSEO({
-      title: "HeyHeyy — Digital Business Cards & Smart Identity Platform",
-      description:
-        "Create modern digital business cards, event passes, and portfolios that recipients can open, save, and exchange instantly—no app required.",
+      ...routeMeta("/"),
       canonicalPath: "/",
       keywords: [
         "digital business card",
