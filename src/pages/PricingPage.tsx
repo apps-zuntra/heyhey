@@ -13,7 +13,7 @@ import {
   type AccordionItem,
 } from "@/design-system";
 import { getAppUrl } from "@/utils/app-url";
-import { updatePageSEO } from "@/utils/seo";
+import { routeMeta, updatePageSEO } from "@/utils/seo";
 import { Check, X, ArrowRight, Zap, Shield, Sparkles } from "lucide-react";
 import { getPublishedCmsContent } from "@/lib/cms-content";
 
@@ -204,9 +204,7 @@ export const PricingPage: React.FC = () => {
     };
 
     updatePageSEO({
-      title: "Pricing Plans & Tiers — HeyHeyy",
-      description:
-        "Transparent pricing for individuals, high-growth teams, and enterprise summits. Start free forever or unlock team governance.",
+      ...routeMeta("/pricing"),
       canonicalPath: "/pricing",
       structuredData: faqSchema,
     });

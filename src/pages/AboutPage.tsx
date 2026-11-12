@@ -13,7 +13,7 @@ import {
   type AccordionItem,
 } from "@/design-system";
 import { getAppUrl } from "@/utils/app-url";
-import { updatePageSEO } from "@/utils/seo";
+import { routeMeta, updatePageSEO } from "@/utils/seo";
 import { Heart, Shield, Sparkles, Globe, Check, ArrowRight } from "lucide-react";
 
 const A = "/assets";
@@ -162,9 +162,7 @@ export const AboutPage: React.FC = () => {
 
   useEffect(() => {
     updatePageSEO({
-      title: "About HeyHeyy — Built for Meaningful Connections",
-      description:
-        "HeyHeyy was built on a simple premise: the best business card is the one people actually keep. Recipient-first, browser-first, privacy-by-default.",
+      ...routeMeta("/about"),
       canonicalPath: "/about",
       structuredData: {
         "@context": "https://schema.org",

@@ -60,6 +60,11 @@ export const PublicCard: React.FC<PublicCardProps> = ({
     if (isPreview && previewCompany) setCompany(previewCompany);
   }, [isPreview, previewCompany]);
 
+  // Keep link-preview and search metadata in sync for live and offline-cached public cards.
+  useEffect(() => {
+    if (!isPreview && employee?.is_active && company) updateCardSEO(employee, company);
+  }, [employee, company, isPreview]);
+
   /* ─── Load card data ─────────────────────────────────────────── */
   useEffect(() => {
     if (isPreview) return;

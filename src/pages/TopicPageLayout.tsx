@@ -13,7 +13,7 @@ import {
 } from "@/design-system";
 import { TopicProductVisual, TopicVisualSpec } from "../components/marketing/TopicProductVisual";
 import { getAppUrl } from "@/utils/app-url";
-import { updatePageSEO } from "@/utils/seo";
+import { findRouteMeta, updatePageSEO } from "@/utils/seo";
 import { Check, X, ArrowRight, Layers } from "lucide-react";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { SiteHeader } from "@/components/marketing/SiteHeader";
@@ -198,9 +198,11 @@ export const TopicPageLayout: React.FC<TopicPageConfig> = (props) => {
       })),
     } : undefined;
 
+    const shared = findRouteMeta(`/${props.slug}`);
     updatePageSEO({
-      title: `${props.title} — HeyHeyy`,
-      description: props.subheadline,
+      title: shared?.title ?? `${props.title} — HeyHeyy`,
+      description: shared?.description ?? props.subheadline,
+      noIndex: shared?.noIndex,
       canonicalPath: `/${props.slug}`,
       structuredData: faqSchema,
     });

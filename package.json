@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "npm run seo:generate && tsc && vite build && node scripts/generate-static-seo.mjs --dist",
+    "seo:generate": "node scripts/generate-static-seo.mjs --source",
+    "test:seo": "node --import tsx --test tests/seo.test.ts",
     "cms:dev": "vite --config cms/vite.config.ts",
     "cms:build": "tsc -p cms/tsconfig.json && vite build --config cms/vite.config.ts",
     "cms:preview": "vite preview --config cms/vite.config.ts",
