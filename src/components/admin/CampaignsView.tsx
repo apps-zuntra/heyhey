@@ -16,7 +16,7 @@ import Input from '../common/Input';
 interface CampaignsViewProps {
   leads: LeadContact[];
   employees: Employee[];
-  /** Owners and admins can create and edit. Everyone can see results. */
+
   canManage: boolean;
   onRefresh: () => Promise<void>;
 }
