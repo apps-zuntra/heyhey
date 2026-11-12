@@ -23,8 +23,8 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ employees, loadAna
   const [selectedEmployeeId, setSelectedEmployeeId] = useState<string>('all');
   const [analytics, setAnalytics] = useState<AnalyticsSummary | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error,setError] = useState('');
-  const [attempt,setAttempt] = useState(0);
+  const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
   const [ranking, setRanking] = useState<CardRank[]>([]);
 
   useEffect(() => {
@@ -36,7 +36,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ employees, loadAna
         const data = await loadAnalytics(timeframe, empId);
         if (isMounted) setAnalytics(data);
       } catch (err) {
-        if(isMounted) setError(err instanceof Error ? err.message : 'Analytics could not be loaded.');
+        if (isMounted) setError(err instanceof Error ? err.message : 'Analytics could not be loaded.');
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -58,7 +58,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ employees, loadAna
 
   return (
     <div className="space-y-6">
-      {/* Top Header */}
+
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-hairline">
         <div>
           <span className="text-[11px] font-mono uppercase tracking-widest text-steel">
@@ -96,11 +96,10 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ employees, loadAna
               <Button variant="ghost"
                 key={tf}
                 onClick={() => setTimeframe(tf)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
-                  timeframe === tf
+                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${timeframe === tf
                     ? 'bg-[#FFFFFF] text-ink shadow-2xs font-semibold'
                     : 'text-slate hover:text-ink'
-                }`}
+                  }`}
               >
                 {tf === '7d' ? '7 Days' : tf === '30d' ? '30 Days' : tf === '90d' ? '90 Days' : 'All Time'}
               </Button>
@@ -109,7 +108,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ employees, loadAna
         </div>
       </div>
 
-      {error ? <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-6 space-y-3"><p className="text-sm text-red-800">{error}</p><Button variant="secondary" onClick={() => setAttempt(n=>n+1)}>Retry analytics</Button></div> : loading || !analytics ? (
+      {error ? <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-6 space-y-3"><p className="text-sm text-red-800">{error}</p><Button variant="secondary" onClick={() => setAttempt(n => n + 1)}>Retry analytics</Button></div> : loading || !analytics ? (
         <div className="py-16 text-center text-steel text-sm">
           Loading analytics…
         </div>
@@ -150,7 +149,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ employees, loadAna
             </div>
 
             <div className="bg-[#FFFFFF] p-4 rounded-xl border border-hairline shadow-2xs">
-              <div className="flex items-center justify-between text-steel mb-1.5"><span className="text-[11px] font-mono uppercase tracking-wider">Unique sessions</span><Eye size={15}/></div>
+              <div className="flex items-center justify-between text-steel mb-1.5"><span className="text-[11px] font-mono uppercase tracking-wider">Unique sessions</span><Eye size={15} /></div>
               <div className="font-sans text-2xl text-ink">{analytics.uniqueVisitors}</div>
               <div className="text-[10px] text-steel mt-0.5">Privacy-safe browser sessions</div>
             </div>
@@ -352,7 +351,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ employees, loadAna
                   </div>
                   <div>
                     <div className="flex justify-between text-xs mb-1"><span className="text-slate">Contact Exchange Rate</span><span className="font-mono font-medium text-ink">{analytics.totalViews > 0 ? ((analytics.totalContactExchanges / analytics.totalViews) * 100).toFixed(1) : '0.0'}%</span></div>
-                    <div className="w-full bg-surface border border-hairline rounded-full h-2 overflow-hidden"><div style={{width:`${Math.min(100,analytics.totalViews > 0 ? analytics.totalContactExchanges / analytics.totalViews * 100 : 0)}%`}} className="bg-ink h-full"/></div>
+                    <div className="w-full bg-surface border border-hairline rounded-full h-2 overflow-hidden"><div style={{ width: `${Math.min(100, analytics.totalViews > 0 ? analytics.totalContactExchanges / analytics.totalViews * 100 : 0)}%` }} className="bg-ink h-full" /></div>
                   </div>
                 </div>
               </div>
@@ -363,7 +362,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ employees, loadAna
             </div>
           </div>
           <div className="grid md:grid-cols-2 gap-6">
-            {[['Traffic sources', analytics.sourceBreakdown], ['Device classes', analytics.deviceBreakdown]].map(([label, values]) => <section key={label as string} className="card"><h3 className="text-base text-ink mb-3">{label as string}</h3><div className="space-y-2">{Object.entries(values as Record<string,number>).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([name,count])=><div key={name} className="flex justify-between text-xs"><span className="truncate text-slate">{name}</span><span className="font-mono text-ink">{count}</span></div>)}{Object.keys(values as object).length===0&&<p className="text-xs text-slate">No attributed visits in this range.</p>}</div></section>)}
+            {[['Traffic sources', analytics.sourceBreakdown], ['Device classes', analytics.deviceBreakdown]].map(([label, values]) => <section key={label as string} className="card"><h3 className="text-base text-ink mb-3">{label as string}</h3><div className="space-y-2">{Object.entries(values as Record<string, number>).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([name, count]) => <div key={name} className="flex justify-between text-xs"><span className="truncate text-slate">{name}</span><span className="font-mono text-ink">{count}</span></div>)}{Object.keys(values as object).length === 0 && <p className="text-xs text-slate">No attributed visits in this range.</p>}</div></section>)}
           </div>
         </>
       )}
