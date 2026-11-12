@@ -2486,6 +2486,19 @@
   transform: rotate(29.4deg);
 }
 
+.hand-frame-yellow::before {
+  content: "";
+  position: absolute;
+  top: -28%;
+  left: -125%;
+  width: 128%;
+  height: 105%;
+  background-color: #e1f41c;
+  clip-path: polygon(0% 0%, 100% 49.5%, 100% 87.2%, 0% 64%);
+  pointer-events: none;
+  z-index: 0;
+}
+
 .hand-frame-yellow img {
   position: absolute;
   inset: 0;
@@ -2494,6 +2507,7 @@
   height: 100%;
   max-width: none;
   object-fit: cover;
+  z-index: 1;
 }
 
 .hand-stage-blue {
