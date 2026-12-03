@@ -39,3 +39,4 @@ supabase/.temp/
 
 # Playwright flow-test screenshots
 test-results/
+.claude/skills/token-optimizer/
