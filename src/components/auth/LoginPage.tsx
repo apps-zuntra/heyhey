@@ -10,13 +10,15 @@ import {
   Building,
   CheckCircle2,
   AlertCircle,
-  ShieldCheck
+  ShieldCheck,
+  Smartphone
 } from 'lucide-react';
 import { useAuth } from '../../lib/auth';
 import { usePageTitle } from '../../hooks/usePageTitle';
 import { ACCOUNT_TYPES, accountModeFromHint, type AccountMode } from '../../utils/account';
 import { WorkspacePurpose } from '../../types';
 import Button from '../common/Button';
+import PhoneOtpForm from './PhoneOtpForm';
 
 interface LoginPageProps {
   onSuccess?: () => void;
@@ -26,6 +28,14 @@ interface LoginPageProps {
 export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = 'signin' }) => {
   const { signIn, signUp, user, authError } = useAuth();
   const [mode, setMode] = useState<'signin' | 'signup'>(defaultMode === 'signup' ? 'signup' : 'signin');
+  // Sign-in method: mobile number + SMS code (same as the mobile app) or email + password.
+  const [method, setMethod] = useState<'phone' | 'email'>(() =>
+    new URLSearchParams(window.location.search).get('method') === 'email' ? 'email' : 'phone'
+  );
+  const finish = () => {
+    if (onSuccess) onSuccess();
+    else window.location.href = '/admin';
+  };
   usePageTitle(mode === 'signup' ? 'Create your account — HeyHeyy' : 'Sign in — HeyHeyy');
 
   // Form fields
@@ -157,14 +167,58 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
               Welcome to HeyHeyy
             </span>
             <h1 className="text-3xl text-ink font-semibold tracking-tight">
-              {mode === 'signin' ? 'Sign in to workspace' : 'Create your account'}
+              {method === 'phone' ? 'Sign in or sign up' : mode === 'signin' ? 'Sign in to workspace' : 'Create your account'}
             </h1>
             <p className="text-xs text-slate max-w-xs mx-auto leading-relaxed">
-              {mode === 'signin'
+              {method === 'phone'
+                ? 'Use your mobile number. We\'ll text you a 6-digit code.'
+                : mode === 'signin'
                 ? 'Access your digital smart cards, analytics, leads, and workspaces.'
                 : 'Choose an individual or organisation account, then set up your first card.'}
             </p>
           </div>
+
+          {/* Sign-in method */}
+          <div className="grid grid-cols-2 gap-2 text-xs font-semibold" role="tablist" aria-label="Sign-in method">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={method === 'phone'}
+              onClick={() => { setMethod('phone'); setError(null); setSuccessInfo(null); }}
+              className={`flex items-center justify-center gap-1.5 py-2.5 rounded-xl border cursor-pointer transition-colors ${
+                method === 'phone' ? 'border-ink bg-ink text-white' : 'border-hairline text-slate hover:text-ink'
+              }`}
+            >
+              <Smartphone size={14} />
+              Mobile number
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={method === 'email'}
+              onClick={() => { setMethod('email'); setError(null); setSuccessInfo(null); }}
+              className={`flex items-center justify-center gap-1.5 py-2.5 rounded-xl border cursor-pointer transition-colors ${
+                method === 'email' ? 'border-ink bg-ink text-white' : 'border-hairline text-slate hover:text-ink'
+              }`}
+            >
+              <Mail size={14} />
+              Email
+            </button>
+          </div>
+
+          {method === 'phone' && (
+            <>
+              {authError && (
+                <div className="p-3 bg-[#FEF2F2] border border-[#FCA5A5] rounded-xl text-xs text-[#B91C1C] flex items-start gap-2">
+                  <AlertCircle size={15} className="shrink-0 mt-0.5" />
+                  <span>{authError}</span>
+                </div>
+              )}
+              <PhoneOtpForm onSuccess={finish} initialAccountMode={accountMode} />
+            </>
+          )}
+
+          {method === 'email' && (<>
 
           {/* Mode Switcher Tabs (Miro Pill Tabs) */}
           <div className="grid grid-cols-2 p-1 bg-surface-soft rounded-full text-xs font-semibold">
@@ -401,6 +455,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, defaultMode = '
               <ArrowRight size={14} />
             </Button>
           </form>
+          </>)}
         </div>
       </main>
 
