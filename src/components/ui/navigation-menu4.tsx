@@ -20,7 +20,7 @@ const TOOL_ICONS: Record<string, LucideIcon> = {
   "Two-Way Lead CRM": Users, "Scan & View Telemetry": ChartColumn,
   "For Enterprise": Building2, "For Sales Teams": Briefcase, "For Freelancers": User, "For Small Business": Store,
   "Recruiters & Networking": Handshake, "Admin Workspace Console": Settings,
-  "Blog & Articles": BookOpen, "About HeyHeyy": Info, "Contact Support": LifeBuoy, "Book a Demo": CalendarCheck,
+  "Blog & Articles": BookOpen, "About HeyHeyy": Info, "Careers": Briefcase, "Contact Support": LifeBuoy, "Book a Demo": CalendarCheck,
   "Sign In to Dashboard": LogIn, "Create Free Account": UserPlus,
 };
 
@@ -151,6 +151,7 @@ export default function NavigationMenu4({
       tools: [
         ["Blog & Articles", "Read tactical playbooks and product release notes.", "/blog", "eac73.svg", false],
         ["About HeyHeyy", "Our company mission, values, and story.", "/about", "b6887.svg", false],
+        ["Careers", "See open roles and apply to join HeyHeyy.", "/careers", "eac73.svg", false],
         ["Contact Support", "Reach our customer engineering team anytime.", "/contact", "b9f6f.svg", false],
         ["Book a Demo", "Personalized walkthrough with an identity specialist.", "/book-a-demo", "eac73.svg", false],
         ["Sign In to Dashboard", "Access your active workspaces and cards.", getAppUrl("/login"), "b6887.svg", false],
